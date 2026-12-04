@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/marketing/shell";
-import { ReceptionistLoop } from "@/components/marketing/receptionist-loop";
+import { LiveCallDemo } from "@/components/marketing/receptionist-loop";
 import { Button } from "@/components/ui/button";
 import { INDUSTRIES } from "@/lib/seed";
 
@@ -41,7 +41,7 @@ function Home() {
               </div>
               <p className="mt-4 text-sm text-paper/50">24-hour trial. No card.</p>
             </div>
-            <ReceptionistLoop />
+            <LiveCallDemo />
           </div>
           <div className="grid md:grid-cols-3">
             <Punch c="#F5C518" k="01" t="They rang. You were on a roof." d="Voicemail doesn’t book work. We pick up." />
