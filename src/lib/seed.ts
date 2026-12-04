@@ -145,7 +145,7 @@ export function createSeed() {
       email: "admin@agent42.dev",
       password: "admin123",
       role: "admin",
-      company: "Agent 42 Ltd",
+      company: "ANSR Ltd",
       plan: "enterprise",
       trialEndsAt: null,
       agentOn: true,
@@ -680,7 +680,7 @@ export const BLOG = [
     body: [
       "Most small businesses do not have a receptionist. They have whoever is nearest the phone. That person is usually cutting hair, plating food, or under a sink.",
       "The missed call is not a mystery. It is physics. Two hands, one job, a ringing handset. By the time they wipe off and pick up, the caller has gone to the next listing.",
-      "Agent 42 is the person who picks up. Not a menu. Not a promise to call back. A voice with the diary, the prices, and the hours — and the manners to take a message when that is the honest answer.",
+      "ANSR is the person who picks up. Not a menu. Not a promise to call back. A voice with the diary, the prices, and the hours — and the manners to take a message when that is the honest answer.",
       "You keep the customers because someone answered. You keep the work because the person who does the work was not interrupted. That is the whole product.",
       "The transcript arrives a minute later. If something was booked, it is in the calendar. If something was promised, it is in writing. You can read it on the walk to the kettle.",
     ],
@@ -756,7 +756,7 @@ export const INDUSTRIES = [
     line: "The shop floor is for customers in the room. The phone is for everyone else.",
     image: "/images/retail.jpg",
     story:
-      "Saturday on the high street. Two people in the fitting room, a queue at the till, and a caller asking if the navy coat is in a 12. The assistant stays with the room. Agent 42 checks stock, holds the piece, and texts a collection window. The sale does not wait on a handset.",
+      "Saturday on the high street. Two people in the fitting room, a queue at the till, and a caller asking if the navy coat is in a 12. The assistant stays with the room. ANSR checks stock, holds the piece, and texts a collection window. The sale does not wait on a handset.",
     prompt:
       "You are the desk for a small clothing shop. Hours Mon–Sat 10:00–18:00. You may hold an item for 24 hours. You do not discount. If stock is uncertain, take a name and number and say the floor will confirm.",
   },
@@ -767,7 +767,7 @@ export const INDUSTRIES = [
     line: "The waiting room is for patients. The phone is for the desk.",
     image: "/images/clinic.jpg",
     story:
-      "A private clinic cannot let the waiting room hear the next caller’s symptoms. Agent 42 takes the line, books inside the rules you set, and writes a transcript the nurse can file. Repeat prescriptions, new-patient packs, and the odd panic about parking — all answered, none of it over the reception hatch.",
+      "A private clinic cannot let the waiting room hear the next caller’s symptoms. ANSR takes the line, books inside the rules you set, and writes a transcript the nurse can file. Repeat prescriptions, new-patient packs, and the odd panic about parking — all answered, none of it over the reception hatch.",
     prompt:
       "You are the desk for a private clinic. Do not give clinical advice. Offer the next new-patient slot, take a message for the nurse, or transfer when the caller asks for a named clinician. Confirm every booking by SMS.",
   },
@@ -778,7 +778,7 @@ export const INDUSTRIES = [
     line: "A solicitor on a call should not also be the switchboard.",
     image: "/images/office.jpg",
     story:
-      "A three-partner firm. One is in court, one is with a client, one is writing. The listed number still rings — a new matter, a document chase, a caller who will not give a name. Agent 42 takes the brief, books a slot inside the diary rules, and sends the note upstairs. Nothing leaks into the waiting room.",
+      "A three-partner firm. One is in court, one is with a client, one is writing. The listed number still rings — a new matter, a document chase, a caller who will not give a name. ANSR takes the brief, books a slot inside the diary rules, and sends the note upstairs. Nothing leaks into the waiting room.",
     prompt:
       "You are the receptionist for a small law firm. Never discuss a matter. Take a name, a number, and a one-line reason. Offer the next consultation slot or a call-back from the named partner. Confirm by email.",
   },
@@ -789,7 +789,7 @@ export const INDUSTRIES = [
     line: "Viewings fill the afternoon. The phone should not.",
     image: "/images/property.jpg",
     story:
-      "An agent is on a street with a set of keys. A buyer wants a second look at 6.30. A landlord wants to know if the offer landed. Agent 42 books the viewing, notes the offer, and texts the window. The agent reads it between houses, not between rings.",
+      "An agent is on a street with a set of keys. A buyer wants a second look at 6.30. A landlord wants to know if the offer landed. ANSR books the viewing, notes the offer, and texts the window. The agent reads it between houses, not between rings.",
     prompt:
       "You are the desk for an independent estate agency. Book viewings only in listed slots. Never quote a price off-script. Take offers as a message for the named agent. Confirm every viewing by SMS with the address and time.",
   },
@@ -800,7 +800,7 @@ export const INDUSTRIES = [
     line: "The night board should not be a voicemail.",
     image: "/images/hotel.jpg",
     story:
-      "A forty-room house. The night manager is walking the third floor. A guest wants a late checkout, a caller wants a twin for Thursday, a taxi is early. Agent 42 takes the line, books inside occupancy, and writes the brief for the desk. The house stays quiet. The book stays accurate.",
+      "A forty-room house. The night manager is walking the third floor. A guest wants a late checkout, a caller wants a twin for Thursday, a taxi is early. ANSR takes the line, books inside occupancy, and writes the brief for the desk. The house stays quiet. The book stays accurate.",
     prompt:
       "You are the night and overflow desk for a boutique hotel. Confirm arrivals, take restaurant bookings for residents, and never promise a room you cannot see in the diary. Late checkout is at the manager’s discretion — take a message.",
   },
@@ -811,7 +811,7 @@ export const INDUSTRIES = [
     line: "A bay does not pause for a ringing phone.",
     image: "/images/warehouse.jpg",
     story:
-      "A regional depot. Two bays busy, a driver calling in late, a customer chasing a pallet. The supervisor is on the floor. Agent 42 takes the POD request, logs the delay, and books a callback from traffic. The warehouse does not stop. The customer is not left on hold against a shutter.",
+      "A regional depot. Two bays busy, a driver calling in late, a customer chasing a pallet. The supervisor is on the floor. ANSR takes the POD request, logs the delay, and books a callback from traffic. The warehouse does not stop. The customer is not left on hold against a shutter.",
     prompt:
       "You are the desk for a regional depot. Take consignment numbers. Do not guess ETAs — offer a two-hour window or a callback from traffic. Yard opening 05:00–20:00. No cash on collection.",
   },
@@ -822,7 +822,7 @@ export const INDUSTRIES = [
     line: "Twelve locations. One standard of answer.",
     image: "/images/city-dusk.jpg",
     story:
-      "A group with salons in four cities, or clinics on three floors, or depots on a ring road. Each site has its own diary. Callers still dial one number, or one per brand. Agent 42 routes, books, and writes the brief to the right desk. Head office sees the minutes. The floor is not the switchboard.",
+      "A group with salons in four cities, or clinics on three floors, or depots on a ring road. Each site has its own diary. Callers still dial one number, or one per brand. ANSR routes, books, and writes the brief to the right desk. Head office sees the minutes. The floor is not the switchboard.",
     prompt:
       "You answer for a group. Identify the site from the number or the caller’s request. Book only into that site’s diary. If the site is closed, offer the nearest open desk or a message. Never mix locations in one booking.",
   },

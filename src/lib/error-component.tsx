@@ -18,7 +18,7 @@ export function AppErrorComponent({ error }: ErrorComponentProps) {
         to="/"
         className="mt-2 inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-accent-fg"
       >
-        Back to Agent 42
+        Back to ANSR
       </Link>
     </main>
   );
