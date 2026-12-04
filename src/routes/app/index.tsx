@@ -92,7 +92,7 @@ function Overview() {
 
       {user.plan === "starter" ? (
         <p className="rounded-2xl border border-line bg-mist px-4 py-3 text-sm">
-          Starter sends SMS and email summaries.{" "}
+          Starter sends email summaries.{" "}
           <Link to="/pricing" className="font-medium text-accent">
             Upgrade to Pro
           </Link>{" "}

@@ -63,7 +63,7 @@ export default function HowItWorks() {
               <ul className="mt-6 space-y-3 text-sm">
                 {[
                   "A voice. Optional clone.",
-                  "Calendar, SMS, email.",
+                  "Calendar and email.",
                   "Recordings and a one-line brief.",
                   "A knowledge base you can edit.",
                   "A human if it needs a human.",
