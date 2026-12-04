@@ -260,26 +260,44 @@
 .desk-stage .keyboard {
   transition: opacity 280ms ease;
 }
+.desk-stage .chair-spin {
+  animation: desk-bob 3.2s ease-in-out infinite;
+}
+.desk-stage .eyes {
+  animation: blink 4.8s ease-in-out infinite;
+  transform-origin: 48px 34px;
+}
 .desk-stage.pose-five .phone-extra,
 .desk-stage.pose-notes .note,
 .desk-stage.pose-mail .keyboard {
   opacity: 1;
 }
 .desk-stage.pose-spin .chair-spin {
-  animation: chair-twist 2.6s ease-in-out both;
+  animation: chair-twist 2.4s ease-in-out both;
 }
 .desk-stage.pose-feet .leg-l,
-.desk-stage.pose-feet .leg-r {
+.desk-stage.pose-feet .leg-r,
+.desk-stage.pose-feet .foot-l,
+.desk-stage.pose-feet .foot-r {
   transform-box: fill-box;
   transform-origin: top center;
 }
-.desk-stage.pose-feet .leg-l { transform: rotate(-28deg); }
-.desk-stage.pose-feet .leg-r { transform: rotate(18deg); }
+.desk-stage.pose-feet .leg-l { transform: rotate(-32deg); }
+.desk-stage.pose-feet .leg-r { transform: rotate(22deg); }
+.desk-stage.pose-hello .mouth { d: path("M36 50 Q48 58 60 50"); }
 
+@keyframes desk-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes blink {
+  0%, 42%, 48%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.12); }
+}
 @keyframes chair-twist {
   0% { transform: rotate(0deg); }
-  40% { transform: rotate(-18deg); }
-  70% { transform: rotate(12deg); }
+  40% { transform: rotate(-16deg); }
+  70% { transform: rotate(10deg); }
   100% { transform: rotate(0deg); }
 }
 
