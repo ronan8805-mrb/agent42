@@ -248,6 +248,14 @@ export const useAppStore = create<AppState>()(
           numbers: [...s.numbers, number],
           agents: [...s.agents, agent],
         }));
+        supabase.from("users").insert({
+          id,
+          name: user.name,
+          email: user.email,
+          company: user.company,
+          plan: user.plan,
+          created_at: user.createdAt,
+        }).then(() => {}).catch((e) => console.warn("Supabase insert failed", e));
         return { ok: true, userId: id };
       },
 
