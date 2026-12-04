@@ -1,3 +1,4 @@
+import { useRealtimeMessages } from "@/lib/use-realtime-messages";
 import { useState } from "react";
 import { Link, Navigate, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -41,7 +42,8 @@ export function AppShell() {
   const [open, setOpen] = useState(false);
 
   if (!hydrated) {
-    return (
+    useRealtimeMessages();
+  return (
       <div className="grid min-h-screen place-items-center bg-background text-sm text-muted">
         Opening the desk…
       </div>
@@ -52,6 +54,7 @@ export function AppShell() {
 
   const paused = user.paused;
 
+  useRealtimeMessages();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-line bg-card md:flex">
@@ -64,7 +67,8 @@ export function AppShell() {
             const active = exact
               ? pathname === item.to
               : pathname === item.to || pathname.startsWith(item.to + "/");
-            return (
+            useRealtimeMessages();
+  return (
               <Link
                 key={item.to}
                 to={item.to}
