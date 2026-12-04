@@ -31,6 +31,7 @@ export type AppState = SeedSlice & {
   setTheme: (t: "light" | "dark") => void;
   login: (email: string, password: string) => { ok: true } | { ok: false; error: string };
   logout: () => void;
+  createClient: (input: { name: string; email: string; company: string; password: string; plan: Plan }) => { ok: true; userId: string } | { ok: false; error: string };
   startTrial: (input: {
     name: string;
     email: string;
@@ -185,6 +186,60 @@ export const useAppStore = create<AppState>()(
         }));
         return { ok: true, userId: id };
       },
+      createClient: (input) => {
+        const email = input.email.trim().toLowerCase();
+        if (get().users.some((u) => u.email.toLowerCase() === email)) {
+          return { ok: false, error: "That email already has an account." };
+        }
+        const id = uid("u");
+        const numId = uid("num");
+        const agentId = uid("ag");
+        const now = new Date();
+        const user: User = {
+          id,
+          name: input.name.trim(),
+          email,
+          password: input.password,
+          role: "customer",
+          company: input.company.trim(),
+          plan: input.plan,
+          agentOn: true,
+          numbers: [numId],
+          createdAt: now.toISOString(),
+          country: "Ireland",
+          industry: "general",
+          brandColor: "#0F766E",
+          notifyEmail: true,
+          notifySms: true,
+          notifyWeekly: true,
+        };
+        const e164 = "+353 1 555 " + String(Math.floor(1000 + Math.random() * 8999));
+        const number: PhoneNumber = {
+          id: numId,
+          clientId: id,
+          e164,
+          label: "Main number",
+          country: "IE",
+        };
+        const agent: Agent = {
+          id: agentId,
+          clientId: id,
+          name: "ANSR",
+          voice: "ANSR — clear",
+          accent: "Neutral",
+          status: "live",
+          greeting: `Hello, ${user.company}, ANSR speaking. How can I help?`,
+          knowledgeSummary: "Created by admin.",
+          hours: "24/7",
+        };
+        set((s) => ({
+          users: [...s.users, user],
+          numbers: [...s.numbers, number],
+          agents: [...s.agents, agent],
+        }));
+        return { ok: true, userId: id };
+      },
+
 
       toggleAgent: (clientId, on) => {
         set((s) => ({
