@@ -28,7 +28,7 @@ function Home() {
                 <span className="block text-[#2DD4BF]">We don’t.</span>
               </h1>
               <p className="mt-5 max-w-md text-lg text-paper/70">
-                It answers in 25 languages, books the job, and texts you the brief.
+                It answers in 25 languages, books the job, and emails you the brief.
                 Open at 3am. No sick days. No complaining.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -45,7 +45,7 @@ function Home() {
           </div>
           <div className="grid md:grid-cols-3">
             <Punch c="#F5C518" k="01" t="They rang. You were on a roof." d="Voicemail doesn’t book work. We pick up." />
-            <Punch c="#2DD4BF" k="02" t="Thursday at two. Done." d="Calendar, SMS, email. While you’re still on the tools." />
+            <Punch c="#2DD4BF" k="02" t="Thursday at two. Done." d="Calendar and email. While you’re still on the tools." />
             <Punch c="#E85D4C" k="03" t="You get the brief. Keep working." d="Every call written up. Read it walking to the van." />
           </div>
         </section>
@@ -56,7 +56,7 @@ function Home() {
             A person on the phone costs a salary. This costs a night out.
           </h2>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
-            <Deal k="€99" t="Starter" d="One number. SMS and email summaries." />
+            <Deal k="€99" t="Starter" d="One number. Email summaries." />
             <Deal k="€149" t="Pro" d="The dashboard. Most desks pick this." hot />
             <Deal k="Custom" t="Bigger" d="More lines, more sites, your rules." />
           </div>
