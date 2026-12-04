@@ -67,6 +67,7 @@ export type AppState = SeedSlice & {
   addTicket: (t: Omit<Ticket, "id" | "createdAt">) => void;
   setTicketStatus: (id: string, status: Ticket["status"]) => void;
   setClientNumber: (clientId: string, e164: string) => void;
+  saveBrief: (clientId: string, brief: { brief: string; website: string; hours: string }) => void;
   addClientNote: (clientId: string, notes: string) => void;
   createCustomer: (input: {
     name: string;
@@ -134,6 +135,9 @@ export const useAppStore = create<AppState>()(
           notifyEmail: true,
           notifySms: true,
           notifyWeekly: true,
+          brief: r.brief ?? "",
+          website: r.website ?? "",
+          hours: r.hours ?? "",
         })) as User[];
         const remoteAgents = (agents.data ?? []).map((r) => ({
           id: r.id,
@@ -563,6 +567,15 @@ export const useAppStore = create<AppState>()(
         });
       },
 
+      saveBrief: (clientId, brief) => {
+        set((s) => ({
+          users: s.users.map((u) => (u.id === clientId ? { ...u, ...brief } : u)),
+        }));
+        void supabase
+          .from("users")
+          .update({ brief: brief.brief, website: brief.website, hours: brief.hours })
+          .eq("id", clientId);
+      },
       setClientNumber: (clientId, e164) => {
         const existing = get().numbers.find((n) => n.clientId === clientId);
         if (existing) {

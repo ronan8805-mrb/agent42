@@ -26,9 +26,9 @@ export type User = {
   notifyWeekly: boolean;
   paused?: boolean;
   notes?: string;
-  briefDescription?: string;
+  brief?: string;
   website?: string;
-  openingHours?: string;
+  hours?: string;
 };
 
 export type Agent = {

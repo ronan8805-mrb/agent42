@@ -143,6 +143,18 @@ function ClientDetail() {
         </div>
       </div>
 
+      <div className="max-w-xl rounded-2xl border border-line p-5">
+        <p className="text-sm font-medium">Business brief</p>
+        <p className="mt-2 text-sm">{user.brief || "Not filled yet."}</p>
+        <p className="mt-2 text-xs text-muted">Website · {user.website || "—"}</p>
+        <p className="text-xs text-muted">Hours · {user.hours || "—"}</p>
+        <p className="mt-3 text-xs text-muted">
+          {user.brief && user.hours
+            ? "Ready. Paste this into the Grok knowledge base, then assign a number."
+            : "Waiting for them to save the brief."}
+        </p>
+      </div>
+
       <form
         className="max-w-xl space-y-3"
         onSubmit={(e) => {

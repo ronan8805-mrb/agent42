@@ -85,10 +85,51 @@ function Overview() {
       <div className="rounded-2xl border border-line px-5 py-4">
         <p className="text-xs text-muted">Your number</p>
         <p className="mt-1 font-medium tracking-wide">
-          {number?.e164 ? number.e164 : "WAITING FOR ADMIN"}
+          {number?.e164 ? number.e164 : briefReady ? "WAITING FOR ADMIN" : "Save your brief first"}
         </p>
         <p className="mt-1 text-xs text-muted">Plan · {planLabel(user.plan)}</p>
       </div>
+
+      <form
+        className="max-w-xl space-y-3 rounded-2xl border border-line p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          saveBrief(user.id, {
+            brief: String(fd.get("brief") ?? "").trim(),
+            website: String(fd.get("website") ?? "").trim(),
+            hours: String(fd.get("hours") ?? "").trim(),
+          });
+          toast.success("Brief saved. Admin can now assign a number.");
+        }}
+      >
+        <p className="text-sm font-medium">Business brief</p>
+        <p className="text-xs text-muted">Required before a number can be assigned.</p>
+        <textarea
+          name="brief"
+          defaultValue={user.brief ?? ""}
+          required
+          rows={3}
+          placeholder="What does the business do?"
+          className="flex w-full rounded-xl border border-line bg-elevated px-3.5 py-2 text-sm"
+        />
+        <input
+          name="website"
+          defaultValue={user.website ?? ""}
+          placeholder="Website, if you have one"
+          className="flex h-11 w-full rounded-xl border border-line bg-elevated px-3.5 text-sm"
+        />
+        <input
+          name="hours"
+          defaultValue={user.hours ?? ""}
+          required
+          placeholder="Opening hours, e.g. Mon–Fri 9–5"
+          className="flex h-11 w-full rounded-xl border border-line bg-elevated px-3.5 text-sm"
+        />
+        <button type="submit" className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white">
+          Save brief
+        </button>
+      </form>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex items-center gap-4 rounded-2xl border border-line p-5">
