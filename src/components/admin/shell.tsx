@@ -1,3 +1,4 @@
+import { useRealtimeMessages } from "@/lib/use-realtime-messages";
 import { useState } from "react";
 import { Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
 import {
@@ -31,7 +32,8 @@ export function AdminShell() {
   const [open, setOpen] = useState(false);
 
   if (!hydrated) {
-    return (
+    useRealtimeMessages();
+  return (
       <div className="grid min-h-screen place-items-center bg-background text-sm text-muted">
         Opening admin…
       </div>
@@ -40,6 +42,7 @@ export function AdminShell() {
   if (!user) return <Navigate to="/login" />;
   if (user.role !== "admin") return <Navigate to="/app" />;
 
+  useRealtimeMessages();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-line bg-card md:flex">
@@ -52,7 +55,8 @@ export function AdminShell() {
             const active = exact
               ? pathname === item.to
               : pathname === item.to || pathname.startsWith(item.to + "/");
-            return (
+            useRealtimeMessages();
+  return (
               <Link
                 key={item.to}
                 to={item.to}
