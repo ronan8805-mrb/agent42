@@ -10,7 +10,7 @@ export function Mark({ className, invert }: { className?: string; invert?: boole
         className,
       )}
     >
-      42
+      A
     </span>
   );
 }
@@ -27,7 +27,7 @@ export function Logo({
   return (
     <Link to={to} className={cn("inline-flex items-center gap-2.5 font-medium tracking-tight", className)}>
       <Mark invert={invert} />
-      <span>Agent 42</span>
+      <span>ANSR</span>
     </Link>
   );
 }
