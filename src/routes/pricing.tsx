@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/accordion";
 import { MINUTE_RATE } from "@/lib/seed";
 import { formatEuro } from "@/lib/utils";
-import { useAppStore } from "@/lib/store";
+import { useAppStore, useSessionUser } from "@/lib/store";
 
 export const Route = createFileRoute("/pricing")({ component: Pricing });
 
@@ -43,6 +43,7 @@ const FAQS = [
 ];
 
 function Pricing() {
+  const session = useSessionUser();
   const [minutes, setMinutes] = useState(400);
   const addToCart = useAppStore((s) => s.addToCart);
 
@@ -67,7 +68,7 @@ function Pricing() {
               "No full dashboard",
               "Natural voice",
             ]}
-            cta="Start trial"
+            cta={session ? "Start" : "Start trial"}
             to="/trial"
           />
           <PlanCard
@@ -81,7 +82,7 @@ function Pricing() {
               "Calendar booking",
               "Knowledge base + hand-off",
             ]}
-            cta="Start trial"
+            cta={session ? "Start" : "Start trial"}
             secondary="Checkout"
             onSecondary={() => {
               addToCart("plan-pro");
