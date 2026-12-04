@@ -1,119 +1,145 @@
 import { useEffect, useRef, useState } from "react";
 
 const LINES = [
-  { side: "agent", text: "Hello, this is Marion Square Dental. How can I help you?" },
-  { side: "customer", text: "Hi, I need to take in me back molar. I’m in awful pain." },
-  { side: "agent", text: "Sorry to hear that. Earliest routine slots tomorrow at eleven." },
-  { side: "customer", text: "Tomorrow doesn’t suit. I really need it ASAP." },
-  { side: "agent", text: "Let me see… a cancellation just opened today at quarter past four. Can you make it?" },
-  { side: "customer", text: "Quarter past four works. Declan Walsh." },
-  { side: "agent", text: "Confirm, Declan. Emergency check-up today at quarter past four. Email for confirmation?" },
-  { side: "customer", text: "Declan.walsh@gmail.com" },
-  { side: "agent", text: "Thanks so much. Have a good day." },
-] as const;
+  { side: "agent", start: 0, end: 2, text: "Hello, this is Marion Square Dental. How can I help you?" },
+  { side: "customer", start: 3, end: 6, text: "Hi, I need to get a back molar looked at. I’m in a lot of pain." },
+  { side: "agent", start: 6, end: 10, text: "Sorry to hear that. Earliest routine slot is tomorrow at 11." },
+  { side: "customer", start: 11, end: 14, text: "Tomorrow doesn’t suit. I really need it as soon as possible." },
+  { side: "agent", start: 15, end: 21, text: "Let me check… a cancellation just opened today at 4:15. Can you make it?" },
+  { side: "customer", start: 22, end: 24, text: "4:15 works. Declan Walsh." },
+  { side: "agent", start: 24, end: 29, text: "Confirming emergency check-up today at 4:15 for Declan Walsh." },
+  { side: "customer", start: 30, end: 31, text: "declan.walsh@gmail.com" },
+  { side: "agent", start: 32, end: 35, text: "Perfect. Confirmation sent. See you at 4:15." },
+];
 
-export function LiveCallDemo() {
+function ComputerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </svg>
+  );
+}
+
+function FaceIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 20c1.5-3 4-4.5 7-4.5s5.5 1.5 7 4.5" />
+    </svg>
+  );
+}
+
+export function ReceptionistLoop() {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [active, setActive] = useState(-1);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [current, setCurrent] = useState(-1);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const audio = new Audio("/audio/dentist-demo.wav");
-    audioRef.current = audio;
+    const a = audioRef.current;
+    if (!a) return;
     const onTime = () => {
-      const t = audio.currentTime;
-      let next = -1;
-      if (t >= 0) next = 0;
-      if (t >= 6) next = 1;
-      if (t >= 10) next = 2;
-      if (t >= 14) next = 3;
-      if (t >= 20) next = 4;
-      if (t >= 24) next = 5;
-      if (t >= 29) next = 6;
-      if (t >= 31) next = 7;
-      if (t >= 34) next = 8;
-      setActive(next);
+      const t = a.currentTime;
+      const idx = LINES.findIndex((l) => t >= l.start && t < l.end);
+      if (idx >= 0) setCurrent(idx);
     };
-    audio.addEventListener("timeupdate", onTime);
-    audio.addEventListener("ended", () => setPlaying(false));
+    const onEnd = () => {
+      setPlaying(false);
+      setDone(true);
+    };
+    a.addEventListener("timeupdate", onTime);
+    a.addEventListener("ended", onEnd);
     return () => {
-      audio.pause();
-      audio.removeEventListener("timeupdate", onTime);
+      a.removeEventListener("timeupdate", onTime);
+      a.removeEventListener("ended", onEnd);
     };
   }, []);
 
   useEffect(() => {
-    if (scrollRef.current && active >= 0) {
-      const el = scrollRef.current.children[active] as HTMLElement | undefined;
+    if (scrollRef.current && current >= 0) {
+      const el = scrollRef.current.querySelector(`[data-idx="${current}"]`);
       el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [active]);
+  }, [current]);
 
   function toggle() {
-    const audio = audioRef.current;
-    if (!audio) return;
+    const a = audioRef.current;
+    if (!a) return;
     if (playing) {
-      audio.pause();
+      a.pause();
       setPlaying(false);
     } else {
-      audio.play();
+      if (done) {
+        a.currentTime = 0;
+        setDone(false);
+        setCurrent(-1);
+      }
+      void a.play();
       setPlaying(true);
     }
   }
 
+  const visible = current < 0 ? [] : LINES.slice(0, current + 1);
+
   return (
     <div className="relative mx-auto w-full max-w-md">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs text-zinc-400">
-          <div className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Live call · Marion Square Dental
-        </div>
-        <button
-          onClick={toggle}
-          className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white hover:bg-white/20"
-        >
-          {playing ? "Pause" : "Play"}
-        </button>
-      </div>
-
-      <div
-        ref={scrollRef}
-        className="max-h-72 space-y-3 overflow-y-auto pr-1 scrollbar-thin"
-      >
-        {LINES.map((line, i) => (
-          <div
-            key={i}
-            className={`flex items-start gap-2.5 transition-all duration-300 ${
-              line.side === "agent" ? "justify-start" : "justify-end"
-            } ${i <= active ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-          >
-            {line.side === "agent" ? (
-              <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-zinc-800 text-xs">
-                💻
-              </div>
-            ) : null}
-            <div
-              className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm leading-snug ${
-                line.side === "agent"
-                  ? "bg-zinc-800/80 text-zinc-100"
-                  : "bg-emerald-600/90 text-white"
-              }`}
-            >
-              {line.text}
-            </div>
-            {line.side === "customer" ? (
-              <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-zinc-800 text-xs">
-                👤
-              </div>
-            ) : null}
+      <audio ref={audioRef} src="/demo-dentist.wav" preload="metadata" />
+      <div className="rounded-2xl bg-white/5 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-2">
+            <div className={`size-1.5 rounded-full ${playing ? "bg-emerald-400" : "bg-white/30"}`} />
+            <span className="text-[11px] font-medium tracking-wide text-white/60 uppercase">
+              {playing ? "Live" : "Demo"}
+            </span>
           </div>
-        ))}
+          <button
+            type="button"
+            onClick={toggle}
+            className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-ink"
+          >
+            {playing ? "Pause" : "Play"}
+          </button>
+        </div>
+        <div
+          ref={scrollRef}
+          className="flex max-h-64 flex-col gap-2.5 overflow-y-auto px-4 pb-3"
+        >
+          {visible.map((line, idx) => {
+            const isAgent = line.side === "agent";
+            const active = idx === current && playing;
+            return (
+              <div
+                key={idx}
+                data-idx={idx}
+                className={`flex items-start gap-2.5 ${isAgent ? "" : "flex-row-reverse"}`}
+              >
+                <div className={`grid size-7 shrink-0 place-items-center rounded-full ${isAgent ? "bg-[#0F766E] text-white" : "bg-[#F5C518] text-ink"}`}>
+                  {isAgent ? <ComputerIcon /> : <FaceIcon />}
+                </div>
+                <div
+                  className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm leading-snug ${
+                    isAgent
+                      ? active ? "bg-[#0F766E] text-white" : "bg-white/10 text-white/80"
+                      : active ? "bg-[#F5C518] text-ink" : "bg-white/5 text-white/70"
+                  }`}
+                >
+                  {line.text}
+                </div>
+              </div>
+            );
+          })}
+          {visible.length === 0 && (
+            <p className="py-8 text-center text-sm text-white/40">Press play to hear the call.</p>
+          )}
+        </div>
+        {done && (
+          <p className="border-t border-white/10 px-4 py-3 text-center text-xs text-white/50">
+            Full transcript sent to your dashboard.
+          </p>
+        )}
       </div>
-
-      <p className="mt-4 text-center text-xs text-zinc-500">
-        Full transcript sent to your dashboard
-      </p>
     </div>
   );
 }
