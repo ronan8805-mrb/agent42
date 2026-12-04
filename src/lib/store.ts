@@ -1,3 +1,4 @@
+import { supabase } from "./supabase";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { CATALOG, createSeed, MINUTE_RATE, STORAGE_KEY } from "./seed";
@@ -184,6 +185,20 @@ export const useAppStore = create<AppState>()(
           agents: [...s.agents, agent],
           sessionUserId: id,
         }));
+        // Persist to Supabase
+        try {
+          await supabase.from("users").insert({
+            id,
+            name: user.name,
+            email: user.email,
+            company: user.company,
+            plan: user.plan,
+            trial_ends_at: user.trialEndsAt,
+            created_at: user.createdAt,
+          });
+        } catch (e) {
+          console.warn("Supabase insert failed", e);
+        }
         return { ok: true, userId: id };
       },
       createClient: (input) => {
