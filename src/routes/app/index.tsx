@@ -26,7 +26,15 @@ function Overview() {
 
   useEffect(() => {
     const t = window.setTimeout(() => setReady(true), 400);
-    return () => window.clearTimeout(t);
+    return (
+      {!session?.briefSaved && (
+        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
+          <p className="font-medium">Finish your company brief</p>
+          <p className="mt-1 text-muted-foreground">Add a short description, website and opening hours so we can set up your receptionist. Your number arrives after you save it.</p>
+          <Link to="/app/settings" className="mt-2 inline-block text-amber-700 underline">Go to settings</Link>
+        </div>
+      )}
+) => window.clearTimeout(t);
   }, []);
 
   const startOfMonth = new Date();
