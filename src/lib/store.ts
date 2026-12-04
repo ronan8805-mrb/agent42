@@ -535,12 +535,20 @@ export const useAppStore = create<AppState>()(
     }).then(() => {}).catch(() => {});
   },
   addTicket: (t) => {
+        const id = uid("tk");
+        const createdAt = new Date().toISOString();
         set((s) => ({
-          tickets: [
-            ...s.tickets,
-            { ...t, id: uid("tk"), createdAt: new Date().toISOString() },
-          ],
+          tickets: [...s.tickets, { ...t, id, createdAt }],
         }));
+        void supabase.from("tickets").insert({
+          id,
+          client_id: t.clientId,
+          subject: t.subject,
+          body: t.body,
+          status: t.status,
+          from_role: t.from ?? "admin",
+          created_at: createdAt,
+        });
       },
 
       setTicketStatus: (id, status) => {

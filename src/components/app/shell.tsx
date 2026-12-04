@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
 import { TrialBanner } from "@/components/app/trial-banner";
 import { useAppStore, useSessionUser } from "@/lib/store";
@@ -101,6 +102,7 @@ export function AppShell() {
           </button>
           <p className="hidden text-sm text-muted md:block">{user.company}</p>
           <div className="ml-auto flex items-center gap-1">
+            <NotificationBell />
             <ThemeToggle />
             <UserMenu />
           </div>

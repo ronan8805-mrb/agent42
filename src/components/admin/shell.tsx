@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,7 @@ export function AdminShell() {
           </button>
           <p className="text-sm text-muted">Admin</p>
           <div className="ml-auto flex items-center">
+            <NotificationBell />
             <ThemeToggle />
             <UserMenu />
           </div>
