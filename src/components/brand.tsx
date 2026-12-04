@@ -11,7 +11,7 @@ export function Logo({
   return (
     <Link to={to} className={cn("inline-flex items-center", className)}>
       <img
-        src="/logo-ansr.jpg"
+        src="/ansr-logo.svg"
         alt="ANSR"
         className="h-7 w-auto"
       />
@@ -19,7 +19,7 @@ export function Logo({
   );
 }
 
-// Keep Mark for any other uses, but no longer used in the header logo
+// Keep Mark for any other uses, but header uses Logo only
 export function Mark({ className, invert }: { className?: string; invert?: boolean }) {
   return (
     <span
