@@ -13,14 +13,15 @@ export function Logo({
   return (
     <Link to={to} className={cn("inline-flex items-center", className)}>
       <img
-        src="/logo.png"
+        src={invert ? "/logo-white.png" : "/logo.png"}
         alt="ANSR"
-        className={cn("h-7 w-auto", invert && "invert")}
+        className="h-7 w-auto"
       />
     </Link>
   );
 }
 
+/** @deprecated Use Logo. Kept so older imports don't break. */
 export function Mark({ className, invert }: { className?: string; invert?: boolean }) {
   return <Logo className={className} invert={invert} />;
 }
