@@ -47,7 +47,7 @@ export function ReceptionistLoop() {
               <circle cx="22" cy="24" r="4" fill="#0A0A0B" />
               <circle cx="46" cy="24" r="4" fill="#0A0A0B" />
               <rect x="24" y="32" width="20" height="3" rx="1.5" fill="#0F766E" />
-              <text x="34" y="54" textAnchor="middle" fontSize="11" fontFamily="Geist, Inter, sans-serif" fontWeight="700" fill="#F5C518">42</text>
+              <text x="34" y="54" textAnchor="middle" fontSize="9" fontFamily="Geist, Inter, sans-serif" fontWeight="700" fill="#F5C518">ANSR</text>
             </g>
             <g>
               <g transform="translate(268 174)">
