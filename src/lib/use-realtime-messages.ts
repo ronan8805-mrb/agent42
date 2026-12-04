@@ -1,37 +1,24 @@
 import { useEffect } from "react";
-import { supabase } from "@/lib/supabase";
-import { useAppStore } from "@/lib/store";
 import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
 
 export function useRealtimeMessages() {
-  const addMessage = useAppStore((s) => s.addMessage);
-  const session = useAppStore((s) => s.session);
-
   useEffect(() => {
     const channel = supabase
       .channel("messages")
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages" },
+        { event: "INSERT", schema: "public", table: "tickets" },
         (payload) => {
-          const row = payload.new as any;
-          // Only notify if it's for the current user or admin
-          if (session?.role === "admin" || row.client_id === session?.id) {
-            addMessage({
-              ticketId: row.ticket_id,
-              from: row.from_role,
-              body: row.body,
-            });
-            toast.message(row.from_role === "admin" ? "New message from ANSR" : "New message from customer", {
-              description: row.body.slice(0, 80),
-            });
-          }
+          const row = payload.new as { subject?: string; from?: string };
+          const who = row.from === "customer" ? "Customer" : "ANSR";
+          toast(`${who}: ${row.subject ?? "New message"}`);
         }
       )
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      void supabase.removeChannel(channel);
     };
-  }, [session?.id, session?.role]);
+  }, []);
 }
