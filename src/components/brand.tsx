@@ -5,12 +5,12 @@ export function Mark({ className, invert }: { className?: string; invert?: boole
   return (
     <span
       className={cn(
-        "grid size-7 place-items-center rounded-md text-[11px] font-semibold tracking-tight",
+        "grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-[10px] font-semibold tracking-tight",
         invert ? "bg-paper text-ink" : "bg-ink text-paper dark:bg-paper dark:text-ink",
         className,
       )}
     >
-      A
+      ANSR
     </span>
   );
 }
