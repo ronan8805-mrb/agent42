@@ -103,6 +103,7 @@ export type Ticket = {
   body: string;
   status: TicketStatus;
   createdAt: string;
+  from?: "customer" | "admin";
 };
 
 export type ContactMessage = {

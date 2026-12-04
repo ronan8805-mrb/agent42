@@ -20,7 +20,7 @@ const NAV = [
   { to: "/admin/clients", label: "Clients", icon: Users },
   { to: "/admin/usage", label: "Usage", icon: BarChart3 },
   { to: "/admin/revenue", label: "Revenue", icon: Banknote },
-  { to: "/admin/tickets", label: "Tickets", icon: Inbox },
+  { to: "/admin/tickets", label: "Messages", icon: Inbox },
 ] as const;
 
 export function AdminShell() {

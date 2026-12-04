@@ -8,6 +8,7 @@ import {
   Hash,
   Receipt,
   Settings,
+  MessageSquare,
   Menu,
   X,
   LogOut,
@@ -27,6 +28,7 @@ const NAV = [
   { to: "/app/agent", label: "Agent", icon: Bot },
   { to: "/app/numbers", label: "Numbers", icon: Hash },
   { to: "/app/billing", label: "Billing", icon: Receipt },
+  { to: "/app/messages", label: "Messages", icon: MessageSquare },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ] as const;
 
