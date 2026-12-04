@@ -25,7 +25,24 @@ function Overview() {
 
   useEffect(() => {
     const t = window.setTimeout(() => setReady(true), 400);
-    return () => window.clearTimeout(t);
+    return (
+      <div className="mb-6 grid gap-3 rounded-2xl border bg-card p-5 text-sm">
+        <div className="flex justify-between">
+          <span className="text-muted-foreground">Email</span>
+          <span>{session?.email}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-muted-foreground">Plan</span>
+          <span className="capitalize">{session?.plan || "trial"}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-muted-foreground">Number</span>
+          <span className={session?.assignedNumber ? "" : "text-amber-600"}>
+            {session?.assignedNumber || "WAITING FOR ADMIN"}
+          </span>
+        </div>
+      </div>
+) => window.clearTimeout(t);
   }, []);
 
   const startOfMonth = new Date();
