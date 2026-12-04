@@ -1,6 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
+export function Logo({
+  className,
+  to = "/",
+}: {
+  className?: string;
+  to?: "/app" | "/admin" | "/";
+}) {
+  return (
+    <Link to={to} className={cn("inline-flex items-center", className)}>
+      <img
+        src="/logo-ansr.jpg"
+        alt="ANSR"
+        className="h-7 w-auto"
+      />
+    </Link>
+  );
+}
+
+// Keep Mark for any other uses, but no longer used in the header logo
 export function Mark({ className, invert }: { className?: string; invert?: boolean }) {
   return (
     <span
@@ -12,22 +31,5 @@ export function Mark({ className, invert }: { className?: string; invert?: boole
     >
       A
     </span>
-  );
-}
-
-export function Logo({
-  className,
-  to = "/",
-  invert,
-}: {
-  className?: string;
-  to?: "/app" | "/admin" | "/";
-  invert?: boolean;
-}) {
-  return (
-    <Link to={to} className={cn("inline-flex items-center gap-2.5 font-medium tracking-tight", className)}>
-      <Mark invert={invert} />
-      <span>ANSR</span>
-    </Link>
   );
 }
