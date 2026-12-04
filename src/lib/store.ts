@@ -57,6 +57,13 @@ export type AppState = SeedSlice & {
   addTicket: (t: Omit<Ticket, "id" | "createdAt">) => void;
   setTicketStatus: (id: string, status: Ticket["status"]) => void;
   addClientNote: (clientId: string, notes: string) => void;
+  createCustomer: (input: {
+    name: string;
+    email: string;
+    password: string;
+    company: string;
+    plan?: Plan;
+  }) => { ok: true; userId: string } | { ok: false; error: string };
 };
 
 const empty: SeedSlice = {
@@ -113,7 +120,7 @@ export const useAppStore = create<AppState>()(
           (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
         );
         if (!user || user.password !== password) {
-          return { ok: false, error: "Those details don’t match a demo account." };
+          return { ok: false, error: "Those details don’t match an account." };
         }
         set({ sessionUserId: user.id });
         return { ok: true };
@@ -351,6 +358,65 @@ export const useAppStore = create<AppState>()(
         set((s) => ({
           users: s.users.map((u) => (u.id === clientId ? { ...u, notes } : u)),
         }));
+      },
+      createCustomer: (input) => {
+        const email = input.email.trim().toLowerCase();
+        if (!email || !input.password || !input.name.trim() || !input.company.trim()) {
+          return { ok: false, error: "Name, company, email, and password are required." };
+        }
+        if (get().users.some((u) => u.email.toLowerCase() === email)) {
+          return { ok: false, error: "That email already has an account." };
+        }
+        const id = uid("u");
+        const numId = uid("num");
+        const agentId = uid("ag");
+        const now = new Date();
+        const plan = input.plan ?? "pro";
+        const user: User = {
+          id,
+          name: input.name.trim(),
+          email,
+          password: input.password,
+          role: "customer",
+          company: input.company.trim(),
+          plan,
+          trialEndsAt: plan === "trial" ? new Date(now.getTime() + 24 * 3600_000).toISOString() : null,
+          agentOn: true,
+          numbers: [numId],
+          createdAt: now.toISOString(),
+          country: "Ireland",
+          industry: "general",
+          brandColor: "#0F766E",
+          notifyEmail: true,
+          notifySms: true,
+          notifyWeekly: true,
+        };
+        const e164 = "+353 1 555 " + String(Math.floor(1000 + Math.random() * 8999));
+        const number: PhoneNumber = {
+          id: numId,
+          clientId: id,
+          e164,
+          label: "Main number",
+          country: "IE",
+        };
+        const agent: Agent = {
+          id: agentId,
+          clientId: id,
+          name: "ANSR",
+          voice: "ANSR — clear",
+          accent: "Neutral",
+          status: "live",
+          greeting: `Hello, ${user.company}. How can I help?`,
+          knowledgeSummary: "Desk created by admin. Add hours and services in Agent.",
+          hours: "24 hours",
+          language: "English",
+        };
+        set((s) => ({
+          users: [...s.users, user],
+          numbers: [...s.numbers, number],
+          agents: [...s.agents, agent],
+        }));
+        return { ok: true, userId: id };
       },
     }),
     {
