@@ -190,11 +190,35 @@ export const useAppStore = create<AppState>()(
           id,
           name: user.name,
           email: user.email,
+          password: user.password,
+          role: user.role,
           company: user.company,
           plan: user.plan,
           trial_ends_at: user.trialEndsAt,
+          agent_on: user.agentOn,
+          country: user.country,
+          industry: user.industry,
           created_at: user.createdAt,
-        }).then(() => {}).catch((e) => console.warn("Supabase insert failed", e));
+        }).then(() => {}).catch((e) => console.warn("Supabase user insert failed", e));
+        supabase.from("agents").insert({
+          id: agentId,
+          client_id: id,
+          name: agent.name,
+          voice: agent.voice,
+          accent: agent.accent,
+          status: agent.status,
+          greeting: agent.greeting,
+          knowledge_summary: agent.knowledgeSummary,
+          hours: agent.hours,
+          language: agent.language,
+        }).then(() => {}).catch((e) => console.warn("Supabase agent insert failed", e));
+        supabase.from("numbers").insert({
+          id: numId,
+          client_id: id,
+          e164: number.e164,
+          label: number.label,
+          country: number.country,
+        }).then(() => {}).catch((e) => console.warn("Supabase number insert failed", e));
         return { ok: true, userId: id };
       },
       createClient: (input) => {
