@@ -4,7 +4,6 @@ import { MarketingShell } from "@/components/marketing/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/field";
-import { DEMO_LOGINS } from "@/lib/seed";
 import { useAppStore } from "@/lib/store";
 import { RequireHydrated } from "@/components/require-hydrated";
 
@@ -27,22 +26,15 @@ function Login() {
     void navigate({ to: user?.role === "admin" ? "/admin" : "/app" });
   }
 
-  function fill(email: string, password: string) {
-    const form = document.getElementById("login-form") as HTMLFormElement | null;
-    if (!form) return;
-    (form.elements.namedItem("email") as HTMLInputElement).value = email;
-    (form.elements.namedItem("password") as HTMLInputElement).value = password;
-  }
-
   return (
     <MarketingShell>
       <RequireHydrated>
       <main id="content" className="mx-auto max-w-md px-6 py-20">
         <h1 className="text-3xl font-medium tracking-tight">Sign in</h1>
         <p className="mt-2 text-sm text-muted">
-          Demo accounts below. This is a local session — nothing leaves the browser.
+          Use the email and password your admin set for you.
         </p>
-        <form id="login-form" onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <Field id="email" label="Email">
             <Input id="email" name="email" type="email" required autoComplete="username" />
           </Field>
@@ -62,25 +54,6 @@ function Login() {
             Create an account
           </Link>
         </p>
-        <div className="mt-10 rounded-2xl border border-line p-4">
-          <p className="text-xs font-medium tracking-wide text-muted uppercase">Demo accounts</p>
-          <ul className="mt-3 space-y-2">
-            {DEMO_LOGINS.map((d) => (
-              <li key={d.email}>
-                <button
-                  type="button"
-                  onClick={() => fill(d.email, d.password)}
-                  className="w-full rounded-xl px-2 py-2 text-left text-sm hover:bg-mist"
-                >
-                  <span className="block font-medium">{d.label}</span>
-                  <span className="text-muted">
-                    {d.email} · {d.password}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
       </main>
       </RequireHydrated>
     </MarketingShell>
