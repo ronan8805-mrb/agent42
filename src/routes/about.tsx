@@ -13,7 +13,7 @@ function About() {
           A desk that never asks for Monday off.
         </h1>
         <p className="mt-4 max-w-xl text-lg text-muted">
-          Agent 42 Ltd. Dublin. We run the voice, the number, and the brief. You run the work.
+          ANSR Ltd. Dublin. We run the voice, the number, and the brief. You run the work.
         </p>
         <img
           src="/images/city-dusk.jpg"
@@ -30,7 +30,7 @@ function About() {
           <div>
             <h2 className="text-xl font-medium tracking-tight">Where we sit</h2>
             <p className="mt-3 text-muted">
-              Agent 42 Ltd, Dublin. The product is used in 18 countries. Support is human, during hours, and written when it isn’t.
+              ANSR Ltd, Dublin. The product is used in 18 countries. Support is human, during hours, and written when it isn’t.
             </p>
           </div>
         </div>
