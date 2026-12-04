@@ -44,7 +44,7 @@ function Trial() {
         </p>
         <form onSubmit={onSubmit} className="mt-10 space-y-4">
           <Field id="name" label="Name">
-            <Input id="name" name="name" required autoComplete="name" />
+            <Input id="name" name="company" placeholder="Business name" required required autoComplete="name" />
           </Field>
           <Field id="email" label="Email">
             <Input id="email" name="email" type="email" required autoComplete="email" />
