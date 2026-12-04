@@ -11,7 +11,7 @@ import { AppErrorComponent } from "@/lib/error-component";
 import { NotFoundPage } from "@/components/not-found";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Agent 42";
+const APP_NAME = "ANSR";
 const THEME_BOOT = `(function(){try{var t=localStorage.getItem("agent42.theme");var p=location.pathname;var app=p.indexOf("/app")===0||p.indexOf("/admin")===0;if(t==="light"){document.documentElement.classList.remove("dark")}else if(t==="dark"||app){document.documentElement.classList.add("dark")}}catch(e){}})();`;
 
 export const Route = createRootRoute({
@@ -23,7 +23,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Agent 42 is the receptionist that never sleeps. Answers calls, books appointments, and briefs you — 24/7.",
+          "ANSR answers calls, books the work, and briefs you — 24/7. Open at 3am. No sick days. No complaining.",
       },
       { name: "theme-color", content: "#0A0A0B" },
     ],
