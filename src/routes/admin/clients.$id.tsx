@@ -33,6 +33,14 @@ function ClientDetail() {
 
   return (
       <div className="mt-6 rounded-2xl border bg-card p-5">
+        <h3 className="font-medium">Company brief</h3>
+        <p className="mt-2 text-sm"><strong>Description:</strong> {client.description || "—"}</p>
+        <p className="mt-1 text-sm"><strong>Website:</strong> {client.website || "—"}</p>
+        <p className="mt-1 text-sm"><strong>Hours:</strong> {client.hours || "—"}</p>
+        <p className="mt-2 text-xs text-muted-foreground">Copy this into the Grok Voice Agent Builder knowledge base.</p>
+      </div>
+
+      <div className="mt-6 rounded-2xl border bg-card p-5">
         <h3 className="font-medium">Assigned number</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           Paste the number from the Grok voice agent builder.
