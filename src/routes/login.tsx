@@ -34,7 +34,7 @@ function Login() {
         <p className="mt-2 text-sm text-muted">
           Use the email and password your admin set for you.
         </p>
-        <form id="login-form" onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <Field id="email" label="Email">
             <Input id="email" name="email" type="email" required autoComplete="username" />
           </Field>
@@ -48,10 +48,6 @@ function Login() {
         <p className="mt-4 text-sm text-muted">
           <Link to="/forgot" className="hover:text-foreground">
             Forgot password
-          </Link>
-          {" · "}
-          <Link to="/signup" className="hover:text-foreground">
-            Create an account
           </Link>
         </p>
       </main>
