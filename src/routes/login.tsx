@@ -34,7 +34,7 @@ function Login() {
         <p className="mt-2 text-sm text-muted">
           Use the email and password your admin set for you.
         </p>
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form id="login-form" onSubmit={onSubmit} className="mt-8 space-y-4">
           <Field id="email" label="Email">
             <Input id="email" name="email" type="email" required autoComplete="username" />
           </Field>
