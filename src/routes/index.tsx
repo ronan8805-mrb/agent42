@@ -22,7 +22,7 @@ function Home() {
           </div>
           <div className="mx-auto grid max-w-content items-center gap-12 px-6 pt-14 pb-16 lg:grid-cols-2 lg:pt-20">
             <div>
-              <p className="text-xs font-medium tracking-[0.2em] text-[#F5C518] uppercase">Agent 42</p>
+              <p className="text-xs font-medium tracking-[0.2em] text-[#F5C518] uppercase">ANSR</p>
               <h1 className="mt-4 text-5xl font-medium tracking-tight sm:text-6xl">
                 Missed calls leave.
                 <span className="block text-[#2DD4BF]">We don’t.</span>
