@@ -6,10 +6,7 @@ export function MarketingFooter() {
     <footer className="bg-ink text-paper">
       <div className="mx-auto grid max-w-content gap-10 px-6 py-16 sm:grid-cols-4">
         <div className="sm:col-span-1">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Mark />
-            ANSR
-          </div>
+          <img src="/logo-ansr.jpg" alt="ANSR" className="h-7 w-auto invert" />
           <p className="mt-3 max-w-xs text-sm text-paper/65">
             Missed calls leave. We don’t.
           </p>
