@@ -517,12 +517,22 @@ export const useAppStore = create<AppState>()(
 
       addMessage: (m) => {
     const id = uid("m");
+    const createdAt = new Date().toISOString();
     set((s) => ({
       messages: [
         ...s.messages,
-        { ...m, id, createdAt: new Date().toISOString() },
+        { ...m, id, createdAt },
       ],
     }));
+    // Persist to Supabase for realtime
+    supabase.from("messages").insert({
+      id,
+      ticket_id: m.ticketId,
+      client_id: m.from === "customer" ? (get().session?.id || "") : "",
+      from_role: m.from,
+      body: m.body,
+      created_at: createdAt,
+    }).then(() => {}).catch(() => {});
   },
   addTicket: (t) => {
         set((s) => ({
