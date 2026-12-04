@@ -88,6 +88,14 @@ export type Invoice = {
   issuedAt: string;
 };
 
+export type Message = {
+  id: string;
+  ticketId: string;
+  from: "customer" | "admin";
+  body: string;
+  createdAt: string;
+};
+
 export type Ticket = {
   id: string;
   clientId: string;
