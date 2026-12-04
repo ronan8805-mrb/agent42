@@ -185,20 +185,16 @@ export const useAppStore = create<AppState>()(
           agents: [...s.agents, agent],
           sessionUserId: id,
         }));
-        // Persist to Supabase
-        try {
-          await supabase.from("users").insert({
-            id,
-            name: user.name,
-            email: user.email,
-            company: user.company,
-            plan: user.plan,
-            trial_ends_at: user.trialEndsAt,
-            created_at: user.createdAt,
-          });
-        } catch (e) {
-          console.warn("Supabase insert failed", e);
-        }
+        // Persist to Supabase (fire and forget)
+        supabase.from("users").insert({
+          id,
+          name: user.name,
+          email: user.email,
+          company: user.company,
+          plan: user.plan,
+          trial_ends_at: user.trialEndsAt,
+          created_at: user.createdAt,
+        }).then(() => {}).catch((e) => console.warn("Supabase insert failed", e));
         return { ok: true, userId: id };
       },
       createClient: (input) => {
