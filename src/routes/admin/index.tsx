@@ -37,7 +37,7 @@ function AdminHome() {
         <Kpi label="Trial conversions" value={`${conv}%`} sub={`${trials} open trials`} />
       </div>
       <p className="mt-10 text-sm text-muted">
-        {users.length} clients on the board. Pause, plan changes, and notes live on each record.
+        {users.length} clients on the board. Create a dashboard from Clients — set their email and password, and they sign in to their own desk with bookings, transcripts, and the full Pro tools.
       </p>
     </div>
   );
