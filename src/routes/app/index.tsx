@@ -20,29 +20,13 @@ function Overview() {
     (b) => b.clientId === user.id && b.status !== "cancelled",
   );
   const agent = useAppStore((s) => s.agents.find((a) => a.clientId === user.id));
+  const number = useAppStore((s) => s.numbers.find((n) => n.clientId === user.id));
   const toggleAgent = useAppStore((s) => s.toggleAgent);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const t = window.setTimeout(() => setReady(true), 400);
-    return (
-      <div className="mb-6 grid gap-3 rounded-2xl border bg-card p-5 text-sm">
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Email</span>
-          <span>{session?.email}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Plan</span>
-          <span className="capitalize">{session?.plan || "trial"}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Number</span>
-          <span className={session?.assignedNumber ? "" : "text-amber-600"}>
-            {session?.assignedNumber || "WAITING FOR ADMIN"}
-          </span>
-        </div>
-      </div>
-) => window.clearTimeout(t);
+    return () => window.clearTimeout(t);
   }, []);
 
   const startOfMonth = new Date();
@@ -66,7 +50,23 @@ function Overview() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-line px-4 py-3">
+          <p className="text-xs text-muted">Email</p>
+          <p className="mt-1 font-medium">{user.email}</p>
+        </div>
+        <div className="rounded-2xl border border-line px-4 py-3">
+          <p className="text-xs text-muted">Plan</p>
+          <p className="mt-1 font-medium capitalize">{user.plan}</p>
+        </div>
+        <div className="rounded-2xl border border-line px-4 py-3">
+          <p className="text-xs text-muted">Number</p>
+          <p className="mt-1 font-medium">{number?.e164 ?? "WAITING FOR ADMIN"}</p>
+        </div>
+      </div>
+
+      <div>
           <h1 className="text-2xl font-medium tracking-tight">Overview</h1>
           <p className="text-sm text-muted">{user.company}</p>
         </div>
