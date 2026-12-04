@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -27,6 +27,7 @@ function ClientDetail() {
   const pause = useAppStore((s) => s.pauseClient);
   const changePlan = useAppStore((s) => s.changePlan);
   const addNote = useAppStore((s) => s.addClientNote);
+  const setNumber = useAppStore((s) => s.setClientNumber);
 
   if (!user || user.role !== "customer") throw notFound();
 
@@ -107,8 +108,29 @@ function ClientDetail() {
               </SelectContent>
             </Select>
           </div>
-          <p className="mt-3 text-sm text-muted">
-            {numbers[0]?.e164 ?? "No number"}
+          <form
+            className="mt-3 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fd = new FormData(e.currentTarget);
+              const e164 = String(fd.get("e164") ?? "").trim();
+              if (!e164) return;
+              setNumber(user.id, e164);
+              toast.success("Number saved to their desk");
+            }}
+          >
+            <Input
+              name="e164"
+              defaultValue={numbers[0]?.e164 ?? ""}
+              placeholder="Paste number from Grok"
+              aria-label="Client number"
+            />
+            <Button type="submit" size="sm">
+              Save
+            </Button>
+          </form>
+          <p className="mt-2 text-xs text-muted">
+            {numbers[0]?.e164 ? "Live on their desk" : "They see WAITING FOR ADMIN until you save"}
           </p>
         </div>
       </div>

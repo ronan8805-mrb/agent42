@@ -69,8 +69,17 @@ function Overview() {
       <div>
           <h1 className="text-2xl font-medium tracking-tight">Overview</h1>
           <p className="text-sm text-muted">{user.company}</p>
+          <p className="text-sm text-muted">{user.email}</p>
         </div>
         <Badge variant="accent">{planLabel(user.plan)}</Badge>
+      </div>
+
+      <div className="rounded-2xl border border-line px-5 py-4">
+        <p className="text-xs text-muted">Your number</p>
+        <p className="mt-1 font-medium tracking-wide">
+          {number?.e164 ? number.e164 : "WAITING FOR ADMIN"}
+        </p>
+        <p className="mt-1 text-xs text-muted">Plan · {planLabel(user.plan)}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

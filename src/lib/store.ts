@@ -66,6 +66,7 @@ export type AppState = SeedSlice & {
   addMessage: (m: Omit<import("./types").Message, "id" | "createdAt">) => void;
   addTicket: (t: Omit<Ticket, "id" | "createdAt">) => void;
   setTicketStatus: (id: string, status: Ticket["status"]) => void;
+  setClientNumber: (clientId: string, e164: string) => void;
   addClientNote: (clientId: string, notes: string) => void;
   createCustomer: (input: {
     name: string;
@@ -109,10 +110,11 @@ export const useAppStore = create<AppState>()(
 
       setHydrated: () => set({ hydrated: true }),
       loadRemote: async () => {
-        const [users, agents, numbers] = await Promise.all([
+        const [users, agents, numbers, tickets] = await Promise.all([
           supabase.from("users").select("*"),
           supabase.from("agents").select("*"),
           supabase.from("numbers").select("*"),
+          supabase.from("tickets").select("*"),
         ]);
         const remoteUsers = (users.data ?? []).map((r) => ({
           id: r.id,
@@ -152,10 +154,20 @@ export const useAppStore = create<AppState>()(
           label: r.label ?? "",
           country: r.country ?? "",
         })) as PhoneNumber[];
+        const remoteTickets = (tickets.data ?? []).map((r) => ({
+          id: r.id,
+          clientId: r.client_id,
+          subject: r.subject ?? "",
+          body: r.body ?? "",
+          status: r.status ?? "open",
+          createdAt: r.created_at ?? new Date().toISOString(),
+          from: r.from_role === "customer" ? "customer" : "admin",
+        })) as Ticket[];
         set((s) => ({
           users: mergeById(s.users, remoteUsers),
           agents: mergeById(s.agents, remoteAgents),
           numbers: mergeById(s.numbers, remoteNumbers),
+          tickets: mergeById(s.tickets, remoteTickets),
         }));
       },
       setTheme: (theme) => {
@@ -551,6 +563,27 @@ export const useAppStore = create<AppState>()(
         });
       },
 
+      setClientNumber: (clientId, e164) => {
+        const existing = get().numbers.find((n) => n.clientId === clientId);
+        if (existing) {
+          set((s) => ({
+            numbers: s.numbers.map((n) => (n.id === existing.id ? { ...n, e164 } : n)),
+          }));
+          void supabase.from("numbers").update({ e164 }).eq("id", existing.id);
+        } else {
+          const id = uid("num");
+          set((s) => ({
+            numbers: [...s.numbers, { id, clientId, e164, label: "Main number", country: "IE" }],
+          }));
+          void supabase.from("numbers").insert({
+            id,
+            client_id: clientId,
+            e164,
+            label: "Main number",
+            country: "IE",
+          });
+        }
+      },
       setTicketStatus: (id, status) => {
         set((s) => ({
           tickets: s.tickets.map((t) => (t.id === id ? { ...t, status } : t)),
