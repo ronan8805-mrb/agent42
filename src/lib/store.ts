@@ -63,6 +63,7 @@ export type AppState = SeedSlice & {
   clearCart: () => void;
   payWithCard: (cardNumber: string, invoiceId?: string) => { ok: true } | { ok: false; error: string };
   sendMessage: (m: Omit<ContactMessage, "id" | "createdAt">) => void;
+  addMessage: (m: Omit<import("./types").Message, "id" | "createdAt">) => void;
   addTicket: (t: Omit<Ticket, "id" | "createdAt">) => void;
   setTicketStatus: (id: string, status: Ticket["status"]) => void;
   addClientNote: (clientId: string, notes: string) => void;
@@ -514,7 +515,16 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
-      addTicket: (t) => {
+      addMessage: (m) => {
+    const id = uid("m");
+    set((s) => ({
+      messages: [
+        ...s.messages,
+        { ...m, id, createdAt: new Date().toISOString() },
+      ],
+    }));
+  },
+  addTicket: (t) => {
         set((s) => ({
           tickets: [
             ...s.tickets,
