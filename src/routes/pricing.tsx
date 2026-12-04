@@ -43,9 +43,12 @@ const FAQS = [
 ];
 
 function Pricing() {
-  const session = useSessionUser();
   const [minutes, setMinutes] = useState(400);
   const addToCart = useAppStore((s) => s.addToCart);
+  const user = useSessionUser();
+  const signedIn = Boolean(user);
+  const cta = signedIn ? "Start" : "Start trial";
+  const ctaTo = signedIn ? "/app/billing" : "/trial";
 
   return (
     <MarketingShell>
@@ -68,8 +71,8 @@ function Pricing() {
               "No full dashboard",
               "Natural voice",
             ]}
-            cta={session ? "Start" : "Start trial"}
-            to="/trial"
+            cta={cta}
+            to={ctaTo}
           />
           <PlanCard
             name="Pro"
@@ -82,7 +85,8 @@ function Pricing() {
               "Calendar booking",
               "Knowledge base + hand-off",
             ]}
-            cta={session ? "Start" : "Start trial"}
+            cta={cta}
+            to={ctaTo}
             secondary="Checkout"
             onSecondary={() => {
               addToCart("plan-pro");
