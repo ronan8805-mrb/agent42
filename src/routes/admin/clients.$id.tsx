@@ -31,6 +31,26 @@ function ClientDetail() {
   if (!user || user.role !== "customer") throw notFound();
 
   return (
+      <div className="mt-6 rounded-2xl border bg-card p-5">
+        <h3 className="font-medium">Assigned number</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Paste the number from the Grok voice agent builder.
+        </p>
+        <form
+          className="mt-3 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            const num = String(fd.get("number") ?? "");
+            useAppStore.getState().updateUser(client.id, { assignedNumber: num });
+            toast.success("Number assigned");
+          }}
+        >
+          <Input name="number" placeholder="+353 1 234 5678" defaultValue={client.assignedNumber || ""} />
+          <Button type="submit">Save</Button>
+        </form>
+      </div>
+
     <div className="space-y-8">
       <p className="text-xs text-muted">
         <Link to="/admin/clients" className="hover:text-foreground">
