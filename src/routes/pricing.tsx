@@ -63,7 +63,7 @@ function Pricing() {
             price={99}
             items={[
               "1 dedicated number",
-              "Basic SMS + email summaries",
+              "Email summaries",
               "No full dashboard",
               "Natural voice",
             ]}
