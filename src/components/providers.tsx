@@ -23,8 +23,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
-    void Promise.resolve(useAppStore.persist.rehydrate()).then(() => {
+    void Promise.resolve(useAppStore.persist.rehydrate()).then(async () => {
       const s = useAppStore.getState();
+      await s.loadRemote?.();
       s.setHydrated();
       applyTheme(s.theme);
     });

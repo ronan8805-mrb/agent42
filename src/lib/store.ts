@@ -17,6 +17,12 @@ import type {
 } from "./types";
 import { digitsOnly, uid } from "./utils";
 
+function mergeById<T extends { id: string }>(local: T[], remote: T[]): T[] {
+  const map = new Map(local.map((x) => [x.id, x]));
+  for (const r of remote) map.set(r.id, { ...map.get(r.id), ...r });
+  return [...map.values()];
+}
+
 type SeedSlice = ReturnType<typeof createSeed>;
 
 export type AppState = SeedSlice & {
@@ -29,6 +35,7 @@ export type AppState = SeedSlice & {
   theme: "light" | "dark" | "system";
 
   setHydrated: () => void;
+  loadRemote: () => Promise<void>;
   setTheme: (t: "light" | "dark") => void;
   login: (email: string, password: string) => { ok: true } | { ok: false; error: string };
   logout: () => void;
@@ -100,6 +107,56 @@ export const useAppStore = create<AppState>()(
       theme: "system",
 
       setHydrated: () => set({ hydrated: true }),
+      loadRemote: async () => {
+        const [users, agents, numbers] = await Promise.all([
+          supabase.from("users").select("*"),
+          supabase.from("agents").select("*"),
+          supabase.from("numbers").select("*"),
+        ]);
+        const remoteUsers = (users.data ?? []).map((r) => ({
+          id: r.id,
+          name: r.name ?? "",
+          email: r.email ?? "",
+          password: r.password ?? "",
+          role: r.role === "admin" ? "admin" : "customer",
+          company: r.company ?? "",
+          plan: r.plan ?? "trial",
+          trialEndsAt: r.trial_ends_at ?? null,
+          agentOn: true,
+          numbers: [],
+          createdAt: r.created_at ?? new Date().toISOString(),
+          country: r.country ?? "",
+          industry: r.industry ?? "",
+          brandColor: "#0F766E",
+          notifyEmail: true,
+          notifySms: true,
+          notifyWeekly: true,
+        })) as User[];
+        const remoteAgents = (agents.data ?? []).map((r) => ({
+          id: r.id,
+          clientId: r.client_id,
+          name: r.name ?? "ANSR",
+          voice: r.voice ?? "",
+          accent: r.accent ?? "",
+          status: r.status ?? "setup",
+          greeting: r.greeting ?? "",
+          knowledgeSummary: r.knowledge_summary ?? "",
+          hours: r.hours ?? "",
+          language: r.language ?? "English",
+        })) as Agent[];
+        const remoteNumbers = (numbers.data ?? []).map((r) => ({
+          id: r.id,
+          clientId: r.client_id,
+          e164: r.e164 ?? "",
+          label: r.label ?? "",
+          country: r.country ?? "",
+        })) as PhoneNumber[];
+        set((s) => ({
+          users: mergeById(s.users, remoteUsers),
+          agents: mergeById(s.agents, remoteAgents),
+          numbers: mergeById(s.numbers, remoteNumbers),
+        }));
+      },
       setTheme: (theme) => {
         set({ theme });
         try {
@@ -185,22 +242,20 @@ export const useAppStore = create<AppState>()(
           agents: [...s.agents, agent],
           sessionUserId: id,
         }));
-        // Persist to Supabase (fire and forget)
-        supabase.from("users").insert({
+        void supabase.from("users").insert({
           id,
           name: user.name,
           email: user.email,
           password: user.password,
-          role: user.role,
           company: user.company,
+          role: "customer",
           plan: user.plan,
           trial_ends_at: user.trialEndsAt,
-          agent_on: user.agentOn,
           country: user.country,
           industry: user.industry,
           created_at: user.createdAt,
-        }).then(() => {}).catch((e) => console.warn("Supabase user insert failed", e));
-        supabase.from("agents").insert({
+        });
+        void supabase.from("agents").insert({
           id: agentId,
           client_id: id,
           name: agent.name,
@@ -211,14 +266,14 @@ export const useAppStore = create<AppState>()(
           knowledge_summary: agent.knowledgeSummary,
           hours: agent.hours,
           language: agent.language,
-        }).then(() => {}).catch((e) => console.warn("Supabase agent insert failed", e));
-        supabase.from("numbers").insert({
+        });
+        void supabase.from("numbers").insert({
           id: numId,
           client_id: id,
           e164: number.e164,
           label: number.label,
           country: number.country,
-        }).then(() => {}).catch((e) => console.warn("Supabase number insert failed", e));
+        });
         return { ok: true, userId: id };
       },
       createClient: (input) => {
@@ -272,14 +327,36 @@ export const useAppStore = create<AppState>()(
           numbers: [...s.numbers, number],
           agents: [...s.agents, agent],
         }));
-        supabase.from("users").insert({
+        void supabase.from("users").insert({
           id,
           name: user.name,
           email: user.email,
+          password: user.password,
           company: user.company,
+          role: "customer",
           plan: user.plan,
+          country: user.country,
+          industry: user.industry,
           created_at: user.createdAt,
-        }).then(() => {}).catch((e) => console.warn("Supabase insert failed", e));
+        });
+        void supabase.from("agents").insert({
+          id: agentId,
+          client_id: id,
+          name: agent.name,
+          voice: agent.voice,
+          accent: agent.accent,
+          status: agent.status,
+          greeting: agent.greeting,
+          knowledge_summary: agent.knowledgeSummary,
+          hours: agent.hours,
+        });
+        void supabase.from("numbers").insert({
+          id: numId,
+          client_id: id,
+          e164: number.e164,
+          label: number.label,
+          country: number.country,
+        });
         return { ok: true, userId: id };
       },
 
