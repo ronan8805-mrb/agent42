@@ -28,7 +28,7 @@ export function PhoneMock() {
           </div>
           <div className="px-4 pb-3">
             <p className="text-xs text-paper/60">Answered by</p>
-            <p className="text-lg font-medium tracking-tight">Aoife, Agent 42</p>
+            <p className="text-lg font-medium tracking-tight">Aoife, ANSR</p>
             <p className="text-xs text-paper/50">Northlight Salon · +44 20 3918 4242</p>
           </div>
           <div className="min-h-56 space-y-3 bg-ink px-4 pt-2 pb-5">
