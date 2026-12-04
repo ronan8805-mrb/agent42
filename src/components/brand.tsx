@@ -4,32 +4,23 @@ import { cn } from "@/lib/utils";
 export function Logo({
   className,
   to = "/",
+  invert,
 }: {
   className?: string;
   to?: "/app" | "/admin" | "/";
+  invert?: boolean;
 }) {
   return (
     <Link to={to} className={cn("inline-flex items-center", className)}>
       <img
-        src="/ansr-logo.svg"
+        src="/logo.png"
         alt="ANSR"
-        className="h-7 w-auto"
+        className={cn("h-7 w-auto", invert && "invert")}
       />
     </Link>
   );
 }
 
-// Keep Mark for any other uses, but header uses Logo only
 export function Mark({ className, invert }: { className?: string; invert?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "grid size-7 place-items-center rounded-md text-[11px] font-semibold tracking-tight",
-        invert ? "bg-paper text-ink" : "bg-ink text-paper dark:bg-paper dark:text-ink",
-        className,
-      )}
-    >
-      A
-    </span>
-  );
+  return <Logo className={className} invert={invert} />;
 }
