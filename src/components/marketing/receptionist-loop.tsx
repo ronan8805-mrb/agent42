@@ -23,48 +23,57 @@ export function ReceptionistLoop() {
 
   return (
     <div className="relative mx-auto w-full max-w-lg">
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-b from-[#F5C518] to-[#E8B000] shadow-2xl">
+      <div className="overflow-hidden rounded-3xl bg-gradient-to-b from-[#F5C518] to-[#e8b80e] shadow-2xl">
         <div className="flex items-center justify-between px-5 pt-4">
           <span className="rounded-full bg-black/90 px-3 py-1 text-[10px] font-semibold tracking-widest text-[#F5C518] uppercase">
             {scene.tag}
           </span>
           <span className="text-[11px] font-medium tracking-wide text-black/60 uppercase">{scene.lang}</span>
         </div>
-        <svg viewBox="0 0 420 280" className="block w-full" role="img" aria-label={scene.line}>
+
+        <svg viewBox="0 0 480 340" className="block w-full" role="img" aria-label={scene.line}>
           {/* Desk */}
-          <rect x="0" y="200" width="420" height="80" fill="#0F766E" />
-          <rect x="20" y="188" width="380" height="16" rx="8" fill="#1A1A1A" />
-          
-          {/* Character */}
-          <g transform="translate(210 150)">
-            {/* Body */}
-            <ellipse cx="0" cy="40" rx="38" ry="42" fill="#E85D4C" />
-            {/* Arms */}
-            <path d="M-32 20 Q-55 35 -70 28" stroke="#1A1A1A" strokeWidth="7" fill="none" strokeLinecap="round" />
-            <path d="M32 20 Q55 30 68 22" stroke="#1A1A1A" strokeWidth="7" fill="none" strokeLinecap="round" />
-            {/* Phone in hand */}
-            <rect x="58" y="8" width="22" height="36" rx="6" fill="#1A1A1A" />
-            <rect x="62" y="12" width="14" height="20" rx="3" fill="#F7F4EF" />
+          <rect x="0" y="250" width="480" height="90" fill="#0F766E" />
+          <rect x="40" y="232" width="400" height="24" rx="6" fill="#111" />
+
+          {/* Character group */}
+          <g transform="translate(240 180)">
+            {/* Chair */}
+            <ellipse cx="0" cy="70" rx="52" ry="12" fill="#000" opacity="0.25" />
+            <rect x="-28" y="-10" width="56" height="72" rx="16" fill="#E85D4C" />
+            <rect x="-42" y="-28" width="84" height="42" rx="18" fill="#C2473A" />
+
             {/* Legs */}
-            <path d="M-14 78 L-28 105" stroke="#1A1A1A" strokeWidth="8" strokeLinecap="round" />
-            <path d="M14 78 L28 105" stroke="#1A1A1A" strokeWidth="8" strokeLinecap="round" />
+            <path d="M-12 62 L-48 96" stroke="#111" strokeWidth="9" strokeLinecap="round" />
+            <path d="M12 62 L52 96" stroke="#111" strokeWidth="9" strokeLinecap="round" />
+
+            {/* Arms */}
+            <path d="M-36 -4 L-72 18" stroke="#111" strokeWidth="9" strokeLinecap="round" />
+            <path d="M36 -4 L78 12" stroke="#111" strokeWidth="9" strokeLinecap="round" />
+
             {/* Head / Monitor */}
-            <rect x="-36" y="-52" width="72" height="56" rx="14" fill="#1A1A1A" />
-            <rect x="-28" y="-44" width="56" height="36" rx="8" fill="#F7F4EF" />
-            {/* Eyes */}
-            <circle cx="-14" cy="-28" r="5" fill="#1A1A1A" />
-            <circle cx="14" cy="-28" r="5" fill="#1A1A1A" />
-            <circle cx="-12" cy="-26" r="1.5" fill="#F7F4EF" />
-            <circle cx="16" cy="-26" r="1.5" fill="#F7F4EF" />
-            {/* Mouth */}
-            <path d="M-10 -14 Q0 -8 10 -14" stroke="#0F766E" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-            {/* ANSR label */}
-            <text x="0" y="-2" textAnchor="middle" fontSize="8" fontWeight="700" fill="#F5C518" fontFamily="system-ui">ANSR</text>
+            <g transform="translate(0 -72)">
+              <rect x="-38" y="-32" width="76" height="64" rx="16" fill="#111" />
+              <rect x="-30" y="-24" width="60" height="40" rx="8" fill="#F7F4EF" />
+              {/* Face */}
+              <circle cx="-14" cy="-6" r="5" fill="#111" />
+              <circle cx="14" cy="-6" r="5" fill="#111" />
+              <path d="M-10 8 Q0 16 10 8" stroke="#0F766E" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <text y="28" textAnchor="middle" fontSize="10" fontWeight="700" fill="#F5C518" fontFamily="system-ui">ANSR</text>
+            </g>
+
+            {/* Phone in hand */}
+            <g transform="translate(78 8)">
+              <rect width="28" height="44" rx="7" fill="#111" />
+              <rect x="4" y="6" width="20" height="24" rx="3" fill="#F7F4EF" />
+              <rect x="10" y="34" width="8" height="5" rx="2" fill="#F5C518" />
+            </g>
           </g>
         </svg>
-        <div className="bg-[#0A0A0B] px-5 py-4 text-white">
-          <p className="text-base font-medium tracking-tight">{scene.line}</p>
-          <p className="mt-1 text-xs tracking-widest text-[#F5C518] uppercase">Live · never off the clock</p>
+
+        <div className="bg-black px-5 py-5 text-white">
+          <p className="text-lg font-medium tracking-tight">{scene.line}</p>
+          <p className="mt-1.5 text-xs tracking-[0.18em] text-[#F5C518] uppercase">Live · never off the clock</p>
         </div>
       </div>
     </div>
