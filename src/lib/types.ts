@@ -78,6 +78,17 @@ export type Booking = {
   status: BookingStatus;
 };
 
+export type CalendarMode = "ansr" | "google" | null;
+
+export type AvailabilityRule = {
+  id: string;
+  clientId: string;
+  dayOfWeek: number; // 0=Sun .. 6=Sat
+  startTime: string; // "09:00"
+  endTime: string;   // "17:00"
+  enabled: boolean;
+};
+
 export type Invoice = {
   id: string;
   clientId: string;

@@ -44,7 +44,7 @@ function Settings() {
         </p>
         <div className="mt-4 space-y-3">
           <Button variant="outline" className="w-full justify-start" asChild>
-            <a href="https://accounts.google.com/o/oauth2/v2/auth?client_id=YOUR_GOOGLE_CLIENT_ID&redirect_uri=https://ansrmycall.com/api/google/callback&response_type=code&scope=https://www.googleapis.com/auth/calendar&access_type=offline&prompt=consent">
+            <a href="/api/calendar/google">
               Connect Google Calendar
             </a>
           </Button>

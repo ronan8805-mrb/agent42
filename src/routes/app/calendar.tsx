@@ -4,45 +4,74 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/field";
-import { useSessionUser } from "@/lib/store";
-import { supabase } from "@/lib/supabase";
+import { useAppStore, useSessionUser } from "@/lib/store";
+import { formatDateTime } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/app/calendar")({ component: Calendar });
 
 function Calendar() {
   const user = useSessionUser()!;
+  const bookings = useAppStore((s) => s.bookings.filter((b) => b.clientId === user.id));
+  const add = useAppStore((s) => s.addBooking);
   const [title, setTitle] = useState("");
   const [when, setWhen] = useState("");
+  const [phone, setPhone] = useState("");
 
-  async function book(e: React.FormEvent) {
+  const sorted = [...bookings].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
+
+  function book(e: React.FormEvent) {
     e.preventDefault();
     if (!title || !when) return;
-    const { error } = await supabase.from("bookings").insert({
-      user_id: user.id,
-      title,
-      starts_at: new Date(when).toISOString(),
+    add({
+      clientId: user.id,
+      customerName: title,
+      phone: phone || "—",
+      service: title,
+      startsAt: new Date(when).toISOString(),
+      status: "confirmed",
     });
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Booked");
-      setTitle("");
-      setWhen("");
-    }
+    toast.success("Booking added");
+    setTitle("");
+    setWhen("");
+    setPhone("");
   }
 
   return (
-    <div className="max-w-xl">
+    <div className="max-w-2xl">
       <h1 className="text-2xl font-semibold">ANSR Calendar</h1>
-      <p className="mt-1 text-sm text-muted">Bookings the agent can see.</p>
-      <form onSubmit={book} className="mt-6 space-y-3">
-        <Field label="What">
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
+      <p className="mt-1 text-sm text-muted">Bookings the agent can see and confirm.</p>
+
+      <form onSubmit={book} className="mt-6 grid gap-3 rounded-2xl border border-line p-5 sm:grid-cols-2">
+        <Field label="Customer / service">
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Declan Walsh – check-up" />
+        </Field>
+        <Field label="Phone">
+          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+353..." />
         </Field>
         <Field label="When">
           <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
         </Field>
-        <Button type="submit">Add booking</Button>
+        <div className="flex items-end">
+          <Button type="submit" className="w-full">Add booking</Button>
+        </div>
       </form>
+
+      <div className="mt-6 space-y-2">
+        {sorted.length === 0 ? (
+          <p className="rounded-2xl border border-line px-4 py-8 text-center text-sm text-muted">No bookings yet.</p>
+        ) : (
+          sorted.map((b) => (
+            <div key={b.id} className="flex items-center justify-between rounded-xl border border-line px-4 py-3">
+              <div>
+                <p className="font-medium">{b.customerName}</p>
+                <p className="text-xs text-muted">{formatDateTime(b.startsAt)} · {b.phone}</p>
+              </div>
+              <Badge variant="outline">{b.status}</Badge>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }
