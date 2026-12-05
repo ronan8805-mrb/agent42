@@ -1,53 +1,48 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useAppStore } from "@/lib/store";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { Field } from "@/components/field";
+import { useSessionUser } from "@/lib/store";
+import { supabase } from "@/lib/supabase";
 
-export const Route = createFileRoute("/app/calendar")({
-  component: CalendarPage,
-});
+export const Route = createFileRoute("/app/calendar")({ component: Calendar });
 
-function CalendarPage() {
-  const session = useAppStore((s) => s.session);
-  const [events, setEvents] = useState([
-    { id: "1", title: "Morning slot", time: "09:00", date: "2026-12-06" },
-    { id: "2", title: "Afternoon slot", time: "14:00", date: "2026-12-06" },
-  ]);
+function Calendar() {
+  const user = useSessionUser()!;
   const [title, setTitle] = useState("");
-  const [time, setTime] = useState("10:00");
+  const [when, setWhen] = useState("");
 
-  function addEvent() {
-    if (!title) return;
-    setEvents([...events, { id: crypto.randomUUID(), title, time, date: "2026-12-06" }]);
-    setTitle("");
+  async function book(e: React.FormEvent) {
+    e.preventDefault();
+    if (!title || !when) return;
+    const { error } = await supabase.from("bookings").insert({
+      user_id: user.id,
+      title,
+      starts_at: new Date(when).toISOString(),
+    });
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Booked");
+      setTitle("");
+      setWhen("");
+    }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-xl">
       <h1 className="text-2xl font-semibold">ANSR Calendar</h1>
-      <p className="text-muted-foreground">In-house booking calendar. The receptionist can offer these slots.</p>
-
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="font-medium">Add a slot</h2>
-        <div className="mt-3 flex gap-2">
-          <Input placeholder="Slot name" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-32" />
-          <Button onClick={addEvent}>Add</Button>
-        </div>
-      </div>
-
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="font-medium">Available slots</h2>
-        <ul className="mt-3 space-y-2">
-          {events.map((ev) => (
-            <li key={ev.id} className="flex justify-between text-sm">
-              <span>{ev.title}</span>
-              <span className="text-muted-foreground">{ev.time}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <p className="mt-1 text-sm text-muted">Bookings the agent can see.</p>
+      <form onSubmit={book} className="mt-6 space-y-3">
+        <Field label="What">
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
+        </Field>
+        <Field label="When">
+          <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
+        </Field>
+        <Button type="submit">Add booking</Button>
+      </form>
     </div>
   );
 }
