@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,11 +43,13 @@ function Settings() {
           Connect a calendar so the receptionist can check availability and book appointments.
         </p>
         <div className="mt-4 space-y-3">
-          <Button variant="outline" className="w-full justify-start" onClick={() => toast.info("Google Calendar connection coming soon")}>
-            Connect Google Calendar
+          <Button variant="outline" className="w-full justify-start" asChild>
+            <a href="https://accounts.google.com/o/oauth2/v2/auth?client_id=YOUR_GOOGLE_CLIENT_ID&redirect_uri=https://ansrmycall.com/api/google/callback&response_type=code&scope=https://www.googleapis.com/auth/calendar&access_type=offline&prompt=consent">
+              Connect Google Calendar
+            </a>
           </Button>
-          <Button variant="outline" className="w-full justify-start" onClick={() => toast.info("ANSR Calendar selected")}>
-            Use ANSR Calendar Booking
+          <Button variant="outline" className="w-full justify-start" asChild>
+            <Link to="/app/calendar">Use ANSR Calendar Booking</Link>
           </Button>
         </div>
       </div>
