@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
 const LINES = [
-  { side: "agent", start: 0, end: 2, text: "Hello, Marion Square Dental, how can I help?" },
-  { side: "customer", start: 3, end: 6, text: "Hi, I need to get a back molar looked at. I’m in a lot of pain." },
-  { side: "agent", start: 6, end: 10, text: "Sorry to hear that. Earliest routine slot is tomorrow at 11." },
-  { side: "customer", start: 11, end: 14, text: "Tomorrow doesn’t suit. I really need it as soon as possible." },
-  { side: "agent", start: 15, end: 21, text: "Let me check… a cancellation just opened today at 4:15. Can you make it?" },
-  { side: "customer", start: 22, end: 24, text: "4:15 works. Declan Walsh." },
-  { side: "agent", start: 24, end: 29, text: "Confirming emergency check-up today at 4:15 for Declan Walsh." },
-  { side: "customer", start: 30, end: 31, text: "declan.walsh@gmail.com" },
-  { side: "agent", start: 32, end: 35, text: "Perfect. Confirmation sent. See you at 4:15." },
+  { side: "agent", start: 0, end: 3, text: "Hello, this is Marion Square Dental. How can I help you?" },
+  { side: "customer", start: 3.5, end: 7, text: "Hi, I need to take in me back molar. I’m in awful pain." },
+  { side: "agent", start: 7.5, end: 12, text: "Sorry to hear that. Earliest routine slots tomorrow at eleven." },
+  { side: "customer", start: 12.5, end: 16, text: "Tomorrow doesn’t suit. I really need it ASAP." },
+  { side: "agent", start: 16.5, end: 22, text: "Let me check… a cancellation just opened today at 4:15. Can you make it?" },
+  { side: "customer", start: 22.5, end: 25, text: "4:15 works. Declan Walsh." },
+  { side: "agent", start: 25.5, end: 30, text: "Confirming emergency check-up today at 4:15 for Declan Walsh." },
+  { side: "customer", start: 30.5, end: 32, text: "declan.walsh@gmail.com" },
+  { side: "agent", start: 32.5, end: 36, text: "Perfect. Confirmation sent. See you at 4:15." },
 ];
 
 function ComputerIcon() {
