@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const LINES = [
-  { side: "agent", start: 0, end: 2, text: "Hello, this is Marion Square Dental. How can I help you?" },
+  { side: "agent", start: 0, end: 2, text: "Hello, Marion Square Dental, how can I help?" },
   { side: "customer", start: 3, end: 6, text: "Hi, I need to get a back molar looked at. I’m in a lot of pain." },
   { side: "agent", start: 6, end: 10, text: "Sorry to hear that. Earliest routine slot is tomorrow at 11." },
   { side: "customer", start: 11, end: 14, text: "Tomorrow doesn’t suit. I really need it as soon as possible." },
