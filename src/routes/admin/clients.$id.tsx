@@ -33,6 +33,30 @@ function ClientDetail() {
   const ready = Boolean(user.brief && user.hours);
 
   return (
+    <div>
+      <div className="mb-6 rounded-2xl border bg-card p-5">
+        <h2 className="font-medium">Knowledge base</h2>
+        <p className="mt-2 whitespace-pre-wrap text-sm">{user.companyDescription || user.brief || "Not filled yet"}</p>
+        <p className="mt-3 text-sm"><strong>Hours:</strong> {user.hours || "Not set"}</p>
+        <p className="mt-1 text-sm"><strong>Website:</strong> {user.website || "—"}</p>
+        <p className="mt-1 text-sm"><strong>Industry:</strong> {user.industry || "—"}</p>
+      </div>
+      <div className="mb-6 rounded-2xl border bg-card p-5">
+        <h2 className="font-medium">Assign number</h2>
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          const num = String(fd.get("number") || "").trim();
+          if (num) {
+            setNumber(user.id, num);
+            toast.success("Number assigned");
+          }
+        }} className="mt-3 flex gap-2">
+          <Input name="number" placeholder="+353 76 ..." defaultValue={numbers[0]?.e164 || ""} />
+          <Button type="submit">Save number</Button>
+        </form>
+      </div>
+
     <div className="space-y-6">
       <p className="text-xs text-muted">
         <Link to="/admin/clients" className="hover:text-foreground">Clients</Link>
