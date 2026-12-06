@@ -27,6 +27,16 @@ function Overview() {
   useEffect(() => {
     const t = window.setTimeout(() => setReady(true), 400);
     return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+        <h2 className="font-medium">Finish your setup</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Add your knowledge base and opening hours so we can activate your number.
+        </p>
+        <Button className="mt-3" asChild>
+          <Link to="/app/setup">Complete setup</Link>
+        </Button>
+      </div>
+
       {!session?.briefSaved && (
         <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
           <p className="font-medium">Finish your company brief</p>
