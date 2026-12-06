@@ -17,7 +17,12 @@ function SetupPage() {
   const [saved, setSaved] = useState(false);
 
   async function save() {
-    // Save to Supabase users table or a knowledge table
+    if (!session) return;
+    useAppStore.getState().updateUser(session.id, {
+      companyDescription: knowledge,
+      hours,
+      briefSaved: true,
+    });
     toast.success("Saved. Waiting for number to activate.");
     setSaved(true);
   }
