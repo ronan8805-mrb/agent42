@@ -143,3 +143,6 @@ export function ReceptionistLoop() {
     </div>
   );
 }
+
+
+export { ReceptionistLoop as LiveCallDemo };
