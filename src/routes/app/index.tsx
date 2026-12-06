@@ -74,6 +74,34 @@ function Overview() {
         </div>
       </div>
 
+      
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold">{user.business || user.name}</h1>
+        <p className="text-sm text-muted capitalize">{user.industry || "Business"} · {user.plan}</p>
+      </div>
+
+      <div className="mb-6 rounded-2xl border border-line p-5">
+        <h2 className="font-medium">Knowledge base</h2>
+        <p className="mt-1 text-sm text-muted">Describe your services. We use this for the agent.</p>
+        <textarea
+          className="mt-3 w-full rounded-xl border border-line px-3 py-2 text-sm"
+          rows={4}
+          placeholder="What you do, services, prices, anything the agent should know"
+          defaultValue={user.companyDescription ?? ""}
+          onBlur={(e) => useAppStore.getState().updateUser(user.id, { companyDescription: e.target.value })}
+        />
+        <div className="mt-3">
+          <label className="text-sm">Opening hours</label>
+          <input
+            className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm"
+            placeholder="Mon–Fri 9–5"
+            defaultValue={user.hours ?? ""}
+            onBlur={(e) => useAppStore.getState().updateUser(user.id, { hours: e.target.value })}
+          />
+        </div>
+        <p className="mt-3 text-xs text-muted">Status: {user.number ? user.number : "Waiting for number to activate"}</p>
+      </div>
+
       <div>
           <h1 className="text-2xl font-medium tracking-tight">Overview</h1>
           <p className="text-sm text-muted">{user.company}</p>
