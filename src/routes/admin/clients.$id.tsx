@@ -38,7 +38,15 @@ function ClientDetail() {
         <p className="mt-1 text-sm"><strong>Website:</strong> {client.website || "—"}</p>
         <p className="mt-1 text-sm"><strong>Hours:</strong> {client.hours || "—"}</p>
         <p className="mt-2 text-xs text-muted-foreground">Copy this into the Grok Voice Agent Builder knowledge base.</p>
+      
+      <div className="mt-6 rounded-2xl border border-line p-5">
+        <h2 className="font-medium">Knowledge base</h2>
+        <p className="mt-2 whitespace-pre-wrap text-sm">{user.companyDescription || "Not filled yet"}</p>
+        <p className="mt-3 text-sm"><strong>Hours:</strong> {user.hours || "Not set"}</p>
+        <p className="mt-1 text-sm"><strong>Website:</strong> {user.website || "—"}</p>
       </div>
+
+    </div>
 
       <div className="mt-6 rounded-2xl border bg-card p-5">
         <h3 className="font-medium">Assigned number</h3>
