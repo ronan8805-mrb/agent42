@@ -37,6 +37,7 @@ function Settings() {
   }
 
   return (
+    <>
       <div className="mt-8 rounded-2xl border bg-card p-5">
         <h2 className="font-medium">Calendar</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -140,6 +141,7 @@ function Settings() {
         </Button>
       </form>
     </div>
+    </>
   );
 }
 

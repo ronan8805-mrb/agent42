@@ -16,7 +16,7 @@ function ClientDetail() {
   const numbers = useAppStore((s) => s.numbers);
   const setClientNumber = useAppStore((s) => s.setClientNumber);
   const client = users.find((u) => u.id === id);
-  const number = numbers.find((n) => n.user_id === id)?.e164 || "";
+  const number = numbers.find((n) => n.clientId === id)?.e164 || "";
   const [num, setNum] = useState(number);
   const [notes, setNotes] = useState(client?.notes || "");
 
@@ -31,8 +31,8 @@ function ClientDetail() {
     <div className="space-y-6">
       <div>
         <p className="text-sm text-muted-foreground">Clients</p>
-        <h1 className="text-2xl font-semibold">{client.business_name || client.email}</h1>
-        <p className="text-sm text-muted-foreground">{client.email} · since {new Date(client.created_at).toLocaleDateString()}</p>
+        <h1 className="text-2xl font-semibold">{client.company || client.email}</h1>
+        <p className="text-sm text-muted-foreground">{client.email} · since {new Date(client.createdAt).toLocaleDateString()}</p>
       </div>
 
       <section className="rounded-2xl border bg-card p-5">
