@@ -107,6 +107,12 @@ const PAGES = {
     s = rep(s, '<button style="min-height:44px;padding:0 20px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">Save</button>', '<sc-if value="{{canSave}}"><button onClick="{{save}}" style="min-height:44px;padding:0 20px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">{{saveLabel}}</button></sc-if>', { name: n });
     s = rep(s, '<a href="Dashboard.dc.html" style="display:inline-flex', '<a href="{{homeHref}}" style="display:inline-flex', { name: n });
     s = rep(s, ">Dashboard</a>", ">{{homeLabel}}</a>", { name: n });
+    // Fields the design leaves unsaved: bind them so the knowledge base keeps them.
+    s = rep(s, '<input placeholder="{{staffCalHint}}" style=', '<input value="{{xStaffCal}}" onChange="{{setXStaffCal}}" placeholder="{{staffCalHint}}" style=', { name: n });
+    s = rep(s, '<input placeholder="e.g. Mon–Fri 9–5:30, Sat 10–1" style=', '<input value="{{xBookHours}}" onChange="{{setXBookHours}}" placeholder="e.g. Mon–Fri 9–5:30, Sat 10–1" style=', { name: n });
+    s = rep(s, '<input placeholder="e.g. 10 minutes" style=', '<input value="{{xBookGap}}" onChange="{{setXBookGap}}" placeholder="e.g. 10 minutes" style=', { name: n });
+    s = rep(s, '<input placeholder="e.g. Up to 8 weeks" style=', '<input value="{{xBookAhead}}" onChange="{{setXBookAhead}}" placeholder="e.g. Up to 8 weeks" style=', { name: n });
+    s = rep(s, '<textarea id="notes" rows="5" placeholder="{{notesHint}}"', '<textarea id="notes" rows="5" value="{{xNotes}}" onChange="{{setXNotes}}" placeholder="{{notesHint}}"', { name: n });
     s = rep(s, "/*TRADES*/[]/*END TRADES*/", "__DATA__", { name: n });
     s = s.replace("__HEIGHT__", "4000");
     return s;

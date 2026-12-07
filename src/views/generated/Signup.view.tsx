@@ -203,7 +203,7 @@ export function SignupView(props: Record<string, unknown>) {
 {" "}
 <h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "44px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0 0 14px" }}>{V.headline}</h1>
 {" "}
-<p style={{ fontSize: "17px", color: "#A1A1AA", lineHeight: "1.6", margin: "0 0 22px" }}>{V.paidLine}{". We've set up a phone line just for your business. Pick the area code you want."}</p>
+<p style={{ fontSize: "17px", color: "#A1A1AA", lineHeight: "1.6", margin: "0 0 22px" }}>{V.paidLine}{". Your business gets its own national 076 number."}</p>
 {" "}
 <div style={{ background: "#121214", border: "1px solid #D4FF3F", borderRadius: "20px", padding: "22px", marginBottom: "18px" }}>{" "}
 <p style={{ margin: "0 0 10px", fontSize: "12px", letterSpacing: ".08em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600" }}>{"Your ANSR number"}</p>
@@ -212,13 +212,7 @@ export function SignupView(props: Record<string, unknown>) {
 {" "}
 <p style={{ margin: "6px 0 14px", fontSize: "13px", color: "#8B8B93" }}>{V.numNote}</p>
 {" "}
-<div role="group" aria-label="Area code" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
-{(V.areas || []).map((a: any, __i4: number) => (<Fragment key={__i4}>{" "}
-{a.on ? (<><button aria-pressed="true" onClick={a.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{a.label}</button></>) : null}
-{" "}
-{a.off ? (<><button aria-pressed="false" onClick={a.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{a.label}</button></>) : null}
-{" "}</Fragment>))}
-{" "}</div>
+<p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{"An Irish national 076 number, the same wherever your callers are in Ireland."}</p>
 {" "}</div>
 {" "}
 <div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px", marginBottom: "18px" }}>{" "}

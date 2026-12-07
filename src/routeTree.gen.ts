@@ -23,6 +23,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TrialRouteImport } from './routes/trial'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminDesignRouteImport } from './routes/admin/design'
 import { Route as AdminPreviewRouteImport } from './routes/admin/preview'
 import { Route as AdminRevenueRouteImport } from './routes/admin/revenue'
 import { Route as AdminTemplatesRouteImport } from './routes/admin/templates'
@@ -121,6 +122,11 @@ const TrialRoute = TrialRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminDesignRoute = AdminDesignRouteImport.update({
+  id: '/design',
+  path: '/design',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminPreviewRoute = AdminPreviewRouteImport.update({
@@ -284,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
+  '/admin/design': typeof AdminDesignRoute
   '/admin/preview': typeof AdminPreviewRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/templates': typeof AdminTemplatesRoute
@@ -326,6 +333,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
+  '/admin/design': typeof AdminDesignRoute
   '/admin/preview': typeof AdminPreviewRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/templates': typeof AdminTemplatesRoute
@@ -372,6 +380,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
+  '/admin/design': typeof AdminDesignRoute
   '/admin/preview': typeof AdminPreviewRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/templates': typeof AdminTemplatesRoute
@@ -419,6 +428,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/trial'
+    | '/admin/design'
     | '/admin/preview'
     | '/admin/revenue'
     | '/admin/templates'
@@ -461,6 +471,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/trial'
+    | '/admin/design'
     | '/admin/preview'
     | '/admin/revenue'
     | '/admin/templates'
@@ -506,6 +517,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/trial'
+    | '/admin/design'
     | '/admin/preview'
     | '/admin/revenue'
     | '/admin/templates'
@@ -660,6 +672,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/design': {
+      id: '/admin/design'
+      path: '/design'
+      fullPath: '/admin/design'
+      preLoaderRoute: typeof AdminDesignRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/preview': {
@@ -869,6 +888,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteRouteChildren {
+  AdminDesignRoute: typeof AdminDesignRoute
   AdminPreviewRoute: typeof AdminPreviewRoute
   AdminRevenueRoute: typeof AdminRevenueRoute
   AdminTemplatesRoute: typeof AdminTemplatesRoute
@@ -880,6 +900,7 @@ interface AdminRouteRouteChildren {
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminDesignRoute: AdminDesignRoute,
   AdminPreviewRoute: AdminPreviewRoute,
   AdminRevenueRoute: AdminRevenueRoute,
   AdminTemplatesRoute: AdminTemplatesRoute,

@@ -1,0 +1,689 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
+import { TRADES } from "@/lib/ansr/trade-list";
+import { download, kbToRows, readableKb, slug, toCsv } from "@/lib/ansr/kb-export";
+
+/**
+ * ANSR master control, on live Supabase data. Staff only: every query here is
+ * also checked by row-level security and the admin_* database functions.
+ */
+
+type Row = Record<string, any>;
+type Data = {
+  businesses: Row[];
+  profiles: Row[];
+  members: Row[];
+  numbers: Row[];
+  credit: Row[];
+  tx: Row[];
+  invoices: Row[];
+  kbs: Row[];
+  requests: Row[];
+  overview: Row[];
+  actions: Row[];
+  settings: Row | null;
+};
+const EMPTY: Data = {
+  businesses: [], profiles: [], members: [], numbers: [], credit: [], tx: [], invoices: [],
+  kbs: [], requests: [], overview: [], actions: [], settings: null,
+};
+
+const PLAN_PRICE: Record<string, number> = { starter: 99, pro: 149 };
+const tradeLabel = (id: string) => TRADES.find((t) => t.id === id)?.label ?? id;
+const eur = (cents: number) => "€" + (cents / 100).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const when = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleString("en-IE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+const fmt076 = (e164: string) => e164.replace(/^\+353(76)(\d{3})(\d{4})$/, "0$1 $2 $3");
+
+const TABS = [
+  ["accounts", "Accounts"],
+  ["numbers", "Numbers"],
+  ["transactions", "Transactions"],
+  ["kb", "Knowledge bases"],
+  ["activity", "Activity"],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+const btn = "inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap disabled:opacity-50";
+const btnLime = `${btn} bg-[#D4FF3F] text-[#0A0A0B] hover:bg-[#E6FF85]`;
+const btnLine = `${btn} border border-[#3F3F46] text-[#FAFAF9] hover:border-[#71717A]`;
+const input = "min-h-10 rounded-xl border border-[#2A2A2F] bg-[#0A0A0B] px-3 text-sm text-[#FAFAF9] placeholder:text-[#6B6B73]";
+const card = "rounded-2xl border border-[#232328] bg-[#121214]";
+
+export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
+  const [data, setData] = useState<Data>(EMPTY);
+  const [loading, setLoading] = useState(true);
+  const [isStaff, setIsStaff] = useState<boolean | null>(null);
+  const [tab, setTab] = useState<Tab>("accounts");
+  const [open, setOpen] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [planF, setPlanF] = useState("all");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { data: sess } = await supabase.auth.getSession();
+    if (!sess.session) {
+      setIsStaff(false);
+      setLoading(false);
+      return;
+    }
+    const { data: me } = await supabase.from("profiles").select("role").eq("id", sess.session.user.id).maybeSingle();
+    if (me?.role !== "admin") {
+      setIsStaff(false);
+      setLoading(false);
+      return;
+    }
+    setIsStaff(true);
+    const pick = async (p: PromiseLike<{ data: any; error: any }>) => {
+      const r = await p;
+      return r.data ?? [];
+    };
+    const [businesses, profiles, members, numbers, credit, tx, invoices, kbs, requests, overview, actions, settings] = await Promise.all([
+      pick(supabase.from("businesses").select("*").order("created_at", { ascending: false })),
+      pick(supabase.from("profiles").select("*")),
+      pick(supabase.from("business_members").select("*")),
+      pick(supabase.from("phone_numbers").select("*").order("created_at", { ascending: false })),
+      pick(supabase.from("credit_accounts").select("*")),
+      pick(supabase.from("credit_transactions").select("*").order("created_at", { ascending: false }).limit(1000)),
+      pick(supabase.from("invoices").select("*").order("created_at", { ascending: false }).limit(1000)),
+      pick(supabase.from("knowledge_bases").select("*")),
+      pick(supabase.from("number_requests").select("*").order("created_at", { ascending: false })),
+      pick(supabase.from("business_overview").select("business_id, minutes_used, included_minutes_left, open_urgent")),
+      pick(supabase.from("admin_actions").select("*").order("created_at", { ascending: false }).limit(200)),
+      pick(supabase.from("admin_settings").select("*").limit(1)),
+    ]);
+    setData({ businesses, profiles, members, numbers, credit, tx, invoices, kbs, requests, overview, actions, settings: settings[0] ?? null });
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const ownerOf = useCallback(
+    (bid: string) => {
+      const m = data.members.find((x) => x.business_id === bid && x.role === "owner") ?? data.members.find((x) => x.business_id === bid);
+      return data.profiles.find((p) => p.id === m?.user_id) ?? null;
+    },
+    [data],
+  );
+  const nameOf = (bid: string) => data.businesses.find((b) => b.id === bid)?.name ?? "—";
+
+  async function rpc(fn: string, args: Record<string, unknown>, ok: string) {
+    setBusy(true);
+    const { error } = await supabase.rpc(fn, args);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return false;
+    }
+    toast.success(ok);
+    await load();
+    return true;
+  }
+  async function numbersFn(body: Record<string, unknown>, ok: string) {
+    setBusy(true);
+    const { data: res, error } = await supabase.functions.invoke("twilio-numbers", { body });
+    setBusy(false);
+    let msg = res?.error as string | undefined;
+    if (error) {
+      try {
+        msg = (await (error as any).context?.json?.())?.error ?? error.message;
+      } catch {
+        msg = error.message;
+      }
+    }
+    if (msg) {
+      toast.error(msg);
+      await load();
+      return null;
+    }
+    toast.success(ok + (res?.e164 ? `: ${fmt076(res.e164)}` : ""));
+    await load();
+    return res;
+  }
+
+  const kpis = useMemo(() => {
+    const paying = data.businesses.filter((b) => b.plan === "starter" || b.plan === "pro");
+    return [
+      ["Accounts", String(data.businesses.length), `${data.profiles.length} logins`],
+      ["On free trial", String(data.businesses.filter((b) => b.plan === "trial").length), "24 hours or 60 minutes"],
+      ["Paying", String(paying.length), `${paying.filter((b) => b.plan === "pro").length} Pro · ${paying.filter((b) => b.plan === "starter").length} Starter`],
+      ["Monthly plans", eur(paying.reduce((n, b) => n + (PLAN_PRICE[b.plan] ?? 0) * 100, 0)), "incl. VAT"],
+      ["Credit held", eur(data.credit.reduce((n, c) => n + (c.balance_cents ?? 0), 0)), "unused prepaid credit"],
+      ["Waiting for a number", String(data.requests.filter((r) => r.status === "pending" || r.status === "failed").length), "paid accounts"],
+    ] as const;
+  }, [data]);
+
+  const rows = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return data.businesses.filter((b) => {
+      if (planF !== "all" && b.plan !== planF && b.status !== planF) return false;
+      if (!term) return true;
+      const o = ownerOf(b.id);
+      const nums = data.numbers.filter((n) => n.business_id === b.id).map((n) => n.e164).join(" ");
+      return [b.name, tradeLabel(b.trade), o?.email, o?.full_name, o?.mobile, b.business_phone, nums].join(" ").toLowerCase().includes(term);
+    });
+  }, [data, q, planF, ownerOf]);
+
+  function kbFor(bid: string) {
+    const b = data.businesses.find((x) => x.id === bid);
+    const kb = data.kbs.find((k) => k.business_id === bid);
+    return readableKb(kb?.trade ?? b?.trade ?? "salon", kb?.data);
+  }
+  function downloadKb(bid: string, kind: "json" | "csv") {
+    const b = data.businesses.find((x) => x.id === bid);
+    if (!b) return;
+    const kb = kbFor(bid);
+    const name = `ansr-kb-${slug(b.name)}`;
+    if (kind === "json") download(`${name}.json`, JSON.stringify({ business_name: b.name, business_id: b.id, ...kb }, null, 2), "application/json");
+    else download(`${name}.csv`, toCsv([["Section", "Field", "Value"], ...kbToRows(kb)]), "text/csv");
+  }
+  function downloadAllKbs(kind: "json" | "csv") {
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (kind === "json") {
+      const all = data.businesses.map((b) => ({ business_name: b.name, business_id: b.id, owner_email: ownerOf(b.id)?.email ?? "", ...kbFor(b.id) }));
+      download(`ansr-knowledge-bases-${stamp}.json`, JSON.stringify(all, null, 2), "application/json");
+    } else {
+      const rowsAll: string[][] = [["Business", "Owner email", "Section", "Field", "Value"]];
+      for (const b of data.businesses) for (const r of kbToRows(kbFor(b.id))) rowsAll.push([b.name, ownerOf(b.id)?.email ?? "", ...r]);
+      download(`ansr-knowledge-bases-${stamp}.csv`, toCsv(rowsAll), "text/csv");
+    }
+  }
+  function downloadAccounts() {
+    const stamp = new Date().toISOString().slice(0, 10);
+    const out: (string | number)[][] = [["Business", "Trade", "Plan", "Status", "Owner", "Email", "Mobile", "Business phone", "ANSR number", "Credit €", "Minutes used", "Signed up", "Trial ends"]];
+    for (const b of data.businesses) {
+      const o = ownerOf(b.id);
+      const num = data.numbers.find((n) => n.business_id === b.id && n.active);
+      const cr = data.credit.find((c) => c.business_id === b.id);
+      const ov = data.overview.find((x) => x.business_id === b.id);
+      out.push([b.name, tradeLabel(b.trade), b.plan, b.status, o?.full_name ?? "", o?.email ?? "", o?.mobile ?? "", b.business_phone ?? "", num ? fmt076(num.e164) : "", ((cr?.balance_cents ?? 0) / 100).toFixed(2), ov?.minutes_used ?? 0, b.created_at, b.trial_ends_at ?? ""]);
+    }
+    download(`ansr-accounts-${stamp}.csv`, toCsv(out), "text/csv");
+  }
+  function downloadTransactions() {
+    const stamp = new Date().toISOString().slice(0, 10);
+    const out: (string | number)[][] = [["When", "Business", "Type", "Amount €", "Minutes", "Status", "Stripe payment", "Note"]];
+    for (const t of data.tx) out.push([t.created_at, nameOf(t.business_id), t.kind, (t.amount_cents / 100).toFixed(2), t.minutes ?? "", t.status, t.stripe_payment_intent_id ?? "", t.note ?? ""]);
+    download(`ansr-transactions-${stamp}.csv`, toCsv(out), "text/csv");
+  }
+
+  if (isStaff === false) {
+    return (
+      <Shell tab={tab} setTab={setTab} onLogout={onLogout}>
+        <div className={`${card} p-6`}>
+          <h1 className="text-2xl font-semibold">Log in with your ANSR staff account</h1>
+          <p className="mt-2 text-[#A1A1AA]">
+            The master controls read live accounts from the database, so they need a staff login (for example
+            <b className="text-[#FAFAF9]"> admin</b>). Demo accounts can still see the{" "}
+            <a href="/admin/design" className="text-[#D4FF3F]">design preview</a>.
+          </p>
+          <a href="/login" className={`${btnLime} mt-4`}>Log in</a>
+        </div>
+      </Shell>
+    );
+  }
+
+  return (
+    <Shell tab={tab} setTab={setTab} onLogout={onLogout}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.03em] sm:text-[40px]">Master control</h1>
+          <p className="mt-1 text-sm text-[#A1A1AA]">Live from the database{loading ? " · loading…" : ""}. Every change here is logged.</p>
+        </div>
+        <button className={btnLine} onClick={() => void load()} disabled={loading}>Refresh</button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {kpis.map(([label, value, sub]) => (
+          <div key={label} className={`${card} p-4`}>
+            <p className="text-xs text-[#A1A1AA]">{label}</p>
+            <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em]">{value}</p>
+            <p className="mt-0.5 text-xs text-[#8B8B93]">{sub}</p>
+          </div>
+        ))}
+      </div>
+
+      {tab === "accounts" ? (
+        <section className={`${card} p-4 sm:p-5`}>
+          <div className="flex flex-wrap items-center gap-2">
+            <input className={`${input} min-w-0 flex-1 basis-56`} placeholder="Search business, owner, email, phone or 076 number" value={q} onChange={(e) => setQ(e.target.value)} />
+            <select className={input} value={planF} onChange={(e) => setPlanF(e.target.value)} aria-label="Filter">
+              <option value="all">All accounts</option>
+              <option value="trial">Free trial</option>
+              <option value="starter">Starter</option>
+              <option value="pro">Pro</option>
+              <option value="paused">Paused</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button className={btnLine} onClick={downloadAccounts}>Download CSV</button>
+          </div>
+          {rows.length === 0 ? (
+            <p className="py-10 text-center text-sm text-[#8B8B93]">{loading ? "Loading accounts…" : "No accounts yet. New sign-ups appear here straight away."}</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-[#1F1F23]">
+              {rows.map((b) => (
+                <AccountRow
+                  key={b.id}
+                  b={b}
+                  owner={ownerOf(b.id)}
+                  data={data}
+                  open={open === b.id}
+                  busy={busy}
+                  onToggle={() => setOpen(open === b.id ? null : b.id)}
+                  rpc={rpc}
+                  numbersFn={numbersFn}
+                  downloadKb={downloadKb}
+                  kb={kbFor(b.id)}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
+      {tab === "numbers" ? (
+        <div className="space-y-4">
+          <section className={`${card} p-5`}>
+            <h2 className="text-lg font-semibold">Twilio 076 numbers</h2>
+            <p className="mt-1 text-sm text-[#A1A1AA]">
+              Accounts that become paid (Starter or Pro) without a number are queued here. With automatic on, a national
+              076 number is bought in Twilio and attached as soon as an account is upgraded. You can also attach one by hand
+              on any account.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Toggle
+                on={!!data.settings?.auto_assign_numbers}
+                label="Attach numbers automatically"
+                onChange={(v) => rpc("admin_update_settings", { p_auto_assign: v, p_default_area: "076" }, v ? "Automatic numbers on" : "Automatic numbers off")}
+              />
+              <button className={btnLime} disabled={busy} onClick={() => numbersFn({ action: "process_pending" }, "Processed the waiting accounts")}>
+                Buy numbers for everyone waiting
+              </button>
+            </div>
+          </section>
+          <section className={`${card} p-5`}>
+            <h3 className="font-semibold">Waiting for a number</h3>
+            <Table
+              head={["Business", "Plan", "Status", "Since", "Error", ""]}
+              rows={data.requests
+                .filter((r) => r.status !== "assigned" && r.status !== "cancelled")
+                .map((r) => {
+                  const b = data.businesses.find((x) => x.id === r.business_id);
+                  return [
+                    b?.name ?? "—",
+                    b?.plan ?? "—",
+                    r.status,
+                    when(r.created_at),
+                    r.error ?? "",
+                    <button key="buy" className={btnLine} disabled={busy} onClick={() => numbersFn({ action: "buy", business_id: r.business_id }, "Number attached")}>Buy & attach</button>,
+                  ];
+                })}
+              empty="Nobody is waiting."
+            />
+          </section>
+          <section className={`${card} p-5`}>
+            <h3 className="font-semibold">All numbers</h3>
+            <Table
+              head={["Number", "Business", "Twilio SID", "Active", "Added", ""]}
+              rows={data.numbers.map((n) => [
+                fmt076(n.e164),
+                nameOf(n.business_id),
+                n.twilio_sid ?? "—",
+                n.active ? "Yes" : "Released",
+                when(n.created_at),
+                n.active ? (
+                  <button key="rel" className={btnLine} disabled={busy} onClick={() => confirm(`Release ${fmt076(n.e164)} from ${nameOf(n.business_id)}?`) && rpc("admin_release_number", { p_number: n.id }, "Number released")}>Release</button>
+                ) : "",
+              ])}
+              empty="No numbers attached yet."
+            />
+          </section>
+        </div>
+      ) : null}
+
+      {tab === "transactions" ? (
+        <div className="space-y-4">
+          <section className={`${card} p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">Prepaid credit</h2>
+              <button className={btnLine} onClick={downloadTransactions}>Download CSV</button>
+            </div>
+            <p className="mt-1 text-sm text-[#A1A1AA]">
+              Top-ups {eur(data.tx.filter((t) => t.kind === "topup" || t.kind === "auto_topup").reduce((n, t) => n + t.amount_cents, 0))} ·
+              used on calls {eur(-data.tx.filter((t) => t.kind === "usage").reduce((n, t) => n + t.amount_cents, 0))} ·
+              bonuses {eur(data.tx.filter((t) => t.kind === "bonus").reduce((n, t) => n + t.amount_cents, 0))}
+            </p>
+            <Table
+              head={["When", "Business", "Type", "Amount", "Minutes", "Status", "Note"]}
+              rows={data.tx.map((t) => [when(t.created_at), nameOf(t.business_id), t.kind.replace("_", " "), eur(t.amount_cents), t.minutes ?? "", t.status, t.note ?? t.stripe_payment_intent_id ?? ""])}
+              empty="No transactions yet."
+            />
+          </section>
+          <section className={`${card} p-5`}>
+            <h2 className="text-lg font-semibold">Invoices</h2>
+            <Table
+              head={["Number", "Business", "Period", "Plan", "Total", "Status", "Paid"]}
+              rows={data.invoices.map((i) => [i.number ?? "—", nameOf(i.business_id), `${i.period_start} – ${i.period_end}`, i.plan, eur(i.total_cents), i.status, when(i.paid_at)])}
+              empty="No invoices yet. They appear here once card payments are connected."
+            />
+          </section>
+        </div>
+      ) : null}
+
+      {tab === "kb" ? (
+        <section className={`${card} p-5`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-semibold">Every knowledge base</h2>
+              <p className="mt-1 text-sm text-[#A1A1AA]">Saved answers from every account, labelled field by field.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className={btnLime} onClick={() => downloadAllKbs("json")}>Download all (JSON)</button>
+              <button className={btnLine} onClick={() => downloadAllKbs("csv")}>Download all (CSV)</button>
+            </div>
+          </div>
+          <Table
+            head={["Business", "Trade", "Prices", "Answers", "Website", "Last saved", ""]}
+            rows={data.businesses.map((b) => {
+              const kb = kbFor(b.id);
+              const raw = data.kbs.find((k) => k.business_id === b.id);
+              return [
+                b.name,
+                kb.trade_label,
+                kb.filled.prices,
+                kb.filled.answers,
+                kb.website.url || "—",
+                when(raw?.updated_at),
+                <span key="dl" className="flex gap-2">
+                  <button className={btnLine} onClick={() => downloadKb(b.id, "json")}>JSON</button>
+                  <button className={btnLine} onClick={() => downloadKb(b.id, "csv")}>CSV</button>
+                </span>,
+              ];
+            })}
+            empty="No knowledge bases yet."
+          />
+        </section>
+      ) : null}
+
+      {tab === "activity" ? (
+        <section className={`${card} p-5`}>
+          <h2 className="text-lg font-semibold">Admin activity</h2>
+          <Table
+            head={["When", "Who", "Business", "Action", "Details"]}
+            rows={data.actions.map((a) => [
+              when(a.created_at),
+              data.profiles.find((p) => p.id === a.admin_id)?.email ?? (a.admin_id ? "staff" : "system"),
+              a.business_id ? nameOf(a.business_id) : "—",
+              a.action.replace(/_/g, " "),
+              JSON.stringify(a.details),
+            ])}
+            empty="Nothing yet."
+          />
+        </section>
+      ) : null}
+    </Shell>
+  );
+}
+
+function AccountRow({
+  b, owner, data, open, busy, onToggle, rpc, numbersFn, downloadKb, kb,
+}: {
+  b: Row;
+  owner: Row | null;
+  data: Data;
+  open: boolean;
+  busy: boolean;
+  onToggle: () => void;
+  rpc: (fn: string, args: Record<string, unknown>, ok: string) => Promise<boolean>;
+  numbersFn: (body: Record<string, unknown>, ok: string) => Promise<unknown>;
+  downloadKb: (bid: string, kind: "json" | "csv") => void;
+  kb: ReturnType<typeof readableKb>;
+}) {
+  const [num, setNum] = useState("");
+  const [amt, setAmt] = useState("");
+  const [note, setNote] = useState("");
+  const nums = data.numbers.filter((n) => n.business_id === b.id && n.active);
+  const credit = data.credit.find((c) => c.business_id === b.id);
+  const ov = data.overview.find((x) => x.business_id === b.id);
+  const req = data.requests.find((r) => r.business_id === b.id);
+  const planPill = b.plan === "pro" ? "bg-[#D4FF3F] text-[#0A0A0B]" : b.plan === "starter" ? "bg-[#FAFAF9] text-[#0A0A0B]" : "border border-[#3F3F46] text-[#D4D4D8]";
+  const statusColor = b.status === "live" ? "text-[#D4FF3F]" : b.status === "paused" || b.status === "cancelled" ? "text-[#FF8A3D]" : "text-[#A1A1AA]";
+
+  return (
+    <li className="py-3">
+      <button onClick={onToggle} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left">
+        <span className="min-w-0 flex-1 basis-56">
+          <span className="block font-semibold">{b.name}</span>
+          <span className="block text-sm text-[#8B8B93]">
+            {tradeLabel(b.trade)} · {owner?.email ?? "no owner"}
+          </span>
+        </span>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${planPill}`}>{b.plan === "trial" ? "Trial" : b.plan === "pro" ? "Pro" : "Starter"}</span>
+        <span className={`text-sm ${statusColor}`}>{b.status.replace("_", " ")}</span>
+        <span className="text-sm text-[#D4D4D8]">{nums[0] ? fmt076(nums[0].e164) : req ? "number " + req.status : "no number"}</span>
+        <span className="text-sm text-[#A1A1AA]">{eur(credit?.balance_cents ?? 0)}</span>
+        <span className="text-sm font-semibold text-[#D4FF3F]">{open ? "Close" : "Manage"}</span>
+      </button>
+
+      {open ? (
+        <div className="mt-4 grid gap-4 rounded-2xl border border-[#232328] bg-[#0A0A0B] p-4 lg:grid-cols-3">
+          <Panel title="Account">
+            <Info k="Owner" v={owner?.full_name ?? "—"} />
+            <Info k="Email" v={owner?.email ?? "—"} />
+            <Info k="Mobile" v={owner?.mobile ?? "—"} />
+            <Info k="Business phone" v={b.business_phone ?? "—"} />
+            <Info k="Website" v={b.website ?? "—"} />
+            <Info k="Signed up" v={when(b.created_at)} />
+            {b.plan === "trial" ? <Info k="Trial ends" v={when(b.trial_ends_at)} /> : null}
+            <Info k="Minutes this period" v={String(ov?.minutes_used ?? 0)} />
+            <Info k="Urgent open" v={String(ov?.open_urgent ?? 0)} />
+            {owner ? (
+              <button
+                className={`${btnLine} mt-2`}
+                disabled={busy}
+                onClick={() =>
+                  confirm(owner.role === "admin" ? `Remove staff access from ${owner.email}?` : `Give ${owner.email} full ANSR staff access?`) &&
+                  rpc("admin_set_role", { p_user: owner.id, p_role: owner.role === "admin" ? "customer" : "admin" }, "Access updated")
+                }
+              >
+                {owner.role === "admin" ? "Remove staff access" : "Make staff (admin)"}
+              </button>
+            ) : null}
+          </Panel>
+
+          <Panel title="Plan & status">
+            <Chips
+              label="Plan"
+              value={b.plan}
+              options={[["trial", "Trial"], ["starter", "Starter €99"], ["pro", "Pro €149"]]}
+              onPick={async (p) => {
+                const ok = await rpc("admin_set_plan", { p_business: b.id, p_plan: p }, "Plan changed");
+                if (ok && p !== "trial" && data.settings?.auto_assign_numbers && !nums.length) {
+                  await numbersFn({ action: "buy", business_id: b.id }, "076 number attached");
+                }
+              }}
+              busy={busy}
+            />
+            <Chips
+              label="Status"
+              value={b.status}
+              options={[["setting_up", "Setting up"], ["live", "Live"], ["paused", "Paused"], ["cancelled", "Cancelled"]]}
+              onPick={(s) => rpc("admin_set_status", { p_business: b.id, p_status: s }, "Status changed")}
+              busy={busy}
+            />
+            {b.plan === "trial" ? (
+              <div className="flex flex-wrap gap-2">
+                <button className={btnLine} disabled={busy} onClick={() => rpc("admin_extend_trial", { p_business: b.id, p_hours: 24 }, "Trial extended by 24 hours")}>+24 hours</button>
+                <button className={btnLine} disabled={busy} onClick={() => rpc("admin_extend_trial", { p_business: b.id, p_hours: 168 }, "Trial extended by 7 days")}>+7 days</button>
+              </div>
+            ) : null}
+            <p className="mt-2 text-xs text-[#8B8B93]">Credit {eur(credit?.balance_cents ?? 0)} · auto top-up {credit?.auto_topup ? `on, €${(credit.topup_pack_cents / 100).toFixed(0)}` : "off"}</p>
+            <div className="flex flex-wrap gap-2">
+              <input className={`${input} w-24`} inputMode="decimal" placeholder="€ +/-" value={amt} onChange={(e) => setAmt(e.target.value)} aria-label="Credit amount in euro" />
+              <input className={`${input} min-w-0 flex-1`} placeholder="Reason" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Reason" />
+              <button
+                className={btnLine}
+                disabled={busy || !Number(amt)}
+                onClick={async () => {
+                  const ok = await rpc("admin_adjust_credit", { p_business: b.id, p_cents: Math.round(Number(amt) * 100), p_note: note }, "Credit adjusted");
+                  if (ok) {
+                    setAmt("");
+                    setNote("");
+                  }
+                }}
+              >
+                Adjust credit
+              </button>
+            </div>
+          </Panel>
+
+          <Panel title="076 number & knowledge base">
+            {nums.length ? (
+              nums.map((n) => (
+                <div key={n.id} className="flex items-center justify-between gap-2">
+                  <span className="font-semibold">{fmt076(n.e164)}</span>
+                  <button className={btnLine} disabled={busy} onClick={() => confirm(`Release ${fmt076(n.e164)}?`) && rpc("admin_release_number", { p_number: n.id }, "Number released")}>Release</button>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-[#A1A1AA]">No number yet{req ? ` (request ${req.status}${req.error ? `: ${req.error}` : ""})` : ""}.</p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <input className={`${input} min-w-0 flex-1`} placeholder="076 XXX XXXX" value={num} onChange={(e) => setNum(e.target.value)} aria-label="076 number" />
+              <button className={btnLine} disabled={busy || !num.trim()} onClick={async () => (await numbersFn({ action: "attach", business_id: b.id, number: num }, "Number attached")) && setNum("")}>
+                Attach from Twilio
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className={btnLime} disabled={busy} onClick={() => numbersFn({ action: "buy", business_id: b.id }, "076 number bought and attached")}>Buy new 076 number</button>
+              <button
+                className={btnLine}
+                disabled={busy || !num.trim()}
+                title="Record the number without checking Twilio"
+                onClick={async () => (await rpc("admin_attach_number", { p_business: b.id, p_e164: num, p_twilio_sid: null, p_area_code: "076" }, "Number recorded")) && setNum("")}
+              >
+                Record only
+              </button>
+            </div>
+            <div className="mt-2 border-t border-[#1F1F23] pt-3">
+              <p className="text-sm">
+                Knowledge base: prices {kb.filled.prices}, answers {kb.filled.answers}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button className={btnLine} onClick={() => downloadKb(b.id, "json")}>Download JSON</button>
+                <button className={btnLine} onClick={() => downloadKb(b.id, "csv")}>Download CSV</button>
+              </div>
+            </div>
+          </Panel>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+function Shell({ children, tab, setTab, onLogout }: { children: ReactNode; tab: Tab; setTab: (t: Tab) => void; onLogout?: () => void }) {
+  return (
+    <div className="ansr-site min-h-screen bg-[#0A0A0B] text-[#FAFAF9]" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
+      <header className="border-b border-[#1F1F23]">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-7">
+          <div className="flex items-center gap-3">
+            <img src="/brand/ansr-logo-white.png" alt="ANSR" className="h-7 w-auto" />
+            <span className="rounded-full bg-[#FF8A3D] px-2.5 py-1 text-xs font-semibold text-[#0A0A0B]">Admin · ANSR team only</span>
+          </div>
+          <nav className="flex max-w-full items-center gap-5 overflow-x-auto text-[15px] whitespace-nowrap" aria-label="Admin">
+            {TABS.map(([k, label]) => (
+              <button
+                key={k}
+                onClick={() => setTab(k)}
+                aria-current={tab === k ? "page" : undefined}
+                className={tab === k ? "border-b-2 border-[#D4FF3F] py-2 font-semibold" : "border-b-2 border-transparent py-2 text-[#A1A1AA] hover:text-[#FAFAF9]"}
+              >
+                {label}
+              </button>
+            ))}
+            <a href="/admin/templates" className="py-2 text-[#A1A1AA] no-underline hover:text-[#FAFAF9]">Trade templates</a>
+            <a href="/admin/preview" className="py-2 text-[#A1A1AA] no-underline hover:text-[#FAFAF9]">Dashboard previews</a>
+            <a href="/admin/design" className="py-2 text-[#A1A1AA] no-underline hover:text-[#FAFAF9]">Design view</a>
+            {onLogout ? (
+              <button onClick={onLogout} className="py-2 text-[#A1A1AA] hover:text-[#FAFAF9]">Log out</button>
+            ) : null}
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto flex max-w-[1400px] flex-col gap-5 px-5 py-6 sm:px-7">{children}</main>
+    </div>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs font-semibold tracking-[0.08em] text-[#8B8B93] uppercase">{title}</p>
+      {children}
+    </div>
+  );
+}
+function Info({ k, v }: { k: string; v: string }) {
+  return (
+    <p className="flex justify-between gap-3 text-sm">
+      <span className="text-[#8B8B93]">{k}</span>
+      <span className="truncate text-right">{v}</span>
+    </p>
+  );
+}
+function Chips({ label, value, options, onPick, busy }: { label: string; value: string; options: [string, string][]; onPick: (v: string) => void; busy: boolean }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map(([k, l]) => (
+        <button
+          key={k}
+          disabled={busy}
+          aria-pressed={value === k}
+          onClick={() => value !== k && onPick(k)}
+          className={value === k ? `${btn} min-h-9 bg-[#D4FF3F] px-3 text-[#0A0A0B]` : `${btn} min-h-9 border border-[#2A2A2F] px-3 font-normal text-[#A1A1AA]`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: (v: boolean) => void }) {
+  return (
+    <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex items-center gap-3 text-sm font-semibold">
+      <span className={`flex h-7 w-12 items-center rounded-full p-[3px] ${on ? "justify-end bg-[#D4FF3F]" : "justify-start border border-[#3F3F46] bg-[#1C1C20]"}`}>
+        <span className={`size-5 rounded-full ${on ? "bg-[#0A0A0B]" : "bg-[#71717A]"}`} />
+      </span>
+      {label}
+    </button>
+  );
+}
+function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; empty: string }) {
+  if (!rows.length) return <p className="py-8 text-center text-sm text-[#8B8B93]">{empty}</p>;
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <table className="w-full min-w-[720px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-[#232328] text-xs tracking-[0.06em] text-[#8B8B93] uppercase">
+            {head.map((h, i) => (
+              <th key={i} className="px-2 py-2 font-medium">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-b border-[#1A1A1E] align-top">
+              {r.map((c, j) => (
+                <td key={j} className="max-w-[320px] px-2 py-2.5 break-words">{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

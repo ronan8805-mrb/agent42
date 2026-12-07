@@ -94,6 +94,17 @@ class LiveKb extends KbLogic {
         this.props.onSave?.(data);
         this.setState({ __saved: true });
       },
+      // Extra fields kept under `extra` in the saved knowledge base.
+      ...Object.fromEntries(
+        ["StaffCal", "BookHours", "BookGap", "BookAhead", "Notes"].flatMap((k) => {
+          const key = k[0].toLowerCase() + k.slice(1);
+          const extra = this.state.extra || {};
+          return [
+            ["x" + k, extra[key] || ""],
+            ["setX" + k, (e) => this.setState({ extra: { ...(this.state.extra || {}), [key]: e.target.value }, __saved: false })],
+          ];
+        }),
+      ),
       homeHref: this.props.homeHref || "/app",
       homeLabel: this.props.homeLabel || "Dashboard",
     };

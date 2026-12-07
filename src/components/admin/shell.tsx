@@ -44,7 +44,7 @@ export function AdminShell() {
   if (user.role !== "admin") return <Navigate to="/app" />;
 
   // The ANSR admin, trade templates and dashboard previews bring their own full-page layout.
-  if (pathname === "/admin" || pathname === "/admin/" || pathname === "/admin/templates" || pathname === "/admin/preview") {
+  if (pathname === "/admin" || pathname === "/admin/" || pathname === "/admin/templates" || pathname === "/admin/preview" || pathname === "/admin/design") {
     return (
       <div id="content" style={{ background: "#0A0A0B", minHeight: "100vh" }}>
         <Outlet />

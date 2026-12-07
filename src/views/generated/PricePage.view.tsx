@@ -180,7 +180,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <p style={{ margin: "0", fontSize: "14px", color: "#D4FF3F" }}>{"Connected · "}{V.gAccount}</p>
 {" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{V.staffCalLabel}{" "}
-<input placeholder={V.staffCalHint} style={{ minHeight: "44px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+<input value={V.xStaffCal} onChange={V.setXStaffCal} placeholder={V.staffCalHint} style={{ minHeight: "44px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
 {" "}</>) : null}
 {" "}
@@ -199,15 +199,15 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "14px", marginTop: "16px" }}>{" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"Hours callers can book "}
-<input placeholder="e.g. Mon–Fri 9–5:30, Sat 10–1" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+<input value={V.xBookHours} onChange={V.setXBookHours} placeholder="e.g. Mon–Fri 9–5:30, Sat 10–1" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
 {" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"Gap between bookings "}
-<input placeholder="e.g. 10 minutes" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+<input value={V.xBookGap} onChange={V.setXBookGap} placeholder="e.g. 10 minutes" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
 {" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"How far ahead callers can book "}
-<input placeholder="e.g. Up to 8 weeks" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+<input value={V.xBookAhead} onChange={V.setXBookAhead} placeholder="e.g. Up to 8 weeks" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
 {" "}</div>
 {" "}</section>
@@ -439,7 +439,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px", display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
 <label htmlFor="notes" style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{"Anything else ANSR should know?"}</label>
 {" "}
-<textarea id="notes" rows="5" placeholder={V.notesHint} style={{ background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "12px", padding: "12px", color: "#FAFAF9", fontSize: "14px", lineHeight: "1.5", resize: "vertical" }} />
+<textarea id="notes" rows="5" value={V.xNotes} onChange={V.setXNotes} placeholder={V.notesHint} style={{ background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "12px", padding: "12px", color: "#FAFAF9", fontSize: "14px", lineHeight: "1.5", resize: "vertical" }} />
 {" "}</div>
 {" "}</div>
 {" "}</div>

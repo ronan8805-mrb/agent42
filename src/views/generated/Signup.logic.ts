@@ -4,7 +4,7 @@ import { DCLogic } from "@/lib/dc";
 import __DATA__ from "@/lib/ansr/trades-slim.json";
 const IND = __DATA__;
 export class Logic extends DCLogic {
-constructor(props) { super(props); this.state = { step: 1, trade: 'carpenter', biz: '', plan: 'Pro', area: '01', trial: true, sub: false }; }
+constructor(props) { super(props); this.state = { step: 1, trade: 'carpenter', biz: '', plan: 'Pro', area: '076', trial: true, sub: false }; }
 renderVals() {
 const st = this.state.step;
 const cur = IND.find((x) => x.id === this.state.trade) || IND[0];
@@ -28,10 +28,9 @@ trial: this.state.trial, noTrial: !this.state.trial, toggleTrial: () => this.set
 trialNote: this.state.trial ? 'No card needed. Ends after 24 hours or 60 minutes of calls, whichever comes first. Then add your card to keep your number on the ' + this.state.plan + ' plan at ' + (this.state.plan === 'Pro' ? '€149' : '€99') + ' a month, with ' + (this.state.plan === 'Pro' ? '300' : '100') + ' minutes included.' : 'Skip the trial and start your ' + this.state.plan + ' plan now.',
 payLabel: this.state.trial ? 'Start my free trial' : 'Pay ' + (this.state.plan === 'Pro' ? '€149' : '€99') + ' securely with Stripe',
 paidLine: this.state.trial ? 'Your free trial has started: 24 hours or 60 minutes of calls' : this.state.plan + ' plan is active',
-numNote: this.state.trial ? 'Assigned by Twilio when your trial starts. Add a card before the trial ends to keep it.' : 'Assigned by Twilio the moment payment clears.',
+numNote: this.state.trial ? 'Your number is switched on within minutes. Add a card before the trial ends to keep it.' : 'Your number is switched on the moment payment clears.',
 headline: (this.state.trial ? 'You\'re live. ' : 'Paid. ') + ((this.state.biz || '').trim() || 'Your workspace') + ' has its own ANSR number.',
-areas: [['01', 'Dublin 01'], ['021', 'Cork 021'], ['091', 'Galway 091'], ['061', 'Limerick 061'], ['051', 'Waterford 051'], ['045', 'Kildare 045']].map(([code, label]) => ({ label, on: this.state.area === code, off: this.state.area !== code, pick: () => this.setState({ area: code }) })),
-numberShow: '(' + this.state.area + ') XXX XXXX', numberDial: this.state.area + 'XXXXXXX',
+numberShow: '076 XXX XXXX', numberDial: '076XXXXXXX',
 back: () => this.setState({ step: Math.max(1, st - 1) }),
 groups, tradeLabel: cur.l, tradeLower: cur.l.toLowerCase(),
 biz: this.state.biz, setBiz: (e) => this.setState({ biz: e.target.value }),
