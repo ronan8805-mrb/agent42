@@ -86,8 +86,10 @@ async function checkoutCompleted(s: any): Promise<Result> {
   if (kind === "credit") {
     if (s.payment_status !== "paid") return { business, status: "ignored", note: "payment not finished yet" };
     const cents = Number(s.metadata?.ansr_credit_cents);
-    if (!CREDIT_PACKS.has(cents) || s.amount_total !== cents) {
-      return { business, status: "ignored", note: `credit amount mismatch ${cents}/${s.amount_total}` };
+    // Prices include VAT, so the subtotal is the pack price whatever tax Stripe works out.
+    const paidFor = s.amount_subtotal ?? s.amount_total;
+    if (!CREDIT_PACKS.has(cents) || paidFor !== cents) {
+      return { business, status: "ignored", note: `credit amount mismatch ${cents}/${paidFor}` };
     }
     if (customer) await rpc("stripe_set_customer", { p_business: business, p_customer: customer });
     try {
