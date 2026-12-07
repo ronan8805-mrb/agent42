@@ -13,9 +13,8 @@ export function applyTheme(theme: "light" | "dark" | "system") {
     /* ignore */
   }
   const effective = stored === "light" || stored === "dark" ? stored : theme;
-  const path = window.location.pathname;
-  const prefersApp = path.startsWith("/app") || path.startsWith("/admin");
-  const dark = effective === "dark" || (effective === "system" && prefersApp);
+  // ANSR is dark by default everywhere; light only when chosen.
+  const dark = effective !== "light";
   document.documentElement.classList.toggle("dark", dark);
 }
 
@@ -25,7 +24,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(() => {
     void Promise.resolve(useAppStore.persist.rehydrate()).then(async () => {
       const s = useAppStore.getState();
-      await s.loadRemote?.();
+      // Never let a slow or unreachable database hold the app on a loading screen.
+      await Promise.race([
+        Promise.resolve(s.loadRemote?.()).catch(() => undefined),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+      ]);
       s.setHydrated();
       applyTheme(s.theme);
     });

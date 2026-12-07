@@ -1,0 +1,51 @@
+{"id":"lock","g":"Motor & trades","l":"Locksmith","n":"Non-destructive entry where possible. We always ask for proof the caller lives at the property.",
+"d":[
+["Areas you cover","e.g. Galway city & county"],
+["Average arrival time","e.g. Within 30 minutes in town"],
+["24/7 emergency service?","e.g. Yes, 365 days a year"],
+["When does the out-of-hours rate apply?","e.g. After 6pm, weekends, bank holidays"],
+["What the call-out charge covers","e.g. Travel plus the first 30 minutes"],
+["Car locksmith services?","e.g. Yes, most makes, keys programmed"],
+["Lock brands you fit","e.g. Yale, ERA, Ultion, Avocet"],
+["Door types you work on","e.g. uPVC, composite, timber, aluminium"],
+["Shutters & shopfronts?","e.g. Yes, roller shutter repairs"],
+["Safes","e.g. Opening & installation"],
+["Commercial work","e.g. Offices, shops, master key systems"],
+["Insurance-approved locks?","e.g. BS3621 & TS007 3-star fitted"],
+["Garda vetted?","e.g. Yes"],
+["ID checks before opening a door","e.g. Proof of address at the property"],
+["Guarantee on locks & work","e.g. 12 months"],
+["Landlord / letting agent accounts","e.g. Yes, monthly invoice"],
+["Payment methods","e.g. Card on site, cash, Revolut"]
+],
+"c":[
+["Emergency",["Lockout (daytime)","Lockout (night or weekend)","Broken key removal","Snapped lock repair","Burglary repair & board-up","Lost all keys, lock change"]],
+["Locks & doors",["Lock change (euro cylinder)","Anti-snap lock upgrade","Mortice lock fitted","uPVC door mechanism repair","Multipoint lock replacement","Door handle replacement","Door guard / chain fitted","Letterbox guard fitted"]],
+["Keys",["Key cutting (standard)","Key cutting (high-security)","Master key system (per door)"]],
+["Vehicles",["Car lockout","Car key replacement","Car key programming","Ignition repair"]],
+["Safes & security",["Safe opening","Safe installation","Window locks (per window)","Home security check"]]
+],
+"q":[
+["Can you come now?","e.g. Yes, we're usually with you within 30 minutes"],
+["How much to get me back in?","e.g. Daytime lockout is €XX, no hidden extras"],
+["Will you damage my door or lock?","e.g. We open without damage in most cases"],
+["Is there a charge if you can't open it?","e.g. Call-out only, no other charge"],
+["Can you change my locks today?","e.g. Yes, same day after a burglary or break-up"],
+["Do you do car keys?","e.g. Yes, most makes, cut and programmed on site"],
+["Do I need ID?","e.g. Yes, proof you live at the address"],
+["Do you fit insurance-approved locks?","e.g. Yes, BS3621 and 3-star anti-snap"],
+["How long will it take?","e.g. Most lockouts take under 20 minutes"],
+["Do you take card?","e.g. Yes, card on site"],
+["Do you work Sundays and bank holidays?","e.g. Yes, 24/7, 365 days"]
+],
+"r":[
+["Locked out right now","put",["put","msg","book"]],
+["Child, pet or vulnerable person locked inside","put",["put","msg"]],
+["Break-in or burglary just happened","put",["put","msg"]],
+["Car lockout","put",["put","msg","book"]],
+["Wants a lock change booked for later","book",["book","msg"]],
+["Can't confirm they live at the address","msg",["msg","put"]],
+["Asks for a price you haven't listed","quote",["quote","msg","put"]],
+["Landlord or agent wanting an account","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

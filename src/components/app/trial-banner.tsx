@@ -37,9 +37,54 @@ export function TrialBanner({ user }: { user: User }) {
           </>
         )}
       </p>
-      <Link to="/pricing" className="font-medium text-accent hover:underline">
+      <Link to="/app/billing" className="font-medium text-accent hover:underline">
         Choose a plan
       </Link>
+    </div>
+  );
+}
+
+/** Slim trial bar for the full-page dashboard and knowledge base. */
+export function TrialStrip({ trialEndsAt }: { trialEndsAt: string | null }) {
+  const [r, setR] = useState(() => (trialEndsAt ? remainingHMS(trialEndsAt) : null));
+  useEffect(() => {
+    if (!trialEndsAt) return;
+    const id = window.setInterval(() => setR(remainingHMS(trialEndsAt)), 1000);
+    return () => window.clearInterval(id);
+  }, [trialEndsAt]);
+  return (
+    <div
+      role="status"
+      style={{
+        background: "#1A1D0E",
+        borderBottom: "1px solid #3A4410",
+        color: "#FAFAF9",
+        fontFamily: "Inter,system-ui,sans-serif",
+        fontSize: 14,
+      }}
+    >
+      <div
+        style={{
+          maxWidth: 1400,
+          margin: "0 auto",
+          padding: "10px 28px",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "6px 16px",
+          alignItems: "center",
+          justifyContent: "space-between",
+          boxSizing: "border-box",
+        }}
+      >
+        <span>
+          {r?.expired
+            ? "Your free trial has ended. Add your card to keep your number."
+            : `Free trial: ${r ? r.label : "24 hours"} left, or until 60 minutes of calls are used.`}
+        </span>
+        <a href="/app/billing" style={{ color: "#D4FF3F", fontWeight: 600, textDecoration: "none" }}>
+          Add your card to keep your number
+        </a>
+      </div>
     </div>
   );
 }

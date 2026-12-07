@@ -1,0 +1,48 @@
+{"id":"gp","g":"Health","l":"GP practice","n":"ANSR never gives medical advice. Chest pain, trouble breathing or stroke signs: ring 112 or 999 straight away.",
+"d":[
+["Doctors' names","e.g. Dr Murphy, Dr O'Brien"],
+["Practice nurses","e.g. Nurse Anne"],
+["Taking new patients?","e.g. Yes, within 5 km"],
+["Medical card & GP visit card","e.g. Yes, both accepted"],
+["Under-8s & over-70s free care","e.g. Yes"],
+["Same-day appointments","e.g. Call from 8:30am"],
+["Online booking link","e.g. www..."],
+["Repeat prescriptions","e.g. By email or app, 48 hours"],
+["Results by phone","e.g. 2–4pm, nurse calls back"],
+["Out-of-hours service","e.g. SouthDoc / DDoc number"],
+["Women's health","e.g. Smear tests, contraception, coil fitting"],
+["Children's vaccines","e.g. Tuesday mornings"],
+["Travel vaccines","e.g. Yes, book 6 weeks before travel"],
+["Phone consultations?","e.g. Yes, for follow-ups"],
+["Wheelchair access","e.g. Yes"],
+["Parking","e.g. Free on site"]
+],
+"c":[
+["Consultations",["GP visit (private)","GP visit (student)","Phone consultation","Extended consultation"]],
+["Nurse",["Blood test","Blood pressure check","Dressing change","Ear syringing / micro-suction","Smear test (CervicalCheck)"]],
+["Forms & certs",["Sick cert","Medical report","Driving licence medical form","Insurance form"]],
+["Vaccines",["Flu vaccine","Travel vaccine consult","Hepatitis B (per dose)"]],
+["Procedures",["Mole / skin tag removal","Coil fitting","Contraceptive implant","Joint injection"]]
+],
+"q":[
+["Can I get an appointment today?","e.g. Same-day slots from 8:30am, ANSR checks"],
+["Are you taking new patients?","e.g. Yes, if you live within 5 km"],
+["Do you take the medical card?","e.g. Yes, and GP visit cards"],
+["How do I get a repeat prescription?","e.g. Email or app, ready in 48 hours"],
+["Are my results back?","e.g. The nurse rings you back between 2 and 4pm"],
+["How much is a visit?","e.g. €XX private"],
+["Do you do smear tests?","e.g. Yes, free through CervicalCheck"],
+["Who do I call after hours?","e.g. Our out-of-hours service on [number]"],
+["Can I get a sick cert?","e.g. Yes, may need a consultation"],
+["Do you do the flu vaccine?","e.g. Yes, from October"]
+],
+"r":[
+["Chest pain, trouble breathing, stroke signs or heavy bleeding","emerg",["emerg","put"]],
+["Feels very unwell and wants to be seen today","put",["put","book","msg"]],
+["Wants a routine appointment","book",["book","msg"]],
+["Repeat prescription request","msg",["msg","book"]],
+["Asking about test results","msg",["msg","put"]],
+["Pharmacy or hospital calling","put",["put","msg"]],
+["Complaint","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

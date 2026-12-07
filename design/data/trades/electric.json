@@ -1,0 +1,44 @@
+{"id":"electric","g":"Motor & trades","l":"Electrician","n":"If anything is sparking, smoking or burning, switch off at the fuse board and call ESB Networks on 1800 372 999 if it's outside.",
+"d":[
+["Areas you cover","e.g. Cork city & county"],
+["Registration","e.g. Safe Electric registered"],
+["Emergency call-outs?","e.g. Yes, 7am–10pm"],
+["What the call-out covers","e.g. Travel plus the first hour"],
+["Domestic or commercial?","e.g. Both"],
+["EV chargers?","e.g. Yes, SEAI grant installs"],
+["Solar PV?","e.g. Yes, SEAI registered"],
+["Certificates you issue","e.g. ESB completion cert, periodic inspection"],
+["Rewires?","e.g. Full & partial"],
+["Alarms & CCTV?","e.g. Yes"],
+["Usual lead time","e.g. Small jobs within the week"],
+["Guarantee on work","e.g. 12 months"],
+["Fully insured?","e.g. Yes"],
+["Payment methods","e.g. Card, bank transfer"]
+],
+"c":[
+["Call-outs",["Call-out fee","Hourly rate","Emergency call-out"]],
+["Small jobs",["New socket","Double socket upgrade","Light fitting","Outside light","Smoke alarm (mains)","Fault finding (per hour)"]],
+["Upgrades",["Fuse board upgrade","Full house rewire (3-bed)","Partial rewire","Shower circuit","Cooker circuit"]],
+["EV & solar",["EV charger (supply & fit)","Solar PV system (quote)","Battery storage"]],
+["Certs & inspections",["ESB completion cert","Periodic inspection report","Landlord electrical check"]],
+["Security",["Alarm system","CCTV (4 cameras)","Video doorbell fitted"]]
+],
+"q":[
+["Can you come out today?","e.g. ANSR books the next slot, emergencies put through"],
+["Half my power's gone, what do I do?","e.g. Check the trip switch on the fuse board, then we'll book you in"],
+["How much is a call-out?","e.g. €XX, covers the first hour"],
+["Do you fit EV chargers?","e.g. Yes, and we handle the SEAI grant"],
+["Can you give me a quote for a rewire?","e.g. Free survey, written quote"],
+["Do you do certs for the ESB?","e.g. Yes, completion certs"],
+["Are you registered?","e.g. Safe Electric registered, fully insured"],
+["Do you cover my area?","e.g. Cork city & county"]
+],
+"r":[
+["Sparking, smoking or burning smell","put",["put","msg"]],
+["Total power loss","put",["put","book","msg"]],
+["Wants a small job booked","book",["book","msg"]],
+["Wants a quote for a rewire, EV charger or solar","quote",["quote","msg","put"]],
+["Builder or contractor enquiry","msg",["msg","put"]],
+["Complaint about a job","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

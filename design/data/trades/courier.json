@@ -1,0 +1,38 @@
+{"id":"courier","g":"Professional & services","l":"Courier & logistics","n":"For quotes ANSR asks for pick-up and drop-off Eircodes, size and weight.",
+"d":[
+["Areas covered","e.g. Nationwide, NI & UK"],
+["Same-day service?","e.g. Within Dublin, booked before 2pm"],
+["Next-day cut-off","e.g. 4pm collection"],
+["Max parcel size & weight","e.g. 30 kg per parcel"],
+["Pallets?","e.g. Yes, full & half pallets"],
+["Vehicles","e.g. Bikes, vans, 7.5t truck"],
+["Tracking","e.g. Live tracking link by email"],
+["Proof of delivery","e.g. Photo & signature"],
+["Insurance cover per parcel","e.g. Up to €XX"],
+["Business accounts","e.g. Yes, monthly invoice"],
+["Items you won't carry","e.g. Cash, hazardous goods"],
+["Weekend deliveries?","e.g. Saturday morning"],
+["Warehousing?","e.g. Yes, short term"]
+],
+"c":[
+["Parcels",["Same-day local","Next-day nationwide","Northern Ireland","UK","Express (2 hours)"]],
+["Larger items",["Half pallet","Full pallet","Man & van (per hour)","Furniture delivery"]],
+["Extras",["Saturday delivery","Extra insurance","Collection from home","Storage (per week)"]]
+],
+"q":[
+["Can you collect today?","e.g. Yes, if booked before 2pm"],
+["How much to send a parcel to Cork?","e.g. ANSR takes size and weight, then quotes"],
+["Where's my parcel?","e.g. ANSR takes the tracking number and emails an update"],
+["Do you do pallets?","e.g. Yes"],
+["Do you deliver on Saturdays?","e.g. Saturday mornings"],
+["Can I open a business account?","e.g. Yes, ANSR takes your details"],
+["Is it insured?","e.g. Up to €XX, extra cover available"]
+],
+"r":[
+["Wants to book a collection","book",["book","msg"]],
+["Parcel late, missing or damaged","put",["put","msg"]],
+["Urgent same-day job","put",["put","book","msg"]],
+["Business account enquiry","quote",["quote","msg","put"]],
+["Driver can't find the address","put",["put","msg"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

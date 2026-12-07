@@ -310,6 +310,7 @@ export const useAppStore = create<AppState>()(
           role: "customer",
           company: input.company.trim(),
           plan: input.plan,
+          trialEndsAt: null,
           agentOn: true,
           numbers: [numId],
           createdAt: now.toISOString(),
@@ -338,6 +339,7 @@ export const useAppStore = create<AppState>()(
           greeting: `Hello, ${user.company}, ANSR speaking. How can I help?`,
           knowledgeSummary: "Created by admin.",
           hours: "24/7",
+          language: "English (Ireland)",
         };
         set((s) => ({
           users: [...s.users, user],
@@ -535,20 +537,21 @@ export const useAppStore = create<AppState>()(
     const id = uid("m");
     const createdAt = new Date().toISOString();
     set((s) => ({
-      messages: [
-        ...s.messages,
-        { ...m, id, createdAt },
-      ],
+      // Ticket messages share this list with contact messages.
+      messages: [...s.messages, { ...m, id, createdAt } as unknown as ContactMessage],
     }));
     // Persist to Supabase for realtime
     supabase.from("messages").insert({
       id,
       ticket_id: m.ticketId,
-      client_id: m.from === "customer" ? (get().session?.id || "") : "",
+      client_id: m.from === "customer" ? (get().sessionUserId ?? "") : "",
       from_role: m.from,
       body: m.body,
       created_at: createdAt,
-    }).then(() => {}).catch(() => {});
+    }).then(
+      () => {},
+      () => {},
+    );
   },
   addTicket: (t) => {
         const id = uid("tk");

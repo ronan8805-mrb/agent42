@@ -1,0 +1,450 @@
+// @ts-nocheck
+// Generated from design/PricePage.html by design/convert.mjs. Edit the design template, not this file.
+import { Fragment } from "react";
+import { useDC } from "@/lib/dc";
+import { Logic } from "./PricePage.logic";
+
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\ninput,textarea{font-family:Inter,sans-serif}\ninput::placeholder,textarea::placeholder{color:#6B6B73}\ninput:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outline-offset:1px}\n.ind:hover{background:#18181B!important}\n.row:hover{background:#151518}\n.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}\n.chips{display:none}\n@media (max-width:900px){.chips{display:flex}.side{display:none!important}}\n";
+
+export function PricePageView(props: Record<string, unknown>) {
+  const V: any = useDC((props.Logic as any) || Logic, props);
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      {" "}
+
+{" "}
+<div style={{ background: "#0A0A0B", color: "#FAFAF9", fontFamily: "Inter,system-ui,sans-serif", minHeight: "100vh" }}>{" "}
+<header style={{ borderBottom: "1px solid #1F1F23" }}>{" "}
+<div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 28px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px", minHeight: "72px" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "14px" }}>{" "}
+<img src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "30px", width: "auto", display: "block" }} />
+{" "}
+<span style={{ color: "#3F3F46" }}>{"/"}</span>
+{" "}
+<span style={{ fontSize: "15px", color: "#A1A1AA" }}>{V.bizName}</span>
+{" "}</div>
+{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>{" "}
+<span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#D4D4D8", border: "1px solid #2A2A2F", borderRadius: "999px", padding: "7px 12px" }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" />
+<path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+{"Private"}</span>
+{" "}
+<span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "#D4D4D8", border: "1px solid #2A2A2F", borderRadius: "999px", padding: "7px 12px" }}><span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#D4FF3F" }} />
+{"Live on calls"}</span>
+{" "}
+<a href={V.homeHref} style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "1px solid #3F3F46", color: "#FAFAF9", fontSize: "15px", textDecoration: "none" }}>{V.homeLabel}</a>
+{" "}
+{V.canSave ? (<><button onClick={V.save} style={{ minHeight: "44px", padding: "0 20px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{V.saveLabel}</button></>) : null}
+{" "}</div>
+{" "}</div>
+{" "}</header>
+{" "}
+<div style={{ maxWidth: "1400px", margin: "0 auto", padding: "32px 28px 64px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", gap: "28px", alignItems: "flex-start" }}>{" "}
+{V.showPreview ? (<><aside className="side" style={{ flex: "1 1 240px", maxWidth: "280px", minWidth: "0" }}>{" "}
+<p style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600", margin: "0 0 8px" }}>{"Preview plan"}</p>
+{" "}
+<div role="group" aria-label="Preview plan" style={{ display: "flex", gap: "6px", marginBottom: "18px" }}>{" "}
+{(V.planOpts || []).map((po: any, __i0: number) => (<Fragment key={__i0}>{" "}
+{po.on ? (<><button aria-pressed="true" onClick={po.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #FAFAF9", background: "#FAFAF9", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{po.label}</button></>) : null}
+{" "}
+{po.off ? (<><button aria-pressed="false" onClick={po.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #3F3F46", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{po.label}</button></>) : null}
+{" "}</Fragment>))}
+{" "}</div>
+{" "}
+<p style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600", margin: "0 0 6px" }}>{V.tradeCount}{" trade templates"}</p>
+{" "}
+<p style={{ fontSize: "13px", color: "#8B8B93", margin: "0 0 18px", lineHeight: "1.5" }}>{"Design preview. A customer picks their trade at sign-up and only ever sees their own page."}</p>
+{" "}
+{(V.groups || []).map((g: any, __i1: number) => (<Fragment key={__i1}>{" "}
+<div style={{ marginBottom: "18px" }}>{" "}
+<p style={{ fontSize: "12px", color: "#D4FF3F", fontWeight: "600", margin: "0 0 6px" }}>{g.name}</p>
+{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>{" "}
+{(g.items || []).map((it: any, __i2: number) => (<Fragment key={__i2}>{" "}
+{it.active ? (<>{" "}
+<button onClick={it.pick} style={{ textAlign: "left", minHeight: "40px", padding: "0 12px", borderRadius: "10px", border: "1px solid #D4FF3F", background: "#1A1D0E", color: "#FAFAF9", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{it.label}</button>
+{" "}</>) : null}
+{" "}
+{it.inactive ? (<>{" "}
+<button className="ind" onClick={it.pick} style={{ textAlign: "left", minHeight: "40px", padding: "0 12px", borderRadius: "10px", border: "1px solid transparent", background: "transparent", color: "#A1A1AA", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{it.label}</button>
+{" "}</>) : null}
+{" "}</Fragment>))}
+{" "}</div>
+{" "}</div>
+{" "}</Fragment>))}
+{" "}</aside>
+{" "}</>) : null}
+{" "}
+<main style={{ flex: "999 1 560px", minWidth: "0", display: "flex", flexDirection: "column", gap: "18px" }}>{" "}
+<div>{" "}
+{V.showPreview ? (<><div className="chips" role="group" aria-label="Preview plan" style={{ gap: "6px", marginBottom: "12px", alignItems: "center" }}>{" "}
+<span style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600", marginRight: "4px" }}>{"Plan"}</span>
+{" "}
+{(V.planOpts || []).map((po: any, __i3: number) => (<Fragment key={__i3}>{" "}
+{po.on ? (<><button aria-pressed="true" onClick={po.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #FAFAF9", background: "#FAFAF9", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{po.label}</button></>) : null}
+{" "}
+{po.off ? (<><button aria-pressed="false" onClick={po.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #3F3F46", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{po.label}</button></>) : null}
+{" "}</Fragment>))}
+{" "}</div>
+{" "}
+<p style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600", margin: "0 0 10px" }} className="chips">{"Pick a trade · "}{V.tradeCount}{" templates"}</p>
+{" "}
+<div className="chips chiprow" style={{ gap: "8px", overflowX: "auto", paddingBottom: "10px", marginBottom: "14px" }}>{" "}
+{(V.trades || []).map((t: any, __i4: number) => (<Fragment key={__i4}>{" "}
+{t.active ? (<>{" "}
+<button onClick={t.pick} style={{ flex: "none", minHeight: "44px", padding: "0 16px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "14px", fontWeight: "600", whiteSpace: "nowrap", fontFamily: "Inter,sans-serif" }}>{t.label}</button>
+{" "}</>) : null}
+{" "}
+{t.inactive ? (<>{" "}
+<button onClick={t.pick} style={{ flex: "none", minHeight: "44px", padding: "0 16px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#D4D4D8", fontSize: "14px", whiteSpace: "nowrap", fontFamily: "Inter,sans-serif" }}>{t.label}</button>
+{" "}</>) : null}
+{" "}</Fragment>))}
+{" "}</div>
+{" "}</>) : null}
+{" "}
+<p style={{ fontSize: "13px", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600", margin: "0 0 6px" }}>{V.indLabel}{" knowledge base"}</p>
+{" "}
+<p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 14px" }}>{"Every "}{V.indLower}{" on ANSR gets this same page."}</p>
+{" "}
+<h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "44px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0 0 12px" }}>{"Teach ANSR your business."}</h1>
+{" "}
+<p style={{ fontSize: "16px", lineHeight: "1.6", color: "#A1A1AA", margin: "0", maxWidth: "640px" }}>{"Connect your website, then fill in the rest. The more ANSR knows, the more it can answer on the phone: your site, details, prices, answers to common questions and call rules all go straight into how it handles your calls."}</p>
+{" "}</div>
+{" "}
+<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
+<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Start here · Connect your website"}</h2>
+{" "}
+<span style={{ fontSize: "13px", color: "#D4FF3F" }}>{V.webStatus}</span>
+{" "}</div>
+{" "}
+<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Paste your website and ANSR reads every page: services, prices, opening hours, FAQs, staff and directions. That way it can answer almost anything a caller asks. If your website and this page disagree, what you type on this page wins."}</p>
+{" "}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "flex-end" }}>{" "}
+<label style={{ flex: "1 1 280px", minWidth: "0", display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"Your website address "}
+<input value={V.webUrl} onChange={V.setWeb} placeholder="www.yourbusiness.ie" inputMode="url" style={{ minHeight: "48px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 14px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}
+<button onClick={V.scan} style={{ minHeight: "48px", padding: "0 22px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{V.scanLabel}</button>
+{" "}</div>
+{" "}
+{V.scanned ? (<>{" "}
+<div style={{ marginTop: "18px", borderTop: "1px solid #1F1F23", paddingTop: "16px" }}>{" "}
+<p style={{ fontSize: "13px", color: "#A1A1AA", margin: "0 0 12px" }}>{"What ANSR read from "}{V.webHost}{":"}</p>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "10px" }}>{" "}
+{(V.learned || []).map((l: any, __i5: number) => (<Fragment key={__i5}>{" "}
+<div style={{ display: "flex", gap: "10px", alignItems: "flex-start", background: "#0A0A0B", border: "1px solid #232328", borderRadius: "12px", padding: "12px" }}>{" "}
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", marginTop: "1px" }}><path d="M5 12l5 5L20 7" /></svg>
+{" "}
+<div><p style={{ margin: "0", fontSize: "14px", fontWeight: "600" }}>{l.title}</p>
+<p style={{ margin: "2px 0 0", fontSize: "13px", color: "#8B8B93" }}>{l.where}</p></div>
+{" "}</div>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "14px", marginTop: "16px" }}>{" "}
+{V.weekly ? (<>{" "}
+<button role="switch" aria-checked="true" aria-label="Re-read my website every week: on" onClick={V.toggleWeekly} style={{ flex: "none", width: "48px", height: "28px", borderRadius: "999px", border: "none", background: "#D4FF3F", padding: "3px", cursor: "pointer", display: "flex", justifyContent: "flex-end" }}><span style={{ width: "22px", height: "22px", borderRadius: "50%", background: "#0A0A0B" }} /></button>
+{" "}</>) : null}
+{" "}
+{V.notWeekly ? (<>{" "}
+<button role="switch" aria-checked="false" aria-label="Re-read my website every week: off" onClick={V.toggleWeekly} style={{ flex: "none", width: "48px", height: "28px", borderRadius: "999px", border: "1px solid #3F3F46", background: "#1C1C20", padding: "3px", cursor: "pointer", display: "flex", justifyContent: "flex-start", boxSizing: "border-box" }}><span style={{ width: "20px", height: "20px", borderRadius: "50%", background: "#71717A" }} /></button>
+{" "}</>) : null}
+{" "}
+<p style={{ margin: "0", fontSize: "14px", color: "#D4D4D8" }}>{V.weeklyText}</p>
+{" "}</div>
+{" "}</div>
+{" "}</>) : null}
+{" "}</section>
+{" "}
+<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
+<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Connect your calendar"}</h2>
+{" "}
+<span style={{ fontSize: "13px", color: "#D4FF3F" }}>{V.calStatus}</span>
+{" "}</div>
+{" "}
+<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"ANSR books callers straight into your calendar and only offers times you're free. Use your Google Calendar, or the calendar built into your ANSR dashboard."}</p>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "12px" }}>{" "}
+<div style={{ background: "#0A0A0B", border: `1px solid ${V.gBorder}`, borderRadius: "16px", padding: "18px", display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "10px" }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" />
+<path d="M16 3v4M8 3v4M3 10h18" /></svg>
+<p style={{ margin: "0", fontSize: "16px", fontWeight: "600" }}>{"Google Calendar"}</p></div>
+{" "}
+<p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{"Sign in with your Gmail or Google Workspace account. Bookings show up in Google and on your dashboard."}</p>
+{" "}
+{V.gOn ? (<>{" "}
+<p style={{ margin: "0", fontSize: "14px", color: "#D4FF3F" }}>{"Connected · "}{V.gAccount}</p>
+{" "}
+<label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{V.staffCalLabel}{" "}
+<input placeholder={V.staffCalHint} style={{ minHeight: "44px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}</>) : null}
+{" "}
+<button onClick={V.pickGoogle} style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{V.gButton}</button>
+{" "}</div>
+{" "}
+<div style={{ background: "#0A0A0B", border: `1px solid ${V.aBorder}`, borderRadius: "16px", padding: "18px", display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "10px" }}><span style={{ width: "22px", height: "22px", borderRadius: "7px", background: "#D4FF3F", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M8 8v8M12 5v14M16 8v8" /></svg></span>
+<p style={{ margin: "0", fontSize: "16px", fontWeight: "600" }}>{"ANSR calendar"}</p></div>
+{" "}
+<p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{"No Google account needed. A full calendar built into your dashboard, ready straight away."}</p>
+{" "}
+<button onClick={V.pickAnsr} style={{ alignSelf: "flex-start", minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "1px solid #3F3F46", background: "transparent", color: "#FAFAF9", fontWeight: "600", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{V.aButton}</button>
+{" "}</div>
+{" "}</div>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "14px", marginTop: "16px" }}>{" "}
+<label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"Hours callers can book "}
+<input placeholder="e.g. Mon–Fri 9–5:30, Sat 10–1" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}
+<label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"Gap between bookings "}
+<input placeholder="e.g. 10 minutes" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}
+<label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"How far ahead callers can book "}
+<input placeholder="e.g. Up to 8 weeks" style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}</div>
+{" "}</section>
+{" "}
+<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>{" "}
+<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"1 · Business details"}</h2>
+{" "}
+<span style={{ fontSize: "13px", color: "#8B8B93" }}>{"Every business fills these in"}</span>
+{" "}</div>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "14px" }}>{" "}
+{(V.fields || []).map((f: any, __i6: number) => (<Fragment key={__i6}>{" "}
+<label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{f.label}{" "}
+<input value={f.value} onChange={f.set} placeholder={f.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}</section>
+{" "}
+{V.isPro ? (<>{" "}
+<section style={{ background: "#121214", border: "1px solid #D4FF3F", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>{" "}
+<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"2 · "}{V.indLabel}{" details"}</h2>
+{" "}
+<span style={{ fontSize: "13px", color: "#D4FF3F" }}>{"Only on the "}{V.indLower}{" template"}</span>
+{" "}</div>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "14px" }}>{" "}
+{(V.tradeFields || []).map((f: any, __i7: number) => (<Fragment key={__i7}>{" "}
+<label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{f.label}{" "}
+<input value={f.value} onChange={f.set} placeholder={f.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}</section>
+{" "}</>) : null}
+{" "}
+{V.isStarter ? (<>{" "}
+<section style={{ background: "#121214", border: "1px dashed #3F3F46", borderRadius: "20px", padding: "22px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
+<div style={{ flex: "1 1 300px", minWidth: "0" }}><h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0", display: "flex", alignItems: "center", gap: "8px" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" />
+<path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+{"2 · "}{V.indLabel}{" details · Pro"}</h2>
+<p style={{ margin: "6px 0 0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{"The full "}{V.indLower}{" questions, so ANSR can answer anything specific to your trade."}</p></div>
+{" "}
+<button onClick={V.goPro} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Upgrade to Pro"}</button>
+{" "}</section>
+{" "}</>) : null}
+{" "}
+<div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "18px 22px", marginTop: "6px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
+<div style={{ flex: "1 1 300px", minWidth: "0" }}>{" "}
+<h2 style={{ fontSize: "22px", fontWeight: "600", margin: "0" }}>{"3 · Prices"}</h2>
+{" "}
+<p style={{ fontSize: "14px", color: "#8B8B93", margin: "6px 0 0", lineHeight: "1.5" }}>{V.priceNote}</p>
+{" "}</div>
+{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>{" "}
+<span style={{ fontSize: "14px", color: "#D4D4D8" }}>{"Give prices on calls"}</span>
+{" "}
+{V.pricesOn ? (<>{" "}
+<button role="switch" aria-checked="true" aria-label="Give prices on calls: on" onClick={V.togglePrices} style={{ flex: "none", width: "48px", height: "28px", borderRadius: "999px", border: "none", background: "#D4FF3F", padding: "3px", cursor: "pointer", display: "flex", justifyContent: "flex-end" }}><span style={{ width: "22px", height: "22px", borderRadius: "50%", background: "#0A0A0B" }} /></button>
+{" "}</>) : null}
+{" "}
+{V.pricesOff ? (<>{" "}
+<button role="switch" aria-checked="false" aria-label="Give prices on calls: off" onClick={V.togglePrices} style={{ flex: "none", width: "48px", height: "28px", borderRadius: "999px", border: "1px solid #3F3F46", background: "#1C1C20", padding: "3px", cursor: "pointer", display: "flex", justifyContent: "flex-start", boxSizing: "border-box" }}><span style={{ width: "20px", height: "20px", borderRadius: "50%", background: "#71717A" }} /></button>
+{" "}</>) : null}
+{" "}</div>
+{" "}</div>
+{" "}
+{(V.cats || []).map((c: any, __i8: number) => (<Fragment key={__i8}>{" "}
+<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px 22px 14px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "10px" }}>{" "}
+<h3 style={{ fontSize: "17px", fontWeight: "600", margin: "0" }}>{c.title}</h3>
+{" "}
+<span style={{ fontSize: "13px", color: "#8B8B93" }}>{c.count}</span>
+{" "}</div>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 150px 44px", gap: "10px", padding: "0 10px 8px", fontSize: "12px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93" }}><span>{"Service"}</span>
+<span>{"Price"}</span>
+<span /></div>
+{" "}
+{(c.rows || []).map((r: any, __i9: number) => (<Fragment key={__i9}>{" "}
+<div className="row" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 150px 44px", gap: "10px", alignItems: "center", padding: "5px 10px", borderRadius: "12px" }}>{" "}
+<input value={r.name} onChange={r.setName} aria-label="Service name" style={{ minHeight: "44px", background: "transparent", border: "1px solid #232328", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}
+{V.pricesOn ? (<>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "6px", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", minHeight: "44px", background: "#0A0A0B", boxSizing: "border-box" }}>{" "}
+<span style={{ color: "#8B8B93", fontSize: "15px" }}>{"€"}</span>
+{" "}
+<input value={r.price} onChange={r.setPrice} placeholder="Price" inputMode="decimal" aria-label={`Price for ${r.name}`} style={{ width: "100%", minWidth: "0", background: "transparent", border: "none", color: "#FAFAF9", fontSize: "15px", minHeight: "40px" }} />
+{" "}</div>
+{" "}</>) : null}
+{" "}
+{V.pricesOff ? (<>{" "}
+<span style={{ display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px dashed #2A2A2F", borderRadius: "10px", fontSize: "14px", color: "#8B8B93", boxSizing: "border-box" }}>{"Quote only"}</span>
+{" "}</>) : null}
+{" "}
+<button onClick={r.select} aria-label={`Preview how ANSR quotes ${r.name}`} style={{ width: "44px", height: "44px", borderRadius: "10px", border: "1px solid #2A2A2F", background: "transparent", color: "#D4FF3F", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></button>
+{" "}</div>
+{" "}</Fragment>))}
+{" "}
+<button onClick={c.add} style={{ margin: "8px 0 6px 10px", minHeight: "44px", padding: "0 4px", background: "transparent", border: "none", color: "#D4FF3F", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"+ Add service"}</button>
+{" "}</section>
+{" "}</Fragment>))}
+{" "}
+<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
+<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"4 · What your callers ask"}</h2>
+{" "}
+<span style={{ fontSize: "13px", color: "#8B8B93" }}>{V.qCount}</span>
+{" "}</div>
+{" "}
+<p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 16px" }}>{"The questions "}{V.indLower}{" callers ask most. Answer in your own words and ANSR says it for you."}</p>
+{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>{" "}
+{(V.questions || []).map((q: any, __i10: number) => (<Fragment key={__i10}>{" "}
+<label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "15px", color: "#FAFAF9", fontWeight: "500" }}>{"“"}{q.label}{"” "}
+<input value={q.value} onChange={q.set} placeholder={q.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", fontWeight: "400", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</label>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}</section>
+{" "}
+{V.isPro ? (<>{" "}
+<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
+<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"5 · Call rules"}</h2>
+{" "}
+<span style={{ fontSize: "13px", color: "#8B8B93" }}>{V.rulesOn}</span>
+{" "}</div>
+{" "}
+<div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "14px", padding: "6px 16px", margin: "10px 0 12px" }}>{" "}
+<p style={{ margin: "10px 0 2px", fontSize: "12px", letterSpacing: ".08em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{"Always on, every call"}</p>
+{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 0", borderBottom: "1px solid #1F1F23", flexWrap: "wrap" }}>{" "}
+<p style={{ margin: "0", fontSize: "15px" }}>{"Ask every caller for their name"}</p>
+{" "}
+<span style={{ fontSize: "13px", color: "#D4FF3F", display: "inline-flex", alignItems: "center", gap: "6px" }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" />
+<path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+{"Always on"}</span>
+{" "}</div>
+{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 0", flexWrap: "wrap" }}>{" "}
+<p style={{ margin: "0", fontSize: "15px" }}>{"Capture their phone number (if it’s withheld, ANSR asks for it)"}</p>
+{" "}
+<span style={{ fontSize: "13px", color: "#D4FF3F", display: "inline-flex", alignItems: "center", gap: "6px" }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" />
+<path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+{"Always on"}</span>
+{" "}</div>
+{" "}</div>
+{" "}
+<p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 8px" }}>{"Every call lands on your own ANSR dashboard. Urgent alerts go to the top of it. Switch a rule off and ANSR just takes a message for your dashboard."}</p>
+{" "}
+{(V.rules || []).map((r: any, __i11: number) => (<Fragment key={__i11}>{" "}
+<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "14px 0", borderTop: "1px solid #1F1F23" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "14px", flex: "1 1 260px", minWidth: "0" }}>{" "}
+{r.on ? (<>{" "}
+<button role="switch" aria-checked="true" aria-label={`${r.label}: on`} onClick={r.toggle} style={{ flex: "none", width: "48px", height: "28px", borderRadius: "999px", border: "none", background: "#D4FF3F", padding: "3px", cursor: "pointer", display: "flex", justifyContent: "flex-end" }}><span style={{ width: "22px", height: "22px", borderRadius: "50%", background: "#0A0A0B" }} /></button>
+{" "}</>) : null}
+{" "}
+{r.off ? (<>{" "}
+<button role="switch" aria-checked="false" aria-label={`${r.label}: off`} onClick={r.toggle} style={{ flex: "none", width: "48px", height: "28px", borderRadius: "999px", border: "1px solid #3F3F46", background: "#1C1C20", padding: "3px", cursor: "pointer", display: "flex", justifyContent: "flex-start", boxSizing: "border-box" }}><span style={{ width: "20px", height: "20px", borderRadius: "50%", background: "#71717A" }} /></button>
+{" "}</>) : null}
+{" "}
+<p style={{ margin: "0", fontSize: "15px", lineHeight: "1.5", color: r.color }}>{r.label}</p>
+{" "}</div>
+{" "}
+{r.off ? (<>{" "}
+<span style={{ fontSize: "13px", color: "#8B8B93", padding: "0 6px" }}>{"Off · message to dashboard"}</span>
+{" "}</>) : null}
+{" "}
+{r.on ? (<>{" "}
+<div role="group" aria-label="What ANSR does" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
+{(r.opts || []).map((o: any, __i12: number) => (<Fragment key={__i12}>{" "}
+{o.on ? (<>{" "}
+<button aria-pressed="true" onClick={o.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
+{" "}</>) : null}
+{" "}
+{o.off ? (<>{" "}
+<button aria-pressed="false" onClick={o.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
+{" "}</>) : null}
+{" "}</Fragment>))}
+{" "}</div>
+{" "}</>) : null}
+{" "}</div>
+{" "}</Fragment>))}
+{" "}</section>
+{" "}</>) : null}
+{" "}
+{V.isStarter ? (<>{" "}
+<section style={{ background: "#121214", border: "1px dashed #3F3F46", borderRadius: "20px", padding: "22px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
+<div style={{ flex: "1 1 300px", minWidth: "0" }}><h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0", display: "flex", alignItems: "center", gap: "8px" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" />
+<path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+{"5 · Call rules · Pro"}</h2>
+<p style={{ margin: "6px 0 0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{"Choose what ANSR does with every kind of call: book it, hand it to you, take a message or decline it. On Starter, ANSR takes a message and emails urgent calls to you straight away."}</p></div>
+{" "}
+<button onClick={V.goPro} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Upgrade to Pro"}</button>
+{" "}</section>
+{" "}</>) : null}
+{" "}</main>
+{" "}
+<div style={{ flex: "1 1 320px", maxWidth: "380px", minWidth: "0", display: "flex", flexDirection: "column", gap: "18px" }}>{" "}
+<div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "18px" }}>{" "}
+<p style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600", margin: "0" }}>{"Live call preview"}</p>
+{" "}
+<span style={{ fontSize: "12px", color: "#8B8B93" }}>{"Tap a phone icon"}</span>
+{" "}</div>
+{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
+<div style={{ alignSelf: "flex-start", maxWidth: "88%", background: "#1C1C20", borderRadius: "16px 16px 16px 4px", padding: "12px 14px", fontSize: "15px", lineHeight: "1.5" }}>{V.question}</div>
+{" "}
+<div style={{ alignSelf: "flex-end", maxWidth: "88%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "16px 16px 4px 16px", padding: "12px 14px", fontSize: "15px", lineHeight: "1.5" }}>{V.answer}</div>
+{" "}</div>
+{" "}</div>
+{" "}
+<div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px", display: "flex", flexDirection: "column", gap: "14px" }}>{" "}
+<p style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600", margin: "0" }}>{"How well ANSR knows you"}</p>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "14px" }}>{" "}
+<div><p style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "28px", fontWeight: "600", margin: "0" }}>{V.filled}</p>
+<p style={{ fontSize: "13px", color: "#A1A1AA", margin: "2px 0 0" }}>{"prices"}</p></div>
+{" "}
+<div><p style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "28px", fontWeight: "600", margin: "0" }}>{V.answered}</p>
+<p style={{ fontSize: "13px", color: "#A1A1AA", margin: "2px 0 0" }}>{"answers"}</p></div>
+{" "}</div>
+{" "}</div>
+{" "}
+<div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px", display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
+<label htmlFor="notes" style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{"Anything else ANSR should know?"}</label>
+{" "}
+<textarea id="notes" rows="5" placeholder={V.notesHint} style={{ background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "12px", padding: "12px", color: "#FAFAF9", fontSize: "14px", lineHeight: "1.5", resize: "vertical" }} />
+{" "}</div>
+{" "}</div>
+{" "}</div>
+{" "}</div>
+{" "}
+    </>
+  );
+}

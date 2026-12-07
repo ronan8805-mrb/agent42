@@ -15,6 +15,9 @@ export default tseslint.config(
       ".nitro/**",
       "node_modules/**",
       "src/routeTree.gen.ts",
+      // Generated from design/ by design/build.mjs
+      "src/views/generated/**",
+      "design/.tmp/**",
     ],
   },
   js.configs.recommended,

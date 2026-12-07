@@ -5,9 +5,9 @@ import { applyTheme } from "@/components/providers";
 export function ThemeToggle({ className }: { className?: string }) {
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
-  const dark =
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark");
-  const isDark = theme === "dark" || (theme === "system" && dark);
+  // ANSR is dark unless light was chosen. Reading the store (not the DOM) keeps
+  // the server and client render identical.
+  const isDark = theme !== "light";
 
   return (
     <button

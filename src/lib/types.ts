@@ -29,6 +29,26 @@ export type User = {
   brief?: string;
   website?: string;
   hours?: string;
+  /** ANSR trade template id (see src/lib/ansr/trade-list.ts). */
+  trade?: string;
+  /** Knowledge base answers saved from /app/setup. */
+  kb?: Record<string, unknown>;
+  mobile?: string;
+  phone?: string;
+  /** Plan picked at sign-up; used while on the free trial. */
+  chosenPlan?: "starter" | "pro";
+  /** Prepaid credit for minutes beyond the plan's included minutes. */
+  credit?: CreditSettings;
+};
+
+export type CreditSettings = {
+  /** Balance in euro, incl. VAT. */
+  bal: number;
+  auto: boolean;
+  /** Auto top-up amount in euro. */
+  pack: number;
+  /** Most auto top-up per month in euro; 0 means no limit. */
+  limit: number;
 };
 
 export type Agent = {

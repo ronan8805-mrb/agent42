@@ -30,9 +30,10 @@ export function AdminShell() {
   const hydrated = useAppStore((s) => s.hydrated);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  // Called once, before any early return, so the hook order never changes.
+  useRealtimeMessages();
 
   if (!hydrated) {
-    useRealtimeMessages();
   return (
       <div className="grid min-h-screen place-items-center bg-background text-sm text-muted">
         Opening admin…
@@ -42,7 +43,15 @@ export function AdminShell() {
   if (!user) return <Navigate to="/login" />;
   if (user.role !== "admin") return <Navigate to="/app" />;
 
-  useRealtimeMessages();
+  // The ANSR admin, trade templates and dashboard previews bring their own full-page layout.
+  if (pathname === "/admin" || pathname === "/admin/" || pathname === "/admin/templates" || pathname === "/admin/preview") {
+    return (
+      <div id="content" style={{ background: "#0A0A0B", minHeight: "100vh" }}>
+        <Outlet />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-line bg-card md:flex">
@@ -55,7 +64,6 @@ export function AdminShell() {
             const active = exact
               ? pathname === item.to
               : pathname === item.to || pathname.startsWith(item.to + "/");
-            useRealtimeMessages();
   return (
               <Link
                 key={item.to}

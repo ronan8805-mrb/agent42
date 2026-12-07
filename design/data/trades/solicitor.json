@@ -1,0 +1,41 @@
+{"id":"solicitor","g":"Professional & services","l":"Solicitor","n":"ANSR never gives legal advice. It takes the details and books a consultation.",
+"d":[
+["Solicitors' names & areas","e.g. Mary Ryan (property), Tom Daly (family)"],
+["Areas of law","e.g. Conveyancing, wills & probate, family, personal injury"],
+["Areas you don't do","e.g. Criminal, immigration"],
+["First consultation","e.g. Free 20-minute call"],
+["Fixed fees or hourly?","e.g. Fixed fees for conveyancing & wills"],
+["Personal injury fees","e.g. Explained at the first consultation"],
+["Legal aid?","e.g. Civil legal aid panel"],
+["Out-of-hours / urgent","e.g. Garda station calls to [number]"],
+["Video meetings?","e.g. Yes"],
+["Home or hospital visits for wills","e.g. Yes"],
+["ID needed for new clients","e.g. Photo ID & proof of address"],
+["Languages","e.g. English, Irish, Polish"],
+["Parking","e.g. Public car park opposite"]
+],
+"c":[
+["Property",["Purchase (conveyancing)","Sale (conveyancing)","Re-mortgage / switching","Lease review"]],
+["Wills & estates",["Simple will","Mirror wills (couple)","Enduring power of attorney","Probate (from)"]],
+["Family",["Separation agreement","Divorce (consultation)","Guardianship / access"]],
+["Other",["Consultation (30 min)","Consultation (1 hour)","Letter of demand","Employment dispute (consultation)","Debt collection"]]
+],
+"q":[
+["How much do you charge to buy a house?","e.g. Fixed fee from €XX plus VAT & outlays"],
+["Can I make a will this week?","e.g. Yes, ANSR books a meeting"],
+["Do you do family law?","e.g. Yes, with Tom Daly"],
+["Is the first meeting free?","e.g. Free 20-minute call"],
+["How long does probate take?","e.g. Usually 9–12 months"],
+["Can I speak to my solicitor?","e.g. ANSR takes a message, they'll call back today"],
+["Do you do personal injury?","e.g. Yes, book a consultation"],
+["What do I need to bring?","e.g. Photo ID and proof of address"]
+],
+"r":[
+["New client wants a consultation","book",["book","msg"]],
+["Existing client wants their solicitor","msg",["msg","put"]],
+["Someone arrested or at a Garda station","put",["put","msg"]],
+["Closing date or deadline today","put",["put","msg"]],
+["Estate agent, bank or other solicitor","msg",["msg","put"]],
+["Asks for legal advice on the phone","msg",["msg","book"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

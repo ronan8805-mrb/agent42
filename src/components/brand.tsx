@@ -12,11 +12,14 @@ export function Logo({
 }) {
   return (
     <Link to={to} className={cn("inline-flex items-center", className)}>
-      <img
-        src={invert ? "/logo-white-transparent.png" : "/logo.png"}
-        alt="ANSR"
-        className={cn("w-auto", invert ? "h-9" : "h-7")}
-      />
+      {invert ? (
+        <img src="/brand/ansr-logo-white.png" alt="ANSR" className="h-8 w-auto" />
+      ) : (
+        <>
+          <img src="/brand/ansr-logo-dark.png" alt="ANSR" className="h-7 w-auto dark:hidden" />
+          <img src="/brand/ansr-logo-white.png" alt="ANSR" className="hidden h-7 w-auto dark:block" />
+        </>
+      )}
     </Link>
   );
 }

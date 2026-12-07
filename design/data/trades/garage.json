@@ -1,0 +1,53 @@
+{"id":"garage","g":"Motor & trades","l":"Garage & mechanic","n":"For quotes ANSR always asks for the reg, make, model and engine size.",
+"d":[
+["Makes you work on","e.g. All makes, VW group specialist"],
+["Electric & hybrid cars?","e.g. Yes, hybrid trained"],
+["Vans & commercials?","e.g. Up to 3.5 tonnes"],
+["Courtesy car?","e.g. 2 cars, book ahead"],
+["Drop-off & collection times","e.g. Drop 8–9am, ready by 5pm"],
+["Collect & deliver service?","e.g. Within 10 km"],
+["NCT prep & retests","e.g. We take it to the NCT for you"],
+["Warranty on repairs","e.g. 12 months parts & labour"],
+["Keeps the manufacturer warranty?","e.g. Yes, manufacturer-spec parts & stamp"],
+["Diagnostic equipment","e.g. Dealer-level diagnostics"],
+["Tyres in stock","e.g. Budget, mid-range & premium"],
+["Usual booking lead time","e.g. 2–3 days"],
+["Breakdown recovery?","e.g. Yes, 7am–7pm"],
+["Payment methods","e.g. Card, cash, bank transfer"],
+["Waiting area","e.g. Coffee & Wi-Fi"],
+["Mechanics' names","e.g. Pat, Tomasz"]
+],
+"c":[
+["Servicing",["Full service (petrol)","Full service (diesel)","Interim service","Oil & filter change","Hybrid service","Pre-NCT check","NCT retest repairs","Air-con regas"]],
+["Diagnostics",["Diagnostic scan","Engine light check","Electrical fault finding (per hour)"]],
+["Brakes",["Brake pads (front)","Brake pads (rear)","Discs & pads (front)","Discs & pads (rear)","Brake fluid change","Handbrake adjustment"]],
+["Clutch & gearbox",["Clutch replacement","Clutch & dual-mass flywheel","Gearbox repair","Gearbox oil change","Automatic gearbox service"]],
+["Engine",["Timing belt & water pump","Timing chain","Head gasket","Turbo replacement","Injector replacement","DPF clean"]],
+["Suspension & steering",["Shock absorbers (pair)","Coil springs (pair)","Wheel bearing","Track rod end","Wheel alignment"]],
+["Tyres & exhaust",["Tyre fitting (per tyre)","Puncture repair","Exhaust repair","Catalytic converter"]],
+["Electrical",["Battery replacement","Alternator","Starter motor"]]
+],
+"q":[
+["Can you fit me in today or this week?","e.g. ANSR checks the diary and books the next slot"],
+["How much is a full service for my car?","e.g. ANSR asks the make, model and engine, then quotes"],
+["Can I get a price for a clutch?","e.g. From €XX, exact price once we know the car"],
+["Do you do NCT prep?","e.g. Yes, and we can bring it to the test for you"],
+["Will a service here keep my warranty?","e.g. Yes, we use manufacturer-spec parts and stamp the book"],
+["Do you have a courtesy car?","e.g. Yes, book it when you book the job"],
+["How long will it take?","e.g. Most services are done the same day"],
+["Can you collect my car?","e.g. Yes, within 10 km"],
+["My engine light is on, is it safe to drive?","e.g. We'll book a diagnostic, don't risk it if it's flashing"],
+["Is my car ready?","e.g. ANSR takes the reg and the garage rings you back"],
+["Do you work on electric and hybrid cars?","e.g. Yes, hybrids; EVs for brakes, tyres & suspension"],
+["Do you take card?","e.g. Yes"]
+],
+"r":[
+["Broken down or car won't start","put",["put","msg","book"]],
+["Brake problem or warning light, unsure if safe","put",["put","book","msg"]],
+["Wants to book a service or repair","book",["book","msg"]],
+["Asks if their car is ready","msg",["msg","put"]],
+["Wants a quote for a big repair","quote",["quote","msg","put"]],
+["Complaint about a repair","msg",["msg","put"]],
+["Parts supplier calling","msg",["msg","put","block"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

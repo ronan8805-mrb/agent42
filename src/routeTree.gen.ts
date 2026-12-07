@@ -23,15 +23,20 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TrialRouteImport } from './routes/trial'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminPreviewRouteImport } from './routes/admin/preview'
 import { Route as AdminRevenueRouteImport } from './routes/admin/revenue'
+import { Route as AdminTemplatesRouteImport } from './routes/admin/templates'
 import { Route as AdminTicketsRouteImport } from './routes/admin/tickets'
 import { Route as AdminUsageRouteImport } from './routes/admin/usage'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppAgentRouteImport } from './routes/app/agent'
 import { Route as AppBillingRouteImport } from './routes/app/billing'
 import { Route as AppBookingsRouteImport } from './routes/app/bookings'
+import { Route as AppCalendarRouteImport } from './routes/app/calendar'
+import { Route as AppMessagesRouteImport } from './routes/app/messages'
 import { Route as AppNumbersRouteImport } from './routes/app/numbers'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
+import { Route as AppSetupRouteImport } from './routes/app/setup'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout/index'
@@ -43,8 +48,10 @@ import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as AdminClientsIndexRouteImport } from './routes/admin/clients.index'
 import { Route as AdminClientsIdRouteImport } from './routes/admin/clients.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCalendarGoogleRouteImport } from './routes/api/calendar/google'
 import { Route as AppCallsIndexRouteImport } from './routes/app/calls/index'
 import { Route as AppCallsIdRouteImport } from './routes/app/calls/$id'
+import { Route as ApiCalendarGoogleCallbackRouteImport } from './routes/api/calendar/google.callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -116,9 +123,19 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminPreviewRoute = AdminPreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminRevenueRoute = AdminRevenueRouteImport.update({
   id: '/revenue',
   path: '/revenue',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminTemplatesRoute = AdminTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminTicketsRoute = AdminTicketsRouteImport.update({
@@ -151,6 +168,16 @@ const AppBookingsRoute = AppBookingsRouteImport.update({
   path: '/bookings',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppCalendarRoute = AppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppMessagesRoute = AppMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppNumbersRoute = AppNumbersRouteImport.update({
   id: '/numbers',
   path: '/numbers',
@@ -159,6 +186,11 @@ const AppNumbersRoute = AppNumbersRouteImport.update({
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSetupRoute = AppSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -216,6 +248,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCalendarGoogleRoute = ApiCalendarGoogleRouteImport.update({
+  id: '/api/calendar/google',
+  path: '/api/calendar/google',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppCallsIndexRoute = AppCallsIndexRouteImport.update({
   id: '/calls/',
   path: '/calls/',
@@ -226,6 +263,12 @@ const AppCallsIdRoute = AppCallsIdRouteImport.update({
   path: '/calls/$id',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const ApiCalendarGoogleCallbackRoute =
+  ApiCalendarGoogleCallbackRouteImport.update({
+    id: '/callback',
+    path: '/callback',
+    getParentRoute: () => ApiCalendarGoogleRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -241,14 +284,19 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
+  '/admin/preview': typeof AdminPreviewRoute
   '/admin/revenue': typeof AdminRevenueRoute
+  '/admin/templates': typeof AdminTemplatesRoute
   '/admin/tickets': typeof AdminTicketsRoute
   '/admin/usage': typeof AdminUsageRoute
   '/app/agent': typeof AppAgentRoute
   '/app/billing': typeof AppBillingRoute
   '/app/bookings': typeof AppBookingsRoute
+  '/app/calendar': typeof AppCalendarRoute
+  '/app/messages': typeof AppMessagesRoute
   '/app/numbers': typeof AppNumbersRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/industries/$slug': typeof IndustriesSlugRoute
@@ -261,9 +309,11 @@ export interface FileRoutesByFullPath {
   '/industries/': typeof IndustriesIndexRoute
   '/admin/clients/$id': typeof AdminClientsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/calendar/google': typeof ApiCalendarGoogleRouteWithChildren
   '/app/calls/$id': typeof AppCallsIdRoute
   '/admin/clients/': typeof AdminClientsIndexRoute
   '/app/calls/': typeof AppCallsIndexRoute
+  '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -276,14 +326,19 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
+  '/admin/preview': typeof AdminPreviewRoute
   '/admin/revenue': typeof AdminRevenueRoute
+  '/admin/templates': typeof AdminTemplatesRoute
   '/admin/tickets': typeof AdminTicketsRoute
   '/admin/usage': typeof AdminUsageRoute
   '/app/agent': typeof AppAgentRoute
   '/app/billing': typeof AppBillingRoute
   '/app/bookings': typeof AppBookingsRoute
+  '/app/calendar': typeof AppCalendarRoute
+  '/app/messages': typeof AppMessagesRoute
   '/app/numbers': typeof AppNumbersRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/industries/$slug': typeof IndustriesSlugRoute
@@ -296,9 +351,11 @@ export interface FileRoutesByTo {
   '/industries': typeof IndustriesIndexRoute
   '/admin/clients/$id': typeof AdminClientsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/calendar/google': typeof ApiCalendarGoogleRouteWithChildren
   '/app/calls/$id': typeof AppCallsIdRoute
   '/admin/clients': typeof AdminClientsIndexRoute
   '/app/calls': typeof AppCallsIndexRoute
+  '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -315,14 +372,19 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
+  '/admin/preview': typeof AdminPreviewRoute
   '/admin/revenue': typeof AdminRevenueRoute
+  '/admin/templates': typeof AdminTemplatesRoute
   '/admin/tickets': typeof AdminTicketsRoute
   '/admin/usage': typeof AdminUsageRoute
   '/app/agent': typeof AppAgentRoute
   '/app/billing': typeof AppBillingRoute
   '/app/bookings': typeof AppBookingsRoute
+  '/app/calendar': typeof AppCalendarRoute
+  '/app/messages': typeof AppMessagesRoute
   '/app/numbers': typeof AppNumbersRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/industries/$slug': typeof IndustriesSlugRoute
@@ -335,9 +397,11 @@ export interface FileRoutesById {
   '/industries/': typeof IndustriesIndexRoute
   '/admin/clients/$id': typeof AdminClientsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/calendar/google': typeof ApiCalendarGoogleRouteWithChildren
   '/app/calls/$id': typeof AppCallsIdRoute
   '/admin/clients/': typeof AdminClientsIndexRoute
   '/app/calls/': typeof AppCallsIndexRoute
+  '/api/calendar/google/callback': typeof ApiCalendarGoogleCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -355,14 +419,19 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/trial'
+    | '/admin/preview'
     | '/admin/revenue'
+    | '/admin/templates'
     | '/admin/tickets'
     | '/admin/usage'
     | '/app/agent'
     | '/app/billing'
     | '/app/bookings'
+    | '/app/calendar'
+    | '/app/messages'
     | '/app/numbers'
     | '/app/settings'
+    | '/app/setup'
     | '/blog/$slug'
     | '/checkout/success'
     | '/industries/$slug'
@@ -375,9 +444,11 @@ export interface FileRouteTypes {
     | '/industries/'
     | '/admin/clients/$id'
     | '/api/auth/$'
+    | '/api/calendar/google'
     | '/app/calls/$id'
     | '/admin/clients/'
     | '/app/calls/'
+    | '/api/calendar/google/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -390,14 +461,19 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/trial'
+    | '/admin/preview'
     | '/admin/revenue'
+    | '/admin/templates'
     | '/admin/tickets'
     | '/admin/usage'
     | '/app/agent'
     | '/app/billing'
     | '/app/bookings'
+    | '/app/calendar'
+    | '/app/messages'
     | '/app/numbers'
     | '/app/settings'
+    | '/app/setup'
     | '/blog/$slug'
     | '/checkout/success'
     | '/industries/$slug'
@@ -410,9 +486,11 @@ export interface FileRouteTypes {
     | '/industries'
     | '/admin/clients/$id'
     | '/api/auth/$'
+    | '/api/calendar/google'
     | '/app/calls/$id'
     | '/admin/clients'
     | '/app/calls'
+    | '/api/calendar/google/callback'
   id:
     | '__root__'
     | '/'
@@ -428,14 +506,19 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/trial'
+    | '/admin/preview'
     | '/admin/revenue'
+    | '/admin/templates'
     | '/admin/tickets'
     | '/admin/usage'
     | '/app/agent'
     | '/app/billing'
     | '/app/bookings'
+    | '/app/calendar'
+    | '/app/messages'
     | '/app/numbers'
     | '/app/settings'
+    | '/app/setup'
     | '/blog/$slug'
     | '/checkout/success'
     | '/industries/$slug'
@@ -448,9 +531,11 @@ export interface FileRouteTypes {
     | '/industries/'
     | '/admin/clients/$id'
     | '/api/auth/$'
+    | '/api/calendar/google'
     | '/app/calls/$id'
     | '/admin/clients/'
     | '/app/calls/'
+    | '/api/calendar/google/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -474,6 +559,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   IndustriesIndexRoute: typeof IndustriesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCalendarGoogleRoute: typeof ApiCalendarGoogleRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -576,11 +662,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/preview': {
+      id: '/admin/preview'
+      path: '/preview'
+      fullPath: '/admin/preview'
+      preLoaderRoute: typeof AdminPreviewRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/revenue': {
       id: '/admin/revenue'
       path: '/revenue'
       fullPath: '/admin/revenue'
       preLoaderRoute: typeof AdminRevenueRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/templates': {
+      id: '/admin/templates'
+      path: '/templates'
+      fullPath: '/admin/templates'
+      preLoaderRoute: typeof AdminTemplatesRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/tickets': {
@@ -625,6 +725,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBookingsRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/calendar': {
+      id: '/app/calendar'
+      path: '/calendar'
+      fullPath: '/app/calendar'
+      preLoaderRoute: typeof AppCalendarRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/messages': {
+      id: '/app/messages'
+      path: '/messages'
+      fullPath: '/app/messages'
+      preLoaderRoute: typeof AppMessagesRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/numbers': {
       id: '/app/numbers'
       path: '/numbers'
@@ -637,6 +751,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/app/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/setup': {
+      id: '/app/setup'
+      path: '/setup'
+      fullPath: '/app/setup'
+      preLoaderRoute: typeof AppSetupRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/blog/': {
@@ -716,6 +837,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/calendar/google': {
+      id: '/api/calendar/google'
+      path: '/api/calendar/google'
+      fullPath: '/api/calendar/google'
+      preLoaderRoute: typeof ApiCalendarGoogleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/calls/': {
       id: '/app/calls/'
       path: '/calls'
@@ -730,11 +858,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCallsIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/api/calendar/google/callback': {
+      id: '/api/calendar/google/callback'
+      path: '/callback'
+      fullPath: '/api/calendar/google/callback'
+      preLoaderRoute: typeof ApiCalendarGoogleCallbackRouteImport
+      parentRoute: typeof ApiCalendarGoogleRoute
+    }
   }
 }
 
 interface AdminRouteRouteChildren {
+  AdminPreviewRoute: typeof AdminPreviewRoute
   AdminRevenueRoute: typeof AdminRevenueRoute
+  AdminTemplatesRoute: typeof AdminTemplatesRoute
   AdminTicketsRoute: typeof AdminTicketsRoute
   AdminUsageRoute: typeof AdminUsageRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -743,7 +880,9 @@ interface AdminRouteRouteChildren {
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminPreviewRoute: AdminPreviewRoute,
   AdminRevenueRoute: AdminRevenueRoute,
+  AdminTemplatesRoute: AdminTemplatesRoute,
   AdminTicketsRoute: AdminTicketsRoute,
   AdminUsageRoute: AdminUsageRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -759,8 +898,11 @@ interface AppRouteRouteChildren {
   AppAgentRoute: typeof AppAgentRoute
   AppBillingRoute: typeof AppBillingRoute
   AppBookingsRoute: typeof AppBookingsRoute
+  AppCalendarRoute: typeof AppCalendarRoute
+  AppMessagesRoute: typeof AppMessagesRoute
   AppNumbersRoute: typeof AppNumbersRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSetupRoute: typeof AppSetupRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCallsIdRoute: typeof AppCallsIdRoute
   AppCallsIndexRoute: typeof AppCallsIndexRoute
@@ -770,8 +912,11 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAgentRoute: AppAgentRoute,
   AppBillingRoute: AppBillingRoute,
   AppBookingsRoute: AppBookingsRoute,
+  AppCalendarRoute: AppCalendarRoute,
+  AppMessagesRoute: AppMessagesRoute,
   AppNumbersRoute: AppNumbersRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppSetupRoute: AppSetupRoute,
   AppIndexRoute: AppIndexRoute,
   AppCallsIdRoute: AppCallsIdRoute,
   AppCallsIndexRoute: AppCallsIndexRoute,
@@ -795,6 +940,17 @@ const CheckoutRouteRouteWithChildren = CheckoutRouteRoute._addFileChildren(
   CheckoutRouteRouteChildren,
 )
 
+interface ApiCalendarGoogleRouteChildren {
+  ApiCalendarGoogleCallbackRoute: typeof ApiCalendarGoogleCallbackRoute
+}
+
+const ApiCalendarGoogleRouteChildren: ApiCalendarGoogleRouteChildren = {
+  ApiCalendarGoogleCallbackRoute: ApiCalendarGoogleCallbackRoute,
+}
+
+const ApiCalendarGoogleRouteWithChildren =
+  ApiCalendarGoogleRoute._addFileChildren(ApiCalendarGoogleRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
@@ -816,6 +972,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   IndustriesIndexRoute: IndustriesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCalendarGoogleRoute: ApiCalendarGoogleRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

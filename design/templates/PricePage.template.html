@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ANSR – knowledge base</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0B}
+a{color:#D4FF3F}a:hover{color:#E6FF85}
+input,textarea{font-family:Inter,sans-serif}
+input::placeholder,textarea::placeholder{color:#6B6B73}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outline-offset:1px}
+.ind:hover{background:#18181B!important}
+.row:hover{background:#151518}
+.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}
+.chips{display:none}
+@media (max-width:900px){.chips{display:flex}.side{display:none!important}}
+</style>
+</helmet>
+<div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
+
+<header style="border-bottom:1px solid #1F1F23">
+<div style="max-width:1400px;margin:0 auto;padding:0 28px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:72px">
+<div style="display:flex;align-items:center;gap:14px">
+<img src="/_blob/e824f3542d7755e61baace5c82d1f1c9" alt="ANSR" style="height:30px;width:auto;display:block">
+<span style="color:#3F3F46">/</span>
+<span style="font-size:15px;color:#A1A1AA">{{bizName}}</span>
+</div>
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#D4D4D8;border:1px solid #2A2A2F;border-radius:999px;padding:7px 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Private</span>
+<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#D4D4D8;border:1px solid #2A2A2F;border-radius:999px;padding:7px 12px"><span style="width:8px;height:8px;border-radius:50%;background:#D4FF3F"></span>Live on calls</span>
+<a href="Dashboard.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #3F3F46;color:#FAFAF9;font-size:15px;text-decoration:none">Dashboard</a>
+<button style="min-height:44px;padding:0 20px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">Save</button>
+</div>
+</div>
+</header>
+
+<div style="max-width:1400px;margin:0 auto;padding:32px 28px 64px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+
+<aside class="side" style="flex:1 1 240px;max-width:280px;min-width:0">
+<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8B8B93;font-weight:600;margin:0 0 8px">Preview plan</p>
+<div role="group" aria-label="Preview plan" style="display:flex;gap:6px;margin-bottom:18px">
+<sc-for list="{{planOpts}}" as="po" hint-placeholder-count="2">
+<sc-if value="{{po.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{po.pick}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #FAFAF9;background:#FAFAF9;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{po.label}}</button></sc-if>
+<sc-if value="{{po.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{po.pick}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{po.label}}</button></sc-if>
+</sc-for>
+</div>
+<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8B8B93;font-weight:600;margin:0 0 6px">{{tradeCount}} trade templates</p>
+<p style="font-size:13px;color:#8B8B93;margin:0 0 18px;line-height:1.5">Design preview. A customer picks their trade at sign-up and only ever sees their own page.</p>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+<div style="margin-bottom:18px">
+<p style="font-size:12px;color:#D4FF3F;font-weight:600;margin:0 0 6px">{{g.name}}</p>
+<div style="display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+<sc-if value="{{it.active}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{it.pick}}" style="text-align:left;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #D4FF3F;background:#1A1D0E;color:#FAFAF9;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{it.label}}</button>
+</sc-if>
+<sc-if value="{{it.inactive}}" hint-placeholder-val="{{ true }}">
+<button class="ind" onClick="{{it.pick}}" style="text-align:left;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:#A1A1AA;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">{{it.label}}</button>
+</sc-if>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<div>
+<div class="chips" role="group" aria-label="Preview plan" style="gap:6px;margin-bottom:12px;align-items:center">
+<span style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8B8B93;font-weight:600;margin-right:4px">Plan</span>
+<sc-for list="{{planOpts}}" as="po" hint-placeholder-count="2">
+<sc-if value="{{po.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{po.pick}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #FAFAF9;background:#FAFAF9;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{po.label}}</button></sc-if>
+<sc-if value="{{po.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{po.pick}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{po.label}}</button></sc-if>
+</sc-for>
+</div>
+<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8B8B93;font-weight:600;margin:0 0 10px" class="chips">Pick a trade · {{tradeCount}} templates</p>
+<div class="chips chiprow" style="gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px">
+<sc-for list="{{trades}}" as="t" hint-placeholder-count="6">
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{t.pick}}" style="flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:14px;font-weight:600;white-space:nowrap;font-family:Inter,sans-serif">{{t.label}}</button>
+</sc-if>
+<sc-if value="{{t.inactive}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{t.pick}}" style="flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#D4D4D8;font-size:14px;white-space:nowrap;font-family:Inter,sans-serif">{{t.label}}</button>
+</sc-if>
+</sc-for>
+</div>
+<p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 6px">{{indLabel}} knowledge base</p>
+<p style="font-size:14px;color:#8B8B93;margin:0 0 14px">Every {{indLower}} on ANSR gets this same page.</p>
+<h1 style="font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0 0 12px">Teach ANSR your business.</h1>
+<p style="font-size:16px;line-height:1.6;color:#A1A1AA;margin:0;max-width:640px">Connect your website, then fill in the rest. The more ANSR knows, the more it can answer on the phone: your site, details, prices, answers to common questions and call rules all go straight into how it handles your calls.</p>
+</div>
+
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">Start here · Connect your website</h2>
+<span style="font-size:13px;color:#D4FF3F">{{webStatus}}</span>
+</div>
+<p style="font-size:14px;line-height:1.6;color:#8B8B93;margin:0 0 16px;max-width:680px">Paste your website and ANSR reads every page: services, prices, opening hours, FAQs, staff and directions. That way it can answer almost anything a caller asks. If your website and this page disagree, what you type on this page wins.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+<label style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">Your website address
+<input value="{{webUrl}}" onChange="{{setWeb}}" placeholder="www.yourbusiness.ie" inputmode="url" style="min-height:48px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 14px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</label>
+<button onClick="{{scan}}" style="min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">{{scanLabel}}</button>
+</div>
+<sc-if value="{{scanned}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:18px;border-top:1px solid #1F1F23;padding-top:16px">
+<p style="font-size:13px;color:#A1A1AA;margin:0 0 12px">What ANSR read from {{webHost}}:</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+<sc-for list="{{learned}}" as="l" hint-placeholder-count="6">
+<div style="display:flex;gap:10px;align-items:flex-start;background:#0A0A0B;border:1px solid #232328;border-radius:12px;padding:12px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 12l5 5L20 7"></path></svg>
+<div><p style="margin:0;font-size:14px;font-weight:600">{{l.title}}</p><p style="margin:2px 0 0;font-size:13px;color:#8B8B93">{{l.where}}</p></div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:14px;margin-top:16px">
+<sc-if value="{{weekly}}" hint-placeholder-val="{{ true }}">
+<button role="switch" aria-checked="true" aria-label="Re-read my website every week: on" onClick="{{toggleWeekly}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button>
+</sc-if>
+<sc-if value="{{notWeekly}}" hint-placeholder-val="{{ false }}">
+<button role="switch" aria-checked="false" aria-label="Re-read my website every week: off" onClick="{{toggleWeekly}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button>
+</sc-if>
+<p style="margin:0;font-size:14px;color:#D4D4D8">{{weeklyText}}</p>
+</div>
+</div>
+</sc-if>
+</section>
+
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">Connect your calendar</h2>
+<span style="font-size:13px;color:#D4FF3F">{{calStatus}}</span>
+</div>
+<p style="font-size:14px;line-height:1.6;color:#8B8B93;margin:0 0 16px;max-width:680px">ANSR books callers straight into your calendar and only offers times you're free. Use your Google Calendar, or the calendar built into your ANSR dashboard.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<div style="background:#0A0A0B;border:1px solid {{gBorder}};border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><p style="margin:0;font-size:16px;font-weight:600">Google Calendar</p></div>
+<p style="margin:0;font-size:14px;color:#A1A1AA;line-height:1.5">Sign in with your Gmail or Google Workspace account. Bookings show up in Google and on your dashboard.</p>
+<sc-if value="{{gOn}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#D4FF3F">Connected · {{gAccount}}</p>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">{{staffCalLabel}}
+<input placeholder="{{staffCalHint}}" style="min-height:44px;background:#121214;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</label>
+</sc-if>
+<button onClick="{{pickGoogle}}" style="align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">{{gButton}}</button>
+</div>
+<div style="background:#0A0A0B;border:1px solid {{aBorder}};border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:22px;height:22px;border-radius:7px;background:#D4FF3F;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 8v8M12 5v14M16 8v8"></path></svg></span><p style="margin:0;font-size:16px;font-weight:600">ANSR calendar</p></div>
+<p style="margin:0;font-size:14px;color:#A1A1AA;line-height:1.5">No Google account needed. A full calendar built into your dashboard, ready straight away.</p>
+<button onClick="{{pickAnsr}}" style="align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">{{aButton}}</button>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">Hours callers can book
+<input placeholder="e.g. Mon–Fri 9–5:30, Sat 10–1" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">Gap between bookings
+<input placeholder="e.g. 10 minutes" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">How far ahead callers can book
+<input placeholder="e.g. Up to 8 weeks" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</label>
+</div>
+</section>
+
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">1 · Business details</h2>
+<span style="font-size:13px;color:#8B8B93">Every business fills these in</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="6">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">{{f.label}}
+<input value="{{f.value}}" onChange="{{f.set}}" placeholder="{{f.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</label>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{isPro}}" hint-placeholder-val="{{ true }}">
+<section style="background:#121214;border:1px solid #D4FF3F;border-radius:20px;padding:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">2 · {{indLabel}} details</h2>
+<span style="font-size:13px;color:#D4FF3F">Only on the {{indLower}} template</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<sc-for list="{{tradeFields}}" as="f" hint-placeholder-count="8">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">{{f.label}}
+<input value="{{f.value}}" onChange="{{f.set}}" placeholder="{{f.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</label>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isStarter}}" hint-placeholder-val="{{ false }}">
+<section style="background:#121214;border:1px dashed #3F3F46;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+<div style="flex:1 1 300px;min-width:0"><h2 style="font-size:18px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2 · {{indLabel}} details · Pro</h2><p style="margin:6px 0 0;font-size:14px;color:#A1A1AA;line-height:1.5">The full {{indLower}} questions, so ANSR can answer anything specific to your trade.</p></div>
+<button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
+</section>
+</sc-if>
+
+<div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:18px 22px;margin-top:6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+<div style="flex:1 1 300px;min-width:0">
+<h2 style="font-size:22px;font-weight:600;margin:0">3 · Prices</h2>
+<p style="font-size:14px;color:#8B8B93;margin:6px 0 0;line-height:1.5">{{priceNote}}</p>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<span style="font-size:14px;color:#D4D4D8">Give prices on calls</span>
+<sc-if value="{{pricesOn}}" hint-placeholder-val="{{ true }}">
+<button role="switch" aria-checked="true" aria-label="Give prices on calls: on" onClick="{{togglePrices}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button>
+</sc-if>
+<sc-if value="{{pricesOff}}" hint-placeholder-val="{{ false }}">
+<button role="switch" aria-checked="false" aria-label="Give prices on calls: off" onClick="{{togglePrices}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button>
+</sc-if>
+</div>
+</div>
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="3">
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px 22px 14px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">
+<h3 style="font-size:17px;font-weight:600;margin:0">{{c.title}}</h3>
+<span style="font-size:13px;color:#8B8B93">{{c.count}}</span>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:10px;padding:0 10px 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93"><span>Service</span><span>Price</span><span></span></div>
+<sc-for list="{{c.rows}}" as="r" hint-placeholder-count="4">
+<div class="row" style="display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:10px;align-items:center;padding:5px 10px;border-radius:12px">
+<input value="{{r.name}}" onChange="{{r.setName}}" aria-label="Service name" style="min-height:44px;background:transparent;border:1px solid #232328;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+<sc-if value="{{pricesOn}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;align-items:center;gap:6px;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;min-height:44px;background:#0A0A0B;box-sizing:border-box">
+<span style="color:#8B8B93;font-size:15px">€</span>
+<input value="{{r.price}}" onChange="{{r.setPrice}}" placeholder="Price" inputmode="decimal" aria-label="Price for {{r.name}}" style="width:100%;min-width:0;background:transparent;border:none;color:#FAFAF9;font-size:15px;min-height:40px">
+</div>
+</sc-if>
+<sc-if value="{{pricesOff}}" hint-placeholder-val="{{ false }}">
+<span style="display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px dashed #2A2A2F;border-radius:10px;font-size:14px;color:#8B8B93;box-sizing:border-box">Quote only</span>
+</sc-if>
+<button onClick="{{r.select}}" aria-label="Preview how ANSR quotes {{r.name}}" style="width:44px;height:44px;border-radius:10px;border:1px solid #2A2A2F;background:transparent;color:#D4FF3F;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></button>
+</div>
+</sc-for>
+<button onClick="{{c.add}}" style="margin:8px 0 6px 10px;min-height:44px;padding:0 4px;background:transparent;border:none;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">+ Add service</button>
+</section>
+</sc-for>
+
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">4 · What your callers ask</h2>
+<span style="font-size:13px;color:#8B8B93">{{qCount}}</span>
+</div>
+<p style="font-size:14px;color:#8B8B93;margin:0 0 16px">The questions {{indLower}} callers ask most. Answer in your own words and ANSR says it for you.</p>
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{questions}}" as="q" hint-placeholder-count="6">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#FAFAF9;font-weight:500">“{{q.label}}”
+<input value="{{q.value}}" onChange="{{q.set}}" placeholder="{{q.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;font-weight:400;min-width:0;box-sizing:border-box">
+</label>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{isPro}}" hint-placeholder-val="{{ true }}">
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">5 · Call rules</h2>
+<span style="font-size:13px;color:#8B8B93">{{rulesOn}}</span>
+</div>
+<div style="background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:6px 16px;margin:10px 0 12px">
+<p style="margin:10px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8B8B93;font-weight:600">Always on, every call</p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1F1F23;flex-wrap:wrap">
+<p style="margin:0;font-size:15px">Ask every caller for their name</p>
+<span style="font-size:13px;color:#D4FF3F;display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Always on</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap">
+<p style="margin:0;font-size:15px">Capture their phone number (if it’s withheld, ANSR asks for it)</p>
+<span style="font-size:13px;color:#D4FF3F;display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Always on</span>
+</div>
+</div>
+<p style="font-size:14px;color:#8B8B93;margin:0 0 8px">Every call lands on your own ANSR dashboard. Urgent alerts go to the top of it. Switch a rule off and ANSR just takes a message for your dashboard.</p>
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #1F1F23">
+<div style="display:flex;align-items:center;gap:14px;flex:1 1 260px;min-width:0">
+<sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}">
+<button role="switch" aria-checked="true" aria-label="{{r.label}}: on" onClick="{{r.toggle}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button>
+</sc-if>
+<sc-if value="{{r.off}}" hint-placeholder-val="{{ false }}">
+<button role="switch" aria-checked="false" aria-label="{{r.label}}: off" onClick="{{r.toggle}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button>
+</sc-if>
+<p style="margin:0;font-size:15px;line-height:1.5;color:{{r.color}}">{{r.label}}</p>
+</div>
+<sc-if value="{{r.off}}" hint-placeholder-val="{{ false }}">
+<span style="font-size:13px;color:#8B8B93;padding:0 6px">Off · message to dashboard</span>
+</sc-if>
+<sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="What ANSR does" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}">
+<button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button>
+</sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}">
+<button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button>
+</sc-if>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+</sc-if>
+<sc-if value="{{isStarter}}" hint-placeholder-val="{{ false }}">
+<section style="background:#121214;border:1px dashed #3F3F46;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+<div style="flex:1 1 300px;min-width:0"><h2 style="font-size:18px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>5 · Call rules · Pro</h2><p style="margin:6px 0 0;font-size:14px;color:#A1A1AA;line-height:1.5">Choose what ANSR does with every kind of call: book it, hand it to you, take a message or decline it. On Starter, ANSR takes a message and emails urgent calls to you straight away.</p></div>
+<button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
+</section>
+</sc-if>
+</main>
+
+<div style="flex:1 1 320px;max-width:380px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px">
+<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0">Live call preview</p>
+<span style="font-size:12px;color:#8B8B93">Tap a phone icon</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="align-self:flex-start;max-width:88%;background:#1C1C20;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:15px;line-height:1.5">{{question}}</div>
+<div style="align-self:flex-end;max-width:88%;background:#D4FF3F;color:#0A0A0B;border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:15px;line-height:1.5">{{answer}}</div>
+</div>
+</div>
+
+<div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8B8B93;font-weight:600;margin:0">How well ANSR knows you</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+<div><p style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;margin:0">{{filled}}</p><p style="font-size:13px;color:#A1A1AA;margin:2px 0 0">prices</p></div>
+<div><p style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;margin:0">{{answered}}</p><p style="font-size:13px;color:#A1A1AA;margin:2px 0 0">answers</p></div>
+</div>
+</div>
+
+<div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<label for="notes" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8B8B93;font-weight:600">Anything else ANSR should know?</label>
+<textarea id="notes" rows="5" placeholder="{{notesHint}}" style="background:#0A0A0B;border:1px solid #2A2A2F;border-radius:12px;padding:12px;color:#FAFAF9;font-size:14px;line-height:1.5;resize:vertical"></textarea>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":__HEIGHT__}}'>
+const IND = /*TRADES*/[]/*END TRADES*/;
+const ACT = { book: 'Book it in', put: 'Urgent alert to dashboard', msg: 'Message to dashboard', quote: 'Take details for a quote', block: 'Politely decline', emerg: 'Tell them to ring 112', order: 'Take the order' };
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, plan: 'pro' }; }
+cur() { return IND.find((x) => x.id === this.state.ind) || IND[0]; }
+dataFor(ind) {
+const s = this.state.data[ind.id];
+if (s) return s;
+return ind.c.map(([title, items]) => ({ title, items: items.map((name) => ({ name, price: '' })) }));
+}
+put(fn) {
+const ind = this.cur();
+const d = this.dataFor(ind).map((c) => ({ title: c.title, items: c.items.map((i) => ({ ...i })) }));
+fn(d);
+this.setState({ data: { ...this.state.data, [ind.id]: d } });
+}
+keyed(store, id, i, v) { const cur = { ...(this.state[store][id] || {}), [i]: v }; this.setState({ [store]: { ...this.state[store], [id]: cur } }); }
+renderVals() {
+const ind = this.cur();
+const d = this.dataFor(ind);
+const groups = [];
+IND.forEach((x) => {
+let g = groups.find((y) => y.name === x.g);
+if (!g) { g = { name: x.g, items: [] }; groups.push(g); }
+const active = x.id === ind.id;
+g.items.push({ label: x.l, active, inactive: !active, pick: () => this.setState({ ind: x.id, sel: null }) });
+});
+let total = 0, done = 0;
+const cats = d.map((c, ci) => {
+const filled = c.items.filter((i) => String(i.price).trim()).length;
+total += c.items.length; done += filled;
+return {
+title: c.title,
+count: filled + ' of ' + c.items.length + ' priced',
+add: () => this.put((x) => { x[ci].items.push({ name: 'New service', price: '' }); }),
+rows: c.items.map((r, ii) => ({
+name: r.name, price: r.price,
+setName: (e) => { const v = e.target.value; this.put((x) => { x[ci].items[ii].name = v; }); },
+setPrice: (e) => { const v = e.target.value; this.put((x) => { x[ci].items[ii].price = v; }); },
+select: () => this.setState({ sel: [ci, ii] })
+}))
+};
+});
+const biz = this.state.biz;
+const fields = [
+['name', 'Company name', 'Your business name'],
+['phone', 'Business phone number', '+353 ...'],
+['staff', 'Who can log in to your dashboard', 'e.g. Owner, practice manager'],
+['email', 'Email for your dashboard login', 'you@yourbusiness.ie'],
+['address', 'Address & Eircode', 'Street, town, Eircode'],
+['hours', 'Opening hours', 'Mon–Fri 9–6, Sat 10–2'],
+['web', 'Website or booking link', 'www.yourbusiness.ie'],
+['lang', 'Languages your staff speak', 'English, Irish, Polish']
+].map(([k, label, hint]) => ({ label, hint, value: biz[k] || '', set: (e) => { const v = e.target.value; this.setState({ biz: { ...this.state.biz, [k]: v } }); } }));
+const tv = this.state.trade[ind.id] || {};
+const tradeFields = ind.d.map(([label, hint], i) => ({ label, hint, value: tv[i] || '', set: (e) => this.keyed('trade', ind.id, i, e.target.value) }));
+const av = this.state.ans[ind.id] || {};
+const questions = ind.q.map(([label, hint], i) => ({ label, hint, value: av[i] || '', set: (e) => this.keyed('ans', ind.id, i, e.target.value) }));
+const answeredN = ind.q.filter((_, i) => String(av[i] || '').trim()).length;
+const rv = this.state.rule[ind.id] || {};
+const ro = this.state.ruleOff[ind.id] || {};
+const rules = ind.r.map(([label, def, opts], i) => {
+const now = rv[i] || def;
+const off = !!ro[i];
+return { label, on: !off, off, color: off ? '#71717A' : '#FAFAF9', toggle: () => this.keyed('ruleOff', ind.id, i, !off), opts: (opts || ['book', 'put', 'msg']).map((k) => ({ label: ACT[k], on: now === k, off: now !== k, pick: () => this.keyed('rule', ind.id, i, k) })) };
+});
+const sel = this.state.sel || [0, 0];
+const item = (d[sel[0]] && d[sel[0]].items[sel[1]]) || d[0].items[0];
+const p = String(item.price).trim();
+const nm = item.name.toLowerCase();
+const bn = (biz.name || '').trim();
+const pOff = !!this.state.noPrices[ind.id];
+const answer = (p && !pOff)
+? 'Our ' + nm + ' is €' + p.replace(/^€/, '') + '. Would you like me to book that in for you?'
+: 'For a ' + nm + ' we’ll give you an exact quote. Can I take your name and number so the team can send it today?';
+const trades = IND.map((x) => ({ label: x.l, active: x.id === ind.id, inactive: x.id !== ind.id, pick: () => this.setState({ ind: x.id, sel: null }) }));
+const webHost = (this.state.web || 'yourbusiness.ie').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+const learned = [
+['Services & prices', 'Matched to your price list below'],
+['Opening hours', 'Checked against your business details'],
+['FAQs', 'Added to what your callers ask'],
+['Staff & team names', 'So callers can ask for someone by name'],
+['Location, parking & directions', 'From your contact page'],
+['Booking, deposit & cancellation policies', 'From your terms & booking pages'],
+['Menus & price-list PDFs', 'Any linked files are read too'],
+['Anything else on your site', 'News, offers, reviews, about us']
+].map(([title, where]) => ({ title, where }));
+const cal = this.state.cal;
+const STAFF = { dental: 'Dentists & hygienists', gp: 'Doctors & nurses', physio: 'Therapists', vet: 'Vets', salon: 'Stylists', barber: 'Barbers', beauty: 'Therapists', gym: 'Trainers & classes', garage: 'Mechanics / bays', tyres: 'Fitting bays', resto: 'Tables / areas', hotel: 'Rooms', taxi: 'Cars & drivers', driving: 'Instructors', solicitor: 'Solicitors', property: 'Agents', lock: 'Vans / locksmiths', plumber: 'Engineers', electric: 'Electricians', clean: 'Teams', courier: 'Drivers', takeaway: 'Collection slots' };
+const staff = STAFF[ind.id] || 'Staff';
+return {
+isPro: this.state.plan === 'pro', isStarter: this.state.plan !== 'pro',
+planOpts: [['starter', 'Starter'], ['pro', 'Pro']].map(([k, label]) => ({ label, on: this.state.plan === k, off: this.state.plan !== k, pick: () => this.setState({ plan: k }) })),
+goPro: () => this.setState({ plan: 'pro' }),
+weeklyText: this.state.plan === 'pro' ? 'Re-read my website every week, so new prices and changes are picked up' : 'Weekly re-reading comes with Pro. On Starter, read your website again any time with the button above.',
+pricesOn: !pOff, pricesOff: pOff,
+togglePrices: () => this.setState({ noPrices: { ...this.state.noPrices, [ind.id]: !pOff } }),
+priceNote: pOff ? 'Prices are off. ANSR never gives a price on the phone. It tells callers what you offer and takes their details for a quote.' : 'ANSR tells callers these prices. Leave one blank and ANSR offers a quote for that service instead.',
+calStatus: cal === 'google' ? 'Google Calendar connected' : cal === 'ansr' ? 'Using the ANSR calendar' : 'Not set up yet',
+gOn: cal === 'google', gAccount: (biz.email || 'you@gmail.com'),
+gBorder: cal === 'google' ? '#D4FF3F' : '#232328', aBorder: cal === 'ansr' ? '#D4FF3F' : '#232328',
+gButton: cal === 'google' ? 'Connected' : 'Connect Google Calendar', aButton: cal === 'ansr' ? 'In use' : 'Use the ANSR calendar',
+pickGoogle: () => this.setState({ cal: 'google' }), pickAnsr: () => this.setState({ cal: 'ansr' }),
+staffCalLabel: 'Which Google calendar is each of your ' + staff.toLowerCase() + '?',
+staffCalHint: 'e.g. one calendar per person or bay',
+webUrl: this.state.web, setWeb: (e) => this.setState({ web: e.target.value }),
+scan: () => this.setState({ scanned: true }), scanned: this.state.scanned,
+scanLabel: this.state.scanned ? 'Read it again' : 'Read my website',
+webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
+webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,
+toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
+groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
+rulesOn: ind.r.filter((_, i) => !ro[i]).length + ' of ' + ind.r.length + ' on',
+indLower: ind.l.toLowerCase(),
+bizName: bn || '[Your business name]',
+indLabel: ind.l,
+question: 'Hi, how much would a ' + nm + ' cost?',
+answer: (bn ? 'Thanks for calling ' + bn + '. ' : '') + answer,
+filled: pOff ? 'Off' : done + ' / ' + total,
+answered: answeredN + ' / ' + ind.q.length,
+qCount: answeredN + ' of ' + ind.q.length + ' answered',
+notesHint: 'e.g. ' + ind.n
+};
+}
+}
+</script>
+</body>
+</html>

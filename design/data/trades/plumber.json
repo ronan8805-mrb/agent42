@@ -1,0 +1,47 @@
+{"id":"plumber","g":"Motor & trades","l":"Plumber & heating","n":"If you smell gas, leave the house and call Gas Networks Ireland on 1800 20 50 50.",
+"d":[
+["Areas you cover","e.g. Dublin 15, Meath, Kildare"],
+["24/7 emergencies?","e.g. Yes, out-of-hours rate applies"],
+["When the out-of-hours rate applies","e.g. After 6pm, weekends, bank holidays"],
+["What the call-out covers","e.g. Travel plus the first hour"],
+["Gas registration","e.g. RGII registered"],
+["Oil boilers?","e.g. Yes, OFTEC trained"],
+["Boiler brands you service","e.g. Worcester, Vaillant, Ideal, Grant"],
+["Heat pumps?","e.g. Service & repair"],
+["SEAI grant work?","e.g. Yes, heating upgrades"],
+["Bathrooms & full refits?","e.g. Yes, design to finish"],
+["Commercial work?","e.g. Restaurants, offices"],
+["Landlord gas safety certs","e.g. Yes"],
+["Usual lead time","e.g. Emergencies same day, jobs within a week"],
+["Guarantee on work","e.g. 12 months"],
+["Payment methods","e.g. Card, bank transfer"],
+["Fully insured?","e.g. Yes, public liability"]
+],
+"c":[
+["Call-outs",["Call-out fee (daytime)","Hourly rate","Emergency call-out (out of hours)"]],
+["Boilers & heating",["Gas boiler service","Oil boiler service","Boiler repair (diagnosis)","New gas boiler (supply & fit)","New oil boiler (supply & fit)","Heat pump service","Power flush","Radiator supplied & fitted","Thermostat / controls upgrade","Gas safety certificate"]],
+["Leaks & drains",["Leak repair","Burst pipe repair","Unblock sink or toilet","Unblock outside drain","CCTV drain survey"]],
+["Water",["Hot water cylinder replacement","Immersion element replacement","Water pump replacement","Water softener fitted"]],
+["Bathrooms",["Toilet replacement","Tap replacement","Electric shower fitted","Pumped shower fitted","Full bathroom refit"]]
+],
+"q":[
+["Can you come out today?","e.g. Emergencies same day, otherwise ANSR books a time"],
+["How much is a call-out?","e.g. €XX, covers the first hour"],
+["My boiler's not working, what do I do?","e.g. Check the pressure gauge is above 1 bar, then we'll book you in"],
+["How much is a boiler service?","e.g. €XX gas, €XX oil"],
+["Do you do gas safety certs for landlords?","e.g. Yes"],
+["Can you give me a quote for a new bathroom?","e.g. Free site visit and written quote"],
+["Do you cover my area?","e.g. Dublin 15, Meath & Kildare"],
+["Is there a grant for a new boiler?","e.g. SEAI grants for heat pumps and controls"],
+["Are you insured / registered?","e.g. Fully insured, RGII registered"]
+],
+"r":[
+["Smells gas","put",["put","msg"]],
+["Burst pipe or water coming through the ceiling","put",["put","msg"]],
+["No heat or hot water","book",["book","put","msg"]],
+["Wants a service booked","book",["book","msg"]],
+["Wants a quote for a bathroom or new boiler","quote",["quote","msg","put"]],
+["Landlord or agent with several properties","msg",["msg","put"]],
+["Complaint about a job","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

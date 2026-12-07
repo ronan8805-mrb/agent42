@@ -28,9 +28,10 @@ const periodOf = (iso: string) =>
     new Date(iso),
   );
 
-export const MINUTE_RATE = 0.06;
+/** Extra minutes are paid from prepaid credit, never added to an invoice. */
+export const MINUTE_RATE = 0;
 export const PLAN_PRICES = { starter: 99, pro: 149, enterprise: 0 } as const;
-export const STORAGE_KEY = "agent42.v1";
+export const STORAGE_KEY = "agent42.v2";
 export const THEME_KEY = "agent42.theme";
 
 export const CATALOG: CatalogSku[] = [
@@ -597,7 +598,7 @@ Martin: That's it.`,
       minutes: 412,
       minuteRate: MINUTE_RATE,
       extras: 0,
-      total: 149 + 412 * MINUTE_RATE,
+      total: 149,
       status: "paid",
       issuedAt: monthsAgo(1),
     },
@@ -609,7 +610,7 @@ Martin: That's it.`,
       minutes: 268,
       minuteRate: MINUTE_RATE,
       extras: 0,
-      total: 149 + 268 * MINUTE_RATE,
+      total: 149,
       status: "open",
       issuedAt: monthsAgo(0),
     },
@@ -621,7 +622,7 @@ Martin: That's it.`,
       minutes: 86,
       minuteRate: MINUTE_RATE,
       extras: 0,
-      total: 99 + 86 * MINUTE_RATE,
+      total: 99,
       status: "open",
       issuedAt: monthsAgo(0),
     },
@@ -633,7 +634,7 @@ Martin: That's it.`,
       minutes: 940,
       minuteRate: MINUTE_RATE,
       extras: 99,
-      total: 490 + 940 * MINUTE_RATE + 99,
+      total: 490 + 99,
       status: "paid",
       issuedAt: monthsAgo(0),
     },
@@ -701,16 +702,16 @@ export const BLOG = [
   },
   {
     slug: "why-minutes-should-stay-usage-based",
-    title: "Why minutes should stay usage-based",
-    dek: "A quiet February should not subsidise a frantic December.",
+    title: "Why extra minutes are prepaid",
+    dek: "Pay for the calls you get, up front, with no surprise bill.",
     date: "4 June 2026",
     read: "7 min",
     image: "/images/alcove.jpg",
     body: [
-      "Phone minutes are not software seats. They are time on a line. Some months you use two hundred. Some months you use seven hundred. Bundling them into the plan makes the quiet months pay for the loud ones, and hides the real cost in marketing.",
-      "We charge a service fee for the receptionist, the number, and the desk. Minutes pass through at €0.06. You can see them. You can forecast them. A colour-heavy Saturday is visible. A closed Monday is visible.",
+      "Phone minutes are not software seats. Some months you use two hundred. Some months you use seven hundred. So every plan includes a set of minutes: 100 on Starter and 300 on Pro.",
+      "Past that, extra minutes come from prepaid credit: 15c a minute on Starter, 12c on Pro. You top up from €10, or switch on auto top-up with a monthly limit. You see every minute in your dashboard.",
       "This is not a virtue. It is arithmetic. The businesses we like working with already think this way about stock, labour, and heat. The phone should not be the one line on the P&L they cannot explain.",
-      "If you need a ceiling, set one in the dashboard. If you need a second number, that is an Enterprise conversation — not an add-on hiding in a cart.",
+      "If your credit runs out, ANSR keeps answering and takes messages until you top up. If you need a second number, that is an Enterprise conversation, not an add-on hiding in a cart.",
     ],
   },
 ] as const;

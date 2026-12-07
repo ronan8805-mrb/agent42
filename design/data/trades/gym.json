@@ -1,0 +1,45 @@
+{"id":"gym","g":"Beauty & wellness","l":"Gym & fitness","n":"New members get a free induction. Under 16s must be with a parent.",
+"d":[
+["Opening hours (staffed)","e.g. 6am–10pm weekdays"],
+["24-hour access?","e.g. Yes, with key fob"],
+["Classes you run","e.g. Spin, HIIT, yoga, boxing"],
+["Class timetable link","e.g. www..."],
+["Class booking","e.g. In the app, 48 hours ahead"],
+["Personal trainers","e.g. Mark, Lisa, Rob"],
+["Free induction?","e.g. Yes, with every membership"],
+["Free trial / day pass?","e.g. First visit free"],
+["Contract length","e.g. 12 months or no contract"],
+["Freeze rules","e.g. Up to 3 months a year"],
+["Cancellation notice","e.g. 30 days' notice"],
+["Age limits","e.g. 16+, under 18 with a parent's consent"],
+["Facilities","e.g. Sauna, showers, lockers, free weights"],
+["Parking","e.g. Free on site"],
+["Corporate memberships","e.g. Yes, 5+ staff"]
+],
+"c":[
+["Membership",["Monthly (no contract)","Monthly (12-month contract)","Annual (paid up front)","Student","Off-peak","Couples","Joining fee"]],
+["Passes",["Day pass","Week pass","10-visit pass"]],
+["Classes",["Drop-in class","10-class pack","Unlimited classes (monthly)"]],
+["Personal training",["PT session (1 hour)","PT pack of 5","PT pack of 10","Nutrition plan"]],
+["Other",["Sauna only","Locker rental (monthly)","Replacement key fob"]]
+],
+"q":[
+["How much is membership?","e.g. €XX a month, no contract"],
+["Can I try it out first?","e.g. Yes, first visit is free"],
+["What time are you open?","e.g. 6am–10pm, 24-hour with a fob"],
+["What classes do you have?","e.g. Spin, HIIT, yoga, boxing, see the timetable"],
+["How do I book a class?","e.g. In the app, up to 48 hours ahead"],
+["Can I freeze my membership?","e.g. Yes, up to 3 months a year"],
+["How do I cancel?","e.g. 30 days' notice by email"],
+["Do you do personal training?","e.g. Yes, from €XX a session"],
+["Is there parking?","e.g. Free on site"]
+],
+"r":[
+["Wants to join or try a free visit","book",["book","msg"]],
+["Wants to book a PT session","book",["book","msg"]],
+["Wants to cancel or freeze membership","msg",["msg","put"]],
+["Injury or accident in the gym","put",["put","msg"]],
+["Payment or billing problem","msg",["msg","put"]],
+["Corporate enquiry","quote",["quote","msg"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

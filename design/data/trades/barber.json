@@ -1,0 +1,40 @@
+{"id":"barber","g":"Beauty & wellness","l":"Barber","n":"Saturdays fill up fast, so book ahead. Kids under 12 Monday to Thursday only.",
+"d":[
+["Barbers' names","e.g. Dave, Luke, Ahmed"],
+["Who's best at what","e.g. Luke: fades, Ahmed: beards & hot towel"],
+["Walk-ins or appointments?","e.g. Walk-ins before 12, appointments after"],
+["Online booking link","e.g. booksy.com/..."],
+["Kids' cuts","e.g. Under 12s, Monday–Thursday"],
+["Busiest times","e.g. Friday evening & Saturday"],
+["Late opening","e.g. Thursday & Friday until 8pm"],
+["Cancellation / no-show policy","e.g. 2 no-shows and you pay up front"],
+["Card or cash?","e.g. Both"],
+["Products for sale","e.g. Pomade, beard oil"],
+["Wedding / group bookings","e.g. Groom's party in the shop or on location"],
+["OAP / student prices","e.g. OAPs €XX Monday–Wednesday"]
+],
+"c":[
+["Cuts",["Classic cut","Skin fade","Scissor cut","Buzz cut","Long hair cut","Kids' cut (under 12)","OAP cut","Student cut"]],
+["Beard & shave",["Beard trim","Beard shape-up & line","Hot towel shave","Head shave"]],
+["Combos",["Cut & beard","Cut, beard & hot towel","Father & son"]],
+["Extras",["Hair design / pattern","Eyebrow tidy","Nose & ear wax","Grey blending"]],
+["Groups",["Groom's party (per person)","Call-out fee (on location)"]]
+],
+"q":[
+["Can I walk in now?","e.g. Walk-ins before 12, otherwise ANSR books a time"],
+["How long is the wait?","e.g. ANSR checks the next free chair"],
+["Can I book with a particular barber?","e.g. Yes, ANSR checks their chair"],
+["How much is a skin fade?","e.g. €XX"],
+["Do you do kids?","e.g. Yes, Monday to Thursday"],
+["Are you open late?","e.g. Thursday & Friday until 8pm"],
+["Do you take card?","e.g. Yes"],
+["Can you do a wedding party?","e.g. Yes, in the shop or at the venue"]
+],
+"r":[
+["Wants to book a cut","book",["book","msg"]],
+["Asks if they can walk in now","book",["book","msg"]],
+["Running late for a booking","msg",["msg","put"]],
+["Wedding or group booking","quote",["quote","msg","put"]],
+["Complaint","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

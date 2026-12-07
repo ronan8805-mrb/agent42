@@ -1,0 +1,44 @@
+{"id":"vet","g":"Health","l":"Vet","n":"If your pet has eaten something poisonous, bring the packet with you.",
+"d":[
+["Vets' names","e.g. Dr Walsh, Dr Kowalska"],
+["Animals you treat","e.g. Dogs, cats, rabbits, small animals"],
+["Farm / large animals?","e.g. Cattle & sheep"],
+["Taking new patients?","e.g. Yes"],
+["Out-of-hours service","e.g. Our own vet on call, or [clinic]"],
+["Same-day emergency slots","e.g. Yes, every day"],
+["Pet insurance","e.g. We claim directly from most insurers"],
+["Health plans","e.g. Monthly plan with vaccines & flea treatment"],
+["Surgery days","e.g. Mon–Fri, drop off 8:30am"],
+["X-ray / ultrasound in house?","e.g. Yes"],
+["Grooming?","e.g. Yes, Tuesdays & Thursdays"],
+["Boarding?","e.g. Cats only"],
+["Payment plans","e.g. For bills over €500"],
+["Parking","e.g. Free on site"]
+],
+"c":[
+["Consultations",["Consultation","Second opinion","Out-of-hours consultation","Nurse clinic"]],
+["Vaccines & prevention",["Puppy vaccine course","Kitten vaccine course","Annual booster (dog)","Annual booster (cat)","Kennel cough vaccine","Flea & worm treatment","Microchip"]],
+["Neutering",["Cat spay","Cat castrate","Dog spay","Dog castrate","Rabbit neuter"]],
+["Dental & surgery",["Dental scale & polish","Tooth extraction","Lump removal"]],
+["Diagnostics",["Blood test","X-ray","Ultrasound"]],
+["Other",["Pet passport","Nail clip","Euthanasia","Cremation"]]
+],
+"q":[
+["Can I bring my dog in today?","e.g. Yes, we keep emergency slots daily"],
+["How much is a consultation?","e.g. €XX"],
+["How much to get my cat neutered?","e.g. €XX for a spay"],
+["When should my puppy get vaccines?","e.g. From 8 weeks, then a second at 10–12 weeks"],
+["Do you claim from my insurance?","e.g. Yes, most insurers"],
+["Who do I call at night?","e.g. Our out-of-hours vet on [number]"],
+["Do you do pet passports?","e.g. Yes, allow 3 weeks with rabies vaccine"],
+["Can I pay in instalments?","e.g. For bills over €500"]
+],
+"r":[
+["Hit by a car, can't breathe, seizure or ate poison","put",["put","msg"]],
+["Pet unwell and wants to be seen today","book",["book","put","msg"]],
+["Routine appointment or vaccines","book",["book","msg"]],
+["Wants to check on a pet after surgery","msg",["msg","put"]],
+["Euthanasia enquiry","put",["put","msg"]],
+["Insurance company calling","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

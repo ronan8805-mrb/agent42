@@ -1,0 +1,42 @@
+{"id":"beauty","g":"Beauty & wellness","l":"Beauty & nails","n":"Lash and brow tints need a patch test 24 hours before. Please come with clean nails for gel removal.",
+"d":[
+["Therapists' names","e.g. Sarah, Emma, Kasia"],
+["Who specialises in what","e.g. Kasia: nail art, Emma: lashes"],
+["Deposit rule","e.g. €10 for full sets & lashes"],
+["Cancellation / no-show policy","e.g. 24 hours or deposit kept"],
+["Patch test rule","e.g. 24 hours before tints & lashes"],
+["Brands you use","e.g. The Gel Bottle, Dermalogica, Tanning Studio"],
+["Walk-ins?","e.g. Nails only, if free"],
+["Men's treatments?","e.g. Yes, waxing & facials"],
+["Pregnancy treatments","e.g. Pregnancy massage after 12 weeks"],
+["Bridal packages","e.g. Nails, tan & lashes for the bride and party"],
+["Gift vouchers","e.g. Yes, any amount"],
+["Loyalty card","e.g. 10th infill free"],
+["Parking","e.g. Free on-street"],
+["Payment methods","e.g. Card, cash"]
+],
+"c":[
+["Nails",["Gel manicure","Gel pedicure","BIAB overlay","Acrylic full set","Infills","Gel removal","Nail art (per nail)","Classic manicure","Classic pedicure"]],
+["Brows & lashes",["Brow wax & tint","Brow lamination","HD brows","Lash lift & tint","Classic lash extensions","Hybrid lash extensions","Lash infill"]],
+["Waxing",["Full leg wax","Half leg wax","Underarm wax","Bikini wax","Brazilian","Lip & chin wax"]],
+["Face & body",["Express facial","Signature facial","Dermaplaning","Back massage (30 min)","Full body massage (60 min)","Spray tan"]],
+["Bridal",["Bridal trial","Bridal package","Bridesmaid package"]]
+],
+"q":[
+["Have you anything today?","e.g. ANSR checks the diary and offers the next slot"],
+["How long do gel nails last?","e.g. 2–3 weeks"],
+["Do I need a patch test for lashes?","e.g. Yes, 24 hours before"],
+["How much is a full set?","e.g. From €XX"],
+["Do I need a deposit?","e.g. €10 for full sets & lashes"],
+["Can you take off gels from another salon?","e.g. Yes, add removal when booking"],
+["Do you do bridal packages?","e.g. Yes, ask for our bridal price list"],
+["Do you sell vouchers?","e.g. Yes, any amount"]
+],
+"r":[
+["Wants to book a treatment","book",["book","msg"]],
+["Cancelling with less than 24 hours' notice","msg",["msg","book","put"]],
+["Reaction after a treatment","put",["put","msg"]],
+["Bridal or group booking","quote",["quote","msg"]],
+["Complaint","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

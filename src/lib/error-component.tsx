@@ -2,7 +2,8 @@ import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 
-export function AppErrorComponent({ error }: ErrorComponentProps) {
+export function AppErrorComponent({ error: raw }: ErrorComponentProps) {
+  const error = raw as { message?: unknown } | null | undefined;
   const message =
     typeof error?.message === "string"
       ? error.message

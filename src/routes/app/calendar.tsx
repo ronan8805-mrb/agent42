@@ -43,14 +43,14 @@ function Calendar() {
       <p className="mt-1 text-sm text-muted">Bookings the agent can see and confirm.</p>
 
       <form onSubmit={book} className="mt-6 grid gap-3 rounded-2xl border border-line p-5 sm:grid-cols-2">
-        <Field label="Customer / service">
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Declan Walsh – check-up" />
+        <Field id="cal-title" label="Customer / service">
+          <Input id="cal-title" value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Declan Walsh – check-up" />
         </Field>
-        <Field label="Phone">
-          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+353..." />
+        <Field id="cal-phone" label="Phone">
+          <Input id="cal-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+353..." />
         </Field>
-        <Field label="When">
-          <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
+        <Field id="cal-when" label="When">
+          <Input id="cal-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
         </Field>
         <div className="flex items-end">
           <Button type="submit" className="w-full">Add booking</Button>

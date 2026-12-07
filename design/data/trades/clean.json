@@ -1,0 +1,40 @@
+{"id":"clean","g":"Professional & services","l":"Cleaning","n":"For quotes ANSR asks for the number of bedrooms and bathrooms.",
+"d":[
+["Areas covered","e.g. Kildare & west Dublin"],
+["Domestic, commercial or both?","e.g. Both"],
+["Products & equipment","e.g. We bring everything, eco products"],
+["Insured & Garda vetted?","e.g. Fully insured, staff vetted"],
+["Minimum booking","e.g. 2 hours"],
+["Regular cleans","e.g. Weekly, fortnightly"],
+["Same cleaner each time?","e.g. Yes for regulars"],
+["Keys / access","e.g. Keys kept securely, coded"],
+["Pets okay?","e.g. Yes"],
+["Oven, carpets & windows?","e.g. Yes, add-ons"],
+["After builders?","e.g. Yes"],
+["Satisfaction guarantee","e.g. Re-clean free within 24 hours"],
+["Cancellation policy","e.g. 24 hours' notice"],
+["Payment methods","e.g. Card, bank transfer"]
+],
+"c":[
+["Home",["Regular clean (per hour)","One-off deep clean","End of tenancy (2-bed)","End of tenancy (3-bed)","After-builders clean","Move-in clean"]],
+["Add-ons",["Oven clean","Fridge clean","Inside windows","Carpet clean (per room)","Upholstery (per sofa)"]],
+["Commercial",["Office clean (per hour)","Retail / shop clean","Window cleaning (commercial)"]],
+["Outdoor",["Window cleaning (house)","Power washing (driveway)","Gutter clearing"]]
+],
+"q":[
+["How much for a clean?","e.g. €XX an hour, 2-hour minimum"],
+["Do you bring your own products?","e.g. Yes, everything"],
+["Can you do end of tenancy?","e.g. Yes, deposit-back standard"],
+["When can you come?","e.g. ANSR checks the next free slot"],
+["Are you insured?","e.g. Fully insured & Garda vetted"],
+["Will I get the same cleaner?","e.g. Yes, for regular cleans"],
+["Do you cover my area?","e.g. Kildare & west Dublin"]
+],
+"r":[
+["Wants to book a clean","book",["book","msg"]],
+["Wants a quote for a big job","quote",["quote","msg","put"]],
+["Office or contract enquiry","quote",["quote","put","msg"]],
+["Unhappy with a clean","msg",["msg","put"]],
+["Cancelling within 24 hours","msg",["msg","book"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

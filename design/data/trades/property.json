@@ -1,0 +1,40 @@
+{"id":"property","g":"Professional & services","l":"Estate & letting agent","n":"For viewings ANSR takes name, phone, email and whether you're mortgage-approved.",
+"d":[
+["Areas you cover","e.g. South Dublin, Wicklow"],
+["Sales, lettings or both?","e.g. Both"],
+["Agents' names","e.g. Ciarán (sales), Laura (lettings)"],
+["PSRA licence number","e.g. 001234"],
+["Viewing times","e.g. Mon–Sat, evenings by appointment"],
+["Listings link","e.g. daft.ie / myhome.ie / own site"],
+["Free valuations?","e.g. Yes, within 48 hours"],
+["Online bidding?","e.g. Yes, through our site"],
+["Property management?","e.g. Full management"],
+["Tenant references needed","e.g. Employer, landlord, bank"],
+["HAP accepted?","e.g. Yes, on some properties"],
+["Commercial property?","e.g. Retail & offices"],
+["Out-of-hours maintenance line","e.g. [number] for managed tenants"]
+],
+"c":[
+["Sales",["Sales fee (% + VAT)","Marketing pack","Valuation"]],
+["Lettings",["Letting fee (one month's rent)","Management fee (% of rent)","Tenant-find only","RTB registration"]],
+["Other",["Mortgage valuation report","Probate valuation","Inventory & check-out"]]
+],
+"q":[
+["Is [property] still available?","e.g. ANSR checks the listings"],
+["Can I book a viewing?","e.g. Yes, ANSR books a slot"],
+["What's the asking price?","e.g. ANSR reads it from the listing"],
+["Can you value my house?","e.g. Free valuation within 48 hours"],
+["What's your fee to sell?","e.g. XX% plus VAT"],
+["Do you accept HAP?","e.g. On some properties"],
+["How do I put in a bid?","e.g. Online through our site"],
+["My boiler / roof needs fixing (tenant)","e.g. ANSR logs it and alerts the property manager"]
+],
+"r":[
+["Wants to book a viewing","book",["book","msg"]],
+["Wants to place or chase a bid","put",["put","msg"]],
+["Seller wants a valuation","book",["book","msg"]],
+["Tenant emergency (leak, no heat, lockout)","put",["put","msg"]],
+["Routine tenant maintenance","msg",["msg","put"]],
+["Solicitor or mortgage broker calling","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

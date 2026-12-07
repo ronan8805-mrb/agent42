@@ -1,0 +1,41 @@
+{"id":"physio","g":"Health","l":"Physio & therapy","n":"Wear comfortable clothes. No GP referral needed.",
+"d":[
+["Therapists' names","e.g. Niamh, Conor"],
+["Registered with CORU / ISCP?","e.g. Yes"],
+["Conditions you treat","e.g. Back & neck pain, sports injuries, post-surgery"],
+["Treatments offered","e.g. Dry needling, sports massage, rehab"],
+["Insurers that cover you","e.g. VHI, Laya, Irish Life Health"],
+["GP referral needed?","e.g. No"],
+["Session length","e.g. 45 minutes first visit, 30 after"],
+["Home visits?","e.g. Yes, within 10 km"],
+["Online / video sessions?","e.g. Yes"],
+["Pilates / classes?","e.g. Clinical pilates Tue & Thu"],
+["Cancellation policy","e.g. 24 hours or full fee"],
+["Evening & weekend slots","e.g. Till 8pm, Saturday mornings"],
+["Parking & access","e.g. Ground floor, free parking"],
+["Receipts for insurance claims","e.g. Yes, emailed after each visit"]
+],
+"c":[
+["Sessions",["Initial assessment","Follow-up session","Extended session (60 min)","Home visit","Online session"]],
+["Massage",["Sports massage (30 min)","Sports massage (60 min)","Pregnancy massage"]],
+["Other treatments",["Dry needling","Shockwave therapy","Taping"]],
+["Classes",["Clinical pilates class","Pilates block of 6","1-to-1 rehab session"]]
+],
+"q":[
+["Can I get in this week?","e.g. ANSR checks the diary and books"],
+["Do I need a referral?","e.g. No"],
+["Is it covered by my insurance?","e.g. Most insurers cover part of it, you'll get a receipt"],
+["How much is a session?","e.g. €XX assessment, €XX follow-ups"],
+["How many sessions will I need?","e.g. Usually 3–6, we'll know after the first visit"],
+["Can you treat my back / knee / shoulder?","e.g. Yes, book an assessment"],
+["Do you do home visits?","e.g. Yes, within 10 km"],
+["What should I wear?","e.g. Shorts or loose clothes"]
+],
+"r":[
+["Wants to book an assessment","book",["book","msg"]],
+["Severe pain after a fall or accident","emerg",["emerg","put","msg"]],
+["Cancelling within 24 hours","msg",["msg","book"]],
+["Insurer or solicitor calling about a claim","msg",["msg","put"]],
+["Complaint","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

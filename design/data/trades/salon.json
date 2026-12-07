@@ -1,0 +1,51 @@
+{"id":"salon","g":"Beauty & wellness","l":"Hair salon","n":"New colour clients need a patch test 48 hours before. Balayage and colour correction start with a consultation.",
+"d":[
+["Stylists & their level","e.g. Aoife (senior), Ciara (stylist), Jake (junior)"],
+["Who specialises in what","e.g. Aoife: balayage, Jake: men's cuts"],
+["Walk-ins?","e.g. Sometimes, call ahead"],
+["Patch test rule","e.g. 48 hours before any colour"],
+["Deposit policy","e.g. €20 for colour & treatments"],
+["Cancellation / no-show policy","e.g. 24 hours' notice or deposit kept"],
+["Late arrival policy","e.g. 15+ minutes late may need to rebook"],
+["Consultation needed for","e.g. Balayage, colour correction, extensions"],
+["Brands you use","e.g. L'Oréal, Olaplex, Kérastase"],
+["Products for sale?","e.g. Yes"],
+["Kids' cuts","e.g. Yes, under 12s"],
+["Bridal & occasions","e.g. Trials and on-location"],
+["Hair extensions","e.g. Tape-ins & bonds"],
+["Curly, afro & textured hair","e.g. Yes, Ciara specialises"],
+["Gift vouchers","e.g. Yes, any amount"],
+["Student / OAP discounts","e.g. 10% Tuesday & Wednesday"],
+["Late opening","e.g. Thursday until 8pm"],
+["Parking","e.g. Free car park behind the salon"]
+],
+"c":[
+["Cuts & styling",["Women's cut & blow-dry (senior)","Women's cut & blow-dry (stylist)","Restyle","Fringe trim","Men's cut","Kids' cut (under 12)","Blow-dry","Curly blow-dry","Upstyle / occasion hair"]],
+["Colour",["Full head tint","Root tint","T-section highlights","Half-head highlights","Full-head highlights","Balayage","Toner / gloss","Grey blending","Colour correction (per hour)"]],
+["Treatments",["Olaplex treatment","Keratin smoothing","Deep conditioning","Scalp treatment"]],
+["Bridal & events",["Bridal trial","Bridal hair (on the day)","Bridesmaid hair","Travel fee (on location)"]],
+["Extensions",["Extensions consultation","Tape-in extensions (full head)","Extension maintenance"]]
+],
+"q":[
+["Have you anything today?","e.g. ANSR checks the diary and offers the next free slot"],
+["Can I book with a particular stylist?","e.g. Yes, ANSR checks their diary"],
+["How much is balayage?","e.g. From €XX depending on length and thickness"],
+["Do I need a patch test?","e.g. Yes, 48 hours before any colour"],
+["How long does a full colour take?","e.g. About 2 to 2.5 hours"],
+["Do I need to pay a deposit?","e.g. €20 for colour, taken when you book"],
+["Do you do men's and kids' cuts?","e.g. Yes, both"],
+["Do you do curly or afro hair?","e.g. Yes, book with Ciara"],
+["Can you fix a colour another salon did?","e.g. Yes, book a free consultation first"],
+["Do you do wedding hair?","e.g. Yes, trials in the salon, on the day at your venue"],
+["Do you sell gift vouchers?","e.g. Yes, any amount, in the salon or online"],
+["Is there parking?","e.g. Free car park behind the salon"]
+],
+"r":[
+["Wants to book an appointment","book",["book","msg"]],
+["Wants to cancel or move with less than 24 hours' notice","msg",["book","msg","put"]],
+["New client asking for colour","book",["book","msg"]],
+["Colour correction or bridal enquiry","quote",["quote","book","msg"]],
+["Running late for today's appointment","msg",["msg","put"]],
+["Unhappy with a recent visit","msg",["msg","put"]],
+["Supplier or sales call","block",["block","msg"]]
+]}

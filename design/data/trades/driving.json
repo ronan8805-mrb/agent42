@@ -1,0 +1,40 @@
+{"id":"driving","g":"Motor & trades","l":"Driving school","n":"ANSR asks if the caller has a learner permit and when their test is.",
+"d":[
+["Instructors' names","e.g. John (ADI), Mary (ADI)"],
+["RSA approved (ADI)?","e.g. Yes, all instructors"],
+["Areas & test centres covered","e.g. Finglas, Raheny, Tallaght"],
+["Manual or automatic?","e.g. Both"],
+["Lesson length","e.g. 1 hour"],
+["Pick-up from home, school or work?","e.g. Yes, within 5 km"],
+["EDT (12 lessons) offered?","e.g. Yes, logbook signed"],
+["Car for the test?","e.g. Yes, pre-test lesson & car hire"],
+["Truck, bus or motorbike?","e.g. Car only"],
+["Evening & weekend lessons?","e.g. Evenings till 9, Saturdays"],
+["Cancellation policy","e.g. 24 hours' notice or lesson charged"],
+["Payment methods","e.g. Card, Revolut, cash"],
+["Gift vouchers?","e.g. Yes"]
+],
+"c":[
+["Lessons",["Single lesson (manual)","Single lesson (automatic)","Block of 6 lessons","Block of 10 lessons"]],
+["EDT",["EDT lesson","Full EDT (12 lessons)"]],
+["Test prep",["Pre-test lesson","Car hire for test","Mock test"]],
+["Other",["Refresher lesson","Motorway lesson","Nervous driver course"]]
+],
+"q":[
+["How much is a lesson?","e.g. €XX for 1 hour"],
+["Do you do EDT?","e.g. Yes, and we sign your logbook"],
+["Can I use your car for my test?","e.g. Yes, with a pre-test lesson"],
+["Do you do automatic?","e.g. Yes"],
+["Can you pick me up?","e.g. Yes, from home, school or work"],
+["My test is in 2 weeks, can you fit me in?","e.g. Yes, ANSR books the next free slots"],
+["Do you do evenings or weekends?","e.g. Evenings till 9 and Saturdays"],
+["Do you sell gift vouchers?","e.g. Yes"]
+],
+"r":[
+["Wants to book a lesson","book",["book","msg"]],
+["Test is very soon and needs a car","book",["book","put","msg"]],
+["Cancelling a lesson within 24 hours","msg",["msg","book"]],
+["Parent booking for a teenager","book",["book","msg"]],
+["Complaint","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

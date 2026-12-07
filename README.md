@@ -1,54 +1,57 @@
 # ANSR
 
-The receptionist that never sleeps. A marketing site and working product demo for a managed AI voice receptionist.
+The AI receptionist for businesses that live on the phone: answers every call 24/7 in 25 languages, books jobs, and briefs the owner.
 
-This is a fully client-side demo. No live payments, no remote API, no vendor names on the customer surface. Session and data persist in `localStorage`.
+This app is the marketing site plus a working product demo. Session and data persist in `localStorage` (key **`agent42.v2`**) and sync some tables to Supabase. There are no live payments yet: Stripe, Twilio and Grok Voice are designed for but not connected.
 
 ## Run
 
 ```bash
 npm install
-npm run dev
-```
-
-The app binds to port 8080.
-
-```bash
+npm run dev        # http://localhost:8080
 npm run build
 npm run typecheck
 ```
 
-## Demo logins
+## Pricing (prices include VAT)
 
-Shown on `/login`. Click a row to fill the form.
+| Plan | Price | Included minutes | Extra minutes |
+| --- | --- | --- | --- |
+| Starter | €99 / month | 100 | 15c from prepaid credit |
+| Pro | €149 / month | 300 | 12c from prepaid credit |
+
+- Free trial: 24 hours or 60 minutes of calls, whichever comes first. No card.
+- Extra minutes are prepaid: top-ups of €10, €25, €50, €100 (+€10 free), card only. Auto top-up with a monthly limit. When credit runs out, ANSR takes messages only.
+- Constants live in `src/lib/ansr/account.ts`.
+
+## Where things are
+
+| Route | What |
+| --- | --- |
+| `/` | Homepage and pricing (`/pricing` redirects here) |
+| `/signup`, `/trial` | 5-step sign-up: account, trade, business, plan, number. `/signup?plan=pro&sub=1` is the Subscribe flow |
+| `/login` | Log in |
+| `/app` | The customer's dashboard and statistics for their trade and plan, with minutes and prepaid credit |
+| `/app/setup` | The customer's knowledge base for their trade |
+| `/app/billing` | Plan, minutes, prepaid credit, auto top-up, invoices |
+| `/admin` | ANSR team: customers and billing |
+| `/admin/templates` | All 25 trade knowledge bases |
+| `/admin/preview` | Every trade's dashboard on Starter and Pro |
+
+## The design pipeline
+
+The homepage, sign-up, dashboard, knowledge base and admin are built from the design templates in `design/templates/` and the trade data in `design/data/` (25 trades: knowledge base fields, prices, caller questions, call rules, dashboard samples and statistics).
+
+```bash
+node design/build.mjs
+```
+
+regenerates `src/lib/ansr/*.json` and `src/views/generated/*`. Don't edit generated files by hand: change the template or data, then run the build. Live-app wiring (the customer's own trade and plan, saving, sign-up, log out) is in `src/views/pages.tsx`.
+
+## Demo logins
 
 | Email | Password | Role |
 | --- | --- | --- |
 | `customer@agent42.dev` | `demo123` | Northlight Salon · Pro |
-| `starter@agent42.dev` | `demo123` | Harbor Coffee · Starter (upgrade gate) |
-| `admin@agent42.dev` | `admin123` | Admin across three clients |
-
-A new trial from `/trial` or `/signup` creates a 24-hour countdown and a dedicated number.
-
-## Test cards
-
-Dummy checkout at `/checkout`. Expiry and CVC can be any future values.
-
-| Number | Result |
-| --- | --- |
-| `4242 4242 4242 4242` | Success — invoice marked paid, Pro upgrades apply, receipt at `/checkout/success` |
-| `4000 0000 0000 0002` | Decline — cart kept, error toast |
-
-## Persistence
-
-Key: **`agent42.v1`**
-
-Theme: **`agent42.theme`** (`light` or `dark`)
-
-Clear them in the browser to re-seed Northlight, Harbor, and Pike & Co.
-
-## What is in the cart
-
-Pro plan, custom voice clone (€99 one-time), advanced integrations (€299 one-time). Extra phone numbers are not sold — they are an Enterprise conversation via `/contact?plan=enterprise`.
-
-Minutes pass through at **€0.06 / min**.
+| `starter@agent42.dev` | `demo123` | Harbor Coffee · Starter |
+| `admin@agent42.dev` | `admin123` | Admin |

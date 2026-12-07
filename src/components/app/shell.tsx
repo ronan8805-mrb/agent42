@@ -18,7 +18,7 @@ import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
-import { TrialBanner } from "@/components/app/trial-banner";
+import { TrialBanner, TrialStrip } from "@/components/app/trial-banner";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { cn, planLabel } from "@/lib/utils";
 import { toast } from "sonner";
@@ -41,9 +41,10 @@ export function AppShell() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  // Called once, before any early return, so the hook order never changes.
+  useRealtimeMessages();
 
   if (!hydrated) {
-    useRealtimeMessages();
   return (
       <div className="grid min-h-screen place-items-center bg-background text-sm text-muted">
         Opening the desk…
@@ -55,7 +56,16 @@ export function AppShell() {
 
   const paused = user.paused;
 
-  useRealtimeMessages();
+  // The dashboard and knowledge base bring their own full-page layout.
+  if (pathname === "/app" || pathname === "/app/" || pathname === "/app/setup") {
+    return (
+      <div id="content" style={{ background: "#0A0A0B", minHeight: "100vh" }}>
+        {user.plan === "trial" ? <TrialStrip trialEndsAt={user.trialEndsAt} /> : null}
+        <Outlet />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-line bg-card md:flex">
@@ -68,7 +78,6 @@ export function AppShell() {
             const active = exact
               ? pathname === item.to
               : pathname === item.to || pathname.startsWith(item.to + "/");
-            useRealtimeMessages();
   return (
               <Link
                 key={item.to}

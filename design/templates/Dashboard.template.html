@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ANSR – business dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0B}
+a{color:#D4FF3F}a:hover{color:#E6FF85}
+button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2px}
+.tab{color:#A1A1AA;text-decoration:none}.tab:hover{color:#FAFAF9}
+.eq{width:3px;border-radius:3px;background:#D4FF3F;animation:eq 1s ease-in-out infinite}@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.prog{width:0;animation:prog 20s linear forwards}@keyframes prog{to{width:100%}}
+.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
+
+<div style="border-bottom:1px dashed #3F3F46;background:#0F0F11">
+<div style="max-width:1400px;margin:0 auto;padding:12px 28px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px">
+<span style="flex:0 1 auto;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8B8B93;font-weight:600">Design preview · each customer only sees their own</span>
+<div role="group" aria-label="Preview plan" style="display:flex;gap:6px;flex:none">
+<sc-for list="{{planOpts}}" as="po" hint-placeholder-count="2">
+<sc-if value="{{po.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{po.pick}}" style="min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #FAFAF9;background:#FAFAF9;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{po.label}}</button></sc-if>
+<sc-if value="{{po.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{po.pick}}" style="min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{po.label}}</button></sc-if>
+</sc-for>
+</div>
+<div class="chiprow" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;min-width:0;flex:1 1 300px">
+<sc-for list="{{trades}}" as="t" hint-placeholder-count="6">
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{t.pick}}" style="flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;font-family:Inter,sans-serif">{{t.label}}</button>
+</sc-if>
+<sc-if value="{{t.inactive}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{t.pick}}" style="flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;white-space:nowrap;cursor:pointer;font-family:Inter,sans-serif">{{t.label}}</button>
+</sc-if>
+</sc-for>
+</div>
+</div>
+</div>
+
+<header style="border-bottom:1px solid #1F1F23">
+<div style="max-width:1400px;margin:0 auto;padding:0 28px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:72px">
+<div style="display:flex;align-items:center;gap:14px">
+<img src="/_blob/e824f3542d7755e61baace5c82d1f1c9" alt="ANSR" style="height:30px;width:auto;display:block">
+<span style="color:#3F3F46">/</span>
+<span style="font-size:15px;color:#A1A1AA">{{bizLabel}}</span>
+</div>
+<nav class="chiprow" style="display:flex;gap:24px;font-size:15px;align-items:center;overflow-x:auto;white-space:nowrap;max-width:100%">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+<sc-if value="{{v.on}}" hint-placeholder-val="{{ false }}"><button aria-current="page" onClick="{{v.pick}}" style="background:none;border:none;padding:8px 0;color:#FAFAF9;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif;border-bottom:2px solid #D4FF3F">{{v.label}}</button></sc-if>
+<sc-if value="{{v.off}}" hint-placeholder-val="{{ true }}"><button onClick="{{v.pick}}" class="tab" style="background:none;border:none;padding:8px 0;color:#A1A1AA;font-size:15px;cursor:pointer;font-family:Inter,sans-serif;border-bottom:2px solid transparent">{{v.label}}</button></sc-if>
+</sc-for>
+<a href="#" class="tab">Calls</a>
+<a href="#" class="tab">Messages</a>
+<a href="#" class="tab">{{diaryTab}}</a>
+<a href="#" class="tab" title="Card, plan and invoices, managed through Stripe">Billing</a>
+<a href="PricePage.dc.html" class="tab">Knowledge base</a>
+</nav>
+</div>
+</header>
+
+<main style="max-width:1400px;margin:0 auto;padding:28px 28px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{vHome}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{isPro}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div>
+<p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">{{tradeLabel}} dashboard</p>
+<h1 style="font-family:'Space Grotesk',sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0">Every call is covered.</h1>
+</div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#D4D4D8;border:1px solid #2A2A2F;border-radius:999px;padding:8px 12px"><span style="width:8px;height:8px;border-radius:50%;background:#D4FF3F"></span>ANSR is answering</span>
+<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#D4D4D8;border:1px solid #2A2A2F;border-radius:999px;padding:8px 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Private to your business</span>
+<span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span>
+</div>
+</div>
+
+<section style="background:#17110C;border:1px solid #FF8A3D;border-radius:20px;padding:20px 22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0;display:flex;align-items:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg>Urgent</h2>
+<span style="font-size:13px;color:#FFB27A">{{urgentCount}}</span>
+</div>
+<sc-if value="{{noUrgent}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:15px;color:#A1A1AA">Nothing urgent right now.</p>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{urgent}}" as="u" hint-placeholder-count="2">
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#0A0A0B;border:1px solid #3A2414;border-radius:14px;padding:14px 16px">
+<div style="flex:1 1 320px;min-width:0">
+<p style="margin:0;font-size:16px;font-weight:600">{{u.title}}</p>
+<p style="margin:4px 0 0;font-size:15px;color:#FFB27A;font-weight:600">{{u.phone}}</p>
+<p style="margin:4px 0 0;font-size:14px;color:#A1A1AA;line-height:1.5">{{u.detail}} <span style="color:#FFB27A">· {{u.ago}}</span></p>
+</div>
+<div style="display:flex;gap:8px">
+<a href="{{u.tel}}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#FF8A3D;color:#0A0A0B;font-weight:600;font-size:14px;text-decoration:none">Call back</a>
+<button onClick="{{u.done}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Mark done</button>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background:#1A1D0E;border:1px solid #3A4410;border-radius:20px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+<div style="display:flex;align-items:center;gap:14px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
+<div><p style="margin:0;font-size:16px;font-weight:600">{{teaser}}</p><p style="margin:3px 0 0;font-size:14px;color:#A1A1AA">Charts and ideas from your calls this week</p></div>
+</div>
+<button onClick="{{goStats}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">See your statistics</button>
+</section>
+
+<section aria-label="Minutes and prepaid credit" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px">
+<div><h2 style="font-size:18px;font-weight:600;margin:0">Minutes this month</h2><p style="margin:4px 0 0;font-size:13px;color:#8B8B93">{{uPlanNote}}</p></div>
+<p style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;letter-spacing:-.02em">{{uUsed}}<span style="font-family:Inter,sans-serif;font-size:14px;color:#8B8B93;font-weight:400"> of {{uIncl}} included</span></p>
+</div>
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:12px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<sc-for list="{{uStats}}" as="x" hint-placeholder-count="3">
+<div style="background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:12px 14px"><p style="margin:0;font-size:13px;color:#8B8B93">{{x.label}}</p><p style="margin:4px 0 0;font-size:20px;font-weight:600;color:{{x.color}}">{{x.value}}</p><p style="margin:2px 0 0;font-size:12px;color:#8B8B93">{{x.sub}}</p></div>
+</sc-for>
+</div>
+<div style="border-top:1px solid #1F1F23;padding-top:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<div style="min-width:0;flex:1 1 260px"><p style="margin:0;font-size:15px;font-weight:600">Top up prepaid credit</p><p style="margin:3px 0 0;font-size:13px;color:#8B8B93">Paid by card straight away through Stripe. Credit never expires.</p></div>
+<div role="group" aria-label="Top up now" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{buyOpts}}" as="b" hint-placeholder-count="4"><button onClick="{{b.buy}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{b.label}}</button></sc-for>
+</div>
+</div>
+<sc-if value="{{justPaid}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:14px;color:#D4FF3F;font-weight:600">{{paidNote}}</p></sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:14px 16px">
+<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}"><button role="switch" aria-checked="true" aria-label="Auto top-up: on" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button></sc-if>
+<sc-if value="{{autoOff}}" hint-placeholder-val="{{ false }}"><button role="switch" aria-checked="false" aria-label="Auto top-up: off" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button></sc-if>
+<div style="min-width:0;flex:1 1 240px"><p style="margin:0;font-size:15px;font-weight:600">Auto top-up</p><p style="margin:3px 0 0;font-size:13px;color:#A1A1AA;line-height:1.5">{{autoNote}}</p></div>
+</div>
+<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Amount each time</p><div role="group" aria-label="Auto top-up amount" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{packOpts}}" as="o" hint-placeholder-count="4">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+</sc-for>
+</div></div>
+<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Most auto top-up a month</p><div role="group" aria-label="Monthly auto top-up limit" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{limitOpts}}" as="o" hint-placeholder-count="4">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+</sc-for>
+</div></div>
+</div>
+</sc-if>
+<p role="status" style="margin:0;font-size:14px;line-height:1.5;color:{{runColor}};font-weight:600">{{runNote}}</p>
+</div>
+<p style="margin:0;font-size:13px;color:#8B8B93;line-height:1.5">Extra minutes are paid from prepaid credit, so you never get a surprise bill. If your credit runs out, ANSR keeps answering but only takes messages until you top up. We email you and alert you here at 80% and 100% of your included minutes, and when your credit is low.</p>
+<sc-if value="{{uUpgrade}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#1A1D0E;border:1px solid #3A4410;border-radius:14px;padding:14px 16px">
+<p style="margin:0;font-size:14px;line-height:1.5;flex:1 1 260px">{{uUpText}}</p>
+<button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Switch to Pro</button>
+</div>
+</sc-if>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<p style="margin:0;font-size:14px;color:#A1A1AA">{{k.label}}</p>
+<p style="margin:10px 0 2px;font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;letter-spacing:-.02em">{{k.value}}</p>
+<p style="margin:0;font-size:13px;color:#8B8B93">{{k.sub}}</p>
+</div>
+</sc-for>
+</div>
+
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">
+<div>
+<h2 style="font-size:18px;font-weight:600;margin:0">Calendar</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 0">{{calNote}}</p>
+</div>
+<div role="group" aria-label="Calendar source" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{calSources}}" as="o" hint-placeholder-count="2">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+</sc-for>
+</div>
+</div>
+<div class="chiprow" style="display:grid;grid-template-columns:repeat(7,minmax(64px,1fr));gap:8px;overflow-x:auto;margin-bottom:16px">
+<sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+<sc-if value="{{w.on}}" hint-placeholder-val="{{ false }}"><button onClick="{{w.pick}}" style="min-height:64px;border-radius:14px;border:1px solid #D4FF3F;background:#1A1D0E;color:#FAFAF9;cursor:pointer;font-family:Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:12px;color:#D4FF3F;font-weight:600">{{w.day}}</span><span style="font-size:18px;font-weight:600">{{w.date}}</span><span style="font-size:11px;color:#A1A1AA">{{w.count}}</span></button></sc-if>
+<sc-if value="{{w.off}}" hint-placeholder-val="{{ true }}"><button onClick="{{w.pick}}" style="min-height:64px;border-radius:14px;border:1px solid #232328;background:#0A0A0B;color:#D4D4D8;cursor:pointer;font-family:Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:12px;color:#8B8B93">{{w.day}}</span><span style="font-size:18px;font-weight:600">{{w.date}}</span><span style="font-size:11px;color:#8B8B93">{{w.count}}</span></button></sc-if>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="8">
+<div style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;border-top:1px solid #1A1A1E;min-height:52px;align-items:stretch">
+<span style="font-size:13px;color:#8B8B93;padding-top:8px">{{h.label}}</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px;padding:6px 0;align-items:center">
+<sc-for list="{{h.events}}" as="e" hint-placeholder-count="1">
+<div style="flex:1 1 220px;min-width:0;background:#1A1D0E;border-left:3px solid #D4FF3F;border-radius:10px;padding:8px 12px">
+<p style="margin:0;font-size:14px;font-weight:600">{{e.time}} · {{e.title}}</p>
+<p style="margin:2px 0 0;font-size:13px;color:#A1A1AA">{{e.who}}</p>
+</div>
+</sc-for>
+<sc-if value="{{h.free}}" hint-placeholder-val="{{ true }}"><button style="min-height:36px;padding:0 12px;border-radius:10px;border:1px dashed #2A2A2F;background:transparent;color:#6B6B73;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">Free · + Add</button></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<section style="flex:3 1 520px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+<h2 style="font-size:18px;font-weight:600;margin:0">{{todayTitle}}</h2>
+<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">See all</a>
+</div>
+<div style="overflow-x:auto">
+<div style="min-width:760px">
+<div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;padding:8px 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;border-bottom:1px solid #232328">
+<sc-for list="{{todayCols}}" as="h" hint-placeholder-count="4"><span>{{h}}</span></sc-for>
+</div>
+<sc-for list="{{todayRows}}" as="r" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;padding:14px 12px;font-size:14px;line-height:1.45;border-bottom:1px solid #1A1A1E;align-items:center">
+<sc-for list="{{r.cells}}" as="cell" hint-placeholder-count="6"><span style="min-width:0;overflow-wrap:anywhere;white-space:pre-line">{{cell}}</span></sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+</div>
+
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px">
+<h2 style="font-size:18px;font-weight:600;margin:0">Call recordings</h2>
+<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">All calls</a>
+</div>
+<p style="font-size:13px;color:#8B8B93;margin:0 0 10px">Every call is recorded. ANSR always asks the caller’s name, and their number is always captured: if it’s withheld, ANSR asks for it. Callers hear: “This call is recorded for quality and booking.”</p>
+<sc-for list="{{calls}}" as="c" hint-placeholder-count="5">
+<div style="border-top:1px solid #1F1F23;padding:12px 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+<sc-if value="{{c.playing}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{c.play}}" aria-label="Pause recording of call with {{c.who}}" style="flex:none;width:44px;height:44px;border-radius:50%;border:none;background:#D4FF3F;color:#0A0A0B;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></button>
+</sc-if>
+<sc-if value="{{c.paused}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{c.play}}" aria-label="Play recording of call with {{c.who}}" style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #3F3F46;background:#1C1C20;color:#D4FF3F;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>
+</sc-if>
+<div style="flex:1 1 220px;min-width:0">
+<p style="margin:0;font-size:15px;font-weight:600">{{c.who}} <a href="{{c.tel}}" style="font-weight:500;font-size:14px;text-decoration:none;margin-left:6px">{{c.phone}}</a></p>
+<p style="margin:3px 0 0;font-size:14px;color:#A1A1AA">{{c.what}} <span style="color:#6B6B73">· {{c.time}} · {{c.len}}</span></p>
+</div>
+<sc-if value="{{c.good}}" hint-placeholder-val="{{ true }}"><span style="flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px;background:#D4FF3F;color:#0A0A0B">{{c.pill}}</span></sc-if>
+<sc-if value="{{c.hot}}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px;background:#FF8A3D;color:#0A0A0B">{{c.pill}}</span></sc-if>
+<sc-if value="{{c.plain}}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;border:1px solid #3F3F46;color:#D4D4D8">{{c.pill}}</span></sc-if>
+<button onClick="{{c.toggle}}" aria-expanded="{{c.expanded}}" style="flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{c.sumLabel}}</button>
+</div>
+<sc-if value="{{c.playing}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:12px;margin:12px 0 0 58px">
+<div style="display:flex;align-items:center;gap:3px;height:20px" aria-hidden="true"><span class="eq" style="height:20px"></span><span class="eq" style="height:20px;animation-delay:.15s"></span><span class="eq" style="height:20px;animation-delay:.3s"></span><span class="eq" style="height:20px;animation-delay:.45s"></span></div>
+<div style="flex:1;height:6px;border-radius:6px;background:#232328;overflow:hidden"><div class="prog" style="height:6px;background:#D4FF3F;border-radius:6px"></div></div>
+<span style="font-size:13px;color:#A1A1AA">Playing · {{c.len}}</span>
+</div>
+</sc-if>
+<sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}">
+<div style="margin:12px 0 0 58px;background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 20px">
+<sc-for list="{{c.summary}}" as="line" hint-placeholder-count="4">
+<div><p style="margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">{{line.k}}</p><p style="margin:4px 0 0;font-size:15px;line-height:1.5">{{line.v}}</p></div>
+</sc-for>
+<div style="grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;padding-top:4px">
+<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Read full transcript</a>
+<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Download recording</a>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<section style="flex:1 1 380px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0 0 4px">Most asked this week</h2>
+<p style="font-size:14px;color:#8B8B93;margin:0 0 12px">What your callers want to know.</p>
+<sc-for list="{{asked}}" as="a" hint-placeholder-count="5">
+<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #1A1A1E;font-size:15px">
+<span>“{{a.q}}”</span><span style="flex:none;color:#D4FF3F;font-weight:600">{{a.n}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="flex:1 1 380px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0 0 4px">Help ANSR answer more</h2>
+<p style="font-size:14px;color:#8B8B93;margin:0 0 12px">Callers asked these and ANSR had no answer yet, so it took a message.</p>
+<sc-for list="{{gaps}}" as="g" hint-placeholder-count="2">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #1A1A1E">
+<span style="font-size:15px">“{{g}}”</span>
+<a href="PricePage.dc.html" style="flex:none;font-size:14px;font-weight:600;text-decoration:none;border:1px solid #D4FF3F;border-radius:999px;padding:8px 14px">Add answer</a>
+</div>
+</sc-for>
+</section>
+</div>
+
+</div>
+</sc-if>
+<sc-if value="{{isStarter}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div>
+<p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">{{tradeLabel}} · Starter plan</p>
+<h1 style="font-family:'Space Grotesk',sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0">Every call is answered.</h1>
+</div>
+<span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span>
+</div>
+<section style="background:#17110C;border:1px solid #FF8A3D;border-radius:20px;padding:18px 22px">
+<p style="margin:0;font-size:16px;font-weight:600">Urgent calls are emailed to you straight away</p>
+<p style="margin:6px 0 0;font-size:14px;color:#A1A1AA">Latest: {{starterUrgent}}</p>
+</section>
+<section aria-label="Minutes and prepaid credit" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px">
+<div><h2 style="font-size:18px;font-weight:600;margin:0">Minutes this month</h2><p style="margin:4px 0 0;font-size:13px;color:#8B8B93">{{uPlanNote}}</p></div>
+<p style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;letter-spacing:-.02em">{{uUsed}}<span style="font-family:Inter,sans-serif;font-size:14px;color:#8B8B93;font-weight:400"> of {{uIncl}} included</span></p>
+</div>
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:12px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<sc-for list="{{uStats}}" as="x" hint-placeholder-count="3">
+<div style="background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:12px 14px"><p style="margin:0;font-size:13px;color:#8B8B93">{{x.label}}</p><p style="margin:4px 0 0;font-size:20px;font-weight:600;color:{{x.color}}">{{x.value}}</p><p style="margin:2px 0 0;font-size:12px;color:#8B8B93">{{x.sub}}</p></div>
+</sc-for>
+</div>
+<div style="border-top:1px solid #1F1F23;padding-top:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<div style="min-width:0;flex:1 1 260px"><p style="margin:0;font-size:15px;font-weight:600">Top up prepaid credit</p><p style="margin:3px 0 0;font-size:13px;color:#8B8B93">Paid by card straight away through Stripe. Credit never expires.</p></div>
+<div role="group" aria-label="Top up now" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{buyOpts}}" as="b" hint-placeholder-count="4"><button onClick="{{b.buy}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{b.label}}</button></sc-for>
+</div>
+</div>
+<sc-if value="{{justPaid}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:14px;color:#D4FF3F;font-weight:600">{{paidNote}}</p></sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:14px 16px">
+<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}"><button role="switch" aria-checked="true" aria-label="Auto top-up: on" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button></sc-if>
+<sc-if value="{{autoOff}}" hint-placeholder-val="{{ false }}"><button role="switch" aria-checked="false" aria-label="Auto top-up: off" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button></sc-if>
+<div style="min-width:0;flex:1 1 240px"><p style="margin:0;font-size:15px;font-weight:600">Auto top-up</p><p style="margin:3px 0 0;font-size:13px;color:#A1A1AA;line-height:1.5">{{autoNote}}</p></div>
+</div>
+<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Amount each time</p><div role="group" aria-label="Auto top-up amount" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{packOpts}}" as="o" hint-placeholder-count="4">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+</sc-for>
+</div></div>
+<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Most auto top-up a month</p><div role="group" aria-label="Monthly auto top-up limit" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{limitOpts}}" as="o" hint-placeholder-count="4">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+</sc-for>
+</div></div>
+</div>
+</sc-if>
+<p role="status" style="margin:0;font-size:14px;line-height:1.5;color:{{runColor}};font-weight:600">{{runNote}}</p>
+</div>
+<p style="margin:0;font-size:13px;color:#8B8B93;line-height:1.5">Extra minutes are paid from prepaid credit, so you never get a surprise bill. If your credit runs out, ANSR keeps answering but only takes messages until you top up. We email you and alert you here at 80% and 100% of your included minutes, and when your credit is low.</p>
+<sc-if value="{{uUpgrade}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#1A1D0E;border:1px solid #3A4410;border-radius:14px;padding:14px 16px">
+<p style="margin:0;font-size:14px;line-height:1.5;flex:1 1 260px">{{uUpText}}</p>
+<button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Switch to Pro</button>
+</div>
+</sc-if>
+</section>
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">Today's calls</h2>
+<span style="font-size:13px;color:#8B8B93">A summary of each one is in your email</span>
+</div>
+<sc-for list="{{calls}}" as="c" hint-placeholder-count="5">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #1F1F23">
+<div style="min-width:0;flex:1 1 240px"><p style="margin:0;font-size:15px;font-weight:600">{{c.who}} <a href="{{c.tel}}" style="font-weight:500;font-size:14px;text-decoration:none;margin-left:6px">{{c.phone}}</a></p><p style="margin:3px 0 0;font-size:14px;color:#A1A1AA">{{c.what}} <span style="color:#6B6B73">· {{c.time}}</span></p></div>
+<span style="flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;border:1px solid #3F3F46;color:#D4D4D8">{{c.pill}}</span>
+</div>
+</sc-for>
+</section>
+<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+<div><h2 style="font-size:18px;font-weight:600;margin:0">Your knowledge base</h2><p style="margin:6px 0 0;font-size:14px;color:#A1A1AA">Business details, prices and answers to common questions. The more you add, the more ANSR can answer.</p></div>
+<a href="PricePage.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #3F3F46;color:#FAFAF9;font-weight:600;font-size:14px;text-decoration:none">Open knowledge base</a>
+</section>
+<section style="background:#1A1D0E;border:1px solid #D4FF3F;border-radius:20px;padding:22px">
+<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">Pro · €149 a month incl. VAT</p>
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600;margin:0 0 6px">{{upTitle}}</h2>
+<p style="font-size:15px;color:#D4D4D8;margin:0 0 16px;line-height:1.5">{{upText}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin-bottom:18px">
+<sc-for list="{{proPerks}}" as="pp" hint-placeholder-count="6"><p style="margin:0;font-size:14px;display:flex;gap:8px"><span style="color:#D4FF3F">✓</span>{{pp}}</p></sc-for>
+</div>
+<button onClick="{{goPro}}" style="min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
+</section>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{vStats}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{isPro}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div>
+<p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">{{tradeLabel}} statistics</p>
+<h1 style="font-family:'Space Grotesk',sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0">What your calls are telling you.</h1>
+</div>
+<span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+<sc-for list="{{statKpis}}" as="k" hint-placeholder-count="4">
+<div style="background:#121214;border:1px solid #232328;border-radius:18px;padding:18px 20px">
+<p style="margin:0;font-size:14px;color:#A1A1AA">{{k.label}}</p>
+<p style="margin:8px 0 2px;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;color:{{k.color}}">{{k.value}}</p>
+<p style="margin:0;font-size:13px;color:#8B8B93">{{k.sub}}</p>
+</div>
+</sc-for>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<section style="flex:1 1 420px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0">Calls this week</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 16px">{{weekNote}}</p>
+<div style="display:flex;align-items:flex-end;gap:10px;height:180px" role="img" aria-label="{{weekNote}}">
+<sc-for list="{{weekBars}}" as="b" hint-placeholder-count="7">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:180px">
+<span style="font-size:12px;color:#D4D4D8">{{b.n}}</span>
+<div style="width:100%;max-width:44px;border-radius:8px 8px 2px 2px;background:{{b.color}};height:{{b.h}}"></div>
+<span style="font-size:12px;color:#8B8B93">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="flex:1 1 420px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0">Last 8 weeks</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 16px">{{trendNote}}</p>
+<div style="display:flex;align-items:flex-end;gap:10px;height:180px" role="img" aria-label="{{trendNote}}">
+<sc-for list="{{trendBars}}" as="b" hint-placeholder-count="8">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:180px">
+<span style="font-size:12px;color:#D4D4D8">{{b.n}}</span>
+<div style="width:100%;max-width:44px;border-radius:8px 8px 2px 2px;background:{{b.color}};height:{{b.h}}"></div>
+<span style="font-size:12px;color:#8B8B93">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<section style="flex:1 1 420px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0">{{xTitle}}</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 16px">{{xSub}}</p>
+<div style="display:flex;align-items:flex-end;gap:12px;height:190px" role="img" aria-label="{{xTitle}}">
+<sc-for list="{{xBars}}" as="b" hint-placeholder-count="5">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:190px">
+<span style="font-size:12px;color:#D4D4D8">{{b.n}}</span>
+<div style="width:100%;max-width:56px;border-radius:8px 8px 2px 2px;background:{{b.color}};height:{{b.h}}"></div>
+<span style="font-size:12px;color:#8B8B93;text-align:center;line-height:1.2;min-height:30px">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="flex:1 1 420px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0">How your calls turned out</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 16px">Every call this week, by what ANSR did</p>
+<sc-for list="{{outcomes}}" as="o" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:170px minmax(0,1fr) 50px;gap:12px;align-items:center;margin-bottom:12px">
+<span style="font-size:14px">{{o.name}}</span>
+<div style="height:14px;border-radius:8px;background:#1C1C20;overflow:hidden"><div style="height:14px;border-radius:8px;background:{{o.color}};width:{{o.w}}"></div></div>
+<span style="font-size:14px;color:#A1A1AA;text-align:right">{{o.pct}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<section style="flex:1 1 300px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0">New and repeat callers</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 18px">{{nrNote}}</p>
+<div style="display:flex;height:22px;border-radius:11px;overflow:hidden" role="img" aria-label="{{nrNote}}">
+<div style="background:#D4FF3F;width:{{newW}}"></div><div style="background:#52525B;width:{{repW}}"></div>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:14px">
+<span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:#D4FF3F"></span>New {{newW}}</span>
+<span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:#52525B"></span>Repeat {{repW}}</span>
+</div>
+</section>
+<section style="flex:1 1 300px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0">Where callers ring from</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 16px">Distance from your business</p>
+<sc-for list="{{dist}}" as="d" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px">
+<span style="font-size:14px">{{d.name}}</span>
+<div style="height:12px;border-radius:8px;background:#1C1C20;overflow:hidden"><div style="height:12px;border-radius:8px;background:{{d.color}};width:{{d.w}}"></div></div>
+<span style="font-size:14px;color:#A1A1AA;text-align:right">{{d.pct}}</span>
+</div>
+</sc-for>
+</section>
+<section style="flex:1 1 300px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
+<h2 style="font-size:18px;font-weight:600;margin:0">Why some callers didn't book</h2>
+<p style="font-size:13px;color:#8B8B93;margin:4px 0 16px">{{whyNote}}</p>
+<sc-for list="{{why}}" as="w" hint-placeholder-count="4">
+<div style="margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px"><span>{{w.name}}</span><span style="color:#A1A1AA;flex:none">{{w.n}}</span></div>
+<div style="height:10px;border-radius:8px;background:#1C1C20;overflow:hidden"><div style="height:10px;border-radius:8px;background:#FF8A3D;width:{{w.w}}"></div></div>
+</div>
+</sc-for>
+</section>
+</div>
+
+<section style="background:#121214;border:1px solid #D4FF3F;border-radius:20px;padding:22px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px">
+<div>
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0">Grow your business</h2>
+<p style="font-size:14px;color:#A1A1AA;margin:6px 0 0">Learned from your calls this week. Only you can see this.</p>
+</div>
+<span style="font-size:13px;color:#D4FF3F">Updated after every call</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
+<sc-for list="{{growKpis}}" as="g" hint-placeholder-count="4">
+<div style="background:#0A0A0B;border:1px solid #232328;border-radius:16px;padding:16px 18px">
+<p style="margin:0;font-size:13px;color:#A1A1AA">{{g.label}}</p>
+<p style="margin:8px 0 2px;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;color:{{g.color}}">{{g.value}}</p>
+<p style="margin:0;font-size:13px;color:#8B8B93">{{g.sub}}</p>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+<div style="flex:1 1 380px;min-width:0;background:#0A0A0B;border:1px solid #232328;border-radius:16px;padding:16px 18px">
+<p style="margin:0;font-size:15px;font-weight:600">When your phone rings</p>
+<p style="margin:4px 0 14px;font-size:13px;color:#8B8B93">{{peakNote}}</p>
+<div style="display:flex;align-items:flex-end;gap:6px;height:130px" role="img" aria-label="{{peakNote}}">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="12">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:130px">
+<div style="width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:{{b.color}};height:{{b.h}}"></div>
+<span style="font-size:11px;color:#8B8B93">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="flex:1 1 320px;min-width:0;background:#0A0A0B;border:1px solid #232328;border-radius:16px;padding:16px 18px">
+<p style="margin:0;font-size:15px;font-weight:600">Most in demand</p>
+<p style="margin:4px 0 14px;font-size:13px;color:#8B8B93">What callers asked for this week</p>
+<sc-for list="{{demand}}" as="d" hint-placeholder-count="5">
+<div style="margin-bottom:10px">
+<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span>{{d.name}}</span><span style="color:#A1A1AA">{{d.n}} calls</span></div>
+<div style="height:8px;border-radius:8px;background:#1C1C20;overflow:hidden"><div style="height:8px;border-radius:8px;background:#D4FF3F;width:{{d.w}}"></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+<p style="margin:0 0 10px;font-size:15px;font-weight:600">Ideas to grow</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<sc-for list="{{tips}}" as="tp" hint-placeholder-count="3">
+<div style="background:#1A1D0E;border:1px solid #3A4410;border-radius:16px;padding:16px 18px">
+<p style="margin:0;font-size:15px;font-weight:600;line-height:1.4">{{tp.stat}}</p>
+<p style="margin:8px 0 0;font-size:14px;color:#D4D4D8;line-height:1.5">{{tp.idea}}</p>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</sc-if>
+<sc-if value="{{isStarter}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div>
+<p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">{{tradeLabel}} statistics</p>
+<h1 style="font-family:'Space Grotesk',sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0">Statistics come with Pro.</h1>
+</div>
+<section style="background:#1A1D0E;border:1px solid #D4FF3F;border-radius:20px;padding:22px">
+<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">Pro · €149 a month incl. VAT</p>
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600;margin:0 0 6px">{{upTitle}}</h2>
+<p style="font-size:15px;color:#D4D4D8;margin:0 0 16px;line-height:1.5">{{upText}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin-bottom:18px">
+<sc-for list="{{proPerks}}" as="pp" hint-placeholder-count="6"><p style="margin:0;font-size:14px;display:flex;gap:8px"><span style="color:#D4FF3F">✓</span>{{pp}}</p></sc-for>
+</div>
+<button onClick="{{goPro}}" style="min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
+</section>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+const IND = /*DASH*/[]/*END DASH*/;
+const PILL = { booked: 'Booked', order: 'Order taken', urgent: 'Urgent', message: 'Message', quote: 'Quote', answered: 'Answered', declined: 'Declined' };
+const phoneFor = (seed) => { let h = 7; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 1000003; const p = ['083', '085', '086', '087', '089'][h % 5]; const a = String(200 + (h % 700)); const b = String(1000 + ((h * 7) % 9000)); return p + ' ' + a + ' ' + b; };
+const TIMES = ['09:42', '09:15', '08:58', '08:31', '08:05'];
+const LENS = ['1:42', '2:15', '0:58', '1:20', '0:34'];
+const DID = { booked: 'Booked it into your calendar and emailed the caller a confirmation.', order: 'Took the full order, read it back and confirmed the total and time.', urgent: 'Flagged it as urgent and put an alert at the top of your dashboard.', message: 'Took a message with their name, number and details.', quote: 'Took their details and what they need for a quote.', answered: 'Answered from your setup page. No follow-up needed.', declined: 'Politely declined the call.' };
+const NEXT = { booked: 'Nothing. It is in your calendar.', order: 'Prepare the order.', urgent: 'Call them back now.', message: 'Reply when you get a minute.', quote: 'Send them a price.', answered: 'Nothing needed.', declined: 'Nothing needed.' };
+const DIARY = { takeaway: 'Orders', resto: 'Bookings', hotel: 'Bookings', taxi: 'Bookings', garage: 'Jobs', lock: 'Jobs', plumber: 'Jobs', electric: 'Jobs', clean: 'Jobs', courier: 'Collections', tyres: 'Jobs', property: 'Viewings' };
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { ind: 'dental', plan: 'pro', view: 'home', done: {}, src: 'ansr', day: 0, playing: null, open: {}, bal: 18.4, auto: true, pack: 25, limit: 100, paid: 0 }; }
+renderVals() {
+const t = IND.find((x) => x.id === this.state.ind) || IND[0];
+const D = t.dash;
+const dn = this.state.done[t.id] || {};
+const ui = D.c.findIndex((c) => c[2] === 'urgent');
+const uPhone = (title, i) => (i === 0 && ui >= 0) ? phoneFor(t.id + D.c[ui][0]) : phoneFor(t.id + title);
+const urgent = D.u.map(([title, detail, ago], i) => ({ i, title, detail, ago, phone: uPhone(title, i), tel: 'tel:' + uPhone(title, i).replace(/ /g, ''), done: () => this.setState({ done: { ...this.state.done, [t.id]: { ...dn, [i]: true } } }) })).filter((u) => !dn[u.i]);
+const counts = [23, 17, 12, 9, 6];
+const evs = (D.cal || D.t[2].filter((r) => /^\d{1,2}:\d{2}$/.test(r[0])).map((r) => [r[0], r[1].replace(/^@/, '') + ' – ' + r[2], r[3]]));
+const hourOf = (t) => parseInt(t.split(':')[0], 10);
+const today = this.state.day === 6 ? [] : evs;
+const hs = evs.map((e) => hourOf(e[0]));
+const start = Math.min(9, ...hs), end = Math.max(17, ...hs.map((x) => x + 1));
+const hours = [];
+for (let h = start; h <= end; h++) {
+const events = today.filter((e) => hourOf(e[0]) === h).map(([time, title, who]) => ({ time, title, who }));
+hours.push({ label: String(h).padStart(2, '0') + ':00', events, free: events.length === 0 });
+}
+const names = ['Today', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const sample = [evs.length, evs.length, evs.length, evs.length, evs.length, evs.length, 0];
+const week = names.map((day, i) => ({ day, date: String(7 + i), count: i === 6 ? 'Closed' : sample[i] + ' booked', on: this.state.day === i, off: this.state.day !== i, pick: () => this.setState({ day: i }) }));
+const lastMin = evs.length ? Math.max(...evs.map((e) => hourOf(e[0]) * 60 + parseInt(e[0].split(':')[1], 10))) : 585;
+const callTime = (i) => { const m = Math.max(0, Math.min(lastMin, 21 * 60) - [2, 14, 31, 47, 66][i]); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const src = this.state.src;
+const G = t.ins;
+const PEAK = { day: [8, 1, [4, 9, 14, 12, 8, 6, 9, 11, 10, 7, 3, 1]], morning: [7, 1, [6, 14, 16, 12, 9, 7, 6, 7, 8, 5, 3, 1]], eve: [12, 1, [3, 5, 4, 3, 4, 6, 14, 22, 19, 12, 7, 3]], emerg: [0, 2, [3, 2, 4, 9, 8, 7, 9, 12, 10, 8, 6, 4]] };
+const pk = PEAK[G.peak] || PEAK.day;
+const mx = Math.max(...pk[2]);
+const bars = pk[2].map((v, i) => { const hr = (pk[0] + i * pk[1]) % 24; return { label: String(hr).padStart(2, '0'), h: Math.round(v / mx * 100) + 'px', color: v === mx ? '#D4FF3F' : '#3F3F46' }; });
+const topI = pk[2].indexOf(mx); const topH = (pk[0] + topI * pk[1]) % 24;
+const tmax = Math.max(...G.top.map((x) => x[1]));
+const growKpis = [
+G.afterLabel ? { label: G.afterLabel, value: G.afterVal, sub: 'when you were too busy to pick up', color: '#FAFAF9' } : { label: 'Calls caught after hours', value: G.after, sub: 'would have gone to voicemail', color: '#FAFAF9' },
+{ label: 'Calls that turned into work', value: G.conv, sub: G.convSub, color: '#D4FF3F' },
+{ label: 'Value of work from calls', value: G.value, sub: G.value === '—' ? 'not tracked for medical practices' : 'bookings, orders and jobs this week', color: '#FAFAF9' },
+{ label: 'Business you missed', value: G.miss, sub: G.missSub, color: '#FFB27A' }
+];
+const vol = Math.round(G.top.reduce((a, x) => a + x[1], 0) * 1.6);
+const WK = { day: [16, 18, 17, 19, 21, 9, 0], morning: [18, 17, 16, 18, 20, 11, 0], eve: [10, 12, 13, 15, 24, 22, 14], emerg: [13, 14, 14, 15, 16, 15, 13] };
+const wk = WK[G.peak] || WK.day; const wsum = wk.reduce((a, b) => a + b, 0);
+const wn = wk.map((x) => Math.round(x / wsum * vol)); const wmax = Math.max(...wn);
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const weekBars = wn.map((n, i) => ({ label: days[i], n: n || '–', h: Math.max(2, Math.round(n / wmax * 140)) + 'px', color: n === wmax ? '#D4FF3F' : '#3F3F46' }));
+const TR = [0.62, 0.7, 0.66, 0.77, 0.81, 0.86, 0.93, 1];
+const tn = TR.map((f) => Math.round(vol * f)); const tmx = Math.max(...tn);
+const trendBars = tn.map((n, i) => ({ label: i === 7 ? 'Now' : '-' + (7 - i) + 'w', n, h: Math.round(n / tmx * 140) + 'px', color: i === 7 ? '#D4FF3F' : '#3F3F46' }));
+const conv = parseInt(G.conv, 10) || 50;
+const rest = 100 - conv;
+const outcomes = [[G.win, conv, '#D4FF3F'], ['Messages for you', Math.round(rest * 0.35), '#A1A1AA'], ['Quotes to send', Math.round(rest * 0.25), '#A1A1AA'], ['Answered, nothing needed', Math.round(rest * 0.22), '#A1A1AA'], ['Urgent alerts', Math.round(rest * 0.08), '#FF8A3D'], ['Sales calls declined', Math.max(1, Math.round(rest * 0.1)), '#52525B']].map(([name, p, color]) => ({ name, pct: p + '%', w: p + '%', color }));
+const vw = this.state.view;
+const valNum = parseInt(String(G.value).replace(/[^0-9]/g, ''), 10) || 0;
+const won = Math.max(1, Math.round(vol * conv / 100));
+const avg = valNum ? valNum / won : 0;
+const afterN = parseInt(G.after, 10) || parseInt(G.afterVal, 10) || 0;
+const afterVal = avg ? '€' + Math.round(afterN * avg * conv / 100).toLocaleString('en-IE') : '—';
+const DB = { emerg: [44, 31, 17, 8], eve: [58, 27, 11, 4], day: [49, 30, 14, 7], morning: [52, 29, 13, 6] };
+const db = (t.id === 'steel' || t.id === 'courier') ? [21, 26, 28, 25] : (DB[G.peak] || DB.day);
+const dmax = Math.max(...db);
+const wmaxN = Math.max(...G.why.map((x) => x[1]));
+const statKpis = [
+{ label: 'Calls this week', value: String(vol), sub: 'every one answered', color: '#FAFAF9' },
+{ label: 'Average job value', value: avg ? '€' + Math.round(avg).toLocaleString('en-IE') : '—', sub: avg ? 'per booking, order or job' : 'not tracked for medical practices', color: '#FAFAF9' },
+{ label: 'Work won after hours', value: afterVal, sub: afterVal === '—' ? 'calls handled while closed' : 'from calls while you were closed or busy', color: '#D4FF3F' },
+{ label: 'Repeat callers', value: (100 - G.newPct) + '%', sub: 'have called you before', color: '#FAFAF9' }
+];
+const isPro = this.state.plan === 'pro';
+const PLAN = isPro ? { incl: 300, rate: 0.12, fee: 149 } : { incl: 100, rate: 0.15, fee: 99 };
+const DAY = 7, MDAYS = 31;
+const usedMin = Math.round(vol * 1.6 * DAY / 7);
+const projMin = Math.round(usedMin * MDAYS / DAY);
+const extraNow = Math.max(0, usedMin - PLAN.incl);
+const extraProj = Math.max(0, projMin - PLAN.incl);
+const fmtE = (n) => '€' + n.toFixed(2).replace(/\.00$/, '');
+const { bal, auto, pack, limit } = this.state;
+const BONUS = { 100: 10 };
+const perDay = usedMin / DAY;
+const needLeft = Math.max(0, (extraProj - extraNow)) * PLAN.rate;
+const allowed = auto ? (limit ? Math.floor(limit / pack) : 99) : 0;
+const topupsNeeded = Math.max(0, Math.ceil((needLeft - bal) / pack));
+const runsOut = topupsNeeded > allowed;
+const coverMin = (bal + allowed * (pack + (BONUS[pack] || 0))) / PLAN.rate;
+const runDay = runsOut ? Math.min(MDAYS, Math.max(DAY, Math.ceil((Math.max(usedMin, PLAN.incl) + coverMin) / perDay))) : 0;
+const projCost = PLAN.fee + (extraNow * PLAN.rate) + Math.min(needLeft, bal + allowed * pack);
+const starterCost = 99 + Math.max(0, projMin - 100) * 0.15;
+const proCost = 149 + Math.max(0, projMin - 300) * 0.12;
+const uPct = Math.min(100, Math.round(usedMin / PLAN.incl * 100));
+return {
+isPro, isStarter: !isPro,
+uPlanNote: (isPro ? 'Pro' : 'Starter') + ' · ' + PLAN.incl + ' minutes included, then ' + Math.round(PLAN.rate * 100) + 'c a minute · resets on 1 January',
+uUsed: usedMin.toLocaleString('en-IE'), uIncl: String(PLAN.incl), uPct: String(uPct), uW: uPct + '%',
+uColor: usedMin >= PLAN.incl ? '#FF8A3D' : usedMin >= PLAN.incl * 0.8 ? '#FFB27A' : '#D4FF3F',
+uStats: [
+{ label: 'Included minutes left', value: Math.max(0, PLAN.incl - usedMin).toLocaleString('en-IE'), sub: extraNow ? extraNow.toLocaleString('en-IE') + ' extra minutes paid from credit (' + fmtE(extraNow * PLAN.rate) + ')' : 'resets on 1 January', color: usedMin >= PLAN.incl ? '#FFB27A' : '#FAFAF9' },
+{ label: 'Prepaid credit', value: fmtE(bal), sub: 'about ' + Math.floor(bal / PLAN.rate).toLocaleString('en-IE') + ' extra minutes at ' + Math.round(PLAN.rate * 100) + 'c', color: bal < 5 ? '#FF8A3D' : '#D4FF3F' },
+{ label: 'Credit you need this month', value: fmtE(needLeft), sub: 'at your current call volume', color: '#FAFAF9' }
+],
+buyOpts: [10, 25, 50, 100].map((k) => ({ label: '€' + k + (BONUS[k] ? ' (+€' + BONUS[k] + ' free)' : ''), buy: () => this.setState({ bal: Math.round((this.state.bal + k + (BONUS[k] || 0)) * 100) / 100, paid: k }) })),
+justPaid: this.state.paid > 0,
+paidNote: 'Paid €' + this.state.paid + ' by card. ' + fmtE(this.state.paid + (BONUS[this.state.paid] || 0)) + ' added to your credit.',
+autoOn: auto, autoOff: !auto, toggleAuto: () => this.setState({ auto: !auto }),
+autoNote: auto ? 'When your credit drops below €5, we charge your card €' + pack + (BONUS[pack] ? ' and add €' + (pack + BONUS[pack]) : '') + (limit ? ', up to €' + limit + ' a month.' : ', with no monthly limit.') : 'Off. You top up yourself. If your credit runs out, ANSR takes messages only until you do.',
+packOpts: [10, 25, 50, 100].map((k) => ({ label: '€' + k, on: pack === k, off: pack !== k, pick: () => this.setState({ pack: k }) })),
+limitOpts: [[50, '€50'], [100, '€100'], [200, '€200'], [0, 'No limit']].map(([k, label]) => ({ label, on: limit === k, off: limit !== k, pick: () => this.setState({ limit: k }) })),
+runNote: runsOut ? 'At this pace your credit runs out around ' + runDay + ' December. After that, ANSR takes messages only. ' + (auto ? 'Raise your monthly limit or top up to keep every call answered.' : 'Turn on auto top-up or top up now to keep every call answered.') : (needLeft === 0 ? 'Your included minutes should cover this month. Your credit is there if you need it.' : auto && topupsNeeded ? 'Covered. About ' + topupsNeeded + ' automatic top-up' + (topupsNeeded > 1 ? 's' : '') + ' of €' + pack + ' this month at your current pace.' : 'Covered. Your credit should last the month at your current pace.'),
+runColor: runsOut ? '#FFB27A' : '#D4FF3F',
+uUpgrade: !isPro && proCost < starterCost,
+uUpText: 'At this pace, Pro would cost you ' + fmtE(starterCost - proCost) + ' less this month (' + fmtE(proCost) + ' instead of ' + fmtE(starterCost) + '), with recordings, statistics and calendar booking included.',
+planOpts: [['starter', 'Starter €99'], ['pro', 'Pro €149']].map(([k, label]) => ({ label, on: this.state.plan === k, off: this.state.plan !== k, pick: () => this.setState({ plan: k }) })),
+goPro: () => this.setState({ plan: 'pro' }),
+starterUrgent: D.u.length ? D.u[0][0] + ' · ' + D.u[0][2] : 'none today',
+upTitle: vw === 'stats' ? 'See what your calls are telling you' : 'Turn your calls into business',
+upText: 'Pro books callers straight into your calendar, records every call, and shows you where your business is growing and where it is losing work.',
+proPerks: ['Books straight into your calendar', 'Every call recorded, with transcripts', 'Your dashboard with urgent alerts', 'Statistics and ideas to grow', 'Full knowledge base and call rules', 'Urgent calls handed straight to you', 'Team logins for your staff', 'Priority support'],
+views: [['home', 'Dashboard'], ['stats', 'Statistics']].map(([k, label]) => ({ label, on: vw === k, off: vw !== k, pick: () => this.setState({ view: k }) })),
+vHome: vw === 'home', vStats: vw === 'stats', goStats: () => this.setState({ view: 'stats' }),
+teaser: G.conv + ' of calls turned into work · ' + (G.value === '—' ? G.top[0][0] + ' most in demand' : G.value + ' this week'),
+weekBars, weekNote: vol + ' calls this week · busiest on ' + days[wn.indexOf(wmax)],
+trendBars, trendNote: 'Up ' + Math.round((1 / TR[0] - 1) * 100) + '% since ANSR started answering',
+outcomes, statKpis,
+newW: G.newPct + '%', repW: (100 - G.newPct) + '%',
+nrNote: G.newPct >= 50 ? 'Most of your callers are new to you. ANSR makes the first impression count.' : 'Most of your callers have rung before. Loyal customers are your base.',
+dist: [['Under 5 km', db[0]], ['5–15 km', db[1]], ['15–30 km', db[2]], ['Further', db[3]]].map(([name, p]) => ({ name, pct: p + '%', w: Math.round(p / dmax * 100) + '%', color: p === dmax ? '#D4FF3F' : '#52525B' })),
+why: G.why.map(([name, n]) => ({ name, n, w: Math.round(n / wmaxN * 100) + '%' })),
+whyNote: G.why.reduce((a, x) => a + x[1], 0) + ' callers this week. Fix the top reason first.',
+xTitle: G.x.title, xSub: G.x.sub,
+xBars: (() => { const m = Math.max(...G.x.rows.map((r) => r[1])); return G.x.rows.map(([label, n]) => ({ label, n, h: Math.round(n / m * 140) + 'px', color: n === m ? '#D4FF3F' : '#3F3F46' })); })(),
+growKpis, bars, peakNote: 'Busiest around ' + String(topH).padStart(2, '0') + ':00' + (G.peak === 'emerg' ? ', and calls come in day and night' : ''),
+demand: G.top.map(([name, n]) => ({ name, n, w: Math.round(n / tmax * 100) + '%' })),
+tips: G.tips.map(([stat, idea]) => ({ stat, idea })),
+calSources: [['ansr', 'ANSR calendar'], ['google', 'Google Calendar']].map(([k, label]) => ({ label, on: src === k, off: src !== k, pick: () => this.setState({ src: k }) })),
+calNote: src === 'google' ? 'Synced with Google Calendar · bookings ANSR makes appear in both' : 'Built into your dashboard · ANSR books into it while you work',
+week, hours,
+trades: IND.map((x) => ({ label: x.l, active: x.id === t.id, inactive: x.id !== t.id, pick: () => this.setState({ ind: x.id }) })),
+tradeLabel: t.l,
+bizLabel: '[' + t.l + ' name]',
+diaryTab: 'Calendar',
+urgent, noUrgent: urgent.length === 0,
+urgentCount: urgent.length ? urgent.length + ' need' + (urgent.length === 1 ? 's' : '') + ' you' : 'All clear',
+kpis: D.k.map(([label, value, sub]) => ({ label, value, sub })),
+todayTitle: D.t[0], todayCols: D.t[1], gridCols: 'repeat(' + D.t[1].length + ', minmax(0, 1fr))',
+todayRows: D.t[2].map((cells) => ({ cells: cells.map((x) => x[0] === '@' ? x.slice(1) + '\n' + phoneFor(t.id + x.slice(1)) : x) })),
+calls: D.c.map(([who, what, o, extra], i) => {
+const key = t.id + ':' + i;
+const playing = this.state.playing === key;
+const open = !!this.state.open[key];
+const name = who;
+const phone = phoneFor(t.id + who);
+return {
+who: name, phone, tel: 'tel:' + phone.replace(/ /g, ''), what, pill: PILL[o] || o, good: o === 'booked' || o === 'order', hot: o === 'urgent', plain: !(o === 'booked' || o === 'order' || o === 'urgent'),
+time: callTime(i), len: LENS[i], playing, paused: !playing, open, expanded: open ? 'true' : 'false',
+sumLabel: open ? 'Hide summary' : 'Summary',
+play: () => this.setState({ playing: playing ? null : key }),
+toggle: () => this.setState({ open: { ...this.state.open, [key]: !open } }),
+summary: [{ k: 'Caller', v: name + ' · ' + phone }, { k: 'What they wanted', v: what }, ...(extra || []).map(([k, v]) => ({ k, v })), { k: 'What ANSR did', v: DID[o] || 'Handled the call.' }, { k: 'Next step', v: NEXT[o] || 'Nothing needed.' }]
+};
+}),
+asked: t.q.slice(0, 5).map((q, i) => ({ q, n: counts[i] + ' calls' })),
+gaps: t.q.slice(-2)
+};
+}
+}
+</script>
+</body>
+</html>

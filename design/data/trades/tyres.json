@@ -1,0 +1,39 @@
+{"id":"tyres","g":"Motor & trades","l":"Tyres & exhaust","n":"ANSR asks for the tyre size from the sidewall (e.g. 205/55 R16) or the reg to quote.",
+"d":[
+["Tyre brands in stock","e.g. Michelin, Continental, budget ranges"],
+["Same-day fitting?","e.g. Most sizes in stock, others next day"],
+["Walk-ins?","e.g. Yes, first come first served"],
+["Mobile fitting?","e.g. Yes, at home or work within 20 km"],
+["Van & 4x4 tyres?","e.g. Yes"],
+["Run-flats & low-profile?","e.g. Yes"],
+["Wheel alignment equipment","e.g. 3D laser alignment"],
+["Exhaust & catalytic converters?","e.g. Yes"],
+["Tyre storage","e.g. Winter tyre storage"],
+["Payment methods","e.g. Card, cash"],
+["Fleet accounts","e.g. Yes, monthly invoice"],
+["Waiting time","e.g. About 30 minutes for 2 tyres"]
+],
+"c":[
+["Tyres (fitted, per tyre)",["Budget tyre","Mid-range tyre","Premium tyre","Run-flat tyre","Van tyre","4x4 tyre"]],
+["Tyre services",["Puncture repair","Wheel balancing","Wheel alignment","Valve replacement","Tyre storage (per season)","Mobile fitting call-out"]],
+["Exhaust",["Exhaust repair","Rear box","Full exhaust system","Catalytic converter","DPF clean"]],
+["Other",["Battery (fitted)","Wiper blades","Brake pads (front)"]]
+],
+"q":[
+["Have you got my tyre size in stock?","e.g. ANSR takes your size or reg and checks"],
+["How much for two tyres?","e.g. From €XX each fitted"],
+["Can I just come down?","e.g. Yes, walk-ins welcome"],
+["How long will it take?","e.g. About 30 minutes"],
+["Can you fix a puncture?","e.g. Yes, if it's in the tread"],
+["Do you come out to me?","e.g. Yes, mobile fitting within 20 km"],
+["Do I need wheel alignment?","e.g. If the car pulls or tyres wear unevenly"],
+["My exhaust is loud, can you look at it?","e.g. Yes, free check"]
+],
+"r":[
+["Flat tyre and stuck on the road","put",["put","msg"]],
+["Wants tyres fitted","book",["book","msg"]],
+["Asks for a price for a size","quote",["quote","msg","put"]],
+["Fleet or business account","msg",["msg","put"]],
+["Complaint","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

@@ -56,32 +56,13 @@ function Settings() {
       </div>
 
       <div className="mt-8 rounded-2xl border bg-card p-5">
-        <h2 className="font-medium">Company brief</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          This is what the receptionist knows about you. Save it before your number is assigned.
+        <h2 className="font-medium">What ANSR knows about you</h2>
+        <p className="mt-1 text-sm text-muted">
+          Your business details, prices, answers and call rules live in your knowledge base.
         </p>
-        <form className="mt-4 space-y-3" onSubmit={(e) => {
-          e.preventDefault();
-          const fd = new FormData(e.currentTarget);
-          useAppStore.getState().updateUser(session.id, {
-            description: String(fd.get("description") ?? ""),
-            website: String(fd.get("website") ?? ""),
-            hours: String(fd.get("hours") ?? ""),
-            briefSaved: true,
-          });
-          toast.success("Brief saved. Admin can now assign your number.");
-        }}>
-          <Field id="description" label="What do you do?">
-            <Textarea id="description" name="description" rows={3} defaultValue={session?.description || ""} placeholder="Short description of the business" required />
-          </Field>
-          <Field id="website" label="Website (optional)">
-            <Input id="website" name="website" defaultValue={session?.website || ""} placeholder="https://..." />
-          </Field>
-          <Field id="hours" label="Opening hours">
-            <Input id="hours" name="hours" defaultValue={session?.hours || ""} placeholder="Mon–Fri 9–5, Sat 10–2" required />
-          </Field>
-          <Button type="submit">Save brief</Button>
-        </form>
+        <Link to="/app/setup" className="mt-3 inline-block text-sm font-medium text-accent hover:underline">
+          Open your knowledge base
+        </Link>
       </div>
 
     <div className="max-w-xl space-y-12">

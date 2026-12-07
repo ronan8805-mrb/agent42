@@ -1,0 +1,52 @@
+{"id":"dental","g":"Health","l":"Dental clinic","n":"Nervous patients: we go slowly and explain every step. Bring your PPS number for PRSI treatments.",
+"d":[
+["Taking new patients?","e.g. Yes, adults and children"],
+["Dentists' names","e.g. Dr Byrne, Dr Kelly"],
+["Hygienists' names","e.g. Sinéad"],
+["PRSI dental (Treatment Benefit)","e.g. Yes, free exam & clean once a year"],
+["Medical card (DTSS) accepted?","e.g. Yes, for adults"],
+["Health insurers you work with","e.g. VHI, Laya, Irish Life Health"],
+["Children's dentistry","e.g. From age 3, school screening follow-ups"],
+["Emergency slot times","e.g. Every day 4–5pm"],
+["Out-of-hours emergencies","e.g. Call [number] or the Dental Hospital"],
+["Payment plans","e.g. 0% over 12 months"],
+["Payment methods","e.g. Card, cash, Humm"],
+["Sedation for nervous patients","e.g. IV sedation on Thursdays"],
+["Orthodontics / aligners","e.g. Invisalign provider"],
+["Wheelchair access","e.g. Ground floor, accessible toilet"],
+["Parking","e.g. Free on-street, 2 hours"],
+["Cancellation policy","e.g. 24 hours' notice or €30 fee"],
+["Deposits for long treatments","e.g. 50% for whitening & veneers"],
+["New patient forms","e.g. Emailed before the first visit"]
+],
+"c":[
+["General",["New patient exam","Check-up & exam","Scale & polish (hygienist)","PRSI exam & clean","Children's check-up","Small X-ray","Full-mouth X-ray (OPG)","Emergency appointment"]],
+["Fillings & restorative",["White filling (small)","White filling (large)","Amalgam filling","Root canal (front tooth)","Root canal (molar)","Porcelain crown","Bridge (per unit)","Post & core"]],
+["Extractions & implants",["Simple extraction","Surgical extraction","Wisdom tooth removal","Dental implant (single)","Bone graft"]],
+["Cosmetic",["Teeth whitening (home kit)","Teeth whitening (in-chair)","Composite bonding (per tooth)","Porcelain veneer (per tooth)","Invisalign consultation","Invisalign (full treatment)"]],
+["Dentures & guards",["Full denture (upper or lower)","Partial denture","Denture repair","Night guard","Sports mouthguard"]]
+],
+"q":[
+["Are you taking new patients?","e.g. Yes, we can usually see you within 2 weeks"],
+["Do you take the medical card?","e.g. Yes, for adults on the DTSS scheme"],
+["Can I use my PRSI for a check-up?","e.g. Yes, just bring your PPS number"],
+["I'm in pain, can you see me today?","e.g. We keep emergency slots 4–5pm every day"],
+["How much is a check-up?","e.g. €XX, X-rays included if needed"],
+["Do you do payment plans?","e.g. Yes, spread over up to 12 months"],
+["Do you see children?","e.g. Yes, from age 3"],
+["I'm really nervous, can you help?","e.g. We go at your pace, and sedation is available"],
+["How long does Invisalign take?","e.g. Usually 6–18 months after a free consultation"],
+["Can I claim it back?","e.g. Yes, ask us for a Med 2 form for tax relief"],
+["Do you open late or Saturdays?","e.g. Late on Thursdays until 8pm"],
+["Where can I park?","e.g. Free parking behind the practice"]
+],
+"r":[
+["Severe swelling, bleeding that won't stop, or a knocked-out tooth","put",["put","msg","book"]],
+["In pain and wants to be seen today","book",["book","put","msg"]],
+["New patient wants to register","book",["book","msg"]],
+["Wants to cancel or move an appointment","book",["book","msg"]],
+["Asks for a price you haven't listed","quote",["quote","msg","put"]],
+["Unhappy with treatment or a complaint","msg",["msg","put"]],
+["Another dentist, doctor or lab calling","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

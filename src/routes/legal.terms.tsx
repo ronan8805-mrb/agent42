@@ -12,7 +12,7 @@ function Terms() {
         <p className="mt-2 text-sm text-muted">ANSR Ltd · Last updated 1 August 2026</p>
         <div className="mt-10 space-y-6 text-sm leading-relaxed text-muted-strong">
           <p>
-            These terms cover the ANSR receptionist service. The 24-hour trial needs no card. After that, Starter and Pro are monthly. Minutes are billed at the published rate. Enterprise is a written quote.
+            These terms cover the ANSR receptionist service. The free trial lasts 24 hours or 60 minutes of calls, whichever comes first, and needs no card. After that, Starter (€99, 100 minutes included) and Pro (€149, 300 minutes included) are monthly, prices incl. VAT. Extra minutes are paid from prepaid credit at 15c (Starter) or 12c (Pro) a minute. Credit is bought by card and does not expire. Enterprise is a written quote.
           </p>
           <p>
             You are responsible for the knowledge you load and the bookings the agent makes under your rules. We are responsible for keeping the number live and the recordings available.

@@ -146,4 +146,3 @@ export function ReceptionistLoop() {
 
 
 export { ReceptionistLoop as LiveCallDemo };
-\nexport { LiveCallDemo };\nexport function LiveCallDemo(props: any) { return null; }\n

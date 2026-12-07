@@ -1,0 +1,44 @@
+{"id":"hotel","g":"Food & hospitality","l":"Hotel & B&B","n":"Best rates when you book direct with us.",
+"d":[
+["Number of rooms & types","e.g. 24: doubles, twins, family rooms"],
+["Check-in / check-out","e.g. 3pm / 11am"],
+["Early check-in / late check-out","e.g. Free if available, guaranteed for €XX"],
+["Breakfast hours","e.g. 7–10am, 8–11 weekends"],
+["Restaurant & bar","e.g. Dinner 6–9pm"],
+["Parking","e.g. Free, 30 spaces, EV chargers"],
+["Pets allowed?","e.g. Dogs in 4 ground-floor rooms"],
+["Accessible rooms","e.g. 2 with roll-in showers"],
+["Cancellation policy","e.g. Free up to 48 hours before"],
+["Deposit","e.g. First night charged at booking"],
+["Kids","e.g. Under 4s stay free, cots available"],
+["Leisure facilities","e.g. Pool, gym, spa"],
+["Weddings & events","e.g. Up to 150 guests"],
+["Nearby attractions & transport","e.g. 5 minutes to town, bus to airport"],
+["Wi-Fi","e.g. Free throughout"]
+],
+"c":[
+["Rooms (per night)",["Double room","Twin room","Family room","Single room","Suite"]],
+["Packages",["Bed & breakfast (per person sharing)","Dinner, bed & breakfast","Midweek break (2 nights)","Spa break"]],
+["Extras",["Breakfast (per person)","Late check-out","Dog fee (per night)","Extra bed","Parking"]],
+["Events",["Meeting room (half day)","Wedding package (per head)","Function room hire"]]
+],
+"q":[
+["Have you a room for Saturday night?","e.g. ANSR checks availability and books"],
+["How much is a double?","e.g. From €XX including breakfast"],
+["What time is check-in?","e.g. 3pm, early check-in if the room's ready"],
+["Is breakfast included?","e.g. Yes, on B&B rates"],
+["Is there parking?","e.g. Free, with EV chargers"],
+["Can I bring my dog?","e.g. Yes, in ground-floor rooms"],
+["Can I cancel?","e.g. Free up to 48 hours before"],
+["Do you do weddings?","e.g. Up to 150 guests, ANSR books a show-round"],
+["How far are you from town?","e.g. 5 minutes' walk"]
+],
+"r":[
+["Wants to book a room","book",["book","msg"]],
+["Guest already staying with a problem","put",["put","msg"]],
+["Group or wedding enquiry","quote",["quote","msg","put"]],
+["Wants to cancel inside the cancellation window","msg",["msg","put"]],
+["Lost property","msg",["msg","put"]],
+["Travel agent or booking site calling","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

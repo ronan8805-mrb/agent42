@@ -1,0 +1,53 @@
+{"id":"accountant","g":"Professional & services","l":"Accountant","n":"ANSR never gives tax advice on the phone. It takes the details and books a meeting or a callback.",
+"d":[
+["Accountants' names & specialities","e.g. Mary Walsh (tax), Tom Byrne (audit)"],
+["Professional body","e.g. Chartered Accountants Ireland, ACCA, CPA"],
+["Who you work with","e.g. Sole traders, limited companies, landlords, farmers"],
+["Sectors you know well","e.g. Construction, hospitality, medical, agriculture"],
+["Services you offer","e.g. Tax returns, VAT, payroll, bookkeeping, audit"],
+["Services you don't offer","e.g. Audit of large companies, financial advice"],
+["Taking new clients?","e.g. Yes, sole traders and small companies"],
+["First meeting","e.g. Free 30-minute consultation"],
+["Fixed fees or hourly?","e.g. Fixed monthly fee, hourly for one-off work"],
+["Software you use","e.g. Xero, Sage, QuickBooks, ROS"],
+["Can clients send records online?","e.g. Yes, through our portal or by email"],
+["Meeting options","e.g. Office, video call, or we visit you"],
+["Busiest times","e.g. October–November tax deadline, January"],
+["Deadline reminders for clients","e.g. Yes, we remind you a month before"],
+["ID needed for new clients","e.g. Photo ID & proof of address"],
+["Office hours","e.g. Mon–Fri 9–5:30, late till 8 in October"],
+["Parking & access","e.g. Free parking, ground floor"],
+["Languages","e.g. English, Irish, Polish"]
+],
+"c":[
+["Tax returns",["Form 11 income tax return (sole trader)","Form 12 (PAYE worker)","Rental income return","Corporation tax return (CT1)","Capital gains tax return","Tax refund claim"]],
+["Limited companies",["Year-end accounts (small company)","Annual return to the CRO (B1)","Company set-up","Company secretary service (yearly)","Director's tax return"]],
+["VAT & payroll",["VAT registration","VAT returns (bi-monthly)","Payroll (per employee, monthly)","Payroll set-up","RCT for contractors (monthly)"]],
+["Bookkeeping",["Bookkeeping (monthly, small business)","Bookkeeping catch-up (per month behind)","Xero / QuickBooks set-up"]],
+["Other",["Tax clearance certificate","Mortgage / loan accounts letter","Business plan & cash-flow forecast","Consultation (1 hour)"]]
+],
+"q":[
+["Are you taking new clients?","e.g. Yes, ANSR books a free first meeting"],
+["How much is a tax return?","e.g. Form 11 from €XX, depends on your income sources"],
+["When is the tax return deadline?","e.g. ANSR gives the date and books you in before it"],
+["Can you do my accounts for a limited company?","e.g. Yes, year-end accounts and the CRO annual return"],
+["Can you set up a company for me?","e.g. Yes, usually ready within a week"],
+["Do you do VAT returns?","e.g. Yes, bi-monthly, we file them on ROS"],
+["Do you do payroll?","e.g. Yes, from €XX per employee a month"],
+["Can I just drop in my receipts?","e.g. Yes, or upload them online"],
+["I'm behind on my returns, can you help?","e.g. Yes, book a meeting and bring what you have"],
+["Do you do rental income returns for landlords?","e.g. Yes"],
+["Can I get a tax clearance certificate quickly?","e.g. Usually within a few days if returns are up to date"],
+["Can I speak to my accountant?","e.g. ANSR takes a message, they ring back the same day"],
+["Do you use Xero / QuickBooks?","e.g. Yes, both"]
+],
+"r":[
+["New client wants to sign up","book",["book","msg"]],
+["Existing client wants their accountant","msg",["msg","put"]],
+["Revenue letter, audit or deadline this week","put",["put","msg"]],
+["Asks for tax advice on the phone","msg",["msg","book"]],
+["Asks for a price for a service","quote",["quote","msg","book"]],
+["Bank or mortgage broker needs a letter","msg",["msg","put"]],
+["Revenue or CRO calling","put",["put","msg"]],
+["Sales call","block",["block","msg"]]
+]}

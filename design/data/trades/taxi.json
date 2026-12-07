@@ -1,0 +1,43 @@
+{"id":"taxi","g":"Motor & trades","l":"Taxi & transfers","n":"For airport runs ANSR takes the flight number and number of bags.",
+"d":[
+["Areas covered","e.g. Limerick city & county"],
+["Airports served","e.g. Shannon, Dublin, Cork"],
+["Fleet / vehicle sizes","e.g. Saloons, 6- & 8-seaters"],
+["Wheelchair-accessible vehicles?","e.g. Yes, 2 vehicles"],
+["Child seats?","e.g. Yes, ask when booking"],
+["Pets allowed?","e.g. Guide dogs always, others on request"],
+["Card payments in the car?","e.g. Yes"],
+["Account customers","e.g. Businesses, hotels, HSE"],
+["Booking app / link","e.g. www..."],
+["How far ahead to book airport runs","e.g. 24 hours"],
+["Flight monitoring for pickups?","e.g. Yes, we track delays"],
+["Waiting time policy","e.g. 10 minutes free, then per minute"],
+["Long-distance / tours?","e.g. Yes, Cliffs of Moher tours"],
+["Weddings & events","e.g. Wedding cars & guest shuttles"]
+],
+"c":[
+["Fares",["Minimum fare","Per-km rate","Waiting time (per hour)","Night / Sunday surcharge"]],
+["Airport transfers",["To/from Shannon","To/from Dublin Airport","To/from Cork Airport","Meet & greet"]],
+["Bigger vehicles",["8-seater (per hour)","Minibus hire (per day)","Wheelchair-accessible trip"]],
+["Events & tours",["Wedding car","Guest shuttle (per hour)","Day tour"]],
+["Deliveries",["Parcel / document run"]]
+],
+"q":[
+["Can I get a taxi now?","e.g. ANSR takes the pickup and books the next car"],
+["How much to the airport?","e.g. €XX to Shannon"],
+["How long will it be?","e.g. Usually 10–15 minutes in town"],
+["Can I book for tomorrow morning?","e.g. Yes, any time"],
+["Have you a bigger car for 7 people?","e.g. Yes, 8-seaters"],
+["Do you have child seats?","e.g. Yes, ask when booking"],
+["Can I pay by card?","e.g. Yes, in every car"],
+["I left something in a taxi","e.g. ANSR takes details and the time of the trip"]
+],
+"r":[
+["Wants a car now","book",["book","put","msg"]],
+["Pre-booking an airport run","book",["book","msg"]],
+["Driver is late or hasn't shown","put",["put","msg"]],
+["Lost property","msg",["msg","put"]],
+["Account or corporate booking","msg",["msg","put","quote"]],
+["Complaint about a driver","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}
