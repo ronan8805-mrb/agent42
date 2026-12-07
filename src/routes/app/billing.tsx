@@ -164,10 +164,6 @@ function Billing() {
             </Button>
           ))}
         </div>
-        {real ? (
-          <p className="mt-4 text-xs text-muted">Auto top-up is coming soon. For now, top up whenever you like.</p>
-        ) : (
-        <>
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-line p-4">
           <Switch
             checked={credit.auto}
@@ -207,9 +203,10 @@ function Billing() {
             </fieldset>
           </div>
         ) : null}
-        </>
-        )}
-        <p className="mt-4 text-xs text-muted">Top-ups are card only. Credit never expires.</p>
+        <p className="mt-4 text-xs text-muted">
+          Top-ups are card only. Credit never expires.
+          {real ? " Auto top-up uses the card you pay your plan with." : ""}
+        </p>
       </section>
 
       <section>
