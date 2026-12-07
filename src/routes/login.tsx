@@ -32,7 +32,9 @@ function Login() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const email = String(fd.get("email") ?? "");
+    // A plain username (no @) signs in as username@ansrmycall.com, e.g. "admin".
+    const typed = String(fd.get("email") ?? "").trim();
+    const email = typed.includes("@") ? typed : `${typed.toLowerCase()}@ansrmycall.com`;
     const password = String(fd.get("password") ?? "");
     setError("");
     setBusy(true);
@@ -76,8 +78,8 @@ function Login() {
           <RequireHydrated>
             <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <label style={label}>
-                Email
-                <input name="email" type="email" required autoComplete="username" placeholder="you@yourbusiness.ie" style={field} />
+                Email or username
+                <input name="email" type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoComplete="username" placeholder="you@yourbusiness.ie" style={field} />
               </label>
               <label style={label}>
                 Password
