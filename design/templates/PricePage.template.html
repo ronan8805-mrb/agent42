@@ -22,8 +22,8 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 .chips{display:none}
 @media (max-width:900px){.chips{display:flex}.side{display:none!important}}
 .ddopt:hover{background:#1C1C20!important;color:#FAFAF9!important}.ddpanel{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}
-.kbsec input,.kbsec textarea{max-width:100%}
-@media (max-width:640px){.kbsec{padding:16px!important;border-radius:16px!important}.kbsec h2{font-size:17px!important}.kbh1{font-size:34px!important}.prow{grid-template-columns:minmax(0,1fr) 96px!important}}
+.kbsec input,.kbsec textarea{max-width:100%}.kbdel:hover{color:#FF8A3D!important;background:#1C1C20!important}
+@media (max-width:640px){.kbsec{padding:16px!important;border-radius:16px!important}.kbsec h2{font-size:17px!important}.kbh1{font-size:34px!important}.prow{grid-template-columns:minmax(0,1fr) 92px 30px!important}}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
@@ -236,9 +236,9 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <h3 style="font-size:16px;font-weight:600;margin:0">{{c.title}}</h3>
 <span style="font-size:12px;color:#8B8B93;white-space:nowrap">{{c.count}}</span>
 </div>
-<div class="prow" style="display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;padding:0 2px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600"><span>Service</span><span>Price</span></div>
+<div class="prow" style="display:grid;grid-template-columns:minmax(0,1fr) 112px 34px;gap:6px;padding:0 2px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600"><span>Service</span><span>Price</span><span></span></div>
 <sc-for list="{{c.rows}}" as="r" hint-placeholder-count="4">
-<div class="prow" style="display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center;padding:3px 0">
+<div class="prow" style="display:grid;grid-template-columns:minmax(0,1fr) 112px 34px;gap:6px;align-items:center;padding:3px 0">
 <input value="{{r.name}}" onChange="{{r.setName}}" onFocus="{{r.select}}" aria-label="Service name" placeholder="Service name" style="width:100%;min-height:42px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box;text-overflow:ellipsis">
 <sc-if value="{{pricesOn}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;align-items:center;gap:4px;border:1px solid #2A2A2F;border-radius:10px;padding:0 10px;min-height:42px;background:#0A0A0B;box-sizing:border-box;min-width:0">
@@ -249,6 +249,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <sc-if value="{{pricesOff}}" hint-placeholder-val="{{ false }}">
 <span style="display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 8px;border:1px dashed #2A2A2F;border-radius:10px;font-size:13px;color:#8B8B93;box-sizing:border-box">Quote</span>
 </sc-if>
+<button onClick="{{r.remove}}" aria-label="Remove {{r.name}}" class="kbdel" style="width:34px;height:42px;border-radius:10px;border:none;background:transparent;color:#6B6B73;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 </sc-for>
 <button onClick="{{c.add}}" style="margin:4px 0 2px;min-height:40px;padding:0 2px;background:transparent;border:none;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">+ Add service</button>
@@ -267,6 +268,22 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <input value="{{q.value}}" onChange="{{q.set}}" placeholder="{{q.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;font-weight:400;min-width:0;box-sizing:border-box">
 </label>
 </sc-for>
+</div>
+<div style="border-top:1px solid #1F1F23;margin-top:16px;padding-top:14px">
+<p style="margin:0 0 4px;font-size:15px;font-weight:600">Your own questions</p>
+<p style="margin:0 0 10px;font-size:13px;color:#8B8B93">Anything else callers ask. Add, change or remove these any time.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{myQs}}" as="m" hint-placeholder-count="1">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;align-items:start;background:#0A0A0B;border:1px solid #232328;border-radius:12px;padding:8px">
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<input value="{{m.q}}" onChange="{{m.setQ}}" placeholder="The question, e.g. Do you open on bank holidays?" aria-label="Question" style="min-height:40px;background:#121214;border:1px solid #2A2A2F;border-radius:9px;padding:0 10px;color:#FAFAF9;font-size:15px;font-weight:600;min-width:0;box-sizing:border-box">
+<input value="{{m.a}}" onChange="{{m.setA}}" placeholder="Your answer, e.g. Yes, 10am to 2pm" aria-label="Answer" style="min-height:40px;background:#121214;border:1px solid #2A2A2F;border-radius:9px;padding:0 10px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</div>
+<button onClick="{{m.remove}}" aria-label="Remove this question" class="kbdel" style="width:34px;height:42px;border-radius:10px;border:none;background:transparent;color:#6B6B73;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<button onClick="{{addQ}}" style="margin-top:8px;min-height:40px;padding:0 2px;background:transparent;border:none;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">+ Add a question</button>
 </div>
 </section>
 
@@ -324,6 +341,12 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
 </section>
 </sc-if>
+<sc-if value="{{canSave}}" hint-placeholder-val="{{ false }}">
+<div style="position:sticky;bottom:12px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#17171A;border:1px solid {{saveBorder}};border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.5)">
+<p style="margin:0;font-size:14px;color:{{saveColor}};font-weight:600">{{saveNote}}</p>
+<button onClick="{{save}}" style="min-height:42px;padding:0 20px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">{{saveLabel}}</button>
+</div>
+</sc-if>
 </main>
 
 <div style="flex:1 1 320px;max-width:380px;min-width:0;display:flex;flex-direction:column;gap:18px">
@@ -359,7 +382,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 const IND = /*TRADES*/[]/*END TRADES*/;
 const ACT = { book: 'Book it in', put: 'Urgent alert to dashboard', msg: 'Message to dashboard', quote: 'Take details for a quote', block: 'Politely decline', emerg: 'Tell them to ring 112', order: 'Take the order' };
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, plan: 'pro' }; }
+constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, myq: {}, plan: 'pro' }; }
 cur() { return IND.find((x) => x.id === this.state.ind) || IND[0]; }
 dataFor(ind) {
 const s = this.state.data[ind.id];
@@ -395,7 +418,8 @@ rows: c.items.map((r, ii) => ({
 name: r.name, price: r.price,
 setName: (e) => { const v = e.target.value; this.put((x) => { x[ci].items[ii].name = v; }); },
 setPrice: (e) => { const v = e.target.value; this.put((x) => { x[ci].items[ii].price = v; }); },
-select: () => this.setState({ sel: [ci, ii] })
+select: () => this.setState({ sel: [ci, ii] }),
+remove: () => { this.put((x) => { x[ci].items.splice(ii, 1); }); this.setState({ sel: null }); }
 }))
 };
 });
@@ -403,8 +427,6 @@ const biz = this.state.biz;
 const fields = [
 ['name', 'Company name', 'Your business name'],
 ['phone', 'Business phone number', '+353 ...'],
-['staff', 'Who can log in to your dashboard', 'e.g. Owner, practice manager'],
-['email', 'Email for your dashboard login', 'you@yourbusiness.ie'],
 ['address', 'Address & Eircode', 'Street, town, Eircode'],
 ['hours', 'Opening hours', 'Mon–Fri 9–6, Sat 10–2'],
 ['web', 'Website or booking link', 'www.yourbusiness.ie'],
@@ -423,7 +445,7 @@ const off = !!ro[i];
 return { label, on: !off, off, color: off ? '#71717A' : '#FAFAF9', toggle: () => this.keyed('ruleOff', ind.id, i, !off), opts: (opts || ['book', 'put', 'msg']).map((k) => ({ label: ACT[k], on: now === k, off: now !== k, pick: () => this.keyed('rule', ind.id, i, k) })) };
 });
 const sel = this.state.sel || [0, 0];
-const item = (d[sel[0]] && d[sel[0]].items[sel[1]]) || d[0].items[0];
+const item = (d[sel[0]] && d[sel[0]].items[sel[1]]) || (d.find((c) => c.items.length) || { items: [{ name: 'service', price: '' }] }).items[0];
 const p = String(item.price).trim();
 const nm = item.name.toLowerCase();
 const bn = (biz.name || '').trim();
@@ -468,6 +490,12 @@ webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
 webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,
 toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
 groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
+myQs: (this.state.myq[ind.id] || []).map((m, i) => ({ q: m.q, a: m.a,
+setQ: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], q: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },
+setA: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], a: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },
+remove: () => { const l = [...(this.state.myq[ind.id] || [])]; l.splice(i, 1); this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); } })),
+addQ: () => this.setState({ myq: { ...this.state.myq, [ind.id]: [...(this.state.myq[ind.id] || []), { q: '', a: '' }] } }),
+
 tradeGroups: (() => { const gs = []; IND.forEach((x) => { let g = gs.find((y) => y.name === x.g); if (!g) { g = { name: x.g, items: [] }; gs.push(g); } const on = x.id === ind.id; g.items.push({ label: x.l, active: on, inactive: !on, pick: () => this.setState({ ind: x.id, sel: null, menu: false }) }); }); return gs; })(),
 tradeNow: (IND.find((x) => x.id === ind.id) || IND[0]).l,
 menuOpen: !!this.state.menu, menuOpenAria: this.state.menu ? 'true' : 'false', chevron: this.state.menu ? 'rotate(180deg)' : 'none',

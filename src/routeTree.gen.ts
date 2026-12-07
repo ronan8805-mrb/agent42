@@ -38,6 +38,7 @@ import { Route as AppMessagesRouteImport } from './routes/app/messages'
 import { Route as AppNumbersRouteImport } from './routes/app/numbers'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppSetupRouteImport } from './routes/app/setup'
+import { Route as AppSupportRouteImport } from './routes/app/support'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout/index'
@@ -199,6 +200,11 @@ const AppSetupRoute = AppSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppSupportRoute = AppSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -304,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/app/numbers': typeof AppNumbersRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/setup': typeof AppSetupRoute
+  '/app/support': typeof AppSupportRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/industries/$slug': typeof IndustriesSlugRoute
@@ -347,6 +354,7 @@ export interface FileRoutesByTo {
   '/app/numbers': typeof AppNumbersRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/setup': typeof AppSetupRoute
+  '/app/support': typeof AppSupportRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/industries/$slug': typeof IndustriesSlugRoute
@@ -394,6 +402,7 @@ export interface FileRoutesById {
   '/app/numbers': typeof AppNumbersRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/setup': typeof AppSetupRoute
+  '/app/support': typeof AppSupportRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/industries/$slug': typeof IndustriesSlugRoute
@@ -442,6 +451,7 @@ export interface FileRouteTypes {
     | '/app/numbers'
     | '/app/settings'
     | '/app/setup'
+    | '/app/support'
     | '/blog/$slug'
     | '/checkout/success'
     | '/industries/$slug'
@@ -485,6 +495,7 @@ export interface FileRouteTypes {
     | '/app/numbers'
     | '/app/settings'
     | '/app/setup'
+    | '/app/support'
     | '/blog/$slug'
     | '/checkout/success'
     | '/industries/$slug'
@@ -531,6 +542,7 @@ export interface FileRouteTypes {
     | '/app/numbers'
     | '/app/settings'
     | '/app/setup'
+    | '/app/support'
     | '/blog/$slug'
     | '/checkout/success'
     | '/industries/$slug'
@@ -779,6 +791,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSetupRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/support': {
+      id: '/app/support'
+      path: '/support'
+      fullPath: '/app/support'
+      preLoaderRoute: typeof AppSupportRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -924,6 +943,7 @@ interface AppRouteRouteChildren {
   AppNumbersRoute: typeof AppNumbersRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSetupRoute: typeof AppSetupRoute
+  AppSupportRoute: typeof AppSupportRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCallsIdRoute: typeof AppCallsIdRoute
   AppCallsIndexRoute: typeof AppCallsIndexRoute
@@ -938,6 +958,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppNumbersRoute: AppNumbersRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSetupRoute: AppSetupRoute,
+  AppSupportRoute: AppSupportRoute,
   AppIndexRoute: AppIndexRoute,
   AppCallsIdRoute: AppCallsIdRoute,
   AppCallsIndexRoute: AppCallsIndexRoute,

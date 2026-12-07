@@ -12,8 +12,7 @@ import {
   MessageSquare,
   Menu,
   X,
-  LogOut,
-} from "lucide-react";
+  LogOut, LifeBuoy } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notification-bell";
@@ -31,6 +30,7 @@ const NAV = [
   { to: "/app/numbers", label: "Numbers", icon: Hash },
   { to: "/app/billing", label: "Billing", icon: Receipt },
   { to: "/app/messages", label: "Messages", icon: MessageSquare },
+  { to: "/app/support", label: "Support", icon: LifeBuoy },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ] as const;
 

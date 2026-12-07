@@ -74,7 +74,6 @@ class LiveKb extends KbLogic {
     const saved = props.saved || {};
     const biz = { ...(this.state.biz || {}) };
     if (props.business && !biz.name) biz.name = props.business;
-    if (props.email && !biz.email) biz.email = props.email;
     this.state = {
       ...this.state,
       biz,
@@ -85,16 +84,29 @@ class LiveKb extends KbLogic {
     };
   }
   renderVals() {
+    // Any edit after saving marks the page as unsaved again.
+    if (!this.__wrapped) {
+      const set = this.setState.bind(this);
+      this.setState = (patch) => set("__saved" in patch ? patch : { ...patch, __saved: false, __dirty: true });
+      this.__wrapped = true;
+    }
     const v = super.renderVals();
-    const { __saved, ...data } = this.state;
+    const { __saved, __dirty, ...data } = this.state;
     return {
       ...v,
       showPreview: !!this.props.preview,
       canSave: !!this.props.onSave,
       saveLabel: __saved ? "Saved" : "Save",
-      save: () => {
-        this.props.onSave?.(data);
-        this.setState({ __saved: true });
+      saveNote: __saved ? "All changes saved. ANSR is using them." : __dirty ? "You have unsaved changes" : "Edit anything, then save",
+      saveColor: __saved ? "#D4FF3F" : __dirty ? "#FFB27A" : "#A1A1AA",
+      saveBorder: __dirty && !__saved ? "#FFB27A" : "#2A2A2F",
+      save: async () => {
+        try {
+          await this.props.onSave?.(data);
+          this.setState({ __saved: true, __dirty: false });
+        } catch {
+          /* the page shows its own error */
+        }
       },
       // Extra fields kept under `extra` in the saved knowledge base.
       ...Object.fromEntries(
@@ -107,6 +119,7 @@ class LiveKb extends KbLogic {
           ];
         }),
       ),
+      gAccount: this.props.email || v.gAccount,
       homeHref: this.props.homeHref || "/app",
       homeLabel: this.props.homeLabel || "Dashboard",
     };
@@ -119,7 +132,7 @@ export function KnowledgeBasePage(props: {
   email?: string;
   preview?: boolean;
   saved?: Record<string, unknown>;
-  onSave?: (data: Record<string, unknown>) => void;
+  onSave?: (data: Record<string, unknown>) => void | Promise<void>;
   homeHref?: string;
   homeLabel?: string;
 }) {

@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./PricePage.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\ninput,textarea{font-family:Inter,sans-serif}\ninput::placeholder,textarea::placeholder{color:#6B6B73}\ninput:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outline-offset:1px}\n.ind:hover{background:#18181B!important}\n.row:hover{background:#151518}\n.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}\n.chips{display:none}\n@media (max-width:900px){.chips{display:flex}.side{display:none!important}}\n.ddopt:hover{background:#1C1C20!important;color:#FAFAF9!important}.ddpanel{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}\n.kbsec input,.kbsec textarea{max-width:100%}\n@media (max-width:640px){.kbsec{padding:16px!important;border-radius:16px!important}.kbsec h2{font-size:17px!important}.kbh1{font-size:34px!important}.prow{grid-template-columns:minmax(0,1fr) 96px!important}}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\ninput,textarea{font-family:Inter,sans-serif}\ninput::placeholder,textarea::placeholder{color:#6B6B73}\ninput:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outline-offset:1px}\n.ind:hover{background:#18181B!important}\n.row:hover{background:#151518}\n.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}\n.chips{display:none}\n@media (max-width:900px){.chips{display:flex}.side{display:none!important}}\n.ddopt:hover{background:#1C1C20!important;color:#FAFAF9!important}.ddpanel{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}\n.kbsec input,.kbsec textarea{max-width:100%}.kbdel:hover{color:#FF8A3D!important;background:#1C1C20!important}\n@media (max-width:640px){.kbsec{padding:16px!important;border-radius:16px!important}.kbsec h2{font-size:17px!important}.kbh1{font-size:34px!important}.prow{grid-template-columns:minmax(0,1fr) 92px 30px!important}}\n";
 
 export function PricePageView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -297,11 +297,12 @@ export function PricePageView(props: Record<string, unknown>) {
 <span style={{ fontSize: "12px", color: "#8B8B93", whiteSpace: "nowrap" }}>{c.count}</span>
 {" "}</div>
 {" "}
-<div className="prow" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 112px", gap: "8px", padding: "0 2px 6px", fontSize: "11px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}><span>{"Service"}</span>
-<span>{"Price"}</span></div>
+<div className="prow" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 112px 34px", gap: "6px", padding: "0 2px 6px", fontSize: "11px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}><span>{"Service"}</span>
+<span>{"Price"}</span>
+<span /></div>
 {" "}
 {(c.rows || []).map((r: any, __i10: number) => (<Fragment key={__i10}>{" "}
-<div className="prow" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 112px", gap: "8px", alignItems: "center", padding: "3px 0" }}>{" "}
+<div className="prow" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 112px 34px", gap: "6px", alignItems: "center", padding: "3px 0" }}>{" "}
 <input value={r.name} onChange={r.setName} onFocus={r.select} aria-label="Service name" placeholder="Service name" style={{ width: "100%", minHeight: "42px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box", textOverflow: "ellipsis" }} />
 {" "}
 {V.pricesOn ? (<>{" "}
@@ -315,6 +316,8 @@ export function PricePageView(props: Record<string, unknown>) {
 {V.pricesOff ? (<>{" "}
 <span style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "42px", padding: "0 8px", border: "1px dashed #2A2A2F", borderRadius: "10px", fontSize: "13px", color: "#8B8B93", boxSizing: "border-box" }}>{"Quote"}</span>
 {" "}</>) : null}
+{" "}
+<button onClick={r.remove} aria-label={`Remove ${r.name}`} className="kbdel" style={{ width: "34px", height: "42px", borderRadius: "10px", border: "none", background: "transparent", color: "#6B6B73", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: "0" }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
 {" "}</div>
 {" "}</Fragment>))}
 {" "}
@@ -337,6 +340,28 @@ export function PricePageView(props: Record<string, unknown>) {
 <input value={q.value} onChange={q.set} placeholder={q.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", fontWeight: "400", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
 {" "}</Fragment>))}
+{" "}</div>
+{" "}
+<div style={{ borderTop: "1px solid #1F1F23", marginTop: "16px", paddingTop: "14px" }}>{" "}
+<p style={{ margin: "0 0 4px", fontSize: "15px", fontWeight: "600" }}>{"Your own questions"}</p>
+{" "}
+<p style={{ margin: "0 0 10px", fontSize: "13px", color: "#8B8B93" }}>{"Anything else callers ask. Add, change or remove these any time."}</p>
+{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
+{(V.myQs || []).map((m: any, __i12: number) => (<Fragment key={__i12}>{" "}
+<div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 34px", gap: "6px", alignItems: "start", background: "#0A0A0B", border: "1px solid #232328", borderRadius: "12px", padding: "8px" }}>{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "0" }}>{" "}
+<input value={m.q} onChange={m.setQ} placeholder="The question, e.g. Do you open on bank holidays?" aria-label="Question" style={{ minHeight: "40px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "9px", padding: "0 10px", color: "#FAFAF9", fontSize: "15px", fontWeight: "600", minWidth: "0", boxSizing: "border-box" }} />
+{" "}
+<input value={m.a} onChange={m.setA} placeholder="Your answer, e.g. Yes, 10am to 2pm" aria-label="Answer" style={{ minHeight: "40px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "9px", padding: "0 10px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+{" "}</div>
+{" "}
+<button onClick={m.remove} aria-label="Remove this question" className="kbdel" style={{ width: "34px", height: "42px", borderRadius: "10px", border: "none", background: "transparent", color: "#6B6B73", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: "0" }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+{" "}</div>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}
+<button onClick={V.addQ} style={{ marginTop: "8px", minHeight: "40px", padding: "0 2px", background: "transparent", border: "none", color: "#D4FF3F", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"+ Add a question"}</button>
 {" "}</div>
 {" "}</section>
 {" "}
@@ -370,7 +395,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 8px" }}>{"Every call lands on your own ANSR dashboard. Urgent alerts go to the top of it. Switch a rule off and ANSR just takes a message for your dashboard."}</p>
 {" "}
-{(V.rules || []).map((r: any, __i12: number) => (<Fragment key={__i12}>{" "}
+{(V.rules || []).map((r: any, __i13: number) => (<Fragment key={__i13}>{" "}
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", padding: "12px 0", borderTop: "1px solid #1F1F23" }}>{" "}
 <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: "1 1 260px", minWidth: "0" }}>{" "}
 {r.on ? (<>{" "}
@@ -390,7 +415,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 {r.on ? (<>{" "}
 <div role="group" aria-label="What ANSR does" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
-{(r.opts || []).map((o: any, __i13: number) => (<Fragment key={__i13}>{" "}
+{(r.opts || []).map((o: any, __i14: number) => (<Fragment key={__i14}>{" "}
 {o.on ? (<>{" "}
 <button aria-pressed="true" onClick={o.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
 {" "}</>) : null}
@@ -415,6 +440,14 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 <button onClick={V.goPro} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Upgrade to Pro"}</button>
 {" "}</section>
+{" "}</>) : null}
+{" "}
+{V.canSave ? (<>{" "}
+<div style={{ position: "sticky", bottom: "12px", zIndex: "30", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", background: "#17171A", border: `1px solid ${V.saveBorder}`, borderRadius: "16px", padding: "10px 10px 10px 16px", boxShadow: "0 12px 30px rgba(0,0,0,.5)" }}>{" "}
+<p style={{ margin: "0", fontSize: "14px", color: V.saveColor, fontWeight: "600" }}>{V.saveNote}</p>
+{" "}
+<button onClick={V.save} style={{ minHeight: "42px", padding: "0 20px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{V.saveLabel}</button>
+{" "}</div>
 {" "}</>) : null}
 {" "}</main>
 {" "}

@@ -27,8 +27,6 @@ const ACT: Record<string, string> = {
 const BUSINESS_FIELDS: [string, string][] = [
   ["name", "Company name"],
   ["phone", "Business phone number"],
-  ["staff", "Who can log in to the dashboard"],
-  ["email", "Email for the dashboard login"],
   ["address", "Address & Eircode"],
   ["hours", "Opening hours"],
   ["web", "Website or booking link"],
@@ -75,7 +73,14 @@ export function readableKb(tradeId: string, saved: Saved | null | undefined): Re
   }));
   const priced = prices.reduce((n, c) => n + c.items.filter((i) => i.price).length, 0);
   const total = prices.reduce((n, c) => n + c.items.length, 0);
-  const answers = t.q.map(([question], i) => ({ question, answer: String(av[i] ?? "").trim() }));
+  const own: { q?: string; a?: string }[] = s.myq?.[t.id] ?? [];
+  const answers = [
+    ...t.q.map(([question], i) => ({ question, answer: String(av[i] ?? "").trim() })),
+    // The business's own questions, added on top of the trade's standard ones.
+    ...own
+      .map((m) => ({ question: String(m.q ?? "").trim(), answer: String(m.a ?? "").trim() }))
+      .filter((m) => m.question || m.answer),
+  ];
 
   return {
     trade: t.id,

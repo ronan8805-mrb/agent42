@@ -5,7 +5,7 @@ import __DATA__ from "@/lib/ansr/trades.json";
 const IND = __DATA__;
 const ACT = { book: 'Book it in', put: 'Urgent alert to dashboard', msg: 'Message to dashboard', quote: 'Take details for a quote', block: 'Politely decline', emerg: 'Tell them to ring 112', order: 'Take the order' };
 export class Logic extends DCLogic {
-constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, plan: 'pro' }; }
+constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, myq: {}, plan: 'pro' }; }
 cur() { return IND.find((x) => x.id === this.state.ind) || IND[0]; }
 dataFor(ind) {
 const s = this.state.data[ind.id];
@@ -41,7 +41,8 @@ rows: c.items.map((r, ii) => ({
 name: r.name, price: r.price,
 setName: (e) => { const v = e.target.value; this.put((x) => { x[ci].items[ii].name = v; }); },
 setPrice: (e) => { const v = e.target.value; this.put((x) => { x[ci].items[ii].price = v; }); },
-select: () => this.setState({ sel: [ci, ii] })
+select: () => this.setState({ sel: [ci, ii] }),
+remove: () => { this.put((x) => { x[ci].items.splice(ii, 1); }); this.setState({ sel: null }); }
 }))
 };
 });
@@ -49,8 +50,6 @@ const biz = this.state.biz;
 const fields = [
 ['name', 'Company name', 'Your business name'],
 ['phone', 'Business phone number', '+353 ...'],
-['staff', 'Who can log in to your dashboard', 'e.g. Owner, practice manager'],
-['email', 'Email for your dashboard login', 'you@yourbusiness.ie'],
 ['address', 'Address & Eircode', 'Street, town, Eircode'],
 ['hours', 'Opening hours', 'Mon–Fri 9–6, Sat 10–2'],
 ['web', 'Website or booking link', 'www.yourbusiness.ie'],
@@ -69,7 +68,7 @@ const off = !!ro[i];
 return { label, on: !off, off, color: off ? '#71717A' : '#FAFAF9', toggle: () => this.keyed('ruleOff', ind.id, i, !off), opts: (opts || ['book', 'put', 'msg']).map((k) => ({ label: ACT[k], on: now === k, off: now !== k, pick: () => this.keyed('rule', ind.id, i, k) })) };
 });
 const sel = this.state.sel || [0, 0];
-const item = (d[sel[0]] && d[sel[0]].items[sel[1]]) || d[0].items[0];
+const item = (d[sel[0]] && d[sel[0]].items[sel[1]]) || (d.find((c) => c.items.length) || { items: [{ name: 'service', price: '' }] }).items[0];
 const p = String(item.price).trim();
 const nm = item.name.toLowerCase();
 const bn = (biz.name || '').trim();
@@ -114,6 +113,12 @@ webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
 webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,
 toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
 groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
+myQs: (this.state.myq[ind.id] || []).map((m, i) => ({ q: m.q, a: m.a,
+setQ: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], q: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },
+setA: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], a: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },
+remove: () => { const l = [...(this.state.myq[ind.id] || [])]; l.splice(i, 1); this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); } })),
+addQ: () => this.setState({ myq: { ...this.state.myq, [ind.id]: [...(this.state.myq[ind.id] || []), { q: '', a: '' }] } }),
+
 tradeGroups: (() => { const gs = []; IND.forEach((x) => { let g = gs.find((y) => y.name === x.g); if (!g) { g = { name: x.g, items: [] }; gs.push(g); } const on = x.id === ind.id; g.items.push({ label: x.l, active: on, inactive: !on, pick: () => this.setState({ ind: x.id, sel: null, menu: false }) }); }); return gs; })(),
 tradeNow: (IND.find((x) => x.id === ind.id) || IND[0]).l,
 menuOpen: !!this.state.menu, menuOpenAria: this.state.menu ? 'true' : 'false', chevron: this.state.menu ? 'rotate(180deg)' : 'none',

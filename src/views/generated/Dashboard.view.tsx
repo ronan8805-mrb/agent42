@@ -83,6 +83,8 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <a href="/app/setup" className="tab">{"Knowledge base"}</a>
 {" "}
+<a href="/app/support" className="tab">{"Support"}</a>
+{" "}
 <a href="/app/settings" className="tab">{"Settings"}</a>
 {" "}
 {V.canLogout ? (<><button onClick={V.logout} className="tab" style={{ background: "none", border: "none", padding: "8px 0", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Log out"}</button></>) : null}

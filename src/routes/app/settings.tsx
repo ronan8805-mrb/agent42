@@ -72,7 +72,7 @@ function Settings() {
         <Field id="name" label="Name">
           <Input id="name" name="name" defaultValue={user.name} />
         </Field>
-        <Field id="email" label="Email">
+        <Field id="email" label="Login email" hint="The email you signed up and log in with.">
           <Input id="email" value={user.email} readOnly />
         </Field>
         <Field id="company" label="Company">

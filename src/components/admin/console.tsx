@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { TRADES } from "@/lib/ansr/trade-list";
+import { listTickets, watchSupport, type SupportTicket } from "@/lib/ansr/support";
+import { StatusPill, SupportThread } from "@/components/support/thread";
 import { download, kbToRows, readableKb, slug, toCsv } from "@/lib/ansr/kb-export";
 
 /**
@@ -38,6 +40,7 @@ const fmt076 = (e164: string) => e164.replace(/^\+353(76)(\d{3})(\d{4})$/, "0$1 
 
 const TABS = [
   ["accounts", "Accounts"],
+  ["support", "Support"],
   ["numbers", "Numbers"],
   ["transactions", "Transactions"],
   ["kb", "Knowledge bases"],
@@ -418,6 +421,8 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
 
       {tab === "training" ? <TrainingData /> : null}
 
+      {tab === "support" ? <AdminSupport nameOf={nameOf} ownerOf={ownerOf} /> : null}
+
       {tab === "activity" ? (
         <section className={`${card} p-5`}>
           <h2 className="text-lg font-semibold">Admin activity</h2>
@@ -778,6 +783,96 @@ function TrainingData() {
         ])}
         empty="No calls yet. They're saved here automatically once ANSR starts answering."
       />
+    </section>
+  );
+}
+
+/* ---------------- Support inbox ---------------- */
+function AdminSupport({ nameOf, ownerOf }: { nameOf: (bid: string) => string; ownerOf: (bid: string) => { full_name?: string; email?: string; mobile?: string } | null }) {
+  const [tickets, setTickets] = useState<SupportTicket[] | null>(null);
+  const [filter, setFilter] = useState<"waiting" | "all" | "resolved">("waiting");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  const load = useCallback(() => {
+    listTickets()
+      .then((t) => {
+        setTickets(t);
+        setTick((n) => n + 1);
+      })
+      .catch(() => setTickets((t) => t ?? []));
+  }, []);
+  useEffect(() => {
+    load();
+    return watchSupport(load);
+  }, [load]);
+
+  const shown = (tickets ?? []).filter((t) => (filter === "all" ? true : filter === "resolved" ? t.status === "resolved" : t.status === "open"));
+  const waiting = (tickets ?? []).filter((t) => t.status === "open").length;
+  const current = tickets?.find((t) => t.id === openId) ?? null;
+  const owner = current ? ownerOf(current.business_id) : null;
+
+  return (
+    <section className={`${card} p-4 sm:p-5`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">
+          Support inbox {waiting ? <span className="ml-1 rounded-full bg-[#FFB27A] px-2 py-0.5 text-xs text-[#0A0A0B]">{waiting} waiting</span> : null}
+        </h2>
+        <div className="flex gap-1.5">
+          {(
+            [
+              ["waiting", "Waiting for us"],
+              ["all", "All"],
+              ["resolved", "Solved"],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setFilter(k)}
+              aria-pressed={filter === k}
+              className={filter === k ? "rounded-full bg-[#FAFAF9] px-3 py-1.5 text-[13px] font-semibold text-[#0A0A0B]" : "rounded-full border border-[#2A2A2F] px-3 py-1.5 text-[13px] text-[#A1A1AA]"}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {current ? (
+        <div className="mt-3 space-y-2">
+          <button onClick={() => setOpenId(null)} className="text-sm font-semibold text-[#D4FF3F]">← Inbox</button>
+          <SupportThread
+            ticket={current}
+            staff
+            refreshKey={tick}
+            onChanged={load}
+            title={`${nameOf(current.business_id)}${owner?.full_name ? " · " + owner.full_name : ""}${owner?.email ? " · " + owner.email : ""}${owner?.mobile ? " · " + owner.mobile : ""}`}
+          />
+        </div>
+      ) : (
+        <ul className="mt-3 divide-y divide-[#1F1F23]">
+          {tickets === null ? (
+            <li className="py-8 text-center text-sm text-[#8B8B93]">Loading…</li>
+          ) : shown.length === 0 ? (
+            <li className="py-8 text-center text-sm text-[#8B8B93]">{filter === "waiting" ? "Nothing waiting. All caught up." : "No tickets here."}</li>
+          ) : (
+            shown.map((t) => (
+              <li key={t.id}>
+                <button onClick={() => setOpenId(t.id)} className="flex w-full items-start justify-between gap-3 py-3 text-left">
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-semibold">{nameOf(t.business_id)} · {t.subject}</span>
+                    <span className="block truncate text-sm text-[#8B8B93]">
+                      {t.last_from_staff ? "You: " : "Customer: "}
+                      {t.last_message}
+                    </span>
+                    <span className="block text-xs text-[#6B6B73]">{when(t.updated_at)}</span>
+                  </span>
+                  <StatusPill status={t.status} />
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
     </section>
   );
 }
