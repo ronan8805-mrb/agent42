@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./Main.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.ind-chip{padding:10px 16px!important;font-size:14px!important}\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.ind-chip{padding:10px 16px!important;font-size:14px!important}\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n.apps{margin-top:40px!important}\n.apps>div{gap:10px!important;flex-wrap:nowrap!important}\n.app-badge{height:auto!important;width:calc(50vw - 30px)!important;max-width:170px}\n}\n";
 
 export function MainView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -337,6 +337,16 @@ export function MainView(props: Record<string, unknown>) {
 <a href="/signup" className="btn" style={{ background: "#D4FF3F", color: "#0A0A0B" }}>{"Start the free night shift"}</a>
 {" "}
 <a href="#demo" className="btn" style={{ border: "1px solid #3F3F46", color: "#FAFAF9" }}>{"Hear a sample call"}</a>
+{" "}</div>
+{" "}</div>
+{" "}
+<div className="apps" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", marginTop: "56px" }}>{" "}
+<span style={{ fontSize: "13px", letterSpacing: ".08em", textTransform: "uppercase", color: "#8B8B93" }}>{"The ANSR app"}</span>
+{" "}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px", justifyContent: "center" }}>{" "}
+<img className="app-badge" src="/brand/app-store-soon.png" alt="Coming soon to the App Store" style={{ height: "64px", width: "auto", display: "block" }} />
+{" "}
+<img className="app-badge" src="/brand/google-play-soon.png" alt="Coming soon to Google Play" style={{ height: "64px", width: "auto", display: "block" }} />
 {" "}</div>
 {" "}</div>
 {" "}</div>
