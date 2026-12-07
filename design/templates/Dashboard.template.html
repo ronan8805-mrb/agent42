@@ -18,6 +18,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 .eq{width:3px;border-radius:3px;background:#D4FF3F;animation:eq 1s ease-in-out infinite}@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 .prog{width:0;animation:prog 20s linear forwards}@keyframes prog{to{width:100%}}
 .chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}
+.dnav>*{white-space:nowrap}
+@media (max-width:760px){.dnav{gap:6px!important;width:100%}.dnav>*{font-size:13px!important;padding:7px 12px!important;border:1px solid #2A2A2F!important;border-radius:999px!important;min-height:0!important;line-height:1.2;color:#C4C4CC}.dnav>[aria-current="page"]{background:#D4FF3F!important;color:#0A0A0B!important;border-color:#D4FF3F!important}}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
@@ -51,7 +53,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <span style="color:#3F3F46">/</span>
 <span style="font-size:15px;color:#A1A1AA">{{bizLabel}}</span>
 </div>
-<nav class="chiprow" style="display:flex;gap:24px;font-size:15px;align-items:center;overflow-x:auto;white-space:nowrap;max-width:100%">
+<nav class="dnav" aria-label="Dashboard sections" style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;align-items:center;max-width:100%">
 <sc-for list="{{views}}" as="v" hint-placeholder-count="2">
 <sc-if value="{{v.on}}" hint-placeholder-val="{{ false }}"><button aria-current="page" onClick="{{v.pick}}" style="background:none;border:none;padding:8px 0;color:#FAFAF9;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif;border-bottom:2px solid #D4FF3F">{{v.label}}</button></sc-if>
 <sc-if value="{{v.off}}" hint-placeholder-val="{{ true }}"><button onClick="{{v.pick}}" class="tab" style="background:none;border:none;padding:8px 0;color:#A1A1AA;font-size:15px;cursor:pointer;font-family:Inter,sans-serif;border-bottom:2px solid transparent">{{v.label}}</button></sc-if>

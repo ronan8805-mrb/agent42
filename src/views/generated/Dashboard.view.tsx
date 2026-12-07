@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./Dashboard.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\nbutton:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2px}\n.tab{color:#A1A1AA;text-decoration:none}.tab:hover{color:#FAFAF9}\n.eq{width:3px;border-radius:3px;background:#D4FF3F;animation:eq 1s ease-in-out infinite}@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}\n.prog{width:0;animation:prog 20s linear forwards}@keyframes prog{to{width:100%}}\n.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\nbutton:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2px}\n.tab{color:#A1A1AA;text-decoration:none}.tab:hover{color:#FAFAF9}\n.eq{width:3px;border-radius:3px;background:#D4FF3F;animation:eq 1s ease-in-out infinite}@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}\n.prog{width:0;animation:prog 20s linear forwards}@keyframes prog{to{width:100%}}\n.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}\n.dnav>*{white-space:nowrap}\n@media (max-width:760px){.dnav{gap:6px!important;width:100%}.dnav>*{font-size:13px!important;padding:7px 12px!important;border:1px solid #2A2A2F!important;border-radius:999px!important;min-height:0!important;line-height:1.2;color:#C4C4CC}.dnav>[aria-current=\"page\"]{background:#D4FF3F!important;color:#0A0A0B!important;border-color:#D4FF3F!important}}\n";
 
 export function DashboardView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -52,7 +52,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <span style={{ fontSize: "15px", color: "#A1A1AA" }}>{V.bizLabel}</span>
 {" "}</div>
 {" "}
-<nav className="chiprow" style={{ display: "flex", gap: "24px", fontSize: "15px", alignItems: "center", overflowX: "auto", whiteSpace: "nowrap", maxWidth: "100%" }}>{" "}
+<nav className="dnav" aria-label="Dashboard sections" style={{ display: "flex", flexWrap: "wrap", gap: "6px 22px", fontSize: "15px", alignItems: "center", maxWidth: "100%" }}>{" "}
 {(V.views || []).map((v: any, __i2: number) => (<Fragment key={__i2}>{" "}
 {v.on ? (<><button aria-current="page" onClick={v.pick} style={{ background: "none", border: "none", padding: "8px 0", color: "#FAFAF9", fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif", borderBottom: "2px solid #D4FF3F" }}>{v.label}</button></>) : null}
 {" "}
