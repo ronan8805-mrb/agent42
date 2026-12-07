@@ -8,7 +8,8 @@
 -- ANSR's terms and privacy policy must say it happens.
 --
 -- Raw recordings and transcripts in calls are personal data: they are cleared
--- after each business's retention period (default 90 days, 30–365), once a day.
+-- after 90 days (staff can change it per business), once a day. Customers
+-- don't pick the period.
 
 alter table public.businesses
   add column if not exists share_for_training boolean not null default true,
@@ -131,8 +132,9 @@ begin
 end;
 $$;
 
--- Owners choose how long recordings are kept, and whether anonymised copies help train ANSR.
-create function public.update_privacy_settings(p_business uuid, p_retention_days integer, p_share_for_training boolean)
+-- Owners can switch training copies off. The retention period is set by ANSR
+-- (90 days for everyone unless staff change it for a business).
+create function public.update_privacy_settings(p_business uuid, p_share_for_training boolean)
 returns void
 language plpgsql
 security definer
@@ -142,15 +144,26 @@ begin
   if not (public.is_owner(p_business) or public.is_admin()) then
     raise exception 'Only the account owner can change this';
   end if;
-  update public.businesses
-  set recording_retention_days = p_retention_days, share_for_training = p_share_for_training
-  where id = p_business;
+  update public.businesses set share_for_training = p_share_for_training where id = p_business;
+end;
+$$;
+
+create function public.admin_set_retention(p_business uuid, p_days integer)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_admin();
+  update public.businesses set recording_retention_days = p_days where id = p_business;
+  perform public.log_admin(p_business, 'set_retention', jsonb_build_object('days', p_days));
 end;
 $$;
 
 revoke execute on function public.anonymise_text(text, text[]), public.save_training_copy(), public.purge_expired_call_data() from public, anon, authenticated;
-revoke execute on function public.update_privacy_settings(uuid, integer, boolean) from public, anon;
-grant execute on function public.update_privacy_settings(uuid, integer, boolean) to authenticated;
+revoke execute on function public.update_privacy_settings(uuid, boolean), public.admin_set_retention(uuid, integer) from public, anon;
+grant execute on function public.update_privacy_settings(uuid, boolean), public.admin_set_retention(uuid, integer) to authenticated;
 
 -- Run the clean-up every night at 03:15 (needs the pg_cron extension).
 do $$

@@ -26,12 +26,11 @@ export async function saveAccountPatch(user: User, patch: Partial<User>): Promis
     if (patch.website !== undefined) business.website = patch.website;
     if (Object.keys(business).length) await run(supabase.from("businesses").update(business).eq("id", user.businessId));
 
-    if (patch.retentionDays !== undefined || patch.shareForTraining !== undefined) {
+    if (patch.shareForTraining !== undefined) {
       await run(
         supabase.rpc("update_privacy_settings", {
           p_business: user.businessId,
-          p_retention_days: patch.retentionDays ?? user.retentionDays ?? 90,
-          p_share_for_training: patch.shareForTraining ?? user.shareForTraining ?? true,
+          p_share_for_training: patch.shareForTraining,
         }),
       );
     }
