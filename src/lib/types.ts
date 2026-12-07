@@ -39,6 +39,10 @@ export type User = {
   chosenPlan?: "starter" | "pro";
   /** Prepaid credit for minutes beyond the plan's included minutes. */
   credit?: CreditSettings;
+  /** "supabase" for real accounts; demo accounts live only in this browser. */
+  source?: "supabase" | "demo";
+  /** The Supabase business this account belongs to. */
+  businessId?: string;
 };
 
 export type CreditSettings = {

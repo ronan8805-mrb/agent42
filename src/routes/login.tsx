@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { useAppStore } from "@/lib/store";
 import { RequireHydrated } from "@/components/require-hydrated";
+import { signInWithSupabase } from "@/lib/ansr/supabase-account";
 
 export const Route = createFileRoute("/login")({ component: Login });
 
@@ -26,16 +27,28 @@ function Login() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const result = login(String(fd.get("email") ?? ""), String(fd.get("password") ?? ""));
-    if (!result.ok) {
-      setError(result.error);
+    const email = String(fd.get("email") ?? "");
+    const password = String(fd.get("password") ?? "");
+    setError("");
+    setBusy(true);
+    // Demo accounts (…@agent42.dev) live in this browser only; everyone else signs in with Supabase.
+    if (/@agent42\.dev$/i.test(email.trim())) {
+      const result = login(email, password);
+      setBusy(false);
+      if (!result.ok) return setError(result.error);
+      const user = useAppStore.getState().sessionUser();
+      void navigate({ to: user?.role === "admin" ? "/admin" : "/app" });
       return;
     }
-    const user = useAppStore.getState().sessionUser();
-    void navigate({ to: user?.role === "admin" ? "/admin" : "/app" });
+    const res = await signInWithSupabase(email, password);
+    setBusy(false);
+    if (!res.ok) return setError(res.error ?? "Couldn't log in.");
+    void navigate({ to: res.role === "admin" ? "/admin" : "/app" });
   }
 
   return (
@@ -85,9 +98,10 @@ function Login() {
               ) : null}
               <button
                 type="submit"
+                disabled={busy}
                 style={{ minHeight: 52, borderRadius: 999, border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: 600, fontSize: 16, cursor: "pointer", fontFamily: "Inter,sans-serif", marginTop: 4 }}
               >
-                Log in
+                {busy ? "Logging in…" : "Log in"}
               </button>
               <p style={{ fontSize: 14, color: "#A1A1AA", margin: "8px 0 0", textAlign: "center" }}>
                 New to ANSR?{" "}

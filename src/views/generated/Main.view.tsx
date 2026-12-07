@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./Main.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n}\n";
 
 export function MainView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -16,9 +16,9 @@ export function MainView(props: Record<string, unknown>) {
 {" "}
 <div style={{ background: "#0A0A0B", color: "#FAFAF9", fontFamily: "Inter,system-ui,sans-serif", minHeight: "100vh" }}>{" "}
 <header style={{ borderBottom: "1px solid #1F1F23", position: "relative" }}>{" "}
-<div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "24px", height: "76px" }}>{" "}
+<div className="wrap hdr" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "24px", height: "76px" }}>{" "}
 <a href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "#FAFAF9" }}>{" "}
-<img src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "30px", width: "auto", display: "block" }} />
+<img className="hdr-logo" src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "30px", width: "auto", display: "block" }} />
 {" "}</a>
 {" "}
 <nav className="navlinks" style={{ display: "flex", gap: "32px", fontSize: "15px" }}>{" "}
@@ -28,10 +28,10 @@ export function MainView(props: Record<string, unknown>) {
 <a href="#industries">{"Industries"}</a>
 {" "}</nav>
 {" "}
-<div style={{ display: "flex", alignItems: "center", gap: "20px" }}>{" "}
-<a href="/login" style={{ display: "flex", fontSize: "15px", color: "#FAFAF9", textDecoration: "none", fontWeight: "600" }}>{"Log in"}</a>
+<div className="hdr-actions" style={{ display: "flex", alignItems: "center", gap: "20px" }}>{" "}
+<a href="/login" className="hdr-login" style={{ display: "flex", fontSize: "15px", color: "#FAFAF9", textDecoration: "none", fontWeight: "600", whiteSpace: "nowrap" }}>{"Log in"}</a>
 {" "}
-<a href="/signup" className="btn" style={{ background: "#D4FF3F", color: "#0A0A0B", minHeight: "44px" }}>{"Start free trial"}</a>
+<a href="/signup" className="btn hdr-cta" style={{ background: "#D4FF3F", color: "#0A0A0B", minHeight: "44px", whiteSpace: "nowrap" }}>{"Start free trial"}</a>
 {" "}</div>
 {" "}</div>
 {" "}</header>
@@ -258,7 +258,7 @@ export function MainView(props: Record<string, unknown>) {
 {" "}
 <section id="pricing" style={{ padding: "0 0 112px" }}>{" "}
 <div className="wrap">{" "}
-<div style={{ textAlign: "center", marginBottom: "56px" }}>{" "}
+<div className="pricing-head" style={{ textAlign: "center", marginBottom: "56px" }}>{" "}
 <p style={{ fontSize: "13px", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600", margin: "0 0 16px" }}>{"Pricing"}</p>
 {" "}
 <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "52px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0 0 16px" }}>{"One missed callout pays for the month."}</h2>
@@ -267,17 +267,17 @@ export function MainView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "20px", alignItems: "stretch", maxWidth: "860px", margin: "0 auto" }}>{" "}
-<div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
+<div className="plan" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
 <div><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Starter"}</h3>
 <p style={{ fontSize: "15px", color: "#A1A1AA", margin: "0" }}>{"Never miss a call."}</p></div>
 {" "}
-<div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€99"}
+<div className="plan-price" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€99"}
 <span style={{ fontFamily: "Inter,sans-serif", fontSize: "16px", color: "#8B8B93", fontWeight: "400" }}>{" / month incl. VAT"}</span></div>
 {" "}
-<div style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid #2A2A2F", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"100 minutes included"}</span>
+<div className="plan-mins" style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid #2A2A2F", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"100 minutes included"}</span>
 <span style={{ fontSize: "14px", color: "#A1A1AA" }}>{"About 40 calls. Then 15c a minute from prepaid credit."}</span></div>
 {" "}
-<ul style={{ listStyle: "none", padding: "0", margin: "0", display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", color: "#D4D4D8", flex: "1" }}><li>{"✓ Your own ANSR number"}</li>
+<ul className="plan-list" style={{ listStyle: "none", padding: "0", margin: "0", display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", color: "#D4D4D8", flex: "1" }}><li>{"✓ Your own ANSR number"}</li>
 <li>{"✓ 24/7 answering in 25 languages"}</li>
 <li>{"✓ Basic knowledge base: details, prices, FAQs"}</li>
 <li>{"✓ Takes messages and quote requests"}</li>
@@ -287,18 +287,18 @@ export function MainView(props: Record<string, unknown>) {
 <a href="/signup?plan=starter&sub=1" className="btn" style={{ border: "1px solid #3F3F46", color: "#FAFAF9", justifyContent: "center" }}>{"Subscribe now"}</a>
 {" "}</div>
 {" "}
-<div style={{ background: "#D4FF3F", color: "#0A0A0B", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
+<div className="plan" style={{ background: "#D4FF3F", color: "#0A0A0B", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}><div><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Pro"}</h3>
 <p style={{ fontSize: "15px", color: "#3A4410", margin: "0" }}>{"Turn calls into business."}</p></div>
 <span style={{ background: "#0A0A0B", color: "#D4FF3F", borderRadius: "999px", padding: "6px 12px", fontSize: "12px", fontWeight: "600" }}>{"Most popular"}</span></div>
 {" "}
-<div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€149"}
+<div className="plan-price" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€149"}
 <span style={{ fontFamily: "Inter,sans-serif", fontSize: "16px", color: "#3A4410", fontWeight: "400" }}>{" / month incl. VAT"}</span></div>
 {" "}
-<div style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid rgba(10,10,11,.25)", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"300 minutes included"}</span>
+<div className="plan-mins" style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid rgba(10,10,11,.25)", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"300 minutes included"}</span>
 <span style={{ fontSize: "14px", color: "#3A4410" }}>{"About 120 calls. Then 12c a minute from prepaid credit."}</span></div>
 {" "}
-<ul style={{ listStyle: "none", padding: "0", margin: "0", display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", flex: "1" }}><li>{"✓ Everything in Starter"}</li>
+<ul className="plan-list" style={{ listStyle: "none", padding: "0", margin: "0", display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", flex: "1" }}><li>{"✓ Everything in Starter"}</li>
 <li>{"✓ Books straight into your calendar (Google or ANSR)"}</li>
 <li style={{ fontWeight: "600" }}>{"★ Every call recorded, with transcripts"}</li>
 <li>{"✓ Your own dashboard with urgent alerts"}</li>

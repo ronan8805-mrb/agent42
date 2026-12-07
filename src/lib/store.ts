@@ -16,6 +16,8 @@ import type {
   User,
 } from "./types";
 import { digitsOnly, uid } from "./utils";
+import { saveAccountPatch } from "./ansr/remote";
+import { toast } from "sonner";
 
 function mergeById<T extends { id: string }>(local: T[], remote: T[]): T[] {
   const map = new Map(local.map((x) => [x.id, x]));
@@ -202,7 +204,16 @@ export const useAppStore = create<AppState>()(
         return { ok: true };
       },
 
-      logout: () => set({ sessionUserId: null }),
+      logout: () => {
+        const current = get().users.find((u) => u.id === get().sessionUserId);
+        if (current?.source === "supabase") void supabase.auth.signOut();
+        set((s) => ({
+          sessionUserId: null,
+          // Drop cached real accounts from this browser; they live in Supabase.
+          users: s.users.filter((u) => u.source !== "supabase"),
+          numbers: s.numbers.filter((n) => !s.users.some((u) => u.source === "supabase" && u.id === n.clientId)),
+        }));
+      },
 
       startTrial: (input) => {
         const email = input.email.trim().toLowerCase();
@@ -422,7 +433,14 @@ export const useAppStore = create<AppState>()(
       },
 
       updateUser: (id, patch) => {
+        const before = get().users.find((u) => u.id === id);
         set((s) => ({ users: s.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) }));
+        // Real accounts are saved to Supabase; the store only caches them.
+        if (before?.source === "supabase") {
+          void saveAccountPatch(before, patch).then((err) => {
+            if (err) toast.error(`Couldn't save to your account: ${err}`);
+          });
+        }
       },
 
       updateAgent: (id, patch) => {

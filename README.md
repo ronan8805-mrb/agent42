@@ -2,7 +2,7 @@
 
 The AI receptionist for businesses that live on the phone: answers every call 24/7 in 25 languages, books jobs, and briefs the owner.
 
-This app is the marketing site plus a working product demo. Session and data persist in `localStorage` (key **`agent42.v2`**) and sync some tables to Supabase. There are no live payments yet: Stripe, Twilio and Grok Voice are designed for but not connected.
+Accounts live in Supabase (project `supabase-purple-umbrella`): sign-up, log in, password reset, each business, its knowledge base and its prepaid credit settings. The schema is in `supabase/migrations/`. The browser only keeps the session and a cached copy. Demo accounts (`…@agent42.dev`) still live in the browser only. Card payments (Stripe), numbers (Twilio) and the voice agent (Grok) are not connected yet.
 
 ## Run
 
@@ -48,7 +48,7 @@ node design/build.mjs
 
 regenerates `src/lib/ansr/*.json` and `src/views/generated/*`. Don't edit generated files by hand: change the template or data, then run the build. Live-app wiring (the customer's own trade and plan, saving, sign-up, log out) is in `src/views/pages.tsx`.
 
-## Demo logins
+## Demo logins (browser only)
 
 | Email | Password | Role |
 | --- | --- | --- |

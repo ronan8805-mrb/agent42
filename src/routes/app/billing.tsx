@@ -36,7 +36,13 @@ function Billing() {
   const extra = Math.max(0, minutes - included);
   const pct = Math.min(100, Math.round((minutes / included) * 100));
 
+  const real = user.source === "supabase";
+
   function topUp(amount: number) {
+    if (real) {
+      toast.info("Card top-ups go live with Stripe checkout very soon. Your auto top-up settings are saved.");
+      return;
+    }
     const added = amount + (CREDIT_BONUS[amount] ?? 0);
     setCredit({ bal: Math.round((credit.bal + added) * 100) / 100 });
     toast.success(`€${amount} paid by card. ${formatEuro(added)} added to your credit.`);
@@ -58,7 +64,11 @@ function Billing() {
               : `${formatEuro(plan.price)} a month incl. VAT · ${plan.included} minutes included, then ${Math.round(plan.rate * 100)}c a minute from prepaid credit.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {user.plan === "trial" ? (
+            {real ? (
+              <p className="text-sm text-muted">
+                Card payments open very soon. We'll email you before your trial ends so you keep your number.
+              </p>
+            ) : user.plan === "trial" ? (
               <>
                 <Button size="sm" onClick={() => { changePlan(user.id, "starter"); toast.success("You're on Starter."); }}>
                   Keep my number on Starter €99

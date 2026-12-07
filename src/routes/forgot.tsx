@@ -4,13 +4,17 @@ import { MarketingShell } from "@/components/marketing/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/field";
+import { sendPasswordReset } from "@/lib/ansr/supabase-account";
 
 export const Route = createFileRoute("/forgot")({ component: Forgot });
 
 function Forgot() {
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    toast.success("Check your inbox — a reset link is on its way.");
+    const email = String(new FormData(e.currentTarget).get("email") ?? "");
+    const err = await sendPasswordReset(email);
+    if (err) toast.error(err);
+    else toast.success("Check your inbox: if that email has an account, a reset link is on its way.");
   }
 
   return (
@@ -18,7 +22,7 @@ function Forgot() {
       <main id="content" className="mx-auto max-w-md px-6 py-20">
         <h1 className="text-3xl font-medium tracking-tight">Reset password</h1>
         <p className="mt-2 text-sm text-muted">
-          Enter the email on the account. We’ll pretend to send a link.
+          Enter the email on your account and we'll email you a link to set a new password.
         </p>
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <Field id="email" label="Email">

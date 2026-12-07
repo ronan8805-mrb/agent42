@@ -42,6 +42,10 @@ class LiveDashboard extends DashboardLogic {
       ...v,
       showPreview: !!this.props.preview,
       bizLabel: this.props.business || v.bizLabel,
+      // Real accounts pay for top-ups by card; the wrapper handles it.
+      buyOpts: this.props.onTopUp
+        ? v.buyOpts.map((b, i) => ({ ...b, buy: () => this.props.onTopUp([10, 25, 50, 100][i]) }))
+        : v.buyOpts,
       canLogout: !!this.props.onLogout,
       logout: () => this.props.onLogout?.(),
     };
@@ -54,6 +58,7 @@ export function DashboardPage(props: {
   preview?: boolean;
   credit?: { bal: number; auto: boolean; pack: number; limit: number };
   onCreditChange?: (c: { bal: number; auto: boolean; pack: number; limit: number }) => void;
+  onTopUp?: (amount: number) => void;
   onLogout?: () => void;
 }) {
   return <DashboardView {...props} Logic={LiveDashboard} />;
@@ -140,6 +145,8 @@ class LiveSignup extends SignupLogic {
       fWeb: "",
       err1: "",
       err4: "",
+      busy: false,
+      needsConfirm: false,
     };
   }
   renderVals() {
@@ -172,13 +179,14 @@ class LiveSignup extends SignupLogic {
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = "Enter a valid work email.";
         else if (s.fPw.length < 8) err = "Your password needs at least 8 characters.";
         else if (!s.fAgree) err = "Tick the box to agree to the terms and privacy policy.";
-        else if (this.props.emailTaken && this.props.emailTaken(email)) err = "That email already has an account. Log in instead.";
         if (err) return this.setState({ err1: err });
         this.setState({ err1: "", step: 2 });
       },
-      finish: () => {
+      finish: async () => {
+        if (s.busy) return;
+        this.setState({ busy: true, err4: "" });
         const res = this.props.onCreate
-          ? this.props.onCreate({
+          ? await this.props.onCreate({
               name: s.fName.trim(),
               business: (s.biz || "").trim(),
               email: s.fEmail.trim(),
@@ -192,9 +200,14 @@ class LiveSignup extends SignupLogic {
               area: s.area,
             })
           : { ok: true };
-        if (!res.ok) return this.setState({ err4: res.error || "Something went wrong. Try again." });
-        this.setState({ err4: "", step: 5 });
+        if (!res.ok) return this.setState({ busy: false, err4: res.error || "Something went wrong. Try again." });
+        this.setState({ busy: false, err4: "", step: 5, needsConfirm: !!res.needsConfirm });
       },
+      payLabel: s.busy ? "Creating your account…" : v.payLabel,
+      // Card payments are not live yet: every new account starts on the free trial.
+      paidLine: s.needsConfirm
+        ? "Your free trial is ready. We've emailed you a link: confirm your email, then log in"
+        : v.paidLine,
     };
   }
 }
@@ -202,8 +215,7 @@ export function SignupPage(props: {
   plan?: PlanKey;
   sub?: boolean;
   trade?: string;
-  emailTaken?: (email: string) => boolean;
-  onCreate?: (input: SignupInput) => { ok: boolean; error?: string };
+  onCreate?: (input: SignupInput) => Promise<{ ok: boolean; error?: string; needsConfirm?: boolean }>;
 }) {
   return <SignupView {...props} Logic={LiveSignup} />;
 }

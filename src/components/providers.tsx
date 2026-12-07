@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { Toaster } from "sonner";
 import { useAppStore } from "@/lib/store";
+import { loadSupabaseAccount, watchSupabaseSession } from "@/lib/ansr/supabase-account";
 
 export function applyTheme(theme: "light" | "dark" | "system") {
   if (typeof document === "undefined") return;
@@ -25,10 +26,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
     void Promise.resolve(useAppStore.persist.rehydrate()).then(async () => {
       const s = useAppStore.getState();
       // Never let a slow or unreachable database hold the app on a loading screen.
+      // Real accounts come from Supabase. Never wait more than a few seconds.
       await Promise.race([
-        Promise.resolve(s.loadRemote?.()).catch(() => undefined),
-        new Promise((resolve) => setTimeout(resolve, 2500)),
+        loadSupabaseAccount().catch(() => null),
+        new Promise((resolve) => setTimeout(resolve, 4000)),
       ]);
+      watchSupabaseSession();
       s.setHydrated();
       applyTheme(s.theme);
     });

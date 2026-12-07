@@ -20,21 +20,38 @@ a{color:#D4FF3F}a:hover{color:#E6FF85}
 @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 .pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}
 @media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}
+@media (max-width:760px){
+.hdr{height:64px!important;gap:12px!important}
+.hdr-logo{height:24px!important}
+.hdr-actions{gap:14px!important}
+.hdr-login{font-size:14px!important}
+.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}
+.pricing-head{margin-bottom:28px!important}
+.pricing-head h2{font-size:36px!important}
+.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}
+.plan h3{font-size:18px!important}
+.plan-price{font-size:40px!important}
+.plan-mins{padding:10px 12px!important}
+.plan-mins span:first-child{font-size:15px!important}
+.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}
+.plan .btn{min-height:44px!important}
+#pricing{padding-bottom:64px!important}
+}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
 
 <header style="border-bottom:1px solid #1F1F23;position:relative">
-<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px">
+<div class="wrap hdr" style="display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px">
 <a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#FAFAF9">
-<img src="/_blob/e824f3542d7755e61baace5c82d1f1c9" alt="ANSR" style="height:30px;width:auto;display:block">
+<img class="hdr-logo" src="/_blob/e824f3542d7755e61baace5c82d1f1c9" alt="ANSR" style="height:30px;width:auto;display:block">
 </a>
 <nav class="navlinks" style="display:flex;gap:32px;font-size:15px">
 <a href="#product">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#industries">Industries</a>
 </nav>
-<div style="display:flex;align-items:center;gap:20px">
-<a href="Login.dc.html" style="display:flex;font-size:15px;color:#FAFAF9;text-decoration:none;font-weight:600">Log in</a>
-<a href="Signup.dc.html" class="btn" style="background:#D4FF3F;color:#0A0A0B;min-height:44px">Start free trial</a>
+<div class="hdr-actions" style="display:flex;align-items:center;gap:20px">
+<a href="Login.dc.html" class="hdr-login" style="display:flex;font-size:15px;color:#FAFAF9;text-decoration:none;font-weight:600;white-space:nowrap">Log in</a>
+<a href="Signup.dc.html" class="btn hdr-cta" style="background:#D4FF3F;color:#0A0A0B;min-height:44px;white-space:nowrap">Start free trial</a>
 </div>
 </div>
 </header>
@@ -176,24 +193,24 @@ a{color:#D4FF3F}a:hover{color:#E6FF85}
 
 <section id="pricing" style="padding:0 0 112px">
 <div class="wrap">
-<div style="text-align:center;margin-bottom:56px">
+<div class="pricing-head" style="text-align:center;margin-bottom:56px">
 <p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 16px">Pricing</p>
 <h2 style="font-family:'Space Grotesk',sans-serif;font-size:52px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0 0 16px">One missed callout pays for the month.</h2>
 <p style="font-size:16px;color:#A1A1AA;margin:0">Two simple plans with minutes included every month. Prices include VAT. Need more? Extra minutes come from prepaid credit you top up from €10, so there is never a surprise bill. No contract.</p>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:stretch;max-width:860px;margin:0 auto">
-<div style="background:#121214;border:1px solid #232328;border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:24px">
+<div class="plan" style="background:#121214;border:1px solid #232328;border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:24px">
 <div><h3 style="font-size:20px;font-weight:600;margin:0 0 6px">Starter</h3><p style="font-size:15px;color:#A1A1AA;margin:0">Never miss a call.</p></div>
-<div style="font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:600;letter-spacing:-.03em">€99<span style="font-family:Inter,sans-serif;font-size:16px;color:#8B8B93;font-weight:400"> / month incl. VAT</span></div>
-<div style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #2A2A2F;border-radius:14px"><span style="font-size:17px;font-weight:600">100 minutes included</span><span style="font-size:14px;color:#A1A1AA">About 40 calls. Then 15c a minute from prepaid credit.</span></div>
-<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:15px;color:#D4D4D8;flex:1"><li>✓&nbsp; Your own ANSR number</li><li>✓&nbsp; 24/7 answering in 25 languages</li><li>✓&nbsp; Basic knowledge base: details, prices, FAQs</li><li>✓&nbsp; Takes messages and quote requests</li><li>✓&nbsp; Email summary of every call</li><li>✓&nbsp; Urgent calls emailed to you straight away</li></ul>
+<div class="plan-price" style="font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:600;letter-spacing:-.03em">€99<span style="font-family:Inter,sans-serif;font-size:16px;color:#8B8B93;font-weight:400"> / month incl. VAT</span></div>
+<div class="plan-mins" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #2A2A2F;border-radius:14px"><span style="font-size:17px;font-weight:600">100 minutes included</span><span style="font-size:14px;color:#A1A1AA">About 40 calls. Then 15c a minute from prepaid credit.</span></div>
+<ul class="plan-list" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:15px;color:#D4D4D8;flex:1"><li>✓&nbsp; Your own ANSR number</li><li>✓&nbsp; 24/7 answering in 25 languages</li><li>✓&nbsp; Basic knowledge base: details, prices, FAQs</li><li>✓&nbsp; Takes messages and quote requests</li><li>✓&nbsp; Email summary of every call</li><li>✓&nbsp; Urgent calls emailed to you straight away</li></ul>
 <a href="Subscribe-starter.dc.html" class="btn" style="border:1px solid #3F3F46;color:#FAFAF9;justify-content:center">Subscribe now</a>
 </div>
-<div style="background:#D4FF3F;color:#0A0A0B;border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:24px">
+<div class="plan" style="background:#D4FF3F;color:#0A0A0B;border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:24px">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h3 style="font-size:20px;font-weight:600;margin:0 0 6px">Pro</h3><p style="font-size:15px;color:#3A4410;margin:0">Turn calls into business.</p></div><span style="background:#0A0A0B;color:#D4FF3F;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600">Most popular</span></div>
-<div style="font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:600;letter-spacing:-.03em">€149<span style="font-family:Inter,sans-serif;font-size:16px;color:#3A4410;font-weight:400"> / month incl. VAT</span></div>
-<div style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid rgba(10,10,11,.25);border-radius:14px"><span style="font-size:17px;font-weight:600">300 minutes included</span><span style="font-size:14px;color:#3A4410">About 120 calls. Then 12c a minute from prepaid credit.</span></div>
-<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:15px;flex:1"><li>✓&nbsp; Everything in Starter</li><li>✓&nbsp; Books straight into your calendar (Google or ANSR)</li><li style="font-weight:600">★&nbsp; Every call recorded, with transcripts</li><li>✓&nbsp; Your own dashboard with urgent alerts</li><li>✓&nbsp; Statistics &amp; ideas to grow</li><li>✓&nbsp; Full trade knowledge base, call rules &amp; weekly website reading</li><li>✓&nbsp; Urgent calls handed straight to you</li><li>✓&nbsp; Team logins for your staff</li><li>✓&nbsp; Priority support</li></ul>
+<div class="plan-price" style="font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:600;letter-spacing:-.03em">€149<span style="font-family:Inter,sans-serif;font-size:16px;color:#3A4410;font-weight:400"> / month incl. VAT</span></div>
+<div class="plan-mins" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid rgba(10,10,11,.25);border-radius:14px"><span style="font-size:17px;font-weight:600">300 minutes included</span><span style="font-size:14px;color:#3A4410">About 120 calls. Then 12c a minute from prepaid credit.</span></div>
+<ul class="plan-list" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:15px;flex:1"><li>✓&nbsp; Everything in Starter</li><li>✓&nbsp; Books straight into your calendar (Google or ANSR)</li><li style="font-weight:600">★&nbsp; Every call recorded, with transcripts</li><li>✓&nbsp; Your own dashboard with urgent alerts</li><li>✓&nbsp; Statistics &amp; ideas to grow</li><li>✓&nbsp; Full trade knowledge base, call rules &amp; weekly website reading</li><li>✓&nbsp; Urgent calls handed straight to you</li><li>✓&nbsp; Team logins for your staff</li><li>✓&nbsp; Priority support</li></ul>
 <a href="Subscribe-pro.dc.html" class="btn" style="background:#0A0A0B;color:#FAFAF9;justify-content:center">Subscribe now</a>
 </div>
 </div>
