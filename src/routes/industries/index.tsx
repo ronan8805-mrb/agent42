@@ -1,82 +1,60 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/marketing/shell";
-import { INDUSTRIES } from "@/lib/seed";
+import { TRADE_GROUPS, TRADE_PAGES } from "@/lib/ansr/trade-pages";
 
 export const Route = createFileRoute("/industries/")({ component: Industries });
 
-const SIZES = [
-  { id: "all", label: "All sizes" },
-  { id: "small", label: "Small" },
-  { id: "medium", label: "Medium" },
-  { id: "large", label: "Large" },
-] as const;
-
-const SIZE_LABEL: Record<string, string> = {
-  small: "Small",
-  medium: "Medium",
-  large: "Large",
-};
-
 function Industries() {
-  const [size, setSize] = useState<(typeof SIZES)[number]["id"]>("all");
-  const rows = INDUSTRIES.filter((i) => (size === "all" ? true : i.size === size));
-
   return (
     <MarketingShell>
-      <main id="content" className="mx-auto max-w-content px-6 py-20">
-        <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Industries</p>
-        <h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
-          If the phone makes you money and you’re busy — that’s you.
+      <main id="content" className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 sm:py-20">
+        <p className="text-[13px] font-semibold tracking-[0.1em] text-[#D4FF3F] uppercase">Industries</p>
+        <h1 className="mt-3 max-w-3xl text-[38px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[52px]">
+          Built for businesses that live on the phone.
         </h1>
-        <p className="mt-4 max-w-xl text-lg text-muted">
-          One chair or twelve sites. Same receptionist. Different hours and manners.
+        <p className="mt-4 max-w-xl text-base text-[#A1A1AA] sm:text-lg">
+          {TRADE_PAGES.length} trades, each with its own setup: the prices, the questions your callers ask, and the
+          call rules that suit your work. Pick yours.
         </p>
-        <div className="mt-8 flex flex-wrap gap-1">
-          {SIZES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setSize(s.id)}
-              className={
-                size === s.id
-                  ? "rounded-full bg-foreground px-3 py-1.5 text-xs text-background"
-                  : "rounded-full px-3 py-1.5 text-xs text-muted hover:bg-mist"
-              }
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {rows.map((ind) => (
-            <Link
-              key={ind.slug}
-              to="/industries/$slug"
-              params={{ slug: ind.slug }}
-              className="group overflow-hidden rounded-2xl border border-line hover:border-foreground/20"
-            >
-              <img
-                src={ind.image}
-                alt=""
-                className="editorial aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-              />
-              <div className="p-5">
-                <p className="text-xs tracking-wide text-muted uppercase">{SIZE_LABEL[ind.size]}</p>
-                <h2 className="mt-1 text-lg font-medium tracking-tight">{ind.title}</h2>
-                <p className="mt-1 text-sm text-muted">{ind.line}</p>
-              </div>
+
+        {TRADE_GROUPS.map((g) => (
+          <section key={g.name} className="mt-10 sm:mt-12">
+            <h2 className="text-sm font-semibold text-[#D4FF3F]">{g.name}</h2>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {g.trades.map((t) => (
+                <Link
+                  key={t.id}
+                  to="/industries/$slug"
+                  params={{ slug: t.id }}
+                  className="group flex items-center gap-4 rounded-2xl border border-[#232328] bg-[#121214] p-3 text-[#FAFAF9] no-underline transition-colors hover:border-[#3F3F46]"
+                >
+                  <img src={t.image} alt="" className="size-16 shrink-0 rounded-xl object-cover opacity-90" loading="lazy" />
+                  <span className="min-w-0">
+                    <span className="block text-base font-semibold">{t.label}</span>
+                    <span className="mt-0.5 block truncate text-sm text-[#8B8B93]">
+                      {t.topCalls.slice(0, 2).join(" · ") || t.questions[0]}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <div className="mt-14 rounded-3xl border border-[#232328] bg-[#121214] p-6 sm:p-8">
+          <h2 className="text-2xl font-semibold tracking-[-0.02em]">Not listed, or more than one site?</h2>
+          <p className="mt-2 max-w-xl text-[#A1A1AA]">
+            Tell us about your business and we'll set ANSR up for it.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/contact" className="inline-flex min-h-11 items-center rounded-full border border-[#3F3F46] px-5 text-sm font-semibold text-[#FAFAF9] no-underline">
+              Talk to us
             </Link>
-          ))}
+            <Link to="/signup" className="inline-flex min-h-11 items-center rounded-full bg-[#D4FF3F] px-5 text-sm font-semibold text-[#0A0A0B] no-underline">
+              Start free trial
+            </Link>
+          </div>
         </div>
-        <p className="mt-12 max-w-xl text-sm text-muted">
-          Not listed? The brief is yours — hours, services, voice, and the odd rule you enforce.
-          Extra numbers and several dashboards are an{" "}
-          <Link to="/contact" search={{ plan: "enterprise" }} className="text-foreground underline-offset-4 hover:underline">
-            Enterprise conversation
-          </Link>
-          .
-        </p>
       </main>
     </MarketingShell>
   );

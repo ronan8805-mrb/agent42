@@ -1,45 +1,57 @@
-import { Link } from "@tanstack/react-router";
-import { Logo } from "@/components/brand";
+const COLS = [
+  {
+    title: "Product",
+    links: [
+      ["/#how", "How it works"],
+      ["/#pricing", "Pricing"],
+      ["/industries", "Industries"],
+      ["/signup", "Free trial"],
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      ["/about", "About"],
+      ["/blog", "Journal"],
+      ["/contact", "Contact"],
+      ["/login", "Log in"],
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      ["/legal/privacy", "Privacy"],
+      ["/legal/terms", "Terms"],
+    ],
+  },
+] as const;
 
 export function MarketingFooter() {
   return (
-    <footer className="bg-ink text-paper">
-      <div className="mx-auto grid max-w-content gap-10 px-6 py-16 sm:grid-cols-4">
-        <div className="sm:col-span-1">
-          <img src="/logo-footer.png" alt="ANSR" className="h-14 w-auto" />
-          <p className="mt-3 max-w-xs text-sm text-paper/65">
-            Missed calls leave. We don’t.
-          </p>
+    <footer className="border-t border-[#1F1F23] bg-[#0A0A0B] text-[#FAFAF9]">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-8 px-5 py-12 sm:grid-cols-4 sm:px-8">
+        <div className="col-span-2 sm:col-span-1">
+          <img src="/brand/ansr-logo-white.png" alt="ANSR" className="h-[26px] w-auto" />
+          <p className="mt-3 max-w-xs text-sm text-[#8B8B93]">The AI receptionist for every call.</p>
         </div>
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-[#F5C518] uppercase">Product</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/how-it-works" className="hover:text-[#F5C518]">How it works</Link></li>
-            <li><Link to="/pricing" className="hover:text-[#F5C518]">Pricing</Link></li>
-            <li><Link to="/industries" className="hover:text-[#F5C518]">Industries</Link></li>
-            <li><Link to="/trial" className="hover:text-[#F5C518]">Free trial</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-[#F5C518] uppercase">Company</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/about" className="hover:text-[#F5C518]">About</Link></li>
-            <li><Link to="/blog" className="hover:text-[#F5C518]">Journal</Link></li>
-            <li><Link to="/contact" className="hover:text-[#F5C518]">Contact</Link></li>
-            <li><Link to="/login" className="hover:text-[#F5C518]">Login</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-[#F5C518] uppercase">Legal</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/legal/privacy" className="hover:text-[#F5C518]">Privacy</Link></li>
-            <li><Link to="/legal/terms" className="hover:text-[#F5C518]">Terms</Link></li>
-          </ul>
-        </div>
+        {COLS.map((c) => (
+          <div key={c.title}>
+            <p className="text-xs font-semibold tracking-[0.1em] text-[#D4FF3F] uppercase">{c.title}</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {c.links.map(([to, label]) => (
+                <li key={label}>
+                  <a href={to} className="text-[#A1A1AA] no-underline hover:text-[#FAFAF9]">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="mx-auto flex max-w-content items-center justify-between border-t border-paper/10 px-6 py-6 text-xs text-paper/50">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between border-t border-[#1F1F23] px-5 py-5 text-xs text-[#6B6B73] sm:px-8">
         <span>© {new Date().getFullYear()} ANSR</span>
-        <span className="tabular">ansrmycall.com</span>
+        <span>ansrmycall.com</span>
       </div>
     </footer>
   );

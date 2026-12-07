@@ -82,7 +82,6 @@ const PAGES = {
   Main(s) {
     const n = "Main";
     s = rep(s, '<a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#FAFAF9">', '<a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#FAFAF9">', { name: n });
-    s = s.replace(/<a href="#" (style="padding:14px 22px;[^"]*")>/g, '<a href="/industries" $1>');
     s = rep(s, '<a href="#">About</a><a href="#">Journal</a><a href="#">Contact</a>', '<a href="/about">About</a><a href="/blog">Journal</a><a href="/contact">Contact</a>', { name: n });
     s = rep(s, '<a href="#">Privacy</a><a href="#">Terms</a>', '<a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a>', { name: n });
     return s;

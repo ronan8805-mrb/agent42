@@ -7,7 +7,7 @@ import { SignupPage, type PlanKey, type SignupInput } from "@/views/pages";
  * business for the picked trade on a free trial, its knowledge base and its
  * prepaid credit account.
  */
-export function AnsrSignup({ plan, sub }: { plan?: PlanKey; sub?: boolean }) {
+export function AnsrSignup({ plan, sub, trade }: { plan?: PlanKey; sub?: boolean; trade?: string }) {
   async function onCreate(input: SignupInput) {
     return signUpWithSupabase({
       name: input.name,
@@ -25,7 +25,7 @@ export function AnsrSignup({ plan, sub }: { plan?: PlanKey; sub?: boolean }) {
 
   return (
     <RequireHydrated>
-      <SignupPage key={`${plan}-${sub}`} plan={plan} sub={sub} onCreate={onCreate} />
+      <SignupPage key={`${plan}-${sub}-${trade}`} plan={plan} sub={sub} trade={trade} onCreate={onCreate} />
     </RequireHydrated>
   );
 }

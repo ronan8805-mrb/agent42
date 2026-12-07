@@ -95,7 +95,7 @@ function Settings() {
           }}
         />
         <Row
-          label="SMS alerts"
+          label="Urgent call alerts by email"
           checked={user.notifySms}
           onChange={(v) => {
             update(user.id, { notifySms: v });

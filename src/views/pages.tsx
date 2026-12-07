@@ -12,6 +12,7 @@ import { SignupView } from "./generated/Signup.view";
 import { Logic as AdminLogic } from "./generated/Admin.logic";
 import { AdminView } from "./generated/Admin.view";
 import { MainView } from "./generated/Main.view";
+import { TRADES } from "@/lib/ansr/trade-list";
 
 export type PlanKey = "starter" | "pro";
 
@@ -135,7 +136,7 @@ class LiveSignup extends SignupLogic {
       plan: props.plan === "starter" ? "Starter" : "Pro",
       sub,
       trial: !sub,
-      trade: props.trade || this.state.trade,
+      trade: TRADES.some((t) => t.id === props.trade) ? props.trade : this.state.trade,
       fName: "",
       fEmail: "",
       fMobile: "",

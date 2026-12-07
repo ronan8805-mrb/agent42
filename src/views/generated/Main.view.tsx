@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./Main.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.ind-chip{padding:10px 16px!important;font-size:14px!important}\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n}\n";
 
 export function MainView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -229,29 +229,29 @@ export function MainView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>{" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Salons"}</a>
+<a href="/industries/salon" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Salons"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Trades"}</a>
+<a href="/industries/plumber" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Trades"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Clinics"}</a>
+<a href="/industries/dental" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Clinics"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Garages"}</a>
+<a href="/industries/garage" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Garages"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Restaurants"}</a>
+<a href="/industries/resto" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Restaurants"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Gyms"}</a>
+<a href="/industries/gym" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Gyms"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Retail"}</a>
+<a href="/industries/takeaway" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Takeaways"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Professional services"}</a>
+<a href="/industries/solicitor" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Professional services"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Property"}</a>
+<a href="/industries/property" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Property"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Hotels"}</a>
+<a href="/industries/hotel" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Hotels"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }}>{"Logistics"}</a>
+<a href="/industries/courier" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Logistics"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #D4FF3F", borderRadius: "999px", color: "#D4FF3F", textDecoration: "none", fontSize: "16px" }}>{"Multi-site groups"}</a>
+<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #D4FF3F", borderRadius: "999px", color: "#D4FF3F", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"All 25 trades"}</a>
 {" "}</div>
 {" "}</div>
 {" "}</section>

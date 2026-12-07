@@ -1,145 +1,59 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
-import { Logo } from "@/components/brand";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { UserMenu } from "@/components/user-menu";
-import { Button } from "@/components/ui/button";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const SHEET_LINKS = [
-  ["/how-it-works", "Product"],
-  ["/how-it-works", "How it works"],
-  ["/pricing", "Pricing"],
+const NAV = [
+  ["/#product", "Product"],
+  ["/#how", "How it works"],
+  ["/#pricing", "Pricing"],
   ["/industries", "Industries"],
-  ["/about", "About"],
-  ["/blog", "Journal"],
-  ["/login", "Login"],
 ] as const;
 
+/** The same header as the homepage: logo, links, Log in, Start free trial. */
 export function MarketingHeader() {
-  const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const user = useSessionUser();
   const hydrated = useAppStore((s) => s.hydrated);
-
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const home = user?.role === "admin" ? "/admin" : "/app";
 
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-content items-center justify-between px-6">
-          <Logo />
-          <nav className="hidden items-center gap-7 text-sm md:flex">
-            <Link to="/how-it-works" className={navCls(pathname === "/how-it-works")}>
-              Product
-            </Link>
-            <Link to="/how-it-works" className={navCls(false)}>
-              How it works
-            </Link>
-            <Link to="/pricing" className={navCls(pathname === "/pricing")}>
-              Pricing
-            </Link>
-            <Link
-              to="/industries"
-              className={navCls(pathname.startsWith("/industries"))}
+    <header className="border-b border-[#1F1F23] bg-[#0A0A0B] text-[#FAFAF9]">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-5 sm:h-[76px] sm:gap-6 sm:px-8">
+        <a href="/" className="flex shrink-0 items-center" aria-label="ANSR home">
+          <img src="/brand/ansr-logo-white.png" alt="ANSR" className="h-6 w-auto sm:h-[30px]" />
+        </a>
+        <nav className="hidden items-center gap-8 text-[15px] md:flex" aria-label="Main">
+          {NAV.map(([to, label]) => (
+            <a
+              key={to}
+              href={to}
+              className={cn(
+                "text-[#A1A1AA] no-underline transition-colors hover:text-[#FAFAF9]",
+                to === "/industries" && pathname.startsWith("/industries") && "text-[#FAFAF9]",
+              )}
             >
-              Industries
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-3.5 sm:gap-5">
+          {hydrated && user ? (
+            <a href={home} className="text-sm font-semibold whitespace-nowrap text-[#FAFAF9] no-underline sm:text-[15px]">
+              My dashboard
+            </a>
+          ) : (
+            <Link to="/login" className="text-sm font-semibold whitespace-nowrap text-[#FAFAF9] no-underline sm:text-[15px]">
+              Log in
             </Link>
-          </nav>
-          <div className="flex items-center gap-1">
-            <div className="hidden md:block">
-              <ThemeToggle />
-            </div>
-            {hydrated && user ? (
-              <UserMenu />
-            ) : (
-              <>
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
-                  <Link to="/login">Login</Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link to="/trial">Start free trial</Link>
-                </Button>
-              </>
-            )}
-            <button
-              type="button"
-              className="grid size-11 place-items-center rounded-full md:hidden"
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              onClick={() => setOpen(true)}
-            >
-              <Menu className="size-5" />
-            </button>
-          </div>
+          )}
+          <Link
+            to="/signup"
+            className="inline-flex min-h-[38px] items-center rounded-full bg-[#D4FF3F] px-3.5 text-sm font-semibold whitespace-nowrap text-[#0A0A0B] no-underline hover:bg-[#E6FF85] sm:min-h-11 sm:px-[22px] sm:text-[15px]"
+          >
+            Start free trial
+          </Link>
         </div>
-      </header>
-      {open
-        ? createPortal(
-            <div
-              className="fixed inset-0 z-[100] flex flex-col bg-paper text-ink md:hidden dark:bg-ink dark:text-paper"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Menu"
-            >
-              <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-6">
-                <Logo />
-                <button
-                  type="button"
-                  className="grid size-11 place-items-center rounded-full"
-                  aria-label="Close menu"
-                  onClick={() => setOpen(false)}
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-              <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-6 py-8">
-                {SHEET_LINKS.map(([to, label]) => (
-                  <Link
-                    key={label}
-                    to={to}
-                    onClick={() => setOpen(false)}
-                    className="rounded-2xl px-3 py-3 text-2xl font-medium tracking-tight hover:bg-mist"
-                  >
-                    {label}
-                  </Link>
-                ))}
-                <Button className="mt-6 h-12 w-full" asChild>
-                  <Link to="/trial" onClick={() => setOpen(false)}>
-                    Start free trial
-                  </Link>
-                </Button>
-                <div className="mt-8 flex items-center gap-3 px-3 text-sm text-muted">
-                  Theme
-                  <ThemeToggle />
-                </div>
-              </nav>
-            </div>,
-            document.body,
-          )
-        : null}
-    </>
-  );
-}
-
-function navCls(active: boolean) {
-  return cn(
-    "text-muted-strong transition-colors hover:text-foreground",
-    active && "text-foreground",
+      </div>
+    </header>
   );
 }
