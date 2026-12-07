@@ -155,6 +155,8 @@ export async function loadSupabaseAccount(): Promise<User | null> {
       : undefined,
     source: "supabase",
     businessId,
+    retentionDays: business?.recording_retention_days ?? 90,
+    shareForTraining: business?.share_for_training ?? true,
   };
   const phoneNumbers: PhoneNumber[] = numbers.map((x) => ({
     id: x.id,

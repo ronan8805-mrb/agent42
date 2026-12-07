@@ -43,6 +43,10 @@ export type User = {
   source?: "supabase" | "demo";
   /** The Supabase business this account belongs to. */
   businessId?: string;
+  /** Days call recordings and raw transcripts are kept (30–365). */
+  retentionDays?: number;
+  /** Whether anonymised copies of calls may be used to improve ANSR. */
+  shareForTraining?: boolean;
 };
 
 export type CreditSettings = {

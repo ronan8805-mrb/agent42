@@ -41,6 +41,7 @@ const TABS = [
   ["numbers", "Numbers"],
   ["transactions", "Transactions"],
   ["kb", "Knowledge bases"],
+  ["training", "Training data"],
   ["activity", "Activity"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -409,6 +410,8 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
         </section>
       ) : null}
 
+      {tab === "training" ? <TrainingData /> : null}
+
       {tab === "activity" ? (
         <section className={`${card} p-5`}>
           <h2 className="text-lg font-semibold">Admin activity</h2>
@@ -685,5 +688,73 @@ function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; emp
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** Anonymised call transcripts for training ANSR's own model later. */
+function TrainingData() {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    void supabase
+      .from("training_calls")
+      .select("trade, outcome, urgent, language, duration_sec, billed_from, transcript, summary, call_month")
+      .order("created_at", { ascending: false })
+      .limit(10000)
+      .then(({ data, error }) => {
+        if (error) setErr(error.message);
+        setRows(data ?? []);
+      });
+  }, []);
+  const byTrade = useMemo(() => {
+    const m = new Map<string, { calls: number; outcomes: Record<string, number> }>();
+    for (const r of rows ?? []) {
+      const e = m.get(r.trade) ?? { calls: 0, outcomes: {} };
+      e.calls += 1;
+      const o = r.outcome ?? "unknown";
+      e.outcomes[o] = (e.outcomes[o] ?? 0) + 1;
+      m.set(r.trade, e);
+    }
+    return [...m.entries()].sort((a, b) => b[1].calls - a[1].calls);
+  }, [rows]);
+  return (
+    <section className={`${card} p-5`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-semibold">Training data</h2>
+          <p className="mt-1 max-w-2xl text-sm text-[#A1A1AA]">
+            Every finished call is copied here with names, phone numbers, emails and Eircodes removed, and no link to the
+            business or caller. Saved with its trade and how it ended, ready to train ANSR's own model later.
+          </p>
+        </div>
+        <button
+          className={btnLime}
+          disabled={!rows?.length}
+          onClick={() =>
+            download(
+              `ansr-training-calls-${new Date().toISOString().slice(0, 10)}.jsonl`,
+              (rows ?? []).map((r) => JSON.stringify(r)).join("\n"),
+              "application/jsonl",
+            )
+          }
+        >
+          Download (JSONL)
+        </button>
+      </div>
+      {err ? <p className="mt-3 text-sm text-[#FFB27A]">{err}</p> : null}
+      <p className="mt-3 text-sm">{rows === null ? "Loading…" : `${rows.length.toLocaleString("en-IE")} anonymised calls`}</p>
+      <Table
+        head={["Trade", "Calls", "How they ended"]}
+        rows={byTrade.map(([t, e]) => [
+          tradeLabel(t),
+          e.calls,
+          Object.entries(e.outcomes)
+            .sort((a, b) => b[1] - a[1])
+            .map(([o, n]) => `${o} ${n}`)
+            .join(" · "),
+        ])}
+        empty="No calls yet. They're saved here automatically once ANSR starts answering."
+      />
+    </section>
   );
 }
