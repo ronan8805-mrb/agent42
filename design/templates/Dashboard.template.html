@@ -116,56 +116,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <button onClick="{{goStats}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">See your statistics</button>
 </section>
 
-<section aria-label="Minutes and prepaid credit" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px">
-<div><h2 style="font-size:18px;font-weight:600;margin:0">Minutes this month</h2><p style="margin:4px 0 0;font-size:13px;color:#8B8B93">{{uPlanNote}}</p></div>
-<p style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;letter-spacing:-.02em">{{uUsed}}<span style="font-family:Inter,sans-serif;font-size:14px;color:#8B8B93;font-weight:400"> of {{uIncl}} included</span></p>
+<section aria-label="Minutes this month" style="background:#121214;border:1px solid #232328;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<p style="margin:0;font-size:14px;font-weight:600">{{uUsed}}<span style="color:#8B8B93;font-weight:400"> / {{uIncl}} min this month</span></p>
+<button onClick="{{goUsage}}" style="background:none;border:none;padding:0;min-height:28px;color:#D4FF3F;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Usage →</button>
 </div>
-<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:12px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
-<sc-for list="{{uStats}}" as="x" hint-placeholder-count="3">
-<div style="background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:12px 14px"><p style="margin:0;font-size:13px;color:#8B8B93">{{x.label}}</p><p style="margin:4px 0 0;font-size:20px;font-weight:600;color:{{x.color}}">{{x.value}}</p><p style="margin:2px 0 0;font-size:12px;color:#8B8B93">{{x.sub}}</p></div>
-</sc-for>
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:6px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8B8B93">
+<sc-for list="{{uMini}}" as="x" hint-placeholder-count="3"><span>{{x.label}} <span style="color:{{x.color}};font-weight:600">{{x.value}}</span></span></sc-for>
 </div>
-<div style="border-top:1px solid #1F1F23;padding-top:16px;display:flex;flex-direction:column;gap:14px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-<div style="min-width:0;flex:1 1 260px"><p style="margin:0;font-size:15px;font-weight:600">Top up prepaid credit</p><p style="margin:3px 0 0;font-size:13px;color:#8B8B93">Paid by card straight away through Stripe. Credit never expires.</p></div>
-<div role="group" aria-label="Top up now" style="display:flex;gap:6px;flex-wrap:wrap">
-<sc-for list="{{buyOpts}}" as="b" hint-placeholder-count="4"><button onClick="{{b.buy}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{b.label}}</button></sc-for>
-</div>
-</div>
-<sc-if value="{{justPaid}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:14px;color:#D4FF3F;font-weight:600">{{paidNote}}</p></sc-if>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:14px 16px">
-<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}"><button role="switch" aria-checked="true" aria-label="Auto top-up: on" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button></sc-if>
-<sc-if value="{{autoOff}}" hint-placeholder-val="{{ false }}"><button role="switch" aria-checked="false" aria-label="Auto top-up: off" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button></sc-if>
-<div style="min-width:0;flex:1 1 240px"><p style="margin:0;font-size:15px;font-weight:600">Auto top-up</p><p style="margin:3px 0 0;font-size:13px;color:#A1A1AA;line-height:1.5">{{autoNote}}</p></div>
-</div>
-<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Amount each time</p><div role="group" aria-label="Auto top-up amount" style="display:flex;gap:6px;flex-wrap:wrap">
-<sc-for list="{{packOpts}}" as="o" hint-placeholder-count="4">
-<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-</sc-for>
-</div></div>
-<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Most auto top-up a month</p><div role="group" aria-label="Monthly auto top-up limit" style="display:flex;gap:6px;flex-wrap:wrap">
-<sc-for list="{{limitOpts}}" as="o" hint-placeholder-count="4">
-<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-</sc-for>
-</div></div>
-</div>
-</sc-if>
-<p role="status" style="margin:0;font-size:14px;line-height:1.5;color:{{runColor}};font-weight:600">{{runNote}}</p>
-</div>
-<p style="margin:0;font-size:13px;color:#8B8B93;line-height:1.5">Extra minutes are paid from prepaid credit, so you never get a surprise bill. If your credit runs out, ANSR keeps answering but only takes messages until you top up. We email you and alert you here at 80% and 100% of your included minutes, and when your credit is low.</p>
-<sc-if value="{{uUpgrade}}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#1A1D0E;border:1px solid #3A4410;border-radius:14px;padding:14px 16px">
-<p style="margin:0;font-size:14px;line-height:1.5;flex:1 1 260px">{{uUpText}}</p>
-<button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Switch to Pro</button>
-</div>
-</sc-if>
 </section>
+
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
 <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
@@ -320,55 +281,15 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <p style="margin:0;font-size:16px;font-weight:600">Urgent calls are emailed to you straight away</p>
 <p style="margin:6px 0 0;font-size:14px;color:#A1A1AA">Latest: {{starterUrgent}}</p>
 </section>
-<section aria-label="Minutes and prepaid credit" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px">
-<div><h2 style="font-size:18px;font-weight:600;margin:0">Minutes this month</h2><p style="margin:4px 0 0;font-size:13px;color:#8B8B93">{{uPlanNote}}</p></div>
-<p style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;letter-spacing:-.02em">{{uUsed}}<span style="font-family:Inter,sans-serif;font-size:14px;color:#8B8B93;font-weight:400"> of {{uIncl}} included</span></p>
+<section aria-label="Minutes this month" style="background:#121214;border:1px solid #232328;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<p style="margin:0;font-size:14px;font-weight:600">{{uUsed}}<span style="color:#8B8B93;font-weight:400"> / {{uIncl}} min this month</span></p>
+<button onClick="{{goUsage}}" style="background:none;border:none;padding:0;min-height:28px;color:#D4FF3F;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Usage →</button>
 </div>
-<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:12px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
-<sc-for list="{{uStats}}" as="x" hint-placeholder-count="3">
-<div style="background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:12px 14px"><p style="margin:0;font-size:13px;color:#8B8B93">{{x.label}}</p><p style="margin:4px 0 0;font-size:20px;font-weight:600;color:{{x.color}}">{{x.value}}</p><p style="margin:2px 0 0;font-size:12px;color:#8B8B93">{{x.sub}}</p></div>
-</sc-for>
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:6px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8B8B93">
+<sc-for list="{{uMini}}" as="x" hint-placeholder-count="3"><span>{{x.label}} <span style="color:{{x.color}};font-weight:600">{{x.value}}</span></span></sc-for>
 </div>
-<div style="border-top:1px solid #1F1F23;padding-top:16px;display:flex;flex-direction:column;gap:14px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-<div style="min-width:0;flex:1 1 260px"><p style="margin:0;font-size:15px;font-weight:600">Top up prepaid credit</p><p style="margin:3px 0 0;font-size:13px;color:#8B8B93">Paid by card straight away through Stripe. Credit never expires.</p></div>
-<div role="group" aria-label="Top up now" style="display:flex;gap:6px;flex-wrap:wrap">
-<sc-for list="{{buyOpts}}" as="b" hint-placeholder-count="4"><button onClick="{{b.buy}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{b.label}}</button></sc-for>
-</div>
-</div>
-<sc-if value="{{justPaid}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:14px;color:#D4FF3F;font-weight:600">{{paidNote}}</p></sc-if>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:14px 16px">
-<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}"><button role="switch" aria-checked="true" aria-label="Auto top-up: on" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button></sc-if>
-<sc-if value="{{autoOff}}" hint-placeholder-val="{{ false }}"><button role="switch" aria-checked="false" aria-label="Auto top-up: off" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button></sc-if>
-<div style="min-width:0;flex:1 1 240px"><p style="margin:0;font-size:15px;font-weight:600">Auto top-up</p><p style="margin:3px 0 0;font-size:13px;color:#A1A1AA;line-height:1.5">{{autoNote}}</p></div>
-</div>
-<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Amount each time</p><div role="group" aria-label="Auto top-up amount" style="display:flex;gap:6px;flex-wrap:wrap">
-<sc-for list="{{packOpts}}" as="o" hint-placeholder-count="4">
-<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-</sc-for>
-</div></div>
-<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Most auto top-up a month</p><div role="group" aria-label="Monthly auto top-up limit" style="display:flex;gap:6px;flex-wrap:wrap">
-<sc-for list="{{limitOpts}}" as="o" hint-placeholder-count="4">
-<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
-</sc-for>
-</div></div>
-</div>
-</sc-if>
-<p role="status" style="margin:0;font-size:14px;line-height:1.5;color:{{runColor}};font-weight:600">{{runNote}}</p>
-</div>
-<p style="margin:0;font-size:13px;color:#8B8B93;line-height:1.5">Extra minutes are paid from prepaid credit, so you never get a surprise bill. If your credit runs out, ANSR keeps answering but only takes messages until you top up. We email you and alert you here at 80% and 100% of your included minutes, and when your credit is low.</p>
-<sc-if value="{{uUpgrade}}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#1A1D0E;border:1px solid #3A4410;border-radius:14px;padding:14px 16px">
-<p style="margin:0;font-size:14px;line-height:1.5;flex:1 1 260px">{{uUpText}}</p>
-<button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Switch to Pro</button>
-</div>
-</sc-if>
 </section>
 <section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
@@ -397,6 +318,64 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </section>
 </div>
 </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{vUsage}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+<h1 style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:-.02em;font-weight:600;margin:0">Usage</h1>
+<a href="/app/billing" style="font-size:13px;color:#D4FF3F;text-decoration:none;font-weight:600">Plan and invoices →</a>
+</div>
+<section aria-label="Minutes and prepaid credit" style="background:#121214;border:1px solid #232328;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px">
+<div><h2 style="font-size:15px;font-weight:600;margin:0">Minutes this month</h2><p style="margin:2px 0 0;font-size:12px;color:#8B8B93">{{uPlanNote}}</p></div>
+<p style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;letter-spacing:-.02em">{{uUsed}}<span style="font-family:Inter,sans-serif;font-size:14px;color:#8B8B93;font-weight:400"> of {{uIncl}} included</span></p>
+</div>
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:6px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{uStats}}" as="x" hint-placeholder-count="3">
+<div style="background:#0A0A0B;border:1px solid #232328;border-radius:12px;padding:8px 10px"><p style="margin:0;font-size:11px;color:#8B8B93">{{x.label}}</p><p style="margin:2px 0 0;font-size:16px;font-weight:600;color:{{x.color}}">{{x.value}}</p><p style="margin:2px 0 0;font-size:11px;color:#8B8B93">{{x.sub}}</p></div>
+</sc-for>
+</div>
+<div style="border-top:1px solid #1F1F23;padding-top:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<div style="min-width:0;flex:1 1 260px"><p style="margin:0;font-size:15px;font-weight:600">Top up prepaid credit</p><p style="margin:3px 0 0;font-size:13px;color:#8B8B93">Paid by card straight away through Stripe. Credit never expires.</p></div>
+<div role="group" aria-label="Top up now" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{buyOpts}}" as="b" hint-placeholder-count="4"><button onClick="{{b.buy}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{b.label}}</button></sc-for>
+</div>
+</div>
+<sc-if value="{{justPaid}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:14px;color:#D4FF3F;font-weight:600">{{paidNote}}</p></sc-if>
+<div style="display:flex;align-items:center;gap:12px;background:#0A0A0B;border:1px solid #232328;border-radius:12px;padding:10px 12px">
+<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}"><button role="switch" aria-checked="true" aria-label="Auto top-up: on" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button></sc-if>
+<sc-if value="{{autoOff}}" hint-placeholder-val="{{ false }}"><button role="switch" aria-checked="false" aria-label="Auto top-up: off" onClick="{{toggleAuto}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #3F3F46;background:#1C1C20;padding:3px;cursor:pointer;display:flex;justify-content:flex-start;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#71717A"></span></button></sc-if>
+<div style="min-width:0;flex:1 1 0"><p style="margin:0;font-size:15px;font-weight:600">Auto top-up</p><p style="margin:3px 0 0;font-size:13px;color:#A1A1AA;line-height:1.5">{{autoNote}}</p></div>
+</div>
+<sc-if value="{{autoOn}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Amount each time</p><div role="group" aria-label="Auto top-up amount" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{packOpts}}" as="o" hint-placeholder-count="4">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+</sc-for>
+</div></div>
+<div><p style="margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600">Most auto top-up a month</p><div role="group" aria-label="Monthly auto top-up limit" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{limitOpts}}" as="o" hint-placeholder-count="4">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+<sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{o.pick}}" style="min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
+</sc-for>
+</div></div>
+</div>
+</sc-if>
+<p role="status" style="margin:0;font-size:13px;line-height:1.4;color:{{runColor}};font-weight:600">{{runNote}}</p>
+</div>
+<p style="margin:0;font-size:12px;color:#8B8B93;line-height:1.4">Extra minutes come from prepaid credit, so no surprise bills. If credit runs out, ANSR takes messages only until you top up.</p>
+<sc-if value="{{uUpgrade}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#1A1D0E;border:1px solid #3A4410;border-radius:14px;padding:14px 16px">
+<p style="margin:0;font-size:14px;line-height:1.5;flex:1 1 260px">{{uUpText}}</p>
+<button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Switch to Pro</button>
+</div>
+</sc-if>
+</section>
 </div>
 </sc-if>
 <sc-if value="{{vStats}}" hint-placeholder-val="{{ false }}">
@@ -690,10 +669,15 @@ isPro, isStarter: !isPro,
 uPlanNote: (isPro ? 'Pro' : 'Starter') + ' · ' + PLAN.incl + ' minutes included, then ' + Math.round(PLAN.rate * 100) + 'c a minute · resets on 1 January',
 uUsed: usedMin.toLocaleString('en-IE'), uIncl: String(PLAN.incl), uPct: String(uPct), uW: uPct + '%',
 uColor: usedMin >= PLAN.incl ? '#FF8A3D' : usedMin >= PLAN.incl * 0.8 ? '#FFB27A' : '#D4FF3F',
+uMini: [
+{ label: 'Left', value: Math.max(0, PLAN.incl - usedMin).toLocaleString('en-IE') + ' min', color: usedMin >= PLAN.incl ? '#FFB27A' : '#FAFAF9' },
+{ label: 'Credit', value: fmtE(bal), color: bal < 5 ? '#FF8A3D' : '#D4FF3F' },
+{ label: 'Needed this month', value: fmtE(needLeft), color: '#FAFAF9' }
+],
 uStats: [
-{ label: 'Included minutes left', value: Math.max(0, PLAN.incl - usedMin).toLocaleString('en-IE'), sub: extraNow ? extraNow.toLocaleString('en-IE') + ' extra minutes paid from credit (' + fmtE(extraNow * PLAN.rate) + ')' : 'resets on 1 January', color: usedMin >= PLAN.incl ? '#FFB27A' : '#FAFAF9' },
-{ label: 'Prepaid credit', value: fmtE(bal), sub: 'about ' + Math.floor(bal / PLAN.rate).toLocaleString('en-IE') + ' extra minutes at ' + Math.round(PLAN.rate * 100) + 'c', color: bal < 5 ? '#FF8A3D' : '#D4FF3F' },
-{ label: 'Credit you need this month', value: fmtE(needLeft), sub: 'at your current call volume', color: '#FAFAF9' }
+{ label: 'Minutes left', value: Math.max(0, PLAN.incl - usedMin).toLocaleString('en-IE'), sub: extraNow ? '+' + extraNow.toLocaleString('en-IE') + ' extra (' + fmtE(extraNow * PLAN.rate) + ')' : 'resets 1 Jan', color: usedMin >= PLAN.incl ? '#FFB27A' : '#FAFAF9' },
+{ label: 'Credit', value: fmtE(bal), sub: '≈' + Math.floor(bal / PLAN.rate).toLocaleString('en-IE') + ' extra min', color: bal < 5 ? '#FF8A3D' : '#D4FF3F' },
+{ label: 'Needed', value: fmtE(needLeft), sub: 'this month', color: '#FAFAF9' }
 ],
 buyOpts: [10, 25, 50, 100].map((k) => ({ label: '€' + k + (BONUS[k] ? ' (+€' + BONUS[k] + ' free)' : ''), buy: () => this.setState({ bal: Math.round((this.state.bal + k + (BONUS[k] || 0)) * 100) / 100, paid: k }) })),
 justPaid: this.state.paid > 0,
@@ -712,8 +696,8 @@ starterUrgent: D.u.length ? D.u[0][0] + ' · ' + D.u[0][2] : 'none today',
 upTitle: vw === 'stats' ? 'See what your calls are telling you' : 'Turn your calls into business',
 upText: 'Pro books callers straight into your calendar, records every call, and shows you where your business is growing and where it is losing work.',
 proPerks: ['Books straight into your calendar', 'Every call recorded, with transcripts', 'Your dashboard with urgent alerts', 'Statistics and ideas to grow', 'Full knowledge base and call rules', 'Urgent calls handed straight to you', 'Team logins for your staff', 'Priority support'],
-views: [['home', 'Dashboard'], ['stats', 'Statistics']].map(([k, label]) => ({ label, on: vw === k, off: vw !== k, pick: () => this.setState({ view: k }) })),
-vHome: vw === 'home', vStats: vw === 'stats', goStats: () => this.setState({ view: 'stats' }),
+views: [['home', 'Dashboard'], ['usage', 'Usage'], ['stats', 'Statistics']].map(([k, label]) => ({ label, on: vw === k, off: vw !== k, pick: () => this.setState({ view: k }) })),
+vHome: vw === 'home', vUsage: vw === 'usage', vStats: vw === 'stats', goUsage: () => this.setState({ view: 'usage' }), goStats: () => this.setState({ view: 'stats' }),
 teaser: G.conv + ' of calls turned into work · ' + (G.value === '—' ? G.top[0][0] + ' most in demand' : G.value + ' this week'),
 weekBars, weekNote: vol + ' calls this week · busiest on ' + days[wn.indexOf(wmax)],
 trendBars, trendNote: 'Up ' + Math.round((1 / TR[0] - 1) * 100) + '% since ANSR started answering',

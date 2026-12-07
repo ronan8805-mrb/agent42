@@ -2,14 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { formatEuro, formatDate, planLabel } from "@/lib/utils";
-import { CREDIT_BONUS, CREDIT_PACKS, PLANS, TRIAL, creditOf, planOf } from "@/lib/ansr/account";
-import type { CreditSettings } from "@/lib/types";
-import { useEffect } from "react";
-import { creditCheckoutUrl, planCheckoutUrl, portalUrl } from "@/lib/ansr/stripe";
+import { PLANS, TRIAL, creditOf, planOf } from "@/lib/ansr/account";
+import { useEffect, useState } from "react";
+import { planCheckoutUrl, portalUrl } from "@/lib/ansr/stripe";
 import { loadSupabaseAccount } from "@/lib/ansr/supabase-account";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/app/billing")({
   component: Billing,
@@ -17,13 +16,10 @@ export const Route = createFileRoute("/app/billing")({
     s.paid === "plan" || s.paid === "credit" ? { paid: s.paid } : {},
 });
 
-const LIMITS = [50, 100, 200, 0] as const;
-
 function Billing() {
   const user = useSessionUser()!;
   const allInvoices = useAppStore((s) => s.invoices);
   const allCalls = useAppStore((s) => s.calls);
-  const updateUser = useAppStore((s) => s.updateUser);
   const changePlan = useAppStore((s) => s.changePlan);
   const addToCart = useAppStore((s) => s.addToCart);
   const invoices = allInvoices.filter((i) => i.clientId === user.id);
@@ -31,7 +27,6 @@ function Billing() {
 
   const plan = PLANS[planOf(user)];
   const credit = creditOf(user);
-  const setCredit = (patch: Partial<CreditSettings>) => updateUser(user.id, { credit: { ...credit, ...patch } });
 
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
@@ -46,7 +41,6 @@ function Billing() {
   const real = user.source === "supabase";
   const paid = Route.useSearch().paid;
   const navigate = Route.useNavigate();
-  const paidPlan = real && user.plan !== "trial";
 
   // Back from Stripe: the webhook updates the account within a few seconds.
   useEffect(() => {
@@ -61,21 +55,6 @@ function Billing() {
     void navigate({ search: {}, replace: true });
     return () => clearInterval(t);
   }, [paid, real, navigate]);
-
-  function topUp(amount: number) {
-    if (real) {
-      if (!paidPlan) {
-        toast.info("Pick Starter or Pro first. Credit is for extra minutes on a paid plan.");
-        return;
-      }
-      const url = creditCheckoutUrl(amount, user);
-      if (url) window.location.href = url;
-      return;
-    }
-    const added = amount + (CREDIT_BONUS[amount] ?? 0);
-    setCredit({ bal: Math.round((credit.bal + added) * 100) / 100 });
-    toast.success(`€${amount} paid by card. ${formatEuro(added)} added to your credit.`);
-  }
 
   return (
     <div className="space-y-8">
@@ -138,88 +117,22 @@ function Billing() {
               ? `${extra} extra minutes paid from prepaid credit (${formatEuro(extra * plan.rate)}).`
               : `${included - minutes} included minutes left. Resets on the 1st.`}
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
+            <span>
+              Prepaid credit <span className="font-medium tabular">{formatEuro(credit.bal)}</span>
+              <span className="text-muted"> · auto top-up {credit.auto ? "on" : "off"}</span>
+            </span>
+            <Link to="/app" search={{ view: "usage" }} className="font-medium text-accent">
+              Top-ups and auto top-up →
+            </Link>
+          </div>
         </section>
       </div>
-
-      <section className="rounded-2xl border border-line p-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-medium">Prepaid credit</h2>
-            <p className="mt-1 text-sm text-muted">
-              Extra minutes are paid up front, so there is never a surprise bill. If your credit runs out, ANSR keeps answering but only takes messages until you top up.
-            </p>
-          </div>
-          <p className="text-2xl font-medium tabular">
-            {formatEuro(credit.bal)}
-            <span className="ml-2 text-sm font-normal text-muted">
-              ≈ {Math.floor(credit.bal / plan.rate)} extra minutes
-            </span>
-          </p>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {CREDIT_PACKS.map((p) => (
-            <Button key={p} variant="outline" size="sm" onClick={() => topUp(p)}>
-              Top up €{p}
-              {CREDIT_BONUS[p] ? ` (+€${CREDIT_BONUS[p]} free)` : ""}
-            </Button>
-          ))}
-        </div>
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-line p-4">
-          <Switch
-            checked={credit.auto}
-            onCheckedChange={(auto) => setCredit({ auto })}
-            aria-label="Auto top-up"
-          />
-          <p className="min-w-0 flex-1 text-sm">
-            <span className="font-medium">Auto top-up</span>
-            <span className="block text-muted">
-              {credit.auto
-                ? `When credit drops below €5, we charge your card €${credit.pack}${credit.limit ? `, up to €${credit.limit} a month` : ", with no monthly limit"}.`
-                : "Off. You top up yourself."}
-            </span>
-          </p>
-        </div>
-        {credit.auto ? (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <fieldset>
-              <legend className="text-xs text-muted">Amount each time</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {CREDIT_PACKS.map((p) => (
-                  <Button key={p} size="sm" variant={credit.pack === p ? "default" : "outline"} aria-pressed={credit.pack === p} onClick={() => setCredit({ pack: p })}>
-                    €{p}
-                  </Button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="text-xs text-muted">Most auto top-up a month</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {LIMITS.map((l) => (
-                  <Button key={l} size="sm" variant={credit.limit === l ? "default" : "outline"} aria-pressed={credit.limit === l} onClick={() => setCredit({ limit: l })}>
-                    {l ? `€${l}` : "No limit"}
-                  </Button>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        ) : null}
-        <p className="mt-4 text-xs text-muted">
-          Top-ups are card only. Credit never expires.
-          {real ? " Auto top-up uses the card you pay your plan with." : ""}
-        </p>
-      </section>
 
       <section>
         <h2 className="text-sm font-medium">Invoices</h2>
         {real ? (
-          <div className="mt-3 rounded-2xl border border-line px-4 py-6 text-sm">
-            <p className="text-muted">Every payment comes with a VAT receipt by email.</p>
-            {user.plan !== "trial" ? (
-              <Button size="sm" variant="outline" className="mt-3" asChild>
-                <a href={portalUrl(user)}>View and download invoices</a>
-              </Button>
-            ) : null}
-          </div>
+          <RealInvoices businessId={user.businessId} portal={user.plan !== "trial" ? portalUrl(user) : null} refreshKey={paid} />
         ) : (
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line">
           {invoices.length === 0 ? (
@@ -252,6 +165,111 @@ function Billing() {
         </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+type InvoiceRow = {
+  id: string;
+  number: string | null;
+  kind: "plan" | "credit" | "auto_topup";
+  description: string | null;
+  total_cents: number;
+  vat_cents: number;
+  status: string;
+  paid_at: string | null;
+  created_at: string;
+  pdf_url: string | null;
+  hosted_url: string | null;
+};
+
+const KIND_LABEL: Record<InvoiceRow["kind"], string> = {
+  plan: "Plan",
+  credit: "Top-up",
+  auto_topup: "Auto top-up",
+};
+
+// Every Stripe invoice for this business: monthly plan, top-ups and auto top-ups.
+function RealInvoices({ businessId, portal, refreshKey }: { businessId?: string; portal: string | null; refreshKey?: string }) {
+  const [rows, setRows] = useState<InvoiceRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!businessId) {
+      setRows([]);
+      return;
+    }
+    let live = true;
+    const load = () =>
+      supabase
+        .from("invoices")
+        .select("id, number, kind, description, total_cents, vat_cents, status, paid_at, created_at, pdf_url, hosted_url")
+        .eq("business_id", businessId)
+        .order("created_at", { ascending: false })
+        .limit(50)
+        .then(({ data, error }) => {
+          if (!live) return;
+          if (error) setFailed(true);
+          else setRows((data ?? []) as InvoiceRow[]);
+        });
+    void load();
+    // Just paid: the invoice arrives from Stripe a few seconds later.
+    const t = refreshKey ? setInterval(load, 4000) : undefined;
+    const stop = refreshKey ? setTimeout(() => clearInterval(t), 20000) : undefined;
+    return () => {
+      live = false;
+      if (t) clearInterval(t);
+      if (stop) clearTimeout(stop);
+    };
+  }, [businessId, refreshKey]);
+
+  return (
+    <div className="mt-3 space-y-3">
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+        {rows === null ? (
+          <li className="px-4 py-6 text-center text-sm text-muted">{failed ? "Couldn't load invoices. Refresh to try again." : "Loading invoices…"}</li>
+        ) : rows.length === 0 ? (
+          <li className="px-4 py-6 text-center text-sm text-muted">No invoices yet. Each payment adds a VAT invoice here.</li>
+        ) : (
+          rows.map((inv) => (
+            <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+              <div className="min-w-0">
+                <p className="font-medium">{inv.description ?? KIND_LABEL[inv.kind]}</p>
+                <p className="text-xs text-muted">
+                  {formatDate(inv.paid_at ?? inv.created_at)}
+                  {inv.number ? ` · ${inv.number}` : ""} · incl. {formatEuro(inv.vat_cents / 100)} VAT
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="tabular font-medium">{formatEuro(inv.total_cents / 100)}</span>
+                <Badge variant={inv.status === "paid" ? "success" : inv.status === "void" || inv.status === "refunded" ? "danger" : "warning"}>
+                  {inv.status}
+                </Badge>
+                {inv.pdf_url || inv.hosted_url ? (
+                  <a
+                    href={inv.pdf_url ?? inv.hosted_url ?? "#"}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-accent"
+                    aria-label={`Download invoice ${inv.number ?? ""} as PDF`}
+                  >
+                    PDF
+                  </a>
+                ) : null}
+              </div>
+            </li>
+          ))
+        )}
+      </ul>
+      {portal ? (
+        <p className="text-xs text-muted">
+          Change your card or business details on invoices in{" "}
+          <a href={portal} className="font-medium text-accent">
+            Stripe billing
+          </a>
+          .
+        </p>
+      ) : null}
     </div>
   );
 }

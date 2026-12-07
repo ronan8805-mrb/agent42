@@ -103,30 +103,79 @@ async function checkoutCompleted(s: any): Promise<Result> {
   return { business, status: "ignored", note: "not an ANSR checkout" };
 }
 
+const CREDIT_PRICES = new Set([
+  "price_1Uk2cD3vZ5Nzo6uO3bURxuHG",
+  "price_1Uk2cE3vZ5Nzo6uOflFhjnHU",
+  "price_1Uk2cF3vZ5Nzo6uO3sMfNp40",
+  "price_1Uk2cG3vZ5Nzo6uOxCLG95aN",
+]);
+const linePrice = (l: any): string | null => idOf(l?.price) ?? l?.pricing?.price_details?.price ?? null;
+function taxOf(inv: any): number | null {
+  if (typeof inv.tax === "number") return inv.tax;
+  const list = inv.total_taxes ?? inv.total_tax_amounts;
+  if (Array.isArray(list)) return list.reduce((n: number, t: any) => n + (t.amount ?? 0), 0);
+  return null;
+}
+
 async function invoicePaid(inv: any): Promise<Result> {
   const subscription = idOf(inv.subscription) ?? idOf(inv.parent?.subscription_details?.subscription);
-  if (!subscription) return { status: "ignored", note: "not a subscription invoice" };
+  const lines: any[] = inv.lines?.data ?? [];
+  const common = {
+    p_invoice: inv.id,
+    p_number: inv.number,
+    p_total_cents: inv.amount_paid ?? inv.total ?? 0,
+    p_pdf: inv.invoice_pdf ?? null,
+    p_hosted: inv.hosted_invoice_url ?? null,
+  };
+
+  // Monthly plan invoice.
+  if (subscription) {
+    const business =
+      (await businessBy("stripe_subscription_id", subscription)) ??
+      (await businessBy("stripe_customer_id", idOf(inv.customer))) ??
+      (await businessByEmail(inv.customer_email));
+    if (!business) return { status: "ignored", note: `no ANSR account for ${inv.customer_email ?? "unknown"}` };
+    const line = lines.find((l) => linePrice(l)) ?? lines[0];
+    const start = line?.period?.start ?? inv.period_start;
+    const end = line?.period?.end ?? inv.period_end;
+    await rpc("stripe_invoice_paid", {
+      p_business: business,
+      p_invoice: common.p_invoice,
+      p_number: common.p_number,
+      p_price: linePrice(line),
+      p_total_cents: common.p_total_cents,
+      p_period_start: new Date(start * 1000).toISOString(),
+      p_period_end: new Date(end * 1000).toISOString(),
+      p_pdf: common.p_pdf ?? common.p_hosted,
+      p_is_renewal: inv.billing_reason === "subscription_cycle",
+      p_tax_cents: taxOf(inv),
+      p_hosted: common.p_hosted,
+    });
+    return { business, note: `invoice ${inv.number ?? inv.id} (${inv.billing_reason})` };
+  }
+
+  // Automatic top-up (made by stripe-auto-topup) or a credit top-up paid at checkout.
+  const auto = inv.metadata?.ansr_kind === "auto_topup";
+  const credit = !auto && (inv.metadata?.ansr_kind === "credit" || lines.some((l) => CREDIT_PRICES.has(linePrice(l) ?? "")));
+  if (!auto && !credit) return { status: "ignored", note: "not an ANSR invoice" };
   const business =
-    (await businessBy("stripe_subscription_id", subscription)) ??
+    (auto ? await businessExists(inv.metadata?.ansr_business) : null) ??
     (await businessBy("stripe_customer_id", idOf(inv.customer))) ??
     (await businessByEmail(inv.customer_email));
   if (!business) return { status: "ignored", note: `no ANSR account for ${inv.customer_email ?? "unknown"}` };
-  const line = inv.lines?.data?.find((l: any) => idOf(l.price) ?? l.pricing?.price_details?.price) ?? inv.lines?.data?.[0];
-  const price = idOf(line?.price) ?? line?.pricing?.price_details?.price ?? null;
-  const start = line?.period?.start ?? inv.period_start;
-  const end = line?.period?.end ?? inv.period_end;
-  await rpc("stripe_invoice_paid", {
+  // An automatic top-up still pending (the charging run didn't finish): confirm it now.
+  if (auto && inv.metadata?.ansr_txn) {
+    await rpc("finish_auto_topup", { p_txn: inv.metadata.ansr_txn, p_succeeded: true, p_payment_intent: inv.id, p_note: null });
+  }
+  const euros = Math.round(common.p_total_cents / 100);
+  await rpc("stripe_record_invoice", {
     p_business: business,
-    p_invoice: inv.id,
-    p_number: inv.number,
-    p_price: price,
-    p_total_cents: inv.amount_paid ?? inv.total ?? 0,
-    p_period_start: new Date(start * 1000).toISOString(),
-    p_period_end: new Date(end * 1000).toISOString(),
-    p_pdf: inv.invoice_pdf ?? inv.hosted_invoice_url ?? null,
-    p_is_renewal: inv.billing_reason === "subscription_cycle",
+    ...common,
+    p_kind: auto ? "auto_topup" : "credit",
+    p_description: auto ? `ANSR automatic top-up €${euros}` : `ANSR call credit €${euros}${euros === 100 ? " (+€10 free)" : ""}`,
+    p_tax_cents: taxOf(inv),
   });
-  return { business, note: `invoice ${inv.number ?? inv.id} (${inv.billing_reason})` };
+  return { business, note: `${auto ? "auto top-up" : "credit"} invoice ${inv.number ?? inv.id}` };
 }
 
 async function subscriptionChanged(sub: any): Promise<Result> {

@@ -26,6 +26,7 @@ class LiveDashboard extends DashboardLogic {
       ...(props.credit || {}),
       ind: props.trade || this.state.ind,
       plan: props.plan || this.state.plan,
+      view: props.view || this.state.view,
     };
   }
   renderVals() {
@@ -57,6 +58,7 @@ export function DashboardPage(props: {
   plan?: PlanKey;
   business?: string;
   preview?: boolean;
+  view?: "home" | "usage" | "stats";
   credit?: { bal: number; auto: boolean; pack: number; limit: number };
   onCreditChange?: (c: { bal: number; auto: boolean; pack: number; limit: number }) => void;
   onTopUp?: (amount: number) => void;

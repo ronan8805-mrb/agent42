@@ -5,19 +5,25 @@ import { creditOf, planOf, tradeOf } from "@/lib/ansr/account";
 import { DashboardPage } from "@/views/pages";
 import { creditCheckoutUrl } from "@/lib/ansr/stripe";
 
-export const Route = createFileRoute("/app/")({ component: Overview });
+export const Route = createFileRoute("/app/")({
+  component: Overview,
+  validateSearch: (s: Record<string, unknown>): { view?: "usage" | "stats" } =>
+    s.view === "usage" || s.view === "stats" ? { view: s.view } : {},
+});
 
 function Overview() {
   const user = useSessionUser();
   const logout = useAppStore((s) => s.logout);
   const updateUser = useAppStore((s) => s.updateUser);
   const navigate = useNavigate();
+  const { view } = Route.useSearch();
   if (!user) return null;
   const trade = tradeOf(user);
   const plan = planOf(user);
   return (
     <DashboardPage
-      key={`${user.id}-${trade}-${plan}`}
+      key={`${user.id}-${trade}-${plan}-${view ?? "home"}`}
+      view={view}
       trade={trade}
       plan={plan}
       business={user.company}
