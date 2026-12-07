@@ -7,8 +7,15 @@ import { useAppStore, useSessionUser } from "@/lib/store";
 import { formatEuro, formatDate, planLabel } from "@/lib/utils";
 import { CREDIT_BONUS, CREDIT_PACKS, PLANS, TRIAL, creditOf, planOf } from "@/lib/ansr/account";
 import type { CreditSettings } from "@/lib/types";
+import { useEffect } from "react";
+import { creditCheckoutUrl, planCheckoutUrl, portalUrl } from "@/lib/ansr/stripe";
+import { loadSupabaseAccount } from "@/lib/ansr/supabase-account";
 
-export const Route = createFileRoute("/app/billing")({ component: Billing });
+export const Route = createFileRoute("/app/billing")({
+  component: Billing,
+  validateSearch: (s: Record<string, unknown>): { paid?: "plan" | "credit" } =>
+    s.paid === "plan" || s.paid === "credit" ? { paid: s.paid } : {},
+});
 
 const LIMITS = [50, 100, 200, 0] as const;
 
@@ -37,10 +44,32 @@ function Billing() {
   const pct = Math.min(100, Math.round((minutes / included) * 100));
 
   const real = user.source === "supabase";
+  const paid = Route.useSearch().paid;
+  const navigate = Route.useNavigate();
+  const paidPlan = real && user.plan !== "trial";
+
+  // Back from Stripe: the webhook updates the account within a few seconds.
+  useEffect(() => {
+    if (!paid || !real) return;
+    toast.success(paid === "plan" ? "Payment received. Your plan is switching on now." : "Payment received. Adding your credit now.");
+    let n = 0;
+    const t = setInterval(() => {
+      n += 1;
+      void loadSupabaseAccount();
+      if (n >= 5) clearInterval(t);
+    }, 3000);
+    void navigate({ search: {}, replace: true });
+    return () => clearInterval(t);
+  }, [paid, real, navigate]);
 
   function topUp(amount: number) {
     if (real) {
-      toast.info("Card top-ups go live with Stripe checkout very soon. Your auto top-up settings are saved.");
+      if (!paidPlan) {
+        toast.info("Pick Starter or Pro first. Credit is for extra minutes on a paid plan.");
+        return;
+      }
+      const url = creditCheckoutUrl(amount, user);
+      if (url) window.location.href = url;
       return;
     }
     const added = amount + (CREDIT_BONUS[amount] ?? 0);
@@ -65,9 +94,20 @@ function Billing() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {real ? (
-              <p className="text-sm text-muted">
-                Card payments open very soon. We'll email you before your trial ends so you keep your number.
-              </p>
+              user.plan === "trial" ? (
+                <>
+                  <Button size="sm" asChild>
+                    <a href={planCheckoutUrl("starter", user)}>Keep my number on Starter €99</a>
+                  </Button>
+                  <Button size="sm" variant="outline" asChild>
+                    <a href={planCheckoutUrl("pro", user)}>Go Pro €149</a>
+                  </Button>
+                </>
+              ) : (
+                <Button size="sm" variant="outline" asChild>
+                  <a href={portalUrl(user)}>{user.plan === "starter" ? "Upgrade to Pro or change card" : "Change plan or card"}</a>
+                </Button>
+              )
             ) : user.plan === "trial" ? (
               <>
                 <Button size="sm" onClick={() => { changePlan(user.id, "starter"); toast.success("You're on Starter."); }}>
@@ -124,6 +164,10 @@ function Billing() {
             </Button>
           ))}
         </div>
+        {real ? (
+          <p className="mt-4 text-xs text-muted">Auto top-up is coming soon. For now, top up whenever you like.</p>
+        ) : (
+        <>
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-line p-4">
           <Switch
             checked={credit.auto}
@@ -163,11 +207,23 @@ function Billing() {
             </fieldset>
           </div>
         ) : null}
+        </>
+        )}
         <p className="mt-4 text-xs text-muted">Top-ups are card only. Credit never expires.</p>
       </section>
 
       <section>
         <h2 className="text-sm font-medium">Invoices</h2>
+        {real ? (
+          <div className="mt-3 rounded-2xl border border-line px-4 py-6 text-sm">
+            <p className="text-muted">Every payment comes with a VAT receipt by email.</p>
+            {user.plan !== "trial" ? (
+              <Button size="sm" variant="outline" className="mt-3" asChild>
+                <a href={portalUrl(user)}>View and download invoices</a>
+              </Button>
+            ) : null}
+          </div>
+        ) : (
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line">
           {invoices.length === 0 ? (
             <li className="px-4 py-8 text-center text-sm text-muted">No invoices yet.</li>
@@ -197,6 +253,7 @@ function Billing() {
             ))
           )}
         </ul>
+        )}
       </section>
     </div>
   );
