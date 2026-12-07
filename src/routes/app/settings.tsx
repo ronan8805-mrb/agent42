@@ -65,25 +65,6 @@ function Settings() {
         </Link>
       </div>
 
-      {user.source === "supabase" ? (
-        <div className="mt-8 rounded-2xl border bg-card p-5">
-          <h2 className="font-medium">Call recordings & privacy</h2>
-          <p className="mt-1 text-sm text-muted">
-            Call recordings and full transcripts are kept for 90 days, then deleted. Call summaries stay on your dashboard.
-          </p>
-          <div className="mt-4">
-            <Row
-              label="Help improve ANSR with anonymised copies of calls (names, numbers and emails removed)"
-              checked={user.shareForTraining ?? true}
-              onChange={(v) => {
-                update(user.id, { shareForTraining: v });
-                toast.success("Saved");
-              }}
-            />
-          </div>
-        </div>
-      ) : null}
-
     <div className="max-w-xl space-y-12">
       <h1 className="text-2xl font-medium tracking-tight">Settings</h1>
       <form onSubmit={saveProfile} className="space-y-4">
