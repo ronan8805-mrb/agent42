@@ -22,6 +22,8 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 .chips{display:none}
 @media (max-width:900px){.chips{display:flex}.side{display:none!important}}
 .ddopt:hover{background:#1C1C20!important;color:#FAFAF9!important}.ddpanel{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}
+.kbsec input,.kbsec textarea{max-width:100%}
+@media (max-width:640px){.kbsec{padding:16px!important;border-radius:16px!important}.kbsec h2{font-size:17px!important}.kbh1{font-size:34px!important}.prow{grid-template-columns:minmax(0,1fr) 96px!important}}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
@@ -100,11 +102,11 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </div></div>
 <p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 6px">{{indLabel}} knowledge base</p>
 <p style="font-size:14px;color:#8B8B93;margin:0 0 14px">Every {{indLower}} on ANSR gets this same page.</p>
-<h1 style="font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0 0 12px">Teach ANSR your business.</h1>
+<h1 class="kbh1" style="font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0 0 12px">Teach ANSR your business.</h1>
 <p style="font-size:16px;line-height:1.6;color:#A1A1AA;margin:0;max-width:640px">Connect your website, then fill in the rest. The more ANSR knows, the more it can answer on the phone: your site, details, prices, answers to common questions and call rules all go straight into how it handles your calls.</p>
 </div>
 
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
 <h2 style="font-size:18px;font-weight:600;margin:0">Start here · Connect your website</h2>
 <span style="font-size:13px;color:#D4FF3F">{{webStatus}}</span>
@@ -140,7 +142,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </sc-if>
 </section>
 
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
 <h2 style="font-size:18px;font-weight:600;margin:0">Connect your calendar</h2>
 <span style="font-size:13px;color:#D4FF3F">{{calStatus}}</span>
@@ -177,12 +179,12 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </div>
 </section>
 
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
 <h2 style="font-size:18px;font-weight:600;margin:0">1 · Business details</h2>
 <span style="font-size:13px;color:#8B8B93">Every business fills these in</span>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
 <sc-for list="{{fields}}" as="f" hint-placeholder-count="6">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">{{f.label}}
 <input value="{{f.value}}" onChange="{{f.set}}" placeholder="{{f.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
@@ -192,12 +194,12 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </section>
 
 <sc-if value="{{isPro}}" hint-placeholder-val="{{ true }}">
-<section style="background:#121214;border:1px solid #D4FF3F;border-radius:20px;padding:22px">
+<section class="kbsec" style="background:#121214;border:1px solid #D4FF3F;border-radius:20px;padding:22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
 <h2 style="font-size:18px;font-weight:600;margin:0">2 · {{indLabel}} details</h2>
 <span style="font-size:13px;color:#D4FF3F">Only on the {{indLower}} template</span>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
 <sc-for list="{{tradeFields}}" as="f" hint-placeholder-count="8">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">{{f.label}}
 <input value="{{f.value}}" onChange="{{f.set}}" placeholder="{{f.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
@@ -207,13 +209,13 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </section>
 </sc-if>
 <sc-if value="{{isStarter}}" hint-placeholder-val="{{ false }}">
-<section style="background:#121214;border:1px dashed #3F3F46;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+<section class="kbsec" style="background:#121214;border:1px dashed #3F3F46;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
 <div style="flex:1 1 300px;min-width:0"><h2 style="font-size:18px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2 · {{indLabel}} details · Pro</h2><p style="margin:6px 0 0;font-size:14px;color:#A1A1AA;line-height:1.5">The full {{indLower}} questions, so ANSR can answer anything specific to your trade.</p></div>
 <button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
 </section>
 </sc-if>
 
-<div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:18px 22px;margin-top:6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+<div class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:18px 22px;margin-top:6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
 <div style="flex:1 1 300px;min-width:0">
 <h2 style="font-size:22px;font-weight:600;margin:0">3 · Prices</h2>
 <p style="font-size:14px;color:#8B8B93;margin:6px 0 0;line-height:1.5">{{priceNote}}</p>
@@ -229,38 +231,37 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </div>
 </div>
 <sc-for list="{{cats}}" as="c" hint-placeholder-count="3">
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px 22px 14px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">
-<h3 style="font-size:17px;font-weight:600;margin:0">{{c.title}}</h3>
-<span style="font-size:13px;color:#8B8B93">{{c.count}}</span>
+<section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:18px 18px 8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px">
+<h3 style="font-size:16px;font-weight:600;margin:0">{{c.title}}</h3>
+<span style="font-size:12px;color:#8B8B93;white-space:nowrap">{{c.count}}</span>
 </div>
-<div style="display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:10px;padding:0 10px 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93"><span>Service</span><span>Price</span><span></span></div>
+<div class="prow" style="display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;padding:0 2px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;font-weight:600"><span>Service</span><span>Price</span></div>
 <sc-for list="{{c.rows}}" as="r" hint-placeholder-count="4">
-<div class="row" style="display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:10px;align-items:center;padding:5px 10px;border-radius:12px">
-<input value="{{r.name}}" onChange="{{r.setName}}" aria-label="Service name" style="min-height:44px;background:transparent;border:1px solid #232328;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+<div class="prow" style="display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center;padding:3px 0">
+<input value="{{r.name}}" onChange="{{r.setName}}" onFocus="{{r.select}}" aria-label="Service name" placeholder="Service name" style="width:100%;min-height:42px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box;text-overflow:ellipsis">
 <sc-if value="{{pricesOn}}" hint-placeholder-val="{{ true }}">
-<div style="display:flex;align-items:center;gap:6px;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;min-height:44px;background:#0A0A0B;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:4px;border:1px solid #2A2A2F;border-radius:10px;padding:0 10px;min-height:42px;background:#0A0A0B;box-sizing:border-box;min-width:0">
 <span style="color:#8B8B93;font-size:15px">€</span>
-<input value="{{r.price}}" onChange="{{r.setPrice}}" placeholder="Price" inputmode="decimal" aria-label="Price for {{r.name}}" style="width:100%;min-width:0;background:transparent;border:none;color:#FAFAF9;font-size:15px;min-height:40px">
+<input value="{{r.price}}" onChange="{{r.setPrice}}" onFocus="{{r.select}}" placeholder="0" inputmode="decimal" aria-label="Price for {{r.name}}" style="width:100%;min-width:0;background:transparent;border:none;color:#FAFAF9;font-size:15px;min-height:38px;padding:0">
 </div>
 </sc-if>
 <sc-if value="{{pricesOff}}" hint-placeholder-val="{{ false }}">
-<span style="display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px dashed #2A2A2F;border-radius:10px;font-size:14px;color:#8B8B93;box-sizing:border-box">Quote only</span>
+<span style="display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 8px;border:1px dashed #2A2A2F;border-radius:10px;font-size:13px;color:#8B8B93;box-sizing:border-box">Quote</span>
 </sc-if>
-<button onClick="{{r.select}}" aria-label="Preview how ANSR quotes {{r.name}}" style="width:44px;height:44px;border-radius:10px;border:1px solid #2A2A2F;background:transparent;color:#D4FF3F;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></button>
 </div>
 </sc-for>
-<button onClick="{{c.add}}" style="margin:8px 0 6px 10px;min-height:44px;padding:0 4px;background:transparent;border:none;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">+ Add service</button>
+<button onClick="{{c.add}}" style="margin:4px 0 2px;min-height:40px;padding:0 2px;background:transparent;border:none;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">+ Add service</button>
 </section>
 </sc-for>
 
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
 <h2 style="font-size:18px;font-weight:600;margin:0">4 · What your callers ask</h2>
 <span style="font-size:13px;color:#8B8B93">{{qCount}}</span>
 </div>
 <p style="font-size:14px;color:#8B8B93;margin:0 0 16px">The questions {{indLower}} callers ask most. Answer in your own words and ANSR says it for you.</p>
-<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:12px">
 <sc-for list="{{questions}}" as="q" hint-placeholder-count="6">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#FAFAF9;font-weight:500">“{{q.label}}”
 <input value="{{q.value}}" onChange="{{q.set}}" placeholder="{{q.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;font-weight:400;min-width:0;box-sizing:border-box">
@@ -270,7 +271,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </section>
 
 <sc-if value="{{isPro}}" hint-placeholder-val="{{ true }}">
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
 <h2 style="font-size:18px;font-weight:600;margin:0">5 · Call rules</h2>
 <span style="font-size:13px;color:#8B8B93">{{rulesOn}}</span>
@@ -288,7 +289,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </div>
 <p style="font-size:14px;color:#8B8B93;margin:0 0 8px">Every call lands on your own ANSR dashboard. Urgent alerts go to the top of it. Switch a rule off and ANSR just takes a message for your dashboard.</p>
 <sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #1F1F23">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #1F1F23">
 <div style="display:flex;align-items:center;gap:14px;flex:1 1 260px;min-width:0">
 <sc-if value="{{r.on}}" hint-placeholder-val="{{ true }}">
 <button role="switch" aria-checked="true" aria-label="{{r.label}}: on" onClick="{{r.toggle}}" style="flex:none;width:48px;height:28px;border-radius:999px;border:none;background:#D4FF3F;padding:3px;cursor:pointer;display:flex;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:50%;background:#0A0A0B"></span></button>
@@ -305,10 +306,10 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <div role="group" aria-label="What ANSR does" style="display:flex;gap:6px;flex-wrap:wrap">
 <sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3">
 <sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}">
-<button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button>
+<button aria-pressed="true" onClick="{{o.pick}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button>
 </sc-if>
 <sc-if value="{{o.off}}" hint-placeholder-val="{{ true }}">
-<button aria-pressed="false" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button>
+<button aria-pressed="false" onClick="{{o.pick}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button>
 </sc-if>
 </sc-for>
 </div>
@@ -318,7 +319,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </section>
 </sc-if>
 <sc-if value="{{isStarter}}" hint-placeholder-val="{{ false }}">
-<section style="background:#121214;border:1px dashed #3F3F46;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+<section class="kbsec" style="background:#121214;border:1px dashed #3F3F46;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
 <div style="flex:1 1 300px;min-width:0"><h2 style="font-size:18px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>5 · Call rules · Pro</h2><p style="margin:6px 0 0;font-size:14px;color:#A1A1AA;line-height:1.5">Choose what ANSR does with every kind of call: book it, hand it to you, take a message or decline it. On Starter, ANSR takes a message and emails urgent calls to you straight away.</p></div>
 <button onClick="{{goPro}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
 </section>
@@ -329,7 +330,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px">
 <p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0">Live call preview</p>
-<span style="font-size:12px;color:#8B8B93">Tap a phone icon</span>
+<span style="font-size:12px;color:#8B8B93">Tap a service</span>
 </div>
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="align-self:flex-start;max-width:88%;background:#1C1C20;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:15px;line-height:1.5">{{question}}</div>

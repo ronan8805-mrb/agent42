@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./PricePage.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\ninput,textarea{font-family:Inter,sans-serif}\ninput::placeholder,textarea::placeholder{color:#6B6B73}\ninput:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outline-offset:1px}\n.ind:hover{background:#18181B!important}\n.row:hover{background:#151518}\n.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}\n.chips{display:none}\n@media (max-width:900px){.chips{display:flex}.side{display:none!important}}\n.ddopt:hover{background:#1C1C20!important;color:#FAFAF9!important}.ddpanel{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\ninput,textarea{font-family:Inter,sans-serif}\ninput::placeholder,textarea::placeholder{color:#6B6B73}\ninput:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outline-offset:1px}\n.ind:hover{background:#18181B!important}\n.row:hover{background:#151518}\n.chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}\n.chips{display:none}\n@media (max-width:900px){.chips{display:flex}.side{display:none!important}}\n.ddopt:hover{background:#1C1C20!important;color:#FAFAF9!important}.ddpanel{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}\n.kbsec input,.kbsec textarea{max-width:100%}\n@media (max-width:640px){.kbsec{padding:16px!important;border-radius:16px!important}.kbsec h2{font-size:17px!important}.kbh1{font-size:34px!important}.prow{grid-template-columns:minmax(0,1fr) 96px!important}}\n";
 
 export function PricePageView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -119,12 +119,12 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 14px" }}>{"Every "}{V.indLower}{" on ANSR gets this same page."}</p>
 {" "}
-<h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "44px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0 0 12px" }}>{"Teach ANSR your business."}</h1>
+<h1 className="kbh1" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "44px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0 0 12px" }}>{"Teach ANSR your business."}</h1>
 {" "}
 <p style={{ fontSize: "16px", lineHeight: "1.6", color: "#A1A1AA", margin: "0", maxWidth: "640px" }}>{"Connect your website, then fill in the rest. The more ANSR knows, the more it can answer on the phone: your site, details, prices, answers to common questions and call rules all go straight into how it handles your calls."}</p>
 {" "}</div>
 {" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Start here · Connect your website"}</h2>
 {" "}
@@ -171,7 +171,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</>) : null}
 {" "}</section>
 {" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Connect your calendar"}</h2>
 {" "}
@@ -224,14 +224,14 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</section>
 {" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"1 · Business details"}</h2>
 {" "}
 <span style={{ fontSize: "13px", color: "#8B8B93" }}>{"Every business fills these in"}</span>
 {" "}</div>
 {" "}
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "14px" }}>{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "12px" }}>{" "}
 {(V.fields || []).map((f: any, __i7: number) => (<Fragment key={__i7}>{" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{f.label}{" "}
 <input value={f.value} onChange={f.set} placeholder={f.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
@@ -241,14 +241,14 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</section>
 {" "}
 {V.isPro ? (<>{" "}
-<section style={{ background: "#121214", border: "1px solid #D4FF3F", borderRadius: "20px", padding: "22px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #D4FF3F", borderRadius: "20px", padding: "22px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"2 · "}{V.indLabel}{" details"}</h2>
 {" "}
 <span style={{ fontSize: "13px", color: "#D4FF3F" }}>{"Only on the "}{V.indLower}{" template"}</span>
 {" "}</div>
 {" "}
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "14px" }}>{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "12px" }}>{" "}
 {(V.tradeFields || []).map((f: any, __i8: number) => (<Fragment key={__i8}>{" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{f.label}{" "}
 <input value={f.value} onChange={f.set} placeholder={f.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
@@ -259,7 +259,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</>) : null}
 {" "}
 {V.isStarter ? (<>{" "}
-<section style={{ background: "#121214", border: "1px dashed #3F3F46", borderRadius: "20px", padding: "22px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px dashed #3F3F46", borderRadius: "20px", padding: "22px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
 <div style={{ flex: "1 1 300px", minWidth: "0" }}><h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0", display: "flex", alignItems: "center", gap: "8px" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" />
 <path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 {"2 · "}{V.indLabel}{" details · Pro"}</h2>
@@ -269,7 +269,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</section>
 {" "}</>) : null}
 {" "}
-<div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "18px 22px", marginTop: "6px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
+<div className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "18px 22px", marginTop: "6px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
 <div style={{ flex: "1 1 300px", minWidth: "0" }}>{" "}
 <h2 style={{ fontSize: "22px", fontWeight: "600", margin: "0" }}>{"3 · Prices"}</h2>
 {" "}
@@ -290,42 +290,39 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 {(V.cats || []).map((c: any, __i9: number) => (<Fragment key={__i9}>{" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px 22px 14px" }}>{" "}
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "10px" }}>{" "}
-<h3 style={{ fontSize: "17px", fontWeight: "600", margin: "0" }}>{c.title}</h3>
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "18px 18px 8px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px", marginBottom: "8px" }}>{" "}
+<h3 style={{ fontSize: "16px", fontWeight: "600", margin: "0" }}>{c.title}</h3>
 {" "}
-<span style={{ fontSize: "13px", color: "#8B8B93" }}>{c.count}</span>
+<span style={{ fontSize: "12px", color: "#8B8B93", whiteSpace: "nowrap" }}>{c.count}</span>
 {" "}</div>
 {" "}
-<div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 150px 44px", gap: "10px", padding: "0 10px 8px", fontSize: "12px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93" }}><span>{"Service"}</span>
-<span>{"Price"}</span>
-<span /></div>
+<div className="prow" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 112px", gap: "8px", padding: "0 2px 6px", fontSize: "11px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}><span>{"Service"}</span>
+<span>{"Price"}</span></div>
 {" "}
 {(c.rows || []).map((r: any, __i10: number) => (<Fragment key={__i10}>{" "}
-<div className="row" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 150px 44px", gap: "10px", alignItems: "center", padding: "5px 10px", borderRadius: "12px" }}>{" "}
-<input value={r.name} onChange={r.setName} aria-label="Service name" style={{ minHeight: "44px", background: "transparent", border: "1px solid #232328", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
+<div className="prow" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 112px", gap: "8px", alignItems: "center", padding: "3px 0" }}>{" "}
+<input value={r.name} onChange={r.setName} onFocus={r.select} aria-label="Service name" placeholder="Service name" style={{ width: "100%", minHeight: "42px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box", textOverflow: "ellipsis" }} />
 {" "}
 {V.pricesOn ? (<>{" "}
-<div style={{ display: "flex", alignItems: "center", gap: "6px", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", minHeight: "44px", background: "#0A0A0B", boxSizing: "border-box" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "4px", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 10px", minHeight: "42px", background: "#0A0A0B", boxSizing: "border-box", minWidth: "0" }}>{" "}
 <span style={{ color: "#8B8B93", fontSize: "15px" }}>{"€"}</span>
 {" "}
-<input value={r.price} onChange={r.setPrice} placeholder="Price" inputMode="decimal" aria-label={`Price for ${r.name}`} style={{ width: "100%", minWidth: "0", background: "transparent", border: "none", color: "#FAFAF9", fontSize: "15px", minHeight: "40px" }} />
+<input value={r.price} onChange={r.setPrice} onFocus={r.select} placeholder="0" inputMode="decimal" aria-label={`Price for ${r.name}`} style={{ width: "100%", minWidth: "0", background: "transparent", border: "none", color: "#FAFAF9", fontSize: "15px", minHeight: "38px", padding: "0" }} />
 {" "}</div>
 {" "}</>) : null}
 {" "}
 {V.pricesOff ? (<>{" "}
-<span style={{ display: "flex", alignItems: "center", minHeight: "44px", padding: "0 12px", border: "1px dashed #2A2A2F", borderRadius: "10px", fontSize: "14px", color: "#8B8B93", boxSizing: "border-box" }}>{"Quote only"}</span>
+<span style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "42px", padding: "0 8px", border: "1px dashed #2A2A2F", borderRadius: "10px", fontSize: "13px", color: "#8B8B93", boxSizing: "border-box" }}>{"Quote"}</span>
 {" "}</>) : null}
-{" "}
-<button onClick={r.select} aria-label={`Preview how ANSR quotes ${r.name}`} style={{ width: "44px", height: "44px", borderRadius: "10px", border: "1px solid #2A2A2F", background: "transparent", color: "#D4FF3F", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></button>
 {" "}</div>
 {" "}</Fragment>))}
 {" "}
-<button onClick={c.add} style={{ margin: "8px 0 6px 10px", minHeight: "44px", padding: "0 4px", background: "transparent", border: "none", color: "#D4FF3F", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"+ Add service"}</button>
+<button onClick={c.add} style={{ margin: "4px 0 2px", minHeight: "40px", padding: "0 2px", background: "transparent", border: "none", color: "#D4FF3F", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"+ Add service"}</button>
 {" "}</section>
 {" "}</Fragment>))}
 {" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"4 · What your callers ask"}</h2>
 {" "}
@@ -334,7 +331,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 16px" }}>{"The questions "}{V.indLower}{" callers ask most. Answer in your own words and ANSR says it for you."}</p>
 {" "}
-<div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>{" "}
 {(V.questions || []).map((q: any, __i11: number) => (<Fragment key={__i11}>{" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "15px", color: "#FAFAF9", fontWeight: "500" }}>{"“"}{q.label}{"” "}
 <input value={q.value} onChange={q.set} placeholder={q.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", fontWeight: "400", minWidth: "0", boxSizing: "border-box" }} />
@@ -344,7 +341,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</section>
 {" "}
 {V.isPro ? (<>{" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"5 · Call rules"}</h2>
 {" "}
@@ -374,7 +371,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 8px" }}>{"Every call lands on your own ANSR dashboard. Urgent alerts go to the top of it. Switch a rule off and ANSR just takes a message for your dashboard."}</p>
 {" "}
 {(V.rules || []).map((r: any, __i12: number) => (<Fragment key={__i12}>{" "}
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "14px 0", borderTop: "1px solid #1F1F23" }}>{" "}
+<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", padding: "12px 0", borderTop: "1px solid #1F1F23" }}>{" "}
 <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: "1 1 260px", minWidth: "0" }}>{" "}
 {r.on ? (<>{" "}
 <button role="switch" aria-checked="true" aria-label={`${r.label}: on`} onClick={r.toggle} style={{ flex: "none", width: "48px", height: "28px", borderRadius: "999px", border: "none", background: "#D4FF3F", padding: "3px", cursor: "pointer", display: "flex", justifyContent: "flex-end" }}><span style={{ width: "22px", height: "22px", borderRadius: "50%", background: "#0A0A0B" }} /></button>
@@ -395,11 +392,11 @@ export function PricePageView(props: Record<string, unknown>) {
 <div role="group" aria-label="What ANSR does" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
 {(r.opts || []).map((o: any, __i13: number) => (<Fragment key={__i13}>{" "}
 {o.on ? (<>{" "}
-<button aria-pressed="true" onClick={o.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
+<button aria-pressed="true" onClick={o.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
 {" "}</>) : null}
 {" "}
 {o.off ? (<>{" "}
-<button aria-pressed="false" onClick={o.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
+<button aria-pressed="false" onClick={o.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
 {" "}</>) : null}
 {" "}</Fragment>))}
 {" "}</div>
@@ -410,7 +407,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</>) : null}
 {" "}
 {V.isStarter ? (<>{" "}
-<section style={{ background: "#121214", border: "1px dashed #3F3F46", borderRadius: "20px", padding: "22px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px dashed #3F3F46", borderRadius: "20px", padding: "22px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "14px" }}>{" "}
 <div style={{ flex: "1 1 300px", minWidth: "0" }}><h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0", display: "flex", alignItems: "center", gap: "8px" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" />
 <path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 {"5 · Call rules · Pro"}</h2>
@@ -426,7 +423,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "18px" }}>{" "}
 <p style={{ fontSize: "12px", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600", margin: "0" }}>{"Live call preview"}</p>
 {" "}
-<span style={{ fontSize: "12px", color: "#8B8B93" }}>{"Tap a phone icon"}</span>
+<span style={{ fontSize: "12px", color: "#8B8B93" }}>{"Tap a service"}</span>
 {" "}</div>
 {" "}
 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
