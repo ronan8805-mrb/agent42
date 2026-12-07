@@ -230,20 +230,26 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
 
   return (
     <Shell tab={tab} setTab={setTab} onLogout={onLogout}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.03em] sm:text-[40px]">Master control</h1>
-          <p className="mt-1 text-sm text-[#A1A1AA]">Live from the database{loading ? " · loading…" : ""}. Every change here is logged.</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl leading-tight font-semibold tracking-[-0.03em] sm:text-[34px]">Master control</h1>
+          <p className="mt-0.5 text-xs text-[#8B8B93] sm:text-sm">Live from the database{loading ? " · loading…" : ""} · every change is logged</p>
         </div>
-        <button className={btnLine} onClick={() => void load()} disabled={loading}>Refresh</button>
+        <button
+          className="inline-flex min-h-9 flex-none items-center rounded-full border border-[#3F3F46] px-3.5 text-[13px] font-semibold disabled:opacity-50"
+          onClick={() => void load()}
+          disabled={loading}
+        >
+          {loading ? "Loading…" : "Refresh"}
+        </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 xl:grid-cols-6">
         {kpis.map(([label, value, sub]) => (
-          <div key={label} className={`${card} p-4`}>
-            <p className="text-xs text-[#A1A1AA]">{label}</p>
-            <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em]">{value}</p>
-            <p className="mt-0.5 text-xs text-[#8B8B93]">{sub}</p>
+          <div key={label} className={`${card} min-w-0 p-3 sm:p-4`}>
+            <p className="truncate text-[11px] text-[#A1A1AA] sm:text-xs">{label}</p>
+            <p className="mt-1 truncate text-lg font-semibold tracking-[-0.02em] sm:text-2xl">{value}</p>
+            <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#8B8B93] sm:text-xs">{sub}</p>
           </div>
         ))}
       </div>
@@ -592,32 +598,49 @@ function Shell({ children, tab, setTab, onLogout }: { children: ReactNode; tab: 
   return (
     <div className="ansr-site min-h-screen bg-[#0A0A0B] text-[#FAFAF9]" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
       <header className="border-b border-[#1F1F23]">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-7">
-          <div className="flex items-center gap-3">
-            <img src="/brand/ansr-logo-white.png" alt="ANSR" className="h-7 w-auto" />
-            <span className="rounded-full bg-[#FF8A3D] px-2.5 py-1 text-xs font-semibold text-[#0A0A0B]">Admin · ANSR team only</span>
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-4 py-3 sm:px-7">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <img src="/brand/ansr-logo-white.png" alt="ANSR" className="h-6 w-auto sm:h-7" />
+              <span className="rounded-full bg-[#FF8A3D] px-2 py-0.5 text-[11px] font-semibold text-[#0A0A0B]">Admin</span>
+            </div>
+            <div className="flex items-center gap-4 text-[13px] text-[#A1A1AA]">
+              <span className="hidden items-center gap-4 sm:flex">
+                <a href="/admin/templates" className="no-underline hover:text-[#FAFAF9]">Trade templates</a>
+                <a href="/admin/preview" className="no-underline hover:text-[#FAFAF9]">Dashboard previews</a>
+                <a href="/admin/design" className="no-underline hover:text-[#FAFAF9]">Design view</a>
+              </span>
+              {onLogout ? (
+                <button onClick={onLogout} className="hover:text-[#FAFAF9]">Log out</button>
+              ) : null}
+            </div>
           </div>
-          <nav className="flex max-w-full items-center gap-5 overflow-x-auto text-[15px] whitespace-nowrap" aria-label="Admin">
+          <nav className="flex flex-wrap gap-1.5" aria-label="Admin">
             {TABS.map(([k, label]) => (
               <button
                 key={k}
                 onClick={() => setTab(k)}
                 aria-current={tab === k ? "page" : undefined}
-                className={tab === k ? "border-b-2 border-[#D4FF3F] py-2 font-semibold" : "border-b-2 border-transparent py-2 text-[#A1A1AA] hover:text-[#FAFAF9]"}
+                className={
+                  tab === k
+                    ? "rounded-full border border-[#D4FF3F] bg-[#D4FF3F] px-3 py-1.5 text-[13px] font-semibold text-[#0A0A0B]"
+                    : "rounded-full border border-[#2A2A2F] px-3 py-1.5 text-[13px] text-[#C4C4CC] hover:border-[#3F3F46] hover:text-[#FAFAF9]"
+                }
               >
                 {label}
               </button>
             ))}
-            <a href="/admin/templates" className="py-2 text-[#A1A1AA] no-underline hover:text-[#FAFAF9]">Trade templates</a>
-            <a href="/admin/preview" className="py-2 text-[#A1A1AA] no-underline hover:text-[#FAFAF9]">Dashboard previews</a>
-            <a href="/admin/design" className="py-2 text-[#A1A1AA] no-underline hover:text-[#FAFAF9]">Design view</a>
-            {onLogout ? (
-              <button onClick={onLogout} className="py-2 text-[#A1A1AA] hover:text-[#FAFAF9]">Log out</button>
-            ) : null}
           </nav>
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#8B8B93] sm:hidden">
+            <a href="/admin/templates" className="no-underline hover:text-[#FAFAF9]">Trade templates</a>
+            <span aria-hidden="true">·</span>
+            <a href="/admin/preview" className="no-underline hover:text-[#FAFAF9]">Dashboard previews</a>
+            <span aria-hidden="true">·</span>
+            <a href="/admin/design" className="no-underline hover:text-[#FAFAF9]">Design view</a>
+          </p>
         </div>
       </header>
-      <main className="mx-auto flex max-w-[1400px] flex-col gap-5 px-5 py-6 sm:px-7">{children}</main>
+      <main className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-7 sm:py-6">{children}</main>
     </div>
   );
 }

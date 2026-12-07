@@ -21,6 +21,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 .chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}.chiprow::-webkit-scrollbar-track{background:transparent}
 .chips{display:none}
 @media (max-width:900px){.chips{display:flex}.side{display:none!important}}
+.ddopt:hover{background:#1C1C20!important;color:#FAFAF9!important}.ddpanel{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
@@ -79,17 +80,24 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <sc-if value="{{po.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{po.pick}}" style="min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#A1A1AA;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">{{po.label}}</button></sc-if>
 </sc-for>
 </div>
-<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8B8B93;font-weight:600;margin:0 0 10px" class="chips">Pick a trade · {{tradeCount}} templates</p>
-<div class="chips chiprow" style="gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px">
-<sc-for list="{{trades}}" as="t" hint-placeholder-count="6">
-<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{t.pick}}" style="flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:14px;font-weight:600;white-space:nowrap;font-family:Inter,sans-serif">{{t.label}}</button>
-</sc-if>
-<sc-if value="{{t.inactive}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{t.pick}}" style="flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #2A2A2F;background:transparent;color:#D4D4D8;font-size:14px;white-space:nowrap;font-family:Inter,sans-serif">{{t.label}}</button>
-</sc-if>
+<div style="margin:0 0 18px;max-width:420px"><div style="position:relative;width:100%">
+<button aria-haspopup="listbox" aria-expanded="{{menuOpenAria}}" aria-label="Trade template: {{tradeNow}}" onClick="{{toggleMenu}}" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px 6px 16px;border-radius:14px;border:1px solid #3F3F46;background:#121214;color:#FAFAF9;cursor:pointer;font-family:Inter,sans-serif;text-align:left;box-sizing:border-box">
+<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8B8B93;font-weight:600">Trade template · {{tradeCount}}</span><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{tradeNow}}</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{chevron}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{closeMenu}}" style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35)"></div>
+<div role="listbox" aria-label="Pick a trade template" class="ddpanel" style="position:absolute;z-index:50;top:calc(100% + 8px);left:0;width:max(100%,300px);max-width:calc(100vw - 32px);max-height:min(62vh,480px);overflow-y:auto;background:#121214;border:1px solid #2A2A2F;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:8px;box-sizing:border-box">
+<sc-for list="{{tradeGroups}}" as="g" hint-placeholder-count="3">
+<p style="margin:10px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8B8B93;font-weight:600">{{g.name}}</p>
+<sc-for list="{{g.items}}" as="t" hint-placeholder-count="3">
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}"><button role="option" aria-selected="true" onClick="{{t.pick}}" style="width:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;border-radius:10px;border:none;background:#1A1D0E;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;text-align:left">{{t.label}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></button></sc-if>
+<sc-if value="{{t.inactive}}" hint-placeholder-val="{{ true }}"><button role="option" aria-selected="false" onClick="{{t.pick}}" class="ddopt" style="width:100%;min-height:42px;display:flex;align-items:center;padding:0 12px;border-radius:10px;border:none;background:transparent;color:#D4D4D8;font-size:14px;cursor:pointer;font-family:Inter,sans-serif;text-align:left">{{t.label}}</button></sc-if>
+</sc-for>
 </sc-for>
 </div>
+</sc-if>
+</div></div>
 <p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 6px">{{indLabel}} knowledge base</p>
 <p style="font-size:14px;color:#8B8B93;margin:0 0 14px">Every {{indLower}} on ANSR gets this same page.</p>
 <h1 style="font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0 0 12px">Teach ANSR your business.</h1>
@@ -459,6 +467,11 @@ webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
 webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,
 toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
 groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
+tradeGroups: (() => { const gs = []; IND.forEach((x) => { let g = gs.find((y) => y.name === x.g); if (!g) { g = { name: x.g, items: [] }; gs.push(g); } const on = x.id === ind.id; g.items.push({ label: x.l, active: on, inactive: !on, pick: () => this.setState({ ind: x.id, sel: null, menu: false }) }); }); return gs; })(),
+tradeNow: (IND.find((x) => x.id === ind.id) || IND[0]).l,
+menuOpen: !!this.state.menu, menuOpenAria: this.state.menu ? 'true' : 'false', chevron: this.state.menu ? 'rotate(180deg)' : 'none',
+toggleMenu: () => this.setState({ menu: !this.state.menu }), closeMenu: () => this.setState({ menu: false }),
+
 rulesOn: ind.r.filter((_, i) => !ro[i]).length + ' of ' + ind.r.length + ' on',
 indLower: ind.l.toLowerCase(),
 bizName: bn || '[Your business name]',

@@ -32,6 +32,7 @@ const ORDER = [
   "dental", "gp", "physio", "vet",
   "resto", "takeaway", "hotel",
   "solicitor", "accountant", "property", "clean", "courier",
+  "other", // general template for any business not listed
 ];
 const read = (p) => JSON.parse(fs.readFileSync(path.join(D, p), "utf8"));
 const trades = ORDER.map((id) => read(`data/trades/${id}.json`));

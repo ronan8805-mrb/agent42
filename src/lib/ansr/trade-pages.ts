@@ -48,7 +48,7 @@ export type TradePage = {
   tip?: string;
 };
 
-export const TRADE_PAGES: TradePage[] = RAW.map((t) => {
+export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map((t) => {
   const ins = INS.find((x) => x.id === t.id)?.ins;
   return {
     id: t.id,

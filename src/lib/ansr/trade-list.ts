@@ -124,6 +124,11 @@ export const TRADES = [
     "id": "courier",
     "label": "Courier & logistics",
     "group": "Professional & services"
+  },
+  {
+    "id": "other",
+    "label": "Other business",
+    "group": "Other"
   }
 ] as const;
 export type TradeId = (typeof TRADES)[number]["id"];
