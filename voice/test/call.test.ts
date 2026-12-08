@@ -239,7 +239,7 @@ test("Elite payment: hands the call to the keypad step, then picks it back up", 
     if (m.type === "response.create" && phase === 0) {
       phase = 1;
       send({ type: "response.output_audio_transcript.done", transcript: "I'll put you through to secure card entry now." });
-      send({ type: "response.output_item.done", item: { type: "function_call", name: "take_payment", call_id: "p", arguments: JSON.stringify({ kind: "deposit", description: "Deposit" }) } });
+      send({ type: "response.output_item.done", item: { type: "function_call", name: "take_payment", call_id: "p", arguments: JSON.stringify({ kind: "deposit", description: "Deposit", email: "Mary.Ryan @ Gmail.com" }) } });
       send({ type: "response.done" });
     }
   }, { payments: { charges_enabled: true, mode: "deposit", deposit_cents: 2000 } });
@@ -248,6 +248,7 @@ test("Elite payment: hands the call to the keypad step, then picks it back up", 
     const first = await connectStream(srv.ws, xml);
     await until(() => first.got.some((g) => g.event === "mark"));
     assert.equal(srv.mem.payments[0].p_amount_cents, 2000); // amount from settings, not from the call
+    assert.equal(srv.mem.payments[0].p_caller_email, "mary.ryan@gmail.com"); // receipt email, cleaned up
     first.ws.send(JSON.stringify({ event: "mark", mark: { name: "after" } }));
     await until(() => srv.tel.done.some((d) => d.what === "redirect"));
     const redirect = srv.tel.done.find((d) => d.what === "redirect")!;

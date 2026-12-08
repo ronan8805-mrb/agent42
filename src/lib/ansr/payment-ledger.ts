@@ -8,6 +8,10 @@ export type LedgerPayment = {
   reference: string | null;
   caller_name: string | null;
   caller_phone: string | null;
+  caller_email: string | null;
+  receipt_url: string | null;
+  receipt_number: string | null;
+  receipt_sent_at: string | null;
   description: string;
   kind: string;
   amount_cents: number;
@@ -51,7 +55,7 @@ export type LedgerEvent = {
 };
 
 export const LEDGER_COLUMNS =
-  "id, business_id, reference, caller_name, caller_phone, description, kind, amount_cents, fee_cents, fee_held_cents, fee_returned_cents, card_fee_cents, card_fee_exact, platform_fee_cents, phone_fee_cents, ansr_margin_cents, net_cents, refunded_cents, status, card_brand, card_last4, card_country, failure_reason, stripe_payment_intent, stripe_charge, stripe_transfer, stripe_application_fee, dispute_status, disputed_cents, booking_id, call_id, created_at, paid_at";
+  "id, business_id, reference, caller_name, caller_phone, caller_email, receipt_url, receipt_number, receipt_sent_at, description, kind, amount_cents, fee_cents, fee_held_cents, fee_returned_cents, card_fee_cents, card_fee_exact, platform_fee_cents, phone_fee_cents, ansr_margin_cents, net_cents, refunded_cents, status, card_brand, card_last4, card_country, failure_reason, stripe_payment_intent, stripe_charge, stripe_transfer, stripe_application_fee, dispute_status, disputed_cents, booking_id, call_id, created_at, paid_at";
 
 export const PAID = new Set(["paid", "partly_refunded", "refunded"]);
 export const isPaid = (p: LedgerPayment) => PAID.has(p.status);
@@ -104,6 +108,10 @@ export function eventLine(e: LedgerEvent, staff = false): string | null {
       return `Refund failed${d.error ? `: ${d.error}` : d.reason ? `: ${d.reason}` : ""}`;
     case "dispute":
       return `Card dispute: ${String(d.status ?? "").replace(/_/g, " ")}${d.reason ? ` (${String(d.reason).replace(/_/g, " ")})` : ""}${e.amount_cents ? ` · ${eur(e.amount_cents)}` : ""}`;
+    case "receipt_sent":
+      return `Receipt emailed to ${d.email ?? "the caller"}`;
+    case "receipt_failed":
+      return `Receipt couldn't be sent${d.email ? ` to ${d.email}` : ""}`;
     case "note":
       return d.text ? String(d.text) : staff ? "note" : null;
     case "status_changed":
@@ -122,11 +130,12 @@ const safe = (v: string | null | undefined) => {
 /** Monthly statement for a business (their own figures only). */
 export function businessStatementCsv(rows: LedgerPayment[]) {
   const head = [
-    "Reference", "Date", "Status", "Caller", "Caller phone", "Description", "Type", "Card", "Amount (EUR)",
+    "Reference", "Date", "Status", "Caller", "Caller phone", "Caller email", "Receipt number", "Description", "Type", "Card", "Amount (EUR)",
     "Card fee (EUR)", "ANSR fee (EUR)", "Total fees (EUR)", "Refunded (EUR)", "You receive (EUR)", "Dispute", "Stripe payment ID",
   ];
   const body = rows.map((p) => [
     p.reference, (p.paid_at ?? p.created_at).replace("T", " ").slice(0, 19), p.status, safe(p.caller_name), safe(p.caller_phone),
+    safe(p.caller_email), p.receipt_number ?? "",
     safe(p.description), p.kind, p.card_last4 ? `${(p.card_brand ?? "card").toUpperCase()} ••${p.card_last4}` : "",
     plain(p.amount_cents), isPaid(p) ? plain(p.card_fee_cents) : "", isPaid(p) ? plain(ansrFee(p)) : "", isPaid(p) ? plain(p.fee_cents) : "",
     plain(p.refunded_cents), isPaid(p) ? plain(keeps(p)) : "0.00", p.dispute_status ?? "", p.stripe_payment_intent ?? "",
@@ -134,20 +143,21 @@ export function businessStatementCsv(rows: LedgerPayment[]) {
   const paid = rows.filter(isPaid);
   const sum = (f: (p: LedgerPayment) => number | null) => plain(paid.reduce((n, p) => n + (f(p) ?? 0), 0));
   body.push([]);
-  body.push(["TOTAL", "", `${paid.length} paid`, "", "", "", "", "", sum((p) => p.amount_cents), sum((p) => p.card_fee_cents), sum(ansrFee), sum((p) => p.fee_cents), sum((p) => p.refunded_cents), sum(keeps), "", ""]);
+  body.push(["TOTAL", "", `${paid.length} paid`, "", "", "", "", "", "", "", sum((p) => p.amount_cents), sum((p) => p.card_fee_cents), sum(ansrFee), sum((p) => p.fee_cents), sum((p) => p.refunded_cents), sum(keeps), "", ""]);
   return toCsv([head, ...body]);
 }
 
 /** Full ledger for ANSR staff, including the cost split and margin. */
 export function adminLedgerCsv(rows: LedgerPayment[], nameOf: (bid: string) => string) {
   const head = [
-    "Reference", "Created", "Paid", "Business", "Business ID", "Status", "Caller", "Caller phone", "Description", "Type",
+    "Reference", "Created", "Paid", "Business", "Business ID", "Status", "Caller", "Caller phone", "Caller email", "Receipt number", "Receipt sent", "Description", "Type",
     "Card", "Card country", "Amount", "Fee held", "Fee returned", "ANSR fee kept", "Card fee", "Card fee exact", "Stripe platform fee",
     "Phone fee", "ANSR margin", "Business net", "Refunded", "Business keeps", "Dispute", "Disputed", "Stripe payment", "Stripe charge",
     "Stripe transfer", "Stripe application fee", "Booking ID", "Call ID", "Failure reason",
   ];
   const body = rows.map((p) => [
     p.reference, p.created_at, p.paid_at ?? "", safe(nameOf(p.business_id)), p.business_id, p.status, safe(p.caller_name), safe(p.caller_phone),
+    safe(p.caller_email), p.receipt_number ?? "", p.receipt_sent_at ?? "",
     safe(p.description), p.kind, p.card_last4 ? `${(p.card_brand ?? "card").toUpperCase()} ••${p.card_last4}` : "", p.card_country ?? "",
     plain(p.amount_cents), plain(p.fee_held_cents), plain(p.fee_returned_cents), plain(p.fee_cents), plain(p.card_fee_cents),
     p.card_fee_exact == null ? "" : p.card_fee_exact ? "yes" : "estimate", plain(p.platform_fee_cents), plain(p.phone_fee_cents),

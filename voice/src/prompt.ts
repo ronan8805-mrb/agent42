@@ -106,7 +106,7 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
         can.payments.mode === "deposit"
           ? `- After booking, take a ${euro(can.payments.depositCents)} deposit to secure it with take_payment (kind "deposit").`
           : "- After booking, take payment for the full price from the price list with take_payment (kind \"full\"). If there is no set price, don't take payment.",
-        "- Payments: say you'll put them through to secure card entry on their keypad, then call take_payment. NEVER ask for or accept card numbers out loud. If they'd rather not pay now, that's fine.",
+        "- Payments: first ask for an email address for their receipt. Spell it back letter by letter (e.g. 'j, o, h, n, at gmail dot com') and only use it once they say it's right. If they don't want a receipt, that's fine. Then say you'll put them through to secure card entry on their keypad and call take_payment with the email. NEVER ask for or accept card numbers out loud. If they'd rather not pay now, that's fine.",
       );
     }
   }

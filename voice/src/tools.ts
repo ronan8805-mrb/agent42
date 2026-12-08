@@ -103,10 +103,18 @@ export function toolDefs(s: CallState): ToolDef[] {
         amount_euro: { type: "number", description: "For full payment: the price from the price list, in euro." },
         description: str("What it's for, e.g. 'Deposit for colour, Thu 10 Dec 2:30pm'."),
         booking_id: str("The booking it's for, from book_appointment."),
+        email: str("The caller's email for their receipt, exactly as they confirmed it after you spelled it back. Leave out if they don't want one."),
       }, ["kind", "description"]),
     });
   }
   return tools;
+}
+
+/** A plausible email address, lower-cased, or null. Spoken addresses arrive with spaces. */
+export function cleanEmail(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const e = v.trim().toLowerCase().replace(/\s+/g, "").replace(/\(at\)|\[at\]/g, "@").replace(/\(dot\)|\[dot\]/g, ".");
+  return /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e) && e.length <= 200 ? e : null;
 }
 
 /** What the session layer must do after a tool runs. */
@@ -246,14 +254,17 @@ export async function runTool(s: CallState, name: string, args: Record<string, a
       if (!p) return { output: { error: "Card payments aren't available. Don't take payment." } };
       const cents = args.kind === "deposit" ? p.depositCents : Math.round(Number(args.amount_euro) * 100);
       if (!Number.isFinite(cents) || cents < 100 || cents > 500_000) return { output: { error: "No valid amount. Don't take payment." } };
+      const email = cleanEmail(args.email);
+      if (args.email && !email) return { output: { error: "That email doesn't look right. Spell it back to them and check it, or carry on without a receipt." } };
       const id = await store.createCallPayment({
         p_business: s.businessId, p_amount_cents: cents, p_kind: args.kind === "full" ? "full" : "deposit",
         p_description: String(args.description || "Payment").slice(0, 200), p_caller_name: s.callerName, p_caller_phone: s.callerNumber,
         p_booking: typeof args.booking_id === "string" && /^[0-9a-f-]{36}$/i.test(args.booking_id) ? args.booking_id : null,
+        p_caller_email: email,
         p_call: s.callId, p_resume_url: `${config.publicUrl}/twilio/resume?call=${s.callId}&t=${sign(config.secret, `resume:${s.callId}`)}`,
       });
       s.paymentPending = true;
-      s.notes.push(`Card payment of €${(cents / 100).toFixed(2)} started.`);
+      s.notes.push(`Card payment of €${(cents / 100).toFixed(2)} started${email ? `, receipt to ${email}` : ""}.`);
       return {
         output: { ok: true, say: "Nothing more: they are being put through to the keypad now." },
         after: { payment: { url: `${config.supabaseUrl}/functions/v1/phone-pay?step=start&p=${id}` } },

@@ -4,6 +4,7 @@ import { abilities, inboundInstructions, knowledgeText } from "../src/prompt.ts"
 import { twilioSignature } from "../src/security.ts";
 import { localDay, localToUtc, toE164, utcToLocal } from "../src/time.ts";
 import { baseContext } from "./helpers.ts";
+import { cleanEmail } from "../src/tools.ts";
 
 test("Twilio signature matches Twilio's own documented example", () => {
   const p = new URLSearchParams({ CallSid: "CA1234567890ABCDE", Caller: "+12349013030", Digits: "1234", From: "+12349013030", To: "+18005551212" });
@@ -51,4 +52,12 @@ test("instructions never name the software behind ANSR as something to say", () 
   assert.match(ins, /Never mention AI companies/);
   assert.match(ins, /calls may be recorded/);
   assert.match(ins, /\+353871234567/);
+});
+
+test("receipt emails are cleaned up or refused", () => {
+  assert.equal(cleanEmail(" John.Smith @ Gmail.com "), "john.smith@gmail.com");
+  assert.equal(cleanEmail("mary(at)eir(dot)ie"), "mary@eir.ie");
+  assert.equal(cleanEmail("not an email"), null);
+  assert.equal(cleanEmail("a@b"), null);
+  assert.equal(cleanEmail(42), null);
 });

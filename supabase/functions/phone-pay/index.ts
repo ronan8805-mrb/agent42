@@ -8,6 +8,7 @@
 //                tones out of the AI, the recording and the transcript, and hands the
 //                card to Stripe, which gives back a payment method (pm_…).
 //   step=result  Twilio posts the result → we charge the card in Stripe for the amount
+//                (with receipt_email set when the caller gave one, so Stripe emails the receipt)
 //                stored on the row (never an amount from the call), straight to the
 //                business's own Stripe account, with ANSR's fee taken off. Then the
 //                call goes back to the voice agent (resume_url) or ends politely.
@@ -194,6 +195,7 @@ Deno.serve(async (req) => {
         "metadata[ansr_business]": p.business_id,
         "metadata[ansr_call_payment]": p.id,
         "expand[]": "latest_charge",
+        ...(p.caller_email ? { receipt_email: p.caller_email } : {}),
       },
       `ansr-callpay-${p.id}-${attempts}`,
     );
@@ -244,11 +246,14 @@ Deno.serve(async (req) => {
         platform_fee_cents: platformFee, phone_fee_cents: PHONE_FEE,
         ansr_margin_cents: cardFee ? fee - cardFee.cents - platformFee - PHONE_FEE : null,
         net_cents: p.amount_cents - fee,
+        receipt_url: charge?.receipt_url ?? null, receipt_number: charge?.receipt_number ?? null,
+        receipt_sent_at: p.caller_email ? now : null,
         failure_reason: null, paid_at: now, updated_at: now,
       }).eq("id", p.id);
       if (p.booking_id) {
         await db.from("bookings").update({ payment_status: p.kind === "deposit" ? "deposit_paid" : "paid" }).eq("id", p.booking_id);
       }
+      if (p.caller_email) await trail(p.id, "receipt_sent", p.amount_cents, `${chargeId ?? data.id}:receipt:${p.caller_email}`, { email: p.caller_email, by: "Stripe" });
       return twiml(say(`Thank you, that's ${euro(p.amount_cents)} paid.`) + next(p, "paid"));
     }
 

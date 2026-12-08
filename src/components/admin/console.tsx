@@ -872,7 +872,13 @@ function AdminPayments({ nameOf }: { nameOf: (bid: string) => string }) {
               const detail: ReactNode[] = [
                 <div className="space-y-3 text-sm">
                   <div className="grid gap-1 text-xs text-[#A1A1AA] sm:grid-cols-2">
-                    <span>Caller: {p.caller_name || "—"} {p.caller_phone ?? ""}</span>
+                    <span>Caller: {p.caller_name || "—"} {p.caller_phone ?? ""} {p.caller_email ?? ""}</span>
+                    <span>
+                      Receipt: {p.receipt_sent_at ? `emailed ${when(p.receipt_sent_at)}` : "not sent"}
+                      {p.receipt_url ? (
+                        <a className="ml-2 text-[#D4FF3F]" href={p.receipt_url} target="_blank" rel="noreferrer">view</a>
+                      ) : null}
+                    </span>
                     <span>Card: {p.card_brand ? `${p.card_brand.toUpperCase()} ••${p.card_last4} (${p.card_country ?? "?"})` : "—"}</span>
                     <span>Held {eur(p.fee_held_cents)} · returned {eur(p.fee_returned_cents)} · platform {eur(p.platform_fee_cents ?? 0)} · phone {eur(p.phone_fee_cents ?? 0)}</span>
                     <span>Booking {p.booking_id ?? "—"} · call {p.call_id ?? "—"}</span>

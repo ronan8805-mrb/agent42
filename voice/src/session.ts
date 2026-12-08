@@ -45,7 +45,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     if (opts.resumed) {
       const r = s.paymentResult;
       const recap = s.transcript.slice(-12).map((t) => `${t.who}: ${t.text}`).join("\n");
-      kickoff = `The caller is back from the secure keypad payment. Result: ${r === "paid" ? "PAID, thank them and confirm" : r === "failed" ? "the card didn't go through; offer to try another card with take_payment or to pay on the day" : "payment was skipped; say that's fine, they can pay on the day"}. Then ask if there's anything else. Conversation so far:\n${recap}`;
+      kickoff = `The caller is back from the secure keypad payment. Result: ${r === "paid" ? "PAID, thank them and confirm (if they gave an email, tell them the receipt is on its way to it)" : r === "failed" ? "the card didn't go through; offer to try another card with take_payment or to pay on the day" : "payment was skipped; say that's fine, they can pay on the day"}. Then ask if there's anything else. Conversation so far:\n${recap}`;
     } else if (s.mode === "reminder") {
       kickoff = "The customer has answered. Start the reminder call now.";
     } else {

@@ -15,6 +15,9 @@
 //      The caller gets their money back in full; ANSR's fee isn't returned (the card fee and
 //      phone charge are already spent), so the refund comes out of the business's balance.
 //      Every refund is written to the payment trail with who did it and Stripe's refund ID.
+// POST { action: "send_receipt", id, email } (signed in) → Stripe emails the caller's receipt
+//      to that address (setting receipt_email on the charge makes Stripe send it). Stripe only
+//      sends when the address changes, so for the same address the receipt link is returned.
 //
 // Secrets: STRIPE_CONNECT_KEY (or STRIPE_SECRET_KEY) with Connect permissions,
 //          STRIPE_PUBLISHABLE_KEY optional (the live one is built in below).
@@ -223,6 +226,38 @@ async function refund(businessId: string, id: string, who: string, amountCents?:
   return { status, refundedCents: after?.refunded_cents ?? p.refunded_cents + amount, refund: r.id };
 }
 
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+async function sendReceipt(businessId: string, id: string, rawEmail: unknown, who: string) {
+  const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+  if (!EMAIL.test(email) || email.length > 200) throw new Error("That email doesn't look right");
+  const { data: p } = await db.from("call_payments").select("*").eq("id", id).eq("business_id", businessId).maybeSingle();
+  if (!p) throw new Error("Payment not found");
+  if (!["paid", "partly_refunded", "refunded"].includes(p.status) || !p.stripe_charge) throw new Error("Receipts are for paid payments");
+  if (p.receipt_sent_at && p.caller_email === email) {
+    return { sent: false, url: p.receipt_url, message: "Already sent to that address. Copy the receipt link and send it on instead." };
+  }
+  let ch: any;
+  try {
+    ch = await stripe(`charges/${p.stripe_charge}`, { receipt_email: email });
+  } catch (e) {
+    await db.rpc("log_payment_event", {
+      p_payment: id, p_event: "receipt_failed", p_amount_cents: null, p_stripe_object: null, p_actor: who,
+      p_detail: { email, error: e instanceof Error ? e.message : String(e) },
+    });
+    throw e;
+  }
+  const now = new Date().toISOString();
+  await db.from("call_payments").update({
+    caller_email: email, receipt_url: ch.receipt_url ?? p.receipt_url, receipt_number: ch.receipt_number ?? p.receipt_number,
+    receipt_sent_at: now, updated_at: now,
+  }).eq("id", id);
+  await db.rpc("log_payment_event", {
+    p_payment: id, p_event: "receipt_sent", p_amount_cents: p.amount_cents, p_stripe_object: `${p.stripe_charge}:receipt:${email}`, p_actor: who,
+    p_detail: { email, by: "Stripe", resent: true },
+  });
+  return { sent: true, url: ch.receipt_url ?? p.receipt_url };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -261,6 +296,9 @@ Deno.serve(async (req) => {
         }
         await checkPassword(who.businessId, body.id, who.userId, who.userEmail, body.password, `user:${who.userId}${who.userEmail ? ` (${who.userEmail})` : ""}`);
         return json(await refund(who.businessId, body.id, `user:${who.userId}${who.userEmail ? ` (${who.userEmail})` : ""}`, typeof body.amountCents === "number" ? body.amountCents : undefined));
+      case "send_receipt":
+        if (typeof body.id !== "string") return json({ error: "Missing payment" }, 400);
+        return json(await sendReceipt(who.businessId, body.id, body.email, `user:${who.userId}${who.userEmail ? ` (${who.userEmail})` : ""}`));
       default:
         return json({ error: "Unknown action" }, 400);
     }

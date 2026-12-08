@@ -379,6 +379,7 @@ function PaymentRow({ r, onRefund }: { r: Payment; onRefund: () => void }) {
             <Line k="ANSR reference" v={r.reference ?? "—"} />
             {r.stripe_payment_intent ? <Line k="Stripe payment" v={r.stripe_payment_intent} mono /> : null}
             {r.card_last4 ? <Line k="Card" v={`${(r.card_brand ?? "card").toUpperCase()} ending ${r.card_last4}`} /> : null}
+            {paid ? <Receipt r={r} /> : null}
           </div>
           <div className="text-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#8B8B93]">What happened</p>
@@ -477,6 +478,74 @@ function RefundDialog({ p, onClose, onDone }: { p: Payment; onClose: () => void;
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/** The caller's receipt: emailed by Stripe when they paid, viewable and re-sendable here. */
+function Receipt({ r }: { r: Payment }) {
+  const [email, setEmail] = useState(r.caller_email ?? "");
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(r.receipt_sent_at ? r.caller_email : null);
+  const [url, setUrl] = useState(r.receipt_url);
+
+  async function send() {
+    setBusy(true);
+    try {
+      const res = (await connect("send_receipt", { id: r.id, email })) as { sent: boolean; url: string | null; message?: string };
+      if (res.url) setUrl(res.url);
+      if (res.sent) {
+        setSentTo(email.trim().toLowerCase());
+        toast.success(`Receipt emailed to ${email.trim()}.`);
+      } else if (res.url) {
+        await navigator.clipboard?.writeText(res.url).catch(() => {});
+        toast(res.message ?? "Already sent. Receipt link copied.");
+      } else toast(res.message ?? "Already sent to that address.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't send the receipt");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2 pt-2">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#8B8B93]">Caller's receipt</p>
+      <p className="text-sm text-[#A1A1AA]">
+        {sentTo ? `Emailed to ${sentTo}.` : "No receipt emailed yet."}
+        {url ? (
+          <>
+            {" "}
+            <a href={url} target="_blank" rel="noreferrer" className="text-[#D4FF3F]">View receipt</a>
+            {" · "}
+            <button
+              type="button"
+              className="text-[#D4FF3F]"
+              onClick={() => navigator.clipboard?.writeText(url).then(() => toast.success("Receipt link copied."), () => toast.error("Couldn't copy"))}
+            >
+              Copy link
+            </button>
+          </>
+        ) : null}
+      </p>
+      <div className="flex gap-2">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="caller@email.com"
+          aria-label="Email the receipt to"
+          className="min-h-[40px] min-w-0 flex-1 rounded-xl border border-[#2A2A2F] bg-[#121214] px-3 text-sm outline-none"
+        />
+        <button
+          type="button"
+          onClick={send}
+          disabled={busy || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())}
+          className="min-h-[40px] rounded-full border border-[#3F3F46] px-3 text-xs font-semibold disabled:opacity-40"
+        >
+          {busy ? "Sending…" : "Email receipt"}
+        </button>
+      </div>
     </div>
   );
 }
