@@ -178,6 +178,17 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outli
 <p style="margin:0;font-size:15px;display:flex;gap:10px"><span style="color:#D4FF3F">✓</span>Your own dashboard, calendar and call recordings</p>
 <p style="margin:0;font-size:15px;display:flex;gap:10px"><span style="color:#D4FF3F">✓</span>ANSR support can only see your calls if you give permission</p>
 </div>
+<sc-if value="{{elitePicked}}" hint-placeholder-val="{{ false }}">
+<div style="background:#121214;border:2px solid #D4FF3F;border-radius:20px;padding:22px;margin-bottom:18px">
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#D4FF3F;font-weight:600">Elite · last step</p>
+<p style="margin:0 0 6px;font-size:18px;font-weight:600">Set up card payments</p>
+<p style="margin:0 0 16px;font-size:14px;color:#A1A1AA;line-height:1.5">So ANSR can take deposits on calls, paid straight into your bank. It takes about 5 minutes and stays inside ANSR: have your bank details (IBAN) and photo ID ready.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<a href="/app/payments?setup=1" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;text-decoration:none">Set up card payments</a>
+<span style="font-size:13px;color:#8B8B93">Or finish later from Payments in your dashboard.</span>
+</div>
+</div>
+</sc-if>
 <div style="display:flex;gap:12px;flex-wrap:wrap">
 <a href="PricePage.dc.html" style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:16px;text-decoration:none">Open my knowledge base</a>
 <a href="Dashboard.dc.html" style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;border:1px solid #3F3F46;color:#FAFAF9;font-weight:600;font-size:16px;text-decoration:none">Go to my dashboard</a>
@@ -205,10 +216,11 @@ showTrial: !this.state.sub,
 introTag: this.state.sub ? 'Subscribe · ' + this.state.plan + ' ' + ({ Starter: '€99', Pro: '€149', Elite: '€249' }[this.state.plan] || '€149') + ' a month incl. VAT' : 'Free trial · 24 hours or 60 minutes · no card needed',
 introTitle: this.state.sub ? 'Create your ANSR account.' : 'Start your free trial.',
 introText: this.state.sub ? 'A few basic details, then pick your trade and pay securely with Stripe. Your number and knowledge base are ready the moment you pay.' : 'A few basic details and you are live in minutes. Your account is private to your business from the first minute.',
+elitePicked: this.state.plan === 'Elite',
 stepNum: st, s1: st === 1, s2: st === 2, s3: st === 3, s4: st === 4, s5: st === 5,
 bars: [1, 2, 3, 4, 5].map((n) => ({ done: n <= st, todo: n > st })),
 next: () => this.setState({ step: Math.min(5, st + 1) }),
-plans: [['Starter', '€99', '100 minutes included · then 15c a minute from prepaid credit', 'Never miss a call. 24/7 answering in 25 languages, a basic knowledge base, messages and quotes, an email summary of every call, and urgent calls emailed straight away.'], ['Pro', '€149', '300 minutes included · then 12c a minute from prepaid credit', 'Turn calls into business. Everything in Starter, plus calendar booking, every call recorded with transcripts, your dashboard and statistics, the full knowledge base and call rules, team logins and priority support.'], ['Elite', '€249', '300 minutes included · then 12c a minute from prepaid credit', 'Stop no-shows. Everything in Pro, plus ANSR rings your customers before every booking to confirm, cancel or move it, and your calendar updates straight away.']].map(([name, price, mins, what]) => ({ name, price, mins, what, on: this.state.plan === name, off: this.state.plan !== name, pick: () => this.setState({ plan: name }) })),
+plans: [['Starter', '€99', '100 minutes included · then 15c a minute from prepaid credit', 'Never miss a call. 24/7 answering in 25 languages, a basic knowledge base, messages and quotes, an email summary of every call, and urgent calls emailed straight away.'], ['Pro', '€149', '300 minutes included · then 12c a minute from prepaid credit', 'Turn calls into business. Everything in Starter, plus calendar booking, every call recorded with transcripts, your dashboard and statistics, the full knowledge base and call rules, team logins and priority support.'], ['Elite', '€249', '300 minutes included · then 12c a minute from prepaid credit', 'Stop no-shows. Everything in Pro, plus ANSR rings your customers before every booking to confirm, cancel or move it, and takes deposits by card on the call, paid straight to your bank.']].map(([name, price, mins, what]) => ({ name, price, mins, what, on: this.state.plan === name, off: this.state.plan !== name, pick: () => this.setState({ plan: name }) })),
 planName: this.state.plan, planPrice: { Starter: '€99', Pro: '€149', Elite: '€249' }[this.state.plan] || '€149',
 trial: this.state.trial, noTrial: !this.state.trial, toggleTrial: () => this.setState({ trial: !this.state.trial }),
 trialNote: this.state.trial ? 'No card needed. Ends after 24 hours or 60 minutes of calls, whichever comes first. Then add your card to keep your number on the ' + this.state.plan + ' plan at ' + ({ Starter: '€99', Pro: '€149', Elite: '€249' }[this.state.plan] || '€149') + ' a month, with ' + (this.state.plan === 'Starter' ? '100' : '300') + ' minutes included.' : 'Skip the trial and start your ' + this.state.plan + ' plan now.',

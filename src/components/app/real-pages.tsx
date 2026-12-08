@@ -153,7 +153,14 @@ export function RealCalendar() {
                       ) : null}
                     </span>
                   </span>
-                  {b.status === "pending" ? <span className="rounded-full border border-[#FFB27A] px-2.5 py-0.5 text-xs text-[#FFB27A]">To confirm</span> : null}
+                  <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                    {b.payment_status ? (
+                      <span className="rounded-full bg-[#D4FF3F] px-2.5 py-0.5 text-xs font-semibold text-[#0A0A0B]">
+                        {b.payment_status === "paid" ? "Paid" : "Deposit paid"}
+                      </span>
+                    ) : null}
+                    {b.status === "pending" ? <span className="rounded-full border border-[#FFB27A] px-2.5 py-0.5 text-xs text-[#FFB27A]">To confirm</span> : null}
+                  </span>
                 </li>
               ))}
             </ul>

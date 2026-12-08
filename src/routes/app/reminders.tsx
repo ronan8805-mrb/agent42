@@ -76,7 +76,7 @@ function Locked({ user, real, elite }: { user: User; real: boolean; elite: boole
           <div>
             <p className="text-lg font-semibold">Stop no-shows with Elite</p>
             <p className="mt-1 text-sm text-[#A1A1AA]">
-              Reminder calls are part of the Elite plan, €249 a month incl. VAT. Everything else stays the same as Pro: the same 300 minutes, dashboard,
+              Reminder calls and card payments on calls are part of the Elite plan, €249 a month incl. VAT. Everything else is the same as Pro: the same 300 minutes, dashboard,
               recordings and calendar.
             </p>
           </div>

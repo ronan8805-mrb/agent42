@@ -29,6 +29,7 @@ export type RealBooking = {
   ends_at: string | null;
   status: string;
   details: Record<string, unknown> | null;
+  payment_status?: "deposit_paid" | "paid" | null;
 };
 
 const CALL_COLS =
@@ -48,7 +49,7 @@ export function useRealActivity(businessId: string | undefined, enabled: boolean
       supabase.from("calls").select(CALL_COLS).eq("business_id", businessId).gte("started_at", since).order("started_at", { ascending: false }).limit(300),
       supabase
         .from("bookings")
-        .select("id, customer_name, customer_phone, service, starts_at, ends_at, status, details")
+        .select("id, customer_name, customer_phone, service, starts_at, ends_at, status, details, payment_status")
         .eq("business_id", businessId)
         .gte("starts_at", from.toISOString())
         .lt("starts_at", to.toISOString())

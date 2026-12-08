@@ -11,7 +11,7 @@ import {
   MessageSquare,
   Menu,
   X,
-  LogOut, LifeBuoy, BellRing } from "lucide-react";
+  LogOut, LifeBuoy, BellRing, CreditCard } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notification-bell";
@@ -26,6 +26,7 @@ const NAV = [
   { to: "/app/calls", label: "Calls", icon: Phone },
   { to: "/app/bookings", label: "Bookings", icon: Calendar },
   { to: "/app/reminders", label: "Reminders", icon: BellRing },
+  { to: "/app/payments", label: "Payments", icon: CreditCard },
   { to: "/app/numbers", label: "Your number", icon: Hash },
   { to: "/app/billing", label: "Billing", icon: Receipt },
   { to: "/app/messages", label: "Messages", icon: MessageSquare },

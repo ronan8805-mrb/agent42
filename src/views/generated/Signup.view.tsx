@@ -250,6 +250,22 @@ export function SignupView(props: Record<string, unknown>) {
 {"ANSR support can only see your calls if you give permission"}</p>
 {" "}</div>
 {" "}
+{V.elitePicked ? (<>{" "}
+<div style={{ background: "#121214", border: "2px solid #D4FF3F", borderRadius: "20px", padding: "22px", marginBottom: "18px" }}>{" "}
+<p style={{ margin: "0 0 6px", fontSize: "12px", letterSpacing: ".08em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600" }}>{"Elite · last step"}</p>
+{" "}
+<p style={{ margin: "0 0 6px", fontSize: "18px", fontWeight: "600" }}>{"Set up card payments"}</p>
+{" "}
+<p style={{ margin: "0 0 16px", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{"So ANSR can take deposits on calls, paid straight into your bank. It takes about 5 minutes and stays inside ANSR: have your bank details (IBAN) and photo ID ready."}</p>
+{" "}
+<div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>{" "}
+<a href="/app/payments?setup=1" style={{ display: "inline-flex", alignItems: "center", minHeight: "48px", padding: "0 22px", borderRadius: "999px", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "15px", textDecoration: "none" }}>{"Set up card payments"}</a>
+{" "}
+<span style={{ fontSize: "13px", color: "#8B8B93" }}>{"Or finish later from Payments in your dashboard."}</span>
+{" "}</div>
+{" "}</div>
+{" "}</>) : null}
+{" "}
 <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>{" "}
 <a href="/app/setup" style={{ display: "inline-flex", alignItems: "center", minHeight: "52px", padding: "0 26px", borderRadius: "999px", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "16px", textDecoration: "none" }}>{"Open my knowledge base"}</a>
 {" "}
