@@ -116,15 +116,17 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</div>
 {" "}
-<section style={{ background: "#17110C", border: "1px solid #FF8A3D", borderRadius: "20px", padding: "20px 22px" }}>{" "}
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "12px", flexWrap: "wrap" }}>{" "}
-<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0", display: "flex", alignItems: "center", gap: "10px" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-<path d="M12 9v4M12 17h.01" /></svg>
-{"Urgent"}</h2>
+<section className="acc" style={{ background: "#17110C", border: "1px solid #FF8A3D", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fUrgToggle} aria-expanded={V.fUrgAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+<span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"Urgent"}</span>
+<span style={{ fontSize: "13px", color: "#FFB27A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fUrgSum}</span></span></span>
 {" "}
-<span style={{ fontSize: "13px", color: "#FFB27A" }}>{V.urgentCount}</span>
-{" "}</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fUrgRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
 {" "}
+{V.fUrgOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
 {V.noUrgent ? (<>{" "}
 <p style={{ margin: "0", fontSize: "15px", color: "#A1A1AA" }}>{"Nothing urgent right now."}</p>
 {" "}</>) : null}
@@ -149,57 +151,23 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</Fragment>))}
 {" "}</div>
+{" "}</div>
+{" "}</>) : null}
 {" "}</section>
 {" "}
-<section style={{ background: "#1A1D0E", border: "1px solid #3A4410", borderRadius: "20px", padding: "18px 22px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px" }}>{" "}
-<div style={{ display: "flex", alignItems: "center", gap: "14px" }}>{" "}
-<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+<section className="acc" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fCalToggle} aria-expanded={V.fCalAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"Calendar"}</span>
+<span style={{ fontSize: "13px", color: "#8B8B93", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fCalSum}</span></span></span>
 {" "}
-<div><p style={{ margin: "0", fontSize: "16px", fontWeight: "600" }}>{V.teaser}</p>
-<p style={{ margin: "3px 0 0", fontSize: "14px", color: "#A1A1AA" }}>{"Charts and ideas from your calls this week"}</p></div>
-{" "}</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fCalRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
 {" "}
-<button onClick={V.goStats} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"See your statistics"}</button>
-{" "}</section>
-{" "}
-<section aria-label="Minutes this month" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "16px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>{" "}
-<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>{" "}
-<p style={{ margin: "0", fontSize: "14px", fontWeight: "600" }}>{V.uUsed}
-<span style={{ color: "#8B8B93", fontWeight: "400" }}>{" / "}{V.uIncl}{" min this month"}</span></p>
-{" "}
-<button onClick={V.goUsage} style={{ background: "none", border: "none", padding: "0", minHeight: "28px", color: "#D4FF3F", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Usage →"}</button>
-{" "}</div>
-{" "}
-<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow={V.uPct} style={{ height: "6px", borderRadius: "999px", background: "#232328", overflow: "hidden" }}><div style={{ height: "100%", width: V.uW, background: V.uColor, borderRadius: "999px" }} /></div>
-{" "}
-<div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: "12px", color: "#8B8B93" }}>{" "}
-{(V.uMini || []).map((x: any, __i5: number) => (<Fragment key={__i5}><span>{x.label}{" "}
-<span style={{ color: x.color, fontWeight: "600" }}>{x.value}</span></span></Fragment>))}
-{" "}</div>
-{" "}</section>
-{" "}
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "16px" }}>{" "}
-{(V.kpis || []).map((k: any, __i6: number) => (<Fragment key={__i6}>{" "}
-<div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
-<p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA" }}>{k.label}</p>
-{" "}
-<p style={{ margin: "10px 0 2px", fontFamily: "'Space Grotesk',sans-serif", fontSize: "38px", fontWeight: "600", letterSpacing: "-.02em" }}>{k.value}</p>
-{" "}
-<p style={{ margin: "0", fontSize: "13px", color: "#8B8B93" }}>{k.sub}</p>
-{" "}</div>
-{" "}</Fragment>))}
-{" "}</div>
-{" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "14px" }}>{" "}
-<div>{" "}
-<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Calendar"}</h2>
-{" "}
-<p style={{ fontSize: "13px", color: "#8B8B93", margin: "4px 0 0" }}>{V.calNote}</p>
-{" "}</div>
-{" "}
+{V.fCalOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "12px" }}>{" "}
 <div role="group" aria-label="Calendar source" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
-{(V.calSources || []).map((o: any, __i7: number) => (<Fragment key={__i7}>{" "}
+{(V.calSources || []).map((o: any, __i5: number) => (<Fragment key={__i5}>{" "}
 {o.on ? (<><button aria-pressed="true" onClick={o.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button></>) : null}
 {" "}
 {o.off ? (<><button aria-pressed="false" onClick={o.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button></>) : null}
@@ -208,7 +176,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div className="chiprow" style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(64px,1fr))", gap: "8px", overflowX: "auto", marginBottom: "16px" }}>{" "}
-{(V.week || []).map((w: any, __i8: number) => (<Fragment key={__i8}>{" "}
+{(V.week || []).map((w: any, __i6: number) => (<Fragment key={__i6}>{" "}
 {w.on ? (<><button onClick={w.pick} style={{ minHeight: "64px", borderRadius: "14px", border: "1px solid #D4FF3F", background: "#1A1D0E", color: "#FAFAF9", cursor: "pointer", fontFamily: "Inter,sans-serif", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "2px" }}><span style={{ fontSize: "12px", color: "#D4FF3F", fontWeight: "600" }}>{w.day}</span>
 <span style={{ fontSize: "18px", fontWeight: "600" }}>{w.date}</span>
 <span style={{ fontSize: "11px", color: "#A1A1AA" }}>{w.count}</span></button></>) : null}
@@ -220,12 +188,12 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "flex", flexDirection: "column" }}>{" "}
-{(V.hours || []).map((h: any, __i9: number) => (<Fragment key={__i9}>{" "}
+{(V.hours || []).map((h: any, __i7: number) => (<Fragment key={__i7}>{" "}
 <div style={{ display: "grid", gridTemplateColumns: "64px minmax(0,1fr)", gap: "12px", borderTop: "1px solid #1A1A1E", minHeight: "52px", alignItems: "stretch" }}>{" "}
 <span style={{ fontSize: "13px", color: "#8B8B93", paddingTop: "8px" }}>{h.label}</span>
 {" "}
 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", padding: "6px 0", alignItems: "center" }}>{" "}
-{(h.events || []).map((e: any, __i10: number) => (<Fragment key={__i10}>{" "}
+{(h.events || []).map((e: any, __i8: number) => (<Fragment key={__i8}>{" "}
 <div style={{ flex: "1 1 220px", minWidth: "0", background: "#1A1D0E", borderLeft: "3px solid #D4FF3F", borderRadius: "10px", padding: "8px 12px" }}>{" "}
 <p style={{ margin: "0", fontSize: "14px", fontWeight: "600" }}>{e.time}{" · "}{e.title}</p>
 {" "}
@@ -238,42 +206,54 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</Fragment>))}
 {" "}</div>
+{" "}</div>
+{" "}</>) : null}
 {" "}</section>
 {" "}
-<div style={{ display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "flex-start" }}>{" "}
-<section style={{ flex: "3 1 520px", minWidth: "0", background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "12px" }}>{" "}
-<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{V.todayTitle}</h2>
+<section className="acc" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fDayToggle} aria-expanded={V.fDayAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{V.todayTitle}</span>
+<span style={{ fontSize: "13px", color: "#8B8B93", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fDaySum}</span></span></span>
 {" "}
-<a href="/app/bookings" style={{ fontSize: "14px", fontWeight: "600", textDecoration: "none" }}>{"See all"}</a>
-{" "}</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fDayRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
+{" "}
+{V.fDayOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}><a href="/app/bookings" style={{ fontSize: "14px", fontWeight: "600", textDecoration: "none" }}>{"See all"}</a></div>
 {" "}
 <div style={{ overflowX: "auto" }}>{" "}
 <div style={{ minWidth: "760px" }}>{" "}
 <div style={{ display: "grid", gridTemplateColumns: V.gridCols, gap: "12px", padding: "8px 12px", fontSize: "12px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", borderBottom: "1px solid #232328" }}>{" "}
-{(V.todayCols || []).map((h: any, __i11: number) => (<Fragment key={__i11}><span>{h}</span></Fragment>))}
+{(V.todayCols || []).map((h: any, __i9: number) => (<Fragment key={__i9}><span>{h}</span></Fragment>))}
 {" "}</div>
 {" "}
-{(V.todayRows || []).map((r: any, __i12: number) => (<Fragment key={__i12}>{" "}
+{(V.todayRows || []).map((r: any, __i10: number) => (<Fragment key={__i10}>{" "}
 <div style={{ display: "grid", gridTemplateColumns: V.gridCols, gap: "12px", padding: "14px 12px", fontSize: "14px", lineHeight: "1.45", borderBottom: "1px solid #1A1A1E", alignItems: "center" }}>{" "}
-{(r.cells || []).map((cell: any, __i13: number) => (<Fragment key={__i13}><span style={{ minWidth: "0", overflowWrap: "anywhere", whiteSpace: "pre-line" }}>{cell}</span></Fragment>))}
+{(r.cells || []).map((cell: any, __i11: number) => (<Fragment key={__i11}><span style={{ minWidth: "0", overflowWrap: "anywhere", whiteSpace: "pre-line" }}>{cell}</span></Fragment>))}
 {" "}</div>
 {" "}</Fragment>))}
 {" "}</div>
 {" "}</div>
+{" "}</div>
+{" "}</>) : null}
 {" "}</section>
-{" "}</div>
 {" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "4px" }}>{" "}
-<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Call recordings"}</h2>
+<section className="acc" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fCallsToggle} aria-expanded={V.fCallsAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"Call recordings"}</span>
+<span style={{ fontSize: "13px", color: "#8B8B93", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fCallsSum}</span></span></span>
 {" "}
-<a href="/app/calls" style={{ fontSize: "14px", fontWeight: "600", textDecoration: "none" }}>{"All calls"}</a>
-{" "}</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fCallsRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
+{" "}
+{V.fCallsOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}><a href="/app/calls" style={{ fontSize: "14px", fontWeight: "600", textDecoration: "none" }}>{"All calls"}</a></div>
 {" "}
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "0 0 10px" }}>{"Every call is recorded. ANSR always asks the caller’s name, and their number is always captured: if it’s withheld, ANSR asks for it. Callers hear: “This call is recorded for quality and booking.”"}</p>
 {" "}
-{(V.calls || []).map((c: any, __i14: number) => (<Fragment key={__i14}>{" "}
+{(V.calls || []).map((c: any, __i12: number) => (<Fragment key={__i12}>{" "}
 <div style={{ borderTop: "1px solid #1F1F23", padding: "12px 0" }}>{" "}
 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px" }}>{" "}
 {c.playing ? (<>{" "}
@@ -317,7 +297,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 {c.open ? (<>{" "}
 <div style={{ margin: "12px 0 0 58px", background: "#0A0A0B", border: "1px solid #232328", borderRadius: "14px", padding: "16px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "12px 20px" }}>{" "}
-{(c.summary || []).map((line: any, __i15: number) => (<Fragment key={__i15}>{" "}
+{(c.summary || []).map((line: any, __i13: number) => (<Fragment key={__i13}>{" "}
 <div><p style={{ margin: "0", fontSize: "12px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{line.k}</p>
 <p style={{ margin: "4px 0 0", fontSize: "15px", lineHeight: "1.5" }}>{line.v}</p></div>
 {" "}</Fragment>))}
@@ -331,15 +311,39 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</>) : null}
 {" "}</div>
 {" "}</Fragment>))}
+{" "}</div>
+{" "}</>) : null}
 {" "}</section>
 {" "}
-<div style={{ display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "flex-start" }}>{" "}
+<section className="acc" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fStatsToggle} aria-expanded={V.fStatsAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"Statistics"}</span>
+<span style={{ fontSize: "13px", color: "#8B8B93", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fStatsSum}</span></span></span>
+{" "}
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fStatsRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
+{" "}
+{V.fStatsOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: "8px" }}>{" "}
+{(V.kpis || []).map((k: any, __i14: number) => (<Fragment key={__i14}>{" "}
+<div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "14px", padding: "12px 14px" }}>{" "}
+<p style={{ margin: "0", fontSize: "13px", color: "#A1A1AA" }}>{k.label}</p>
+{" "}
+<p style={{ margin: "4px 0 0", fontFamily: "'Space Grotesk',sans-serif", fontSize: "26px", fontWeight: "600", letterSpacing: "-.02em" }}>{k.value}</p>
+{" "}
+<p style={{ margin: "0", fontSize: "12px", color: "#8B8B93" }}>{k.sub}</p>
+{" "}</div>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "flex-start", marginTop: "12px" }}>{" "}
 <section style={{ flex: "1 1 380px", minWidth: "0", background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0 0 4px" }}>{"Most asked this week"}</h2>
 {" "}
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 12px" }}>{"What your callers want to know."}</p>
 {" "}
-{(V.asked || []).map((a: any, __i16: number) => (<Fragment key={__i16}>{" "}
+{(V.asked || []).map((a: any, __i15: number) => (<Fragment key={__i15}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", padding: "10px 0", borderBottom: "1px solid #1A1A1E", fontSize: "15px" }}>{" "}
 <span>{"“"}{a.q}{"”"}</span>
 <span style={{ flex: "none", color: "#D4FF3F", fontWeight: "600" }}>{a.n}</span>
@@ -352,7 +356,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 12px" }}>{"Callers asked these and ANSR had no answer yet, so it took a message."}</p>
 {" "}
-{(V.gaps || []).map((g: any, __i17: number) => (<Fragment key={__i17}>{" "}
+{(V.gaps || []).map((g: any, __i16: number) => (<Fragment key={__i16}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "12px 0", borderBottom: "1px solid #1A1A1E" }}>{" "}
 <span style={{ fontSize: "15px" }}>{"“"}{g}{"”"}</span>
 {" "}
@@ -361,6 +365,49 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</Fragment>))}
 {" "}</section>
 {" "}</div>
+{" "}
+<section style={{ background: "#1A1D0E", border: "1px solid #3A4410", borderRadius: "16px", padding: "14px 16px", marginTop: "12px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "14px" }}>{" "}
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+{" "}
+<div><p style={{ margin: "0", fontSize: "16px", fontWeight: "600" }}>{V.teaser}</p>
+<p style={{ margin: "3px 0 0", fontSize: "14px", color: "#A1A1AA" }}>{"Charts and ideas from your calls this week"}</p></div>
+{" "}</div>
+{" "}
+<button onClick={V.goStats} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "14px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"See your statistics"}</button>
+{" "}</section>
+{" "}</div>
+{" "}</>) : null}
+{" "}</section>
+{" "}
+<section className="acc" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fUseToggle} aria-expanded={V.fUseAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"Usage"}</span>
+<span style={{ fontSize: "13px", color: "#8B8B93", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fUseSum}</span></span></span>
+{" "}
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fUseRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
+{" "}
+{V.fUseOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>{" "}
+<p style={{ margin: "0", fontSize: "14px", fontWeight: "600" }}>{V.uUsed}
+<span style={{ color: "#8B8B93", fontWeight: "400" }}>{" / "}{V.uIncl}{" min this month"}</span></p>
+{" "}
+<button onClick={V.goUsage} style={{ background: "none", border: "none", padding: "0", minHeight: "28px", color: "#D4FF3F", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Usage →"}</button>
+{" "}</div>
+{" "}
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow={V.uPct} style={{ height: "6px", borderRadius: "999px", background: "#232328", overflow: "hidden" }}><div style={{ height: "100%", width: V.uW, background: V.uColor, borderRadius: "999px" }} /></div>
+{" "}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: "12px", color: "#8B8B93" }}>{" "}
+{(V.uMini || []).map((x: any, __i17: number) => (<Fragment key={__i17}><span>{x.label}{" "}
+<span style={{ color: x.color, fontWeight: "600" }}>{x.value}</span></span></Fragment>))}
+{" "}</div>
+{" "}</div>
+{" "}</div>
+{" "}</>) : null}
+{" "}</section>
 {" "}</div>
 {" "}</>) : null}
 {" "}
@@ -382,30 +429,19 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ margin: "6px 0 0", fontSize: "14px", color: "#A1A1AA" }}>{"Latest: "}{V.starterUrgent}</p>
 {" "}</section>
 {" "}
-<section aria-label="Minutes this month" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "16px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" }}>{" "}
-<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>{" "}
-<p style={{ margin: "0", fontSize: "14px", fontWeight: "600" }}>{V.uUsed}
-<span style={{ color: "#8B8B93", fontWeight: "400" }}>{" / "}{V.uIncl}{" min this month"}</span></p>
+<section className="acc" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fCallsToggle} aria-expanded={V.fCallsAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"Today's calls"}</span>
+<span style={{ fontSize: "13px", color: "#8B8B93", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fCallsSum}</span></span></span>
 {" "}
-<button onClick={V.goUsage} style={{ background: "none", border: "none", padding: "0", minHeight: "28px", color: "#D4FF3F", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Usage →"}</button>
-{" "}</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fCallsRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
 {" "}
-<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow={V.uPct} style={{ height: "6px", borderRadius: "999px", background: "#232328", overflow: "hidden" }}><div style={{ height: "100%", width: V.uW, background: V.uColor, borderRadius: "999px" }} /></div>
+{V.fCallsOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
+<p style={{ margin: "0 0 6px", fontSize: "13px", color: "#8B8B93" }}>{"A summary of each one is in your email"}</p>
 {" "}
-<div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: "12px", color: "#8B8B93" }}>{" "}
-{(V.uMini || []).map((x: any, __i18: number) => (<Fragment key={__i18}><span>{x.label}{" "}
-<span style={{ color: x.color, fontWeight: "600" }}>{x.value}</span></span></Fragment>))}
-{" "}</div>
-{" "}</section>
-{" "}
-<section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
-<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Today's calls"}</h2>
-{" "}
-<span style={{ fontSize: "13px", color: "#8B8B93" }}>{"A summary of each one is in your email"}</span>
-{" "}</div>
-{" "}
-{(V.calls || []).map((c: any, __i19: number) => (<Fragment key={__i19}>{" "}
+{(V.calls || []).map((c: any, __i18: number) => (<Fragment key={__i18}>{" "}
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "12px 0", borderTop: "1px solid #1F1F23" }}>{" "}
 <div style={{ minWidth: "0", flex: "1 1 240px" }}><p style={{ margin: "0", fontSize: "15px", fontWeight: "600" }}>{c.who}{" "}
 <a href={c.tel} style={{ fontWeight: "500", fontSize: "14px", textDecoration: "none", marginLeft: "6px" }}>{c.phone}</a></p>
@@ -415,6 +451,8 @@ export function DashboardView(props: Record<string, unknown>) {
 <span style={{ flex: "none", fontSize: "12px", fontWeight: "600", borderRadius: "999px", padding: "4px 10px", border: "1px solid #3F3F46", color: "#D4D4D8" }}>{c.pill}</span>
 {" "}</div>
 {" "}</Fragment>))}
+{" "}</div>
+{" "}</>) : null}
 {" "}</section>
 {" "}
 <section style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px" }}>{" "}
@@ -432,11 +470,40 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ fontSize: "15px", color: "#D4D4D8", margin: "0 0 16px", lineHeight: "1.5" }}>{V.upText}</p>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "8px 16px", marginBottom: "18px" }}>{" "}
-{(V.proPerks || []).map((pp: any, __i20: number) => (<Fragment key={__i20}><p style={{ margin: "0", fontSize: "14px", display: "flex", gap: "8px" }}><span style={{ color: "#D4FF3F" }}>{"✓"}</span>
+{(V.proPerks || []).map((pp: any, __i19: number) => (<Fragment key={__i19}><p style={{ margin: "0", fontSize: "14px", display: "flex", gap: "8px" }}><span style={{ color: "#D4FF3F" }}>{"✓"}</span>
 {pp}</p></Fragment>))}
 {" "}</div>
 {" "}
 <button onClick={V.goPro} style={{ minHeight: "48px", padding: "0 22px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Upgrade to Pro"}</button>
+{" "}</section>
+{" "}
+<section className="acc" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", overflow: "hidden" }}>{" "}
+<button onClick={V.fUseToggle} aria-expanded={V.fUseAria} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "14px 16px", background: "transparent", border: "none", color: "#FAFAF9", cursor: "pointer", textAlign: "left", fontFamily: "Inter,sans-serif", minHeight: "56px" }}>{" "}
+<span style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0" }}><span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"Usage"}</span>
+<span style={{ fontSize: "13px", color: "#8B8B93", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.fUseSum}</span></span></span>
+{" "}
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.fUseRot, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>
+{" "}</button>
+{" "}
+{V.fUseOpen ? (<>{" "}
+<div style={{ padding: "0 16px 16px" }}>{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>{" "}
+<p style={{ margin: "0", fontSize: "14px", fontWeight: "600" }}>{V.uUsed}
+<span style={{ color: "#8B8B93", fontWeight: "400" }}>{" / "}{V.uIncl}{" min this month"}</span></p>
+{" "}
+<button onClick={V.goUsage} style={{ background: "none", border: "none", padding: "0", minHeight: "28px", color: "#D4FF3F", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Usage →"}</button>
+{" "}</div>
+{" "}
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow={V.uPct} style={{ height: "6px", borderRadius: "999px", background: "#232328", overflow: "hidden" }}><div style={{ height: "100%", width: V.uW, background: V.uColor, borderRadius: "999px" }} /></div>
+{" "}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: "12px", color: "#8B8B93" }}>{" "}
+{(V.uMini || []).map((x: any, __i20: number) => (<Fragment key={__i20}><span>{x.label}{" "}
+<span style={{ color: x.color, fontWeight: "600" }}>{x.value}</span></span></Fragment>))}
+{" "}</div>
+{" "}</div>
+{" "}</div>
+{" "}</>) : null}
 {" "}</section>
 {" "}</div>
 {" "}</>) : null}

@@ -93,12 +93,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span>
 </div>
 </div>
-
-<section style="background:#17110C;border:1px solid #FF8A3D;border-radius:20px;padding:20px 22px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
-<h2 style="font-size:18px;font-weight:600;margin:0;display:flex;align-items:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg>Urgent</h2>
-<span style="font-size:13px;color:#FFB27A">{{urgentCount}}</span>
-</div>
+<section class="acc" style="background:#17110C;border:1px solid #FF8A3D;border-radius:18px;overflow:hidden">
+<button onClick="{{fUrgToggle}}" aria-expanded="{{fUrgAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">Urgent</span><span style="font-size:13px;color:#FFB27A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fUrgSum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fUrgRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fUrgOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
 <sc-if value="{{noUrgent}}" hint-placeholder-val="{{ false }}">
 <p style="margin:0;font-size:15px;color:#A1A1AA">Nothing urgent right now.</p>
 </sc-if>
@@ -117,44 +118,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </div>
 </sc-for>
 </div>
+</div>
+</sc-if>
 </section>
 
-<section style="background:#1A1D0E;border:1px solid #3A4410;border-radius:20px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
-<div style="display:flex;align-items:center;gap:14px">
-<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
-<div><p style="margin:0;font-size:16px;font-weight:600">{{teaser}}</p><p style="margin:3px 0 0;font-size:14px;color:#A1A1AA">Charts and ideas from your calls this week</p></div>
-</div>
-<button onClick="{{goStats}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">See your statistics</button>
-</section>
-
-<section aria-label="Minutes this month" style="background:#121214;border:1px solid #232328;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-<p style="margin:0;font-size:14px;font-weight:600">{{uUsed}}<span style="color:#8B8B93;font-weight:400"> / {{uIncl}} min this month</span></p>
-<button onClick="{{goUsage}}" style="background:none;border:none;padding:0;min-height:28px;color:#D4FF3F;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Usage →</button>
-</div>
-<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:6px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8B8B93">
-<sc-for list="{{uMini}}" as="x" hint-placeholder-count="3"><span>{{x.label}} <span style="color:{{x.color}};font-weight:600">{{x.value}}</span></span></sc-for>
-</div>
-</section>
-
-
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
-<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
-<div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
-<p style="margin:0;font-size:14px;color:#A1A1AA">{{k.label}}</p>
-<p style="margin:10px 0 2px;font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:600;letter-spacing:-.02em">{{k.value}}</p>
-<p style="margin:0;font-size:13px;color:#8B8B93">{{k.sub}}</p>
-</div>
-</sc-for>
-</div>
-
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">
-<div>
-<h2 style="font-size:18px;font-weight:600;margin:0">Calendar</h2>
-<p style="font-size:13px;color:#8B8B93;margin:4px 0 0">{{calNote}}</p>
-</div>
+<section class="acc" style="background:#121214;border:1px solid #232328;border-radius:18px;overflow:hidden">
+<button onClick="{{fCalToggle}}" aria-expanded="{{fCalAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">Calendar</span><span style="font-size:13px;color:#8B8B93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fCalSum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fCalRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fCalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
+<div style="display:flex;justify-content:flex-end;margin-bottom:12px">
 <div role="group" aria-label="Calendar source" style="display:flex;gap:6px;flex-wrap:wrap">
 <sc-for list="{{calSources}}" as="o" hint-placeholder-count="2">
 <sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>
@@ -184,14 +159,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </div>
 </sc-for>
 </div>
+</div>
+</sc-if>
 </section>
 
-<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
-<section style="flex:3 1 520px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-<h2 style="font-size:18px;font-weight:600;margin:0">{{todayTitle}}</h2>
-<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">See all</a>
-</div>
+<section class="acc" style="background:#121214;border:1px solid #232328;border-radius:18px;overflow:hidden">
+<button onClick="{{fDayToggle}}" aria-expanded="{{fDayAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">{{todayTitle}}</span><span style="font-size:13px;color:#8B8B93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fDaySum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fDayRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fDayOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
+<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">See all</a></div>
 <div style="overflow-x:auto">
 <div style="min-width:760px">
 <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;padding:8px 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;border-bottom:1px solid #232328">
@@ -204,15 +183,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </sc-for>
 </div>
 </div>
+</div>
+</sc-if>
 </section>
 
-</div>
-
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px">
-<h2 style="font-size:18px;font-weight:600;margin:0">Call recordings</h2>
-<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">All calls</a>
-</div>
+<section class="acc" style="background:#121214;border:1px solid #232328;border-radius:18px;overflow:hidden">
+<button onClick="{{fCallsToggle}}" aria-expanded="{{fCallsAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">Call recordings</span><span style="font-size:13px;color:#8B8B93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fCallsSum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fCallsRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fCallsOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
+<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">All calls</a></div>
 <p style="font-size:13px;color:#8B8B93;margin:0 0 10px">Every call is recorded. ANSR always asks the caller’s name, and their number is always captured: if it’s withheld, ANSR asks for it. Callers hear: “This call is recorded for quality and booking.”</p>
 <sc-for list="{{calls}}" as="c" hint-placeholder-count="5">
 <div style="border-top:1px solid #1F1F23;padding:12px 0">
@@ -252,9 +234,27 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </sc-if>
 </div>
 </sc-for>
+</div>
+</sc-if>
 </section>
 
-<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<section class="acc" style="background:#121214;border:1px solid #232328;border-radius:18px;overflow:hidden">
+<button onClick="{{fStatsToggle}}" aria-expanded="{{fStatsAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">Statistics</span><span style="font-size:13px;color:#8B8B93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fStatsSum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fStatsRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fStatsOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background:#0A0A0B;border:1px solid #232328;border-radius:14px;padding:12px 14px">
+<p style="margin:0;font-size:13px;color:#A1A1AA">{{k.label}}</p>
+<p style="margin:4px 0 0;font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600;letter-spacing:-.02em">{{k.value}}</p>
+<p style="margin:0;font-size:12px;color:#8B8B93">{{k.sub}}</p>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:12px">
 <section style="flex:1 1 380px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
 <h2 style="font-size:18px;font-weight:600;margin:0 0 4px">Most asked this week</h2>
 <p style="font-size:14px;color:#8B8B93;margin:0 0 12px">What your callers want to know.</p>
@@ -276,6 +276,37 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </sc-for>
 </section>
 </div>
+<section style="background:#1A1D0E;border:1px solid #3A4410;border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+<div style="display:flex;align-items:center;gap:14px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
+<div><p style="margin:0;font-size:16px;font-weight:600">{{teaser}}</p><p style="margin:3px 0 0;font-size:14px;color:#A1A1AA">Charts and ideas from your calls this week</p></div>
+</div>
+<button onClick="{{goStats}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">See your statistics</button>
+</section>
+</div>
+</sc-if>
+</section>
+
+<section class="acc" style="background:#121214;border:1px solid #232328;border-radius:18px;overflow:hidden">
+<button onClick="{{fUseToggle}}" aria-expanded="{{fUseAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">Usage</span><span style="font-size:13px;color:#8B8B93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fUseSum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fUseRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fUseOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<p style="margin:0;font-size:14px;font-weight:600">{{uUsed}}<span style="color:#8B8B93;font-weight:400"> / {{uIncl}} min this month</span></p>
+<button onClick="{{goUsage}}" style="background:none;border:none;padding:0;min-height:28px;color:#D4FF3F;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Usage →</button>
+</div>
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:6px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8B8B93">
+<sc-for list="{{uMini}}" as="x" hint-placeholder-count="3"><span>{{x.label}} <span style="color:{{x.color}};font-weight:600">{{x.value}}</span></span></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+</section>
 
 </div>
 </sc-if>
@@ -292,27 +323,22 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <p style="margin:0;font-size:16px;font-weight:600">Urgent calls are emailed to you straight away</p>
 <p style="margin:6px 0 0;font-size:14px;color:#A1A1AA">Latest: {{starterUrgent}}</p>
 </section>
-<section aria-label="Minutes this month" style="background:#121214;border:1px solid #232328;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-<p style="margin:0;font-size:14px;font-weight:600">{{uUsed}}<span style="color:#8B8B93;font-weight:400"> / {{uIncl}} min this month</span></p>
-<button onClick="{{goUsage}}" style="background:none;border:none;padding:0;min-height:28px;color:#D4FF3F;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Usage →</button>
-</div>
-<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:6px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8B8B93">
-<sc-for list="{{uMini}}" as="x" hint-placeholder-count="3"><span>{{x.label}} <span style="color:{{x.color}};font-weight:600">{{x.value}}</span></span></sc-for>
-</div>
-</section>
-<section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
-<h2 style="font-size:18px;font-weight:600;margin:0">Today's calls</h2>
-<span style="font-size:13px;color:#8B8B93">A summary of each one is in your email</span>
-</div>
+<section class="acc" style="background:#121214;border:1px solid #232328;border-radius:18px;overflow:hidden">
+<button onClick="{{fCallsToggle}}" aria-expanded="{{fCallsAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">Today's calls</span><span style="font-size:13px;color:#8B8B93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fCallsSum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fCallsRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fCallsOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
+<p style="margin:0 0 6px;font-size:13px;color:#8B8B93">A summary of each one is in your email</p>
 <sc-for list="{{calls}}" as="c" hint-placeholder-count="5">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #1F1F23">
 <div style="min-width:0;flex:1 1 240px"><p style="margin:0;font-size:15px;font-weight:600">{{c.who}} <a href="{{c.tel}}" style="font-weight:500;font-size:14px;text-decoration:none;margin-left:6px">{{c.phone}}</a></p><p style="margin:3px 0 0;font-size:14px;color:#A1A1AA">{{c.what}} <span style="color:#6B6B73">· {{c.time}}</span></p></div>
 <span style="flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;border:1px solid #3F3F46;color:#D4D4D8">{{c.pill}}</span>
 </div>
 </sc-for>
+</div>
+</sc-if>
 </section>
 <section style="background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
 <div><h2 style="font-size:18px;font-weight:600;margin:0">Your knowledge base</h2><p style="margin:6px 0 0;font-size:14px;color:#A1A1AA">Business details, prices and answers to common questions. The more you add, the more ANSR can answer.</p></div>
@@ -326,6 +352,26 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <sc-for list="{{proPerks}}" as="pp" hint-placeholder-count="6"><p style="margin:0;font-size:14px;display:flex;gap:8px"><span style="color:#D4FF3F">✓</span>{{pp}}</p></sc-for>
 </div>
 <button onClick="{{goPro}}" style="min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">Upgrade to Pro</button>
+</section>
+<section class="acc" style="background:#121214;border:1px solid #232328;border-radius:18px;overflow:hidden">
+<button onClick="{{fUseToggle}}" aria-expanded="{{fUseAria}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:transparent;border:none;color:#FAFAF9;cursor:pointer;text-align:left;font-family:Inter,sans-serif;min-height:56px">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:17px;font-weight:600">Usage</span><span style="font-size:13px;color:#8B8B93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fUseSum}}</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{fUseRot}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{fUseOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<p style="margin:0;font-size:14px;font-weight:600">{{uUsed}}<span style="color:#8B8B93;font-weight:400"> / {{uIncl}} min this month</span></p>
+<button onClick="{{goUsage}}" style="background:none;border:none;padding:0;min-height:28px;color:#D4FF3F;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Usage →</button>
+</div>
+<div role="progressbar" aria-label="Included minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{uPct}}" style="height:6px;border-radius:999px;background:#232328;overflow:hidden"><div style="height:100%;width:{{uW}};background:{{uColor}};border-radius:999px"></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8B8B93">
+<sc-for list="{{uMini}}" as="x" hint-placeholder-count="3"><span>{{x.label}} <span style="color:{{x.color}};font-weight:600">{{x.value}}</span></span></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
 </section>
 </div>
 </sc-if>
@@ -737,6 +783,13 @@ tradeLabel: t.l,
 bizLabel: '[' + t.l + ' name]',
 diaryTab: 'Calendar',
 urgent, noUrgent: urgent.length === 0,
+...(() => { const F = { Urg: true, Cal: false, Day: false, Calls: false, Stats: false, Use: false, ...(this.state.fold || {}) }; const o = {}; Object.keys(F).forEach((k) => { o['f' + k + 'Open'] = !!F[k]; o['f' + k + 'Aria'] = F[k] ? 'true' : 'false'; o['f' + k + 'Rot'] = F[k] ? 'rotate(180deg)' : 'none'; o['f' + k + 'Toggle'] = () => this.setState({ fold: { ...F, [k]: !F[k] } }); }); return o; })(),
+fUrgSum: urgent.length ? urgent.length + ' need' + (urgent.length === 1 ? 's' : '') + ' you now' : 'Nothing urgent right now',
+fCalSum: src === 'google' ? 'Synced with Google Calendar' : 'ANSR books straight into it',
+fDaySum: D.t[2].length + ' booked in today',
+fCallsSum: D.c.length + ' calls today · tap to listen',
+fStatsSum: D.k[0][0] + ' ' + D.k[0][1] + ' · most asked · ideas',
+fUseSum: usedMin.toLocaleString('en-IE') + ' / ' + PLAN.incl + ' min · ' + fmtE(bal) + ' credit',
 urgentCount: urgent.length ? urgent.length + ' need' + (urgent.length === 1 ? 's' : '') + ' you' : 'All clear',
 kpis: D.k.map(([label, value, sub]) => ({ label, value, sub })),
 todayTitle: D.t[0], todayCols: D.t[1], gridCols: 'repeat(' + D.t[1].length + ', minmax(0, 1fr))',
