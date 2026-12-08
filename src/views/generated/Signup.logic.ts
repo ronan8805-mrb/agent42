@@ -4,7 +4,7 @@ import { DCLogic } from "@/lib/dc";
 import __DATA__ from "@/lib/ansr/trades-slim.json";
 const IND = __DATA__;
 export class Logic extends DCLogic {
-constructor(props) { super(props); this.state = { step: 1, trade: 'carpenter', biz: '', plan: 'Pro', area: '076', trial: true, sub: false }; }
+constructor(props) { super(props); this.state = { step: 1, trade: 'carpenter', biz: '', plan: 'Pro', area: '041', trial: true, sub: false }; }
 renderVals() {
 const st = this.state.step;
 const cur = IND.find((x) => x.id === this.state.trade) || IND[0];
@@ -31,7 +31,7 @@ payLabel: this.state.trial ? 'Start my free trial' : 'Pay ' + ({ Starter: '€99
 paidLine: this.state.trial ? 'Your free trial has started: 24 hours or 60 minutes of calls' : this.state.plan + ' plan is active',
 numNote: this.state.trial ? 'Your number is switched on within minutes. Add a card before the trial ends to keep it.' : 'Your number is switched on the moment payment clears.',
 headline: (this.state.trial ? 'You\'re live. ' : 'Paid. ') + ((this.state.biz || '').trim() || 'Your workspace') + ' has its own ANSR number.',
-numberShow: '076 XXX XXXX', numberDial: '076XXXXXXX',
+numberShow: '041 XXX XXXX', numberDial: '041XXXXXXX',
 back: () => this.setState({ step: Math.max(1, st - 1) }),
 groups, tradeLabel: cur.l, tradeLower: cur.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())),
 biz: this.state.biz, setBiz: (e) => this.setState({ biz: e.target.value }),

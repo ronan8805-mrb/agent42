@@ -4,18 +4,18 @@ import { DCLogic } from "@/lib/dc";
 import __DATA__ from "@/lib/ansr/trades-slim.json";
 const IND = __DATA__;
 const CUST = [
-{ id: 1, biz: "Bright Smile Dental", trade: "dental", town: "Rathmines, Dublin 6", plan: "Pro", status: "Live", setup: 92, calls: 412, mins: 1180, joined: "3 Nov", line: "076 •• •• 412", access: "" },
-{ id: 2, biz: "Corrib Lock & Key", trade: "lock", town: "Galway", plan: "Starter", status: "Live", setup: 78, calls: 236, mins: 520, joined: "10 Nov", line: "076 •• •• 236", access: "" },
-{ id: 3, biz: "Studio Aoife Hair", trade: "salon", town: "Cork", plan: "Pro", status: "Live", setup: 100, calls: 388, mins: 940, joined: "28 Oct", line: "076 •• •• 388", access: "Granted until 9 Dec" },
-{ id: 4, biz: "Naas Road Motors", trade: "garage", town: "Dublin 12", plan: "Pro", status: "Live", setup: 85, calls: 297, mins: 860, joined: "5 Nov", line: "076 •• •• 297", access: "" },
-{ id: 5, biz: "Ballymun Pizza Co.", trade: "takeaway", town: "Dublin 9", plan: "Pro", status: "Live", setup: 70, calls: 1240, mins: 2210, joined: "14 Nov", line: "076 •• •• 124", access: "" },
+{ id: 1, biz: "Bright Smile Dental", trade: "dental", town: "Rathmines, Dublin 6", plan: "Pro", status: "Live", setup: 92, calls: 412, mins: 1180, joined: "3 Nov", line: "041 •• •• 412", access: "" },
+{ id: 2, biz: "Corrib Lock & Key", trade: "lock", town: "Galway", plan: "Starter", status: "Live", setup: 78, calls: 236, mins: 520, joined: "10 Nov", line: "041 •• •• 236", access: "" },
+{ id: 3, biz: "Studio Aoife Hair", trade: "salon", town: "Cork", plan: "Pro", status: "Live", setup: 100, calls: 388, mins: 940, joined: "28 Oct", line: "041 •• •• 388", access: "Granted until 9 Dec" },
+{ id: 4, biz: "Naas Road Motors", trade: "garage", town: "Dublin 12", plan: "Pro", status: "Live", setup: 85, calls: 297, mins: 860, joined: "5 Nov", line: "041 •• •• 297", access: "" },
+{ id: 5, biz: "Ballymun Pizza Co.", trade: "takeaway", town: "Dublin 9", plan: "Pro", status: "Live", setup: 70, calls: 1240, mins: 2210, joined: "14 Nov", line: "041 •• •• 124", access: "" },
 { id: 6, biz: "The Quay Kitchen", trade: "resto", town: "Waterford", plan: "Starter", status: "Setting up", setup: 45, calls: 0, mins: 0, joined: "4 Dec", line: "Assigned after payment", access: "" },
-{ id: 7, biz: "Kildare Steel Fabrication", trade: "steel", town: "Co. Kildare", plan: "Pro", status: "Trial", setup: 30, calls: 18, mins: 41, joined: "6 Dec", line: "076 •• •• 018", access: "" },
-{ id: 8, biz: "Lee Valley Joinery", trade: "carpenter", town: "Cork", plan: "Starter", status: "Live", setup: 88, calls: 64, mins: 150, joined: "22 Nov", line: "076 •• •• 064", access: "" },
-{ id: 9, biz: "Treaty City Cabs", trade: "taxi", town: "Limerick", plan: "Pro", status: "Live", setup: 95, calls: 2104, mins: 3980, joined: "1 Oct", line: "076 •• •• 210", access: "" },
-{ id: 10, biz: "Boyne Vets", trade: "vet", town: "Navan", plan: "Pro", status: "Paused", setup: 90, calls: 0, mins: 0, joined: "12 Oct", line: "076 •• •• 090", access: "" },
-{ id: 11, biz: "Dunboyne Plumbing & Heating", trade: "plumber", town: "Co. Meath", plan: "Starter", status: "Live", setup: 80, calls: 143, mins: 380, joined: "19 Nov", line: "076 •• •• 143", access: "" },
-{ id: 12, biz: "Ryan & Daly Solicitors", trade: "solicitor", town: "Limerick", plan: "Pro", status: "Trial", setup: 55, calls: 22, mins: 60, joined: "5 Dec", line: "076 •• •• 022", access: "" }
+{ id: 7, biz: "Kildare Steel Fabrication", trade: "steel", town: "Co. Kildare", plan: "Pro", status: "Trial", setup: 30, calls: 18, mins: 41, joined: "6 Dec", line: "041 •• •• 018", access: "" },
+{ id: 8, biz: "Lee Valley Joinery", trade: "carpenter", town: "Cork", plan: "Starter", status: "Live", setup: 88, calls: 64, mins: 150, joined: "22 Nov", line: "041 •• •• 064", access: "" },
+{ id: 9, biz: "Treaty City Cabs", trade: "taxi", town: "Limerick", plan: "Pro", status: "Live", setup: 95, calls: 2104, mins: 3980, joined: "1 Oct", line: "041 •• •• 210", access: "" },
+{ id: 10, biz: "Boyne Vets", trade: "vet", town: "Navan", plan: "Pro", status: "Paused", setup: 90, calls: 0, mins: 0, joined: "12 Oct", line: "041 •• •• 090", access: "" },
+{ id: 11, biz: "Dunboyne Plumbing & Heating", trade: "plumber", town: "Co. Meath", plan: "Starter", status: "Live", setup: 80, calls: 143, mins: 380, joined: "19 Nov", line: "041 •• •• 143", access: "" },
+{ id: 12, biz: "Ryan & Daly Solicitors", trade: "solicitor", town: "Limerick", plan: "Pro", status: "Trial", setup: 55, calls: 22, mins: 60, joined: "5 Dec", line: "041 •• •• 022", access: "" }
 ];
 const PRICE = { Starter: 99, Pro: 149 };
 const INCL = { Starter: 100, Pro: 300 };

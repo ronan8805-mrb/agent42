@@ -154,12 +154,12 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outli
 <div style="max-width:720px">
 <span style="width:56px;height:56px;border-radius:16px;background:#D4FF3F;display:flex;align-items:center;justify-content:center;margin-bottom:24px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
 <h1 style="font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0 0 14px">{{headline}}</h1>
-<p style="font-size:17px;color:#A1A1AA;line-height:1.6;margin:0 0 22px">{{paidLine}}. Your business gets its own national 076 number.</p>
+<p style="font-size:17px;color:#A1A1AA;line-height:1.6;margin:0 0 22px">{{paidLine}}. Your business gets its own Irish ANSR number.</p>
 <div style="background:#121214;border:1px solid #D4FF3F;border-radius:20px;padding:22px;margin-bottom:18px">
 <p style="margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#D4FF3F;font-weight:600">Your ANSR number</p>
 <p style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:600;letter-spacing:.02em">{{numberShow}}</p>
 <p style="margin:6px 0 14px;font-size:13px;color:#8B8B93">{{numNote}}</p>
-<p style="margin:0;font-size:14px;color:#A1A1AA;line-height:1.5">An Irish national 076 number, the same wherever your callers are in Ireland.</p>
+<p style="margin:0;font-size:14px;color:#A1A1AA;line-height:1.5">An Irish landline number. You divert your usual number to it, so your callers keep ringing the number they know.</p>
 </div>
 <div style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px;margin-bottom:18px">
 <p style="margin:0 0 6px;font-size:16px;font-weight:600">Send your calls to ANSR</p>
@@ -201,7 +201,7 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outli
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
 const IND = /*TRADES*/[]/*END TRADES*/;
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { step: 1, trade: 'carpenter', biz: '', plan: 'Pro', area: '076', trial: true, sub: false }; }
+constructor(props) { super(props); this.state = { step: 1, trade: 'carpenter', biz: '', plan: 'Pro', area: '041', trial: true, sub: false }; }
 renderVals() {
 const st = this.state.step;
 const cur = IND.find((x) => x.id === this.state.trade) || IND[0];
@@ -228,7 +228,7 @@ payLabel: this.state.trial ? 'Start my free trial' : 'Pay ' + ({ Starter: '€99
 paidLine: this.state.trial ? 'Your free trial has started: 24 hours or 60 minutes of calls' : this.state.plan + ' plan is active',
 numNote: this.state.trial ? 'Your number is switched on within minutes. Add a card before the trial ends to keep it.' : 'Your number is switched on the moment payment clears.',
 headline: (this.state.trial ? 'You\'re live. ' : 'Paid. ') + ((this.state.biz || '').trim() || 'Your workspace') + ' has its own ANSR number.',
-numberShow: '076 XXX XXXX', numberDial: '076XXXXXXX',
+numberShow: '041 XXX XXXX', numberDial: '041XXXXXXX',
 back: () => this.setState({ step: Math.max(1, st - 1) }),
 groups, tradeLabel: cur.l, tradeLower: cur.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())),
 biz: this.state.biz, setBiz: (e) => this.setState({ biz: e.target.value }),

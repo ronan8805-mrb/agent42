@@ -1,9 +1,14 @@
-// ANSR staff only: attach Irish national 076 numbers from Twilio to businesses.
+// ANSR staff only: attach Irish numbers from Twilio to businesses.
+//
+// New numbers are Irish local (geographic) numbers in admin_settings.default_area_code,
+// 041 Drogheda by default: Twilio needs the registered address to be in the number's area,
+// and FUTURECHAT LIMITED's address is in Drogheda. (076 "national" numbers were withdrawn
+// by ComReg on 1 January 2022, so Twilio can't sell them.)
 //
 // POST JSON, with the staff member's Supabase session token (Authorization: Bearer …),
 // or the service role key for scheduled runs:
-//   { "action": "attach", "business_id": "…", "number": "076 123 4567" }  attach a number already in the Twilio account
-//   { "action": "buy", "business_id": "…" }                              buy a new 076 number and attach it
+//   { "action": "attach", "business_id": "…", "number": "041 123 4567" }  attach a number already in the Twilio account
+//   { "action": "buy", "business_id": "…" }                              buy a new local number and attach it
 //   { "action": "process_pending" }                                      buy for every paid account waiting for a number
 //
 // Secrets (Supabase → Edge Functions → Secrets):
@@ -46,13 +51,20 @@ function twilio(path: string, init: RequestInit = {}) {
   });
 }
 
-/** 076 123 4567, 0761234567 or +353761234567 → +353761234567 */
+/** 041 123 4567, 0411234567, 01 234 5678 or +353411234567 → +353411234567 */
 function toE164(raw: string) {
   let n = (raw ?? "").replace(/[^0-9+]/g, "");
-  if (/^076\d{7}$/.test(n)) n = "+353" + n.slice(1);
-  if (/^35376\d{7}$/.test(n)) n = "+" + n;
-  if (!/^\+35376\d{7}$/.test(n)) throw new Error("ANSR numbers are Irish national 076 numbers (+35376XXXXXXX)");
+  if (/^0[1-9]\d{7,8}$/.test(n)) n = "+353" + n.slice(1);
+  if (/^353[1-9]\d{7,8}$/.test(n)) n = "+" + n;
+  if (!/^\+353[1-9]\d{7,8}$/.test(n)) throw new Error("Enter an Irish number, like 041 123 4567 or +353411234567");
   return n;
+}
+
+/** The area code new numbers come from ("041" by default) as digits after +353, e.g. "41". */
+async function areaDigits() {
+  const { data } = await db.from("admin_settings").select("default_area_code").maybeSingle();
+  const code = String(data?.default_area_code ?? "041").replace(/\D/g, "").replace(/^0/, "");
+  return /^[1-9]\d{0,2}$/.test(code) ? code : "41";
 }
 
 async function isStaff(req: Request) {
@@ -71,8 +83,14 @@ async function business(id: string) {
   return data;
 }
 
+// Area code for the record: 01 for Dublin, otherwise the first two digits (041, 091, 021…).
+const areaOf = (e164: string) => {
+  const d = e164.replace(/^\+353/, "");
+  return "0" + (d.startsWith("1") ? "1" : d.slice(0, 2));
+};
+
 async function record(businessId: string, e164: string, sid: string, action: string) {
-  const { error } = await db.from("phone_numbers").insert({ business_id: businessId, e164, twilio_sid: sid, area_code: "076" });
+  const { error } = await db.from("phone_numbers").insert({ business_id: businessId, e164, twilio_sid: sid, area_code: areaOf(e164) });
   if (error) throw new Error(error.message);
   await db.from("number_requests").upsert({ business_id: businessId, status: "assigned", error: null, updated_at: new Date().toISOString() });
   await db.from("businesses").update({ status: "live" }).eq("id", businessId).eq("status", "setting_up");
@@ -102,9 +120,11 @@ async function attachExisting(businessId: string, raw: string) {
 
 async function buyNew(businessId: string) {
   const b = await business(businessId);
-  const search = await twilio(`/AvailablePhoneNumbers/IE/National.json?Contains=${encodeURIComponent("+35376")}&VoiceEnabled=true&PageSize=5`);
-  const pick = (search.available_phone_numbers ?? []).find((n: { phone_number: string }) => n.phone_number.startsWith("+35376"));
-  if (!pick) throw new Error("Twilio has no 076 numbers available right now");
+  const area = await areaDigits();
+  const prefix = `+353${area}`;
+  const search = await twilio(`/AvailablePhoneNumbers/IE/Local.json?Contains=${encodeURIComponent(prefix)}&VoiceEnabled=true&PageSize=20`);
+  const pick = (search.available_phone_numbers ?? []).find((n: { phone_number: string }) => n.phone_number.startsWith(prefix));
+  if (!pick) throw new Error(`Twilio has no 0${area} numbers available right now`);
   const p = new URLSearchParams({ PhoneNumber: pick.phone_number });
   routeCalls(p, b.name);
   if (BUNDLE_SID) p.set("BundleSid", BUNDLE_SID);

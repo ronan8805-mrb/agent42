@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { TRADES } from "@/lib/ansr/trade-list";
 import { listTickets, watchSupport, type SupportTicket } from "@/lib/ansr/support";
 import { StatusPill, SupportThread } from "@/components/support/thread";
+import { prettyPhone } from "@/lib/ansr/activity";
 import { download, kbToRows, readableKb, slug, toCsv } from "@/lib/ansr/kb-export";
 import {
   LEDGER_COLUMNS, actorLabel, adminLedgerCsv, eventLine, eventsCsv, isPaid, keeps, lastMonths, monthRange, saveCsv, stamp, thisMonth,
@@ -40,7 +41,7 @@ const tradeLabel = (id: string) => TRADES.find((t) => t.id === id)?.label ?? id;
 const eur = (cents: number) => "€" + (cents / 100).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const when = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString("en-IE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
-const fmt076 = (e164: string) => e164.replace(/^\+353(76)(\d{3})(\d{4})$/, "0$1 $2 $3");
+const fmtNum = (e164: string) => prettyPhone(e164);
 
 const TABS = [
   ["accounts", "Accounts"],
@@ -150,7 +151,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       await load();
       return null;
     }
-    toast.success(ok + (res?.e164 ? `: ${fmt076(res.e164)}` : ""));
+    toast.success(ok + (res?.e164 ? `: ${fmtNum(res.e164)}` : ""));
     await load();
     return res;
   }
@@ -210,7 +211,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       const num = data.numbers.find((n) => n.business_id === b.id && n.active);
       const cr = data.credit.find((c) => c.business_id === b.id);
       const ov = data.overview.find((x) => x.business_id === b.id);
-      out.push([b.name, tradeLabel(b.trade), b.plan, b.status, o?.full_name ?? "", o?.email ?? "", o?.mobile ?? "", b.business_phone ?? "", num ? fmt076(num.e164) : "", ((cr?.balance_cents ?? 0) / 100).toFixed(2), ov?.minutes_used ?? 0, b.created_at, b.trial_ends_at ?? ""]);
+      out.push([b.name, tradeLabel(b.trade), b.plan, b.status, o?.full_name ?? "", o?.email ?? "", o?.mobile ?? "", b.business_phone ?? "", num ? fmtNum(num.e164) : "", ((cr?.balance_cents ?? 0) / 100).toFixed(2), ov?.minutes_used ?? 0, b.created_at, b.trial_ends_at ?? ""]);
     }
     download(`ansr-accounts-${stamp}.csv`, toCsv(out), "text/csv");
   }
@@ -266,7 +267,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       {tab === "accounts" ? (
         <section className={`${card} p-4 sm:p-5`}>
           <div className="flex flex-wrap items-center gap-2">
-            <input className={`${input} min-w-0 flex-1 basis-56`} placeholder="Search business, owner, email, phone or 076 number" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className={`${input} min-w-0 flex-1 basis-56`} placeholder="Search business, owner, email, phone or ANSR number" value={q} onChange={(e) => setQ(e.target.value)} />
             <select className={input} value={planF} onChange={(e) => setPlanF(e.target.value)} aria-label="Filter">
               <option value="all">All accounts</option>
               <option value="trial">Free trial</option>
@@ -305,17 +306,17 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       {tab === "numbers" ? (
         <div className="space-y-4">
           <section className={`${card} p-5`}>
-            <h2 className="text-lg font-semibold">Twilio 076 numbers</h2>
+            <h2 className="text-lg font-semibold">Twilio numbers (041 Drogheda)</h2>
             <p className="mt-1 text-sm text-[#A1A1AA]">
-              Accounts that become paid (Starter, Pro or Elite) without a number are queued here. With automatic on, a national
-              076 number is bought in Twilio and attached as soon as an account is upgraded. You can also attach one by hand
+              Accounts that become paid (Starter, Pro or Elite) without a number are queued here. With automatic on, an 041 Drogheda
+              number is bought in Twilio and attached as soon as an account is upgraded (registered to FUTURECHAT's Drogheda address). You can also attach one by hand
               on any account.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Toggle
                 on={!!data.settings?.auto_assign_numbers}
                 label="Attach numbers automatically"
-                onChange={(v) => rpc("admin_update_settings", { p_auto_assign: v, p_default_area: "076" }, v ? "Automatic numbers on" : "Automatic numbers off")}
+                onChange={(v) => rpc("admin_update_settings", { p_auto_assign: v, p_default_area: "041" }, v ? "Automatic numbers on" : "Automatic numbers off")}
               />
               <button className={btnLime} disabled={busy} onClick={() => numbersFn({ action: "process_pending" }, "Processed the waiting accounts")}>
                 Buy numbers for everyone waiting
@@ -347,13 +348,13 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
             <Table
               head={["Number", "Business", "Twilio SID", "Active", "Added", ""]}
               rows={data.numbers.map((n) => [
-                fmt076(n.e164),
+                fmtNum(n.e164),
                 nameOf(n.business_id),
                 n.twilio_sid ?? "—",
                 n.active ? "Yes" : "Released",
                 when(n.created_at),
                 n.active ? (
-                  <button key="rel" className={btnLine} disabled={busy} onClick={() => confirm(`Release ${fmt076(n.e164)} from ${nameOf(n.business_id)}?`) && rpc("admin_release_number", { p_number: n.id }, "Number released")}>Release</button>
+                  <button key="rel" className={btnLine} disabled={busy} onClick={() => confirm(`Release ${fmtNum(n.e164)} from ${nameOf(n.business_id)}?`) && rpc("admin_release_number", { p_number: n.id }, "Number released")}>Release</button>
                 ) : "",
               ])}
               empty="No numbers attached yet."
@@ -487,7 +488,7 @@ function AccountRow({
         </span>
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${planPill}`}>{b.plan === "trial" ? "Trial" : b.plan === "elite" ? "Elite" : b.plan === "pro" ? "Pro" : "Starter"}</span>
         <span className={`text-sm ${statusColor}`}>{b.status.replace("_", " ")}</span>
-        <span className="text-sm text-[#D4D4D8]">{nums[0] ? fmt076(nums[0].e164) : req ? "number " + req.status : "no number"}</span>
+        <span className="text-sm text-[#D4D4D8]">{nums[0] ? fmtNum(nums[0].e164) : req ? "number " + req.status : "no number"}</span>
         <span className="text-sm text-[#A1A1AA]">{eur(credit?.balance_cents ?? 0)}</span>
         <span className="text-sm font-semibold text-[#D4FF3F]">{open ? "Close" : "Manage"}</span>
       </button>
@@ -526,7 +527,7 @@ function AccountRow({
               onPick={async (p) => {
                 const ok = await rpc("admin_set_plan", { p_business: b.id, p_plan: p }, "Plan changed");
                 if (ok && p !== "trial" && data.settings?.auto_assign_numbers && !nums.length) {
-                  await numbersFn({ action: "buy", business_id: b.id }, "076 number attached");
+                  await numbersFn({ action: "buy", business_id: b.id }, "Number attached");
                 }
               }}
               busy={busy}
@@ -564,30 +565,30 @@ function AccountRow({
             </div>
           </Panel>
 
-          <Panel title="076 number & knowledge base">
+          <Panel title="ANSR number & knowledge base">
             {nums.length ? (
               nums.map((n) => (
                 <div key={n.id} className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">{fmt076(n.e164)}</span>
-                  <button className={btnLine} disabled={busy} onClick={() => confirm(`Release ${fmt076(n.e164)}?`) && rpc("admin_release_number", { p_number: n.id }, "Number released")}>Release</button>
+                  <span className="font-semibold">{fmtNum(n.e164)}</span>
+                  <button className={btnLine} disabled={busy} onClick={() => confirm(`Release ${fmtNum(n.e164)}?`) && rpc("admin_release_number", { p_number: n.id }, "Number released")}>Release</button>
                 </div>
               ))
             ) : (
               <p className="text-sm text-[#A1A1AA]">No number yet{req ? ` (request ${req.status}${req.error ? `: ${req.error}` : ""})` : ""}.</p>
             )}
             <div className="flex flex-wrap gap-2">
-              <input className={`${input} min-w-0 flex-1`} placeholder="076 XXX XXXX" value={num} onChange={(e) => setNum(e.target.value)} aria-label="076 number" />
+              <input className={`${input} min-w-0 flex-1`} placeholder="041 XXX XXXX" value={num} onChange={(e) => setNum(e.target.value)} aria-label="ANSR number" />
               <button className={btnLine} disabled={busy || !num.trim()} onClick={async () => (await numbersFn({ action: "attach", business_id: b.id, number: num }, "Number attached")) && setNum("")}>
                 Attach from Twilio
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button className={btnLime} disabled={busy} onClick={() => numbersFn({ action: "buy", business_id: b.id }, "076 number bought and attached")}>Buy new 076 number</button>
+              <button className={btnLime} disabled={busy} onClick={() => numbersFn({ action: "buy", business_id: b.id }, "Number bought and attached")}>Buy new 041 number</button>
               <button
                 className={btnLine}
                 disabled={busy || !num.trim()}
                 title="Record the number without checking Twilio"
-                onClick={async () => (await rpc("admin_attach_number", { p_business: b.id, p_e164: num, p_twilio_sid: null, p_area_code: "076" }, "Number recorded")) && setNum("")}
+                onClick={async () => (await rpc("admin_attach_number", { p_business: b.id, p_e164: num, p_twilio_sid: null, p_area_code: "041" }, "Number recorded")) && setNum("")}
               >
                 Record only
               </button>

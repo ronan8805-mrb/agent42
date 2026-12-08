@@ -12,8 +12,8 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
   const billed: string[] = [];
   const id = () => crypto.randomUUID(); // unique across tests, like real database ids
   const store: Store = {
-    async numberByE164(e164) { return e164 === "+35376000001" ? { id: "num-1", business_id: ctx.business.id } : null; },
-    async businessNumber() { return { id: "num-1", e164: "+35376000001" }; },
+    async numberByE164(e164) { return e164 === "+353419000001" ? { id: "num-1", business_id: ctx.business.id } : null; },
+    async businessNumber() { return { id: "num-1", e164: "+353419000001" }; },
     async canAnswer() { return opts.answering ?? "full"; },
     async context() { return ctx; },
     async createCall(row) { const i = id(); calls.set(i, { ...row }); return i; },

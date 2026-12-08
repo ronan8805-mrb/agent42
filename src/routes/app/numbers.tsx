@@ -2,14 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAppStore, useSessionUser } from "@/lib/store";
+import { prettyPhone } from "@/lib/ansr/activity";
 
 export const Route = createFileRoute("/app/numbers")({ component: Numbers });
 
-// 076 1234567 → "076 123 4567"; +353761234567 → same.
-function pretty(e164: string) {
-  const d = e164.replace(/\D/g, "").replace(/^353/, "0");
-  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : e164;
-}
 const intl = (e164: string) => "+" + e164.replace(/\D/g, "").replace(/^0/, "353");
 
 type Way = { id: string; title: string; when: string; on: (n: string) => string; off: string; best?: boolean };
@@ -44,7 +40,7 @@ function Numbers() {
   const mine = numbers[0];
   const [way, setWay] = useState("missed");
   const chosen = WAYS.find((w) => w.id === way)!;
-  const target = mine ? intl(mine.e164) : "+35376XXXXXXX";
+  const target = mine ? intl(mine.e164) : "+35341XXXXXXX";
 
   async function copy(code: string) {
     try {
@@ -67,22 +63,20 @@ function Numbers() {
         {mine ? (
           <>
             <p className="text-xs tracking-[0.12em] text-[#8B8B93] uppercase">{mine.label || "Main number"}</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{pretty(mine.e164)}</p>
-            {/^\+?35376/.test(mine.e164.replace(/\s/g, "")) ? (
-              <p className="mt-1 text-sm text-[#8B8B93]">Irish national number · callers pay the same as a normal Irish call</p>
-            ) : null}
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{prettyPhone(mine.e164)}</p>
+            <p className="mt-1 text-sm text-[#8B8B93]">Irish landline number · diverting to it costs the same as any call to an Irish landline</p>
           </>
         ) : user.plan === "trial" ? (
           <>
-            <p className="font-semibold">Your 076 number comes with Starter or Pro</p>
-            <p className="mt-1 text-sm text-[#8B8B93]">Pick a plan and we set up your own Irish 076 number straight away.</p>
+            <p className="font-semibold">Your ANSR number comes with every plan</p>
+            <p className="mt-1 text-sm text-[#8B8B93]">Pick a plan and we set up your own Irish ANSR number straight away.</p>
             <Link to="/app/billing" className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-[#D4FF3F] px-5 text-sm font-semibold text-[#0A0A0B]">
               Choose a plan
             </Link>
           </>
         ) : (
           <>
-            <p className="font-semibold">We're setting up your 076 number</p>
+            <p className="font-semibold">We're setting up your ANSR number</p>
             <p className="mt-1 text-sm text-[#8B8B93]">
               It appears here as soon as it's ready, usually the same day. Questions?{" "}
               <Link to="/app/support" className="font-semibold text-[#D4FF3F]">
