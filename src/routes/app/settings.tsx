@@ -1,3 +1,4 @@
+import { CalendarConnect } from "@/components/app/calendar-connect";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -38,21 +39,8 @@ function Settings() {
 
   return (
     <>
-      <div className="mt-8 rounded-2xl border bg-card p-5">
-        <h2 className="font-medium">Calendar</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Connect a calendar so the receptionist can check availability and book appointments.
-        </p>
-        <div className="mt-4 space-y-3">
-          <Button variant="outline" className="w-full justify-start" asChild>
-            <a href="/api/calendar/google">
-              Connect Google Calendar
-            </a>
-          </Button>
-          <Button variant="outline" className="w-full justify-start" asChild>
-            <Link to="/app/calendar">Use ANSR Calendar Booking</Link>
-          </Button>
-        </div>
+      <div className="mt-8">
+        <CalendarConnect />
       </div>
 
       <div className="mt-8 rounded-2xl border bg-card p-5">

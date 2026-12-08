@@ -167,7 +167,9 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 {V.fCalOpen ? (<>{" "}
 <div style={{ padding: "0 16px 16px" }}>{" "}
-<div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "12px" }}>{" "}
+<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "12px" }}>{" "}
+<a href="/app/calendar" style={{ fontSize: "14px", fontWeight: "600", textDecoration: "none", color: "#D4FF3F" }}>{"Connect your calendar →"}</a>
+{" "}
 <div role="group" aria-label="Calendar source" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
 {(V.calSources || []).map((o: any, __i5: number) => (<Fragment key={__i5}>{" "}
 {o.on ? (<><button aria-pressed="true" onClick={o.pick} style={{ minHeight: "40px", padding: "0 14px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button></>) : null}

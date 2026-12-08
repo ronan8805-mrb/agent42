@@ -192,6 +192,9 @@ function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
 
   return {
     showSample: false,
+    // The ANSR/Google switch is for the design preview; real accounts connect on the Calendar page.
+    calSources: [],
+    fCalSum: "Bookings ANSR makes · tap to see",
     statsSample: "Example: yours fill in after your first calls",
     urgent,
     noUrgent: urgent.length === 0,

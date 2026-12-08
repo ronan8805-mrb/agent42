@@ -2,6 +2,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSessionUser } from "@/lib/store";
+import { CalendarConnect } from "@/components/app/calendar-connect";
 import {
   OUTCOME,
   dayLabel,
@@ -122,6 +123,7 @@ export function RealCalendar() {
         <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
         <p className="mt-1 text-sm text-[#8B8B93]">Bookings ANSR made for the next two weeks.</p>
       </div>
+      <CalendarConnect />
       {bookings === null ? (
         <Empty>Loading…</Empty>
       ) : groups.size === 0 ? (

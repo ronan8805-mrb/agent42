@@ -98,6 +98,7 @@ const PAGES = {
     s = rep(s, '<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">See all</a>', '<a href="/app/bookings" style="font-size:14px;font-weight:600;text-decoration:none">See all</a>', { name: n });
     s = rep(s, '<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">All calls</a>', '<a href="/app/calls" style="font-size:14px;font-weight:600;text-decoration:none">All calls</a>', { name: n });
     s = rep(s, '<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Read full transcript</a>', '<a href="/app/calls" style="font-size:14px;font-weight:600;text-decoration:none">Read full transcript</a>', { name: n });
+    s = rep(s, '<a href="#" data-cal="connect"', '<a href="/app/calendar"', { name: n });
     s = rep(s, "/*DASH*/[]/*END DASH*/", "__DATA__", { name: n });
     return s;
   },

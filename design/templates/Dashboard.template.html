@@ -129,7 +129,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </button>
 <sc-if value="{{fCalOpen}}" hint-placeholder-val="{{ false }}">
 <div style="padding:0 16px 16px">
-<div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+<a href="#" data-cal="connect" style="font-size:14px;font-weight:600;text-decoration:none;color:#D4FF3F">Connect your calendar →</a>
 <div role="group" aria-label="Calendar source" style="display:flex;gap:6px;flex-wrap:wrap">
 <sc-for list="{{calSources}}" as="o" hint-placeholder-count="2">
 <sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><button aria-pressed="true" onClick="{{o.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:#D4FF3F;color:#0A0A0B;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{o.label}}</button></sc-if>

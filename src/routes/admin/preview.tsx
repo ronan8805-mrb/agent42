@@ -9,7 +9,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/app/billing": "Billing and invoices",
   "/app/calls": "Calls",
   "/app/messages": "Messages",
-  "/app/calendar": "Calendar",
+  "/app/calendar": "Calendar and Connect your calendar",
   "/app/settings": "Settings",
   "/app/support": "Support",
   "/app/numbers": "Your number",
