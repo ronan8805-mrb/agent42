@@ -273,7 +273,7 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#232328] pt-4">
           <p className="text-xs text-[#8B8B93]">
-            {ready ? "Each payment has the card fee plus 0.25% + 30c taken off. The card fee is usually 1.5% + 25c on Irish and EU cards, a little more on business, premium and non-EU cards." : "Switches on once card payments are set up."}
+            {ready ? "Each payment has the card fee plus 0.25% + 35c taken off. The card fee is usually 1.5% + 25c on Irish and EU cards, a little more on business, premium and non-EU cards." : "Switches on once card payments are set up."}
           </p>
           <button onClick={save} disabled={!dirty || busy} className="min-h-[44px] rounded-full bg-[#D4FF3F] px-5 text-sm font-semibold text-[#0A0A0B] disabled:opacity-40">
             {busy ? "Saving…" : dirty ? "Save" : "Saved"}

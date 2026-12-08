@@ -16,10 +16,10 @@
 //
 // Secrets: TWILIO_AUTH_TOKEN, STRIPE_CONNECT_KEY (or STRIPE_SECRET_KEY).
 // Optional: TWILIO_PAY_CONNECTOR (the Stripe Pay Connector's unique name in Twilio,
-//           default "Default"), PAY_FEE_FLAT_CENTS (default 30: Twilio's 10c + ANSR's 20c),
+//           default "Default"), PAY_FEE_FLAT_CENTS (default 35: Twilio Stripe connector $0.15 ≈ 14c + ANSR 20c),
 //           PAY_FEE_CONNECT_PERCENT (default 0.25, Stripe's platform fee).
 //
-// ANSR's fee = Stripe's real card fee for that payment + 0.25% + 30c, so ANSR never loses
+// ANSR's fee = Stripe's real card fee for that payment + 0.25% + 35c, so ANSR never loses
 // on a payment, whatever the card. Stripe's fee is only known once the card is charged, so
 // the charge first holds back a fee big enough for the dearest card, then the difference
 // goes straight back to the business (application fee refund). The exact fee comes from
@@ -32,7 +32,7 @@ const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
 const KEY = Deno.env.get("STRIPE_CONNECT_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const TWILIO_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN") ?? "";
 const CONNECTOR = Deno.env.get("TWILIO_PAY_CONNECTOR") ?? "Default";
-const FEE_FLAT = Number(Deno.env.get("PAY_FEE_FLAT_CENTS") ?? "30");
+const FEE_FLAT = Number(Deno.env.get("PAY_FEE_FLAT_CENTS") ?? "35");
 const FEE_CONNECT_PCT = Number(Deno.env.get("PAY_FEE_CONNECT_PERCENT") ?? "0.25");
 const SELF = `${SUPABASE_URL}/functions/v1/phone-pay`;
 const MAX_TRIES = 3;
