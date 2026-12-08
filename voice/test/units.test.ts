@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { abilities, inboundInstructions, knowledgeText } from "../src/prompt.ts";
+import { twilioSignature } from "../src/security.ts";
+import { localDay, localToUtc, toE164, utcToLocal } from "../src/time.ts";
+import { baseContext } from "./helpers.ts";
+
+test("Twilio signature matches Twilio's own documented example", () => {
+  const p = new URLSearchParams({ CallSid: "CA1234567890ABCDE", Caller: "+12349013030", Digits: "1234", From: "+12349013030", To: "+18005551212" });
+  assert.equal(twilioSignature("12345", "https://mycompany.com/myapp.php?foo=1&bar=2", p), "0/KCTR6DLpKmkAf8muzZqo1nDgQ=");
+});
+
+test("Irish time: winter and summer", () => {
+  assert.equal(localToUtc("2026-12-10T14:30").toISOString(), "2026-12-10T14:30:00.000Z"); // GMT
+  assert.equal(localToUtc("2026-07-10T14:30").toISOString(), "2026-07-10T13:30:00.000Z"); // IST
+  assert.equal(utcToLocal("2026-07-10T13:30:00Z"), "2026-07-10T14:30");
+  const d = localDay("2026-07-10");
+  assert.equal(d.from.toISOString(), "2026-07-09T23:00:00.000Z");
+  assert.equal(d.to.toISOString(), "2026-07-10T23:00:00.000Z");
+});
+
+test("phone numbers become E.164", () => {
+  assert.equal(toE164("087 123 4567"), "+353871234567");
+  assert.equal(toE164("00353 87 123 4567"), "+353871234567");
+  assert.equal(toE164("+44 20 7946 0000"), "+442079460000");
+  assert.equal(toE164(""), null);
+});
+
+test("plan decides what the agent can do", () => {
+  assert.deepEqual(abilities(baseContext({ plan: "starter", chosen_plan: "starter" })), { confirmBookings: false, recorded: false, reminders: false, payments: null });
+  assert.equal(abilities(baseContext({ plan: "trial", chosen_plan: "pro" })).confirmBookings, true);
+  const elite = abilities(baseContext({ plan: "elite" }, { payments: { charges_enabled: true, mode: "deposit", deposit_cents: 1500 } }));
+  assert.deepEqual(elite.payments, { mode: "deposit", depositCents: 1500 });
+  // Payments only once Stripe is ready.
+  assert.equal(abilities(baseContext({ plan: "elite" }, { payments: { charges_enabled: false, mode: "deposit", deposit_cents: 1500 } })).payments, null);
+});
+
+test("knowledge text: only what the business filled in; prices can be switched off", () => {
+  const ctx = baseContext();
+  const k = knowledgeText(ctx);
+  assert.match(k, /Opening hours: Mon–Fri 9am–5pm/);
+  assert.match(k, /Check-up & clean: €65/);
+  assert.doesNotMatch(k, /Business phone number:/); // empty field left out
+  const off = knowledgeText(baseContext({}, { pricesOn: false }));
+  assert.match(off, /do not give prices/);
+  assert.doesNotMatch(off, /€65/);
+});
+
+test("instructions never name the software behind ANSR as something to say", () => {
+  const ins = inboundInstructions(baseContext(), "full", "+353871234567");
+  assert.match(ins, /Never mention AI companies/);
+  assert.match(ins, /calls may be recorded/);
+  assert.match(ins, /\+353871234567/);
+});

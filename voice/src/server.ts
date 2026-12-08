@@ -1,0 +1,196 @@
+// HTTP + WebSocket server: Twilio's webhooks, the live audio stream, and recording playback.
+import http from "node:http";
+import { WebSocketServer, type WebSocket } from "ws";
+import { finishCall, settleUnansweredReminder } from "./finish.ts";
+import { abilities } from "./prompt.ts";
+import { checkSigned, sign, validTwilio, xmlEscape } from "./security.ts";
+import { bridge, type Deps } from "./session.ts";
+import { type CallState, calls } from "./state.ts";
+import { toE164 } from "./time.ts";
+
+const PAYMENT_WAIT_MS = 8 * 60_000;
+
+export function createServer(deps: Deps) {
+  const { config, store, phone, log } = deps;
+
+  const twiml = (inner: string) => `<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`;
+  const say = (t: string) => `<Say voice="Polly.Amy" language="en-GB">${xmlEscape(t)}</Say>`;
+  const stream = (callId: string) =>
+    `<Connect><Stream url="${xmlEscape(`${config.wsUrl}/media`)}">` +
+    `<Parameter name="call" value="${callId}"/><Parameter name="t" value="${sign(config.secret, `media:${callId}`)}"/>` +
+    `</Stream></Connect>`;
+
+  function newState(base: Partial<CallState> & Pick<CallState, "callId" | "callSid" | "mode" | "businessId" | "ctx" | "answering">): CallState {
+    return {
+      callerNumber: null, callerName: null, startedAt: Date.now(), outcome: null, urgent: false, details: {}, notes: [],
+      transcript: [], reminderId: null, reminderBooking: null, reminderDone: false, paymentPending: false, paymentResult: null,
+      finished: false, can: abilities(base.ctx), ...base,
+    };
+  }
+
+  // ------------------------------------------------------------------ incoming call
+  async function incoming(p: URLSearchParams): Promise<string> {
+    const to = toE164(p.get("To"));
+    const from = toE164(p.get("From"));
+    const callSid = p.get("CallSid") ?? "";
+    const num = to ? await store.numberByE164(to) : null;
+    if (!num) return twiml(say("Sorry, this number is not in service.") + "<Hangup/>");
+    const [ctx, answering] = await Promise.all([store.context(num.business_id), store.canAnswer(num.business_id)]);
+    if (!ctx) return twiml(say("Sorry, this number is not in service.") + "<Hangup/>");
+    if (answering === "off") return twiml(say(`Sorry, ${ctx.business.name} can't take calls on this line right now. Please try again later.`) + "<Hangup/>");
+    const callId = await store.createCall({
+      business_id: num.business_id, phone_number_id: num.id, caller_number: from ?? p.get("From") ?? "unknown",
+      started_at: new Date().toISOString(), duration_sec: 0, twilio_call_sid: callSid, details: {},
+    });
+    calls.set(newState({ callId, callSid, mode: "inbound", businessId: num.business_id, ctx, answering, callerNumber: from }));
+    log(callId, "incoming", ctx.business.name, answering);
+    return twiml(stream(callId));
+  }
+
+  // ------------------------------------------------------------------ back from the keypad payment
+  function resume(q: URLSearchParams): string {
+    const callId = q.get("call") ?? "";
+    const s = calls.get(callId);
+    if (!s || !checkSigned(config.secret, `resume:${callId}`, q.get("t"))) return twiml(say("Thanks for calling. Goodbye.") + "<Hangup/>");
+    s.paymentPending = false;
+    s.paymentResult = q.get("payment");
+    return twiml(stream(callId));
+  }
+
+  // ------------------------------------------------------------------ reminder call answered
+  function reminderAnswered(q: URLSearchParams): string {
+    const callId = q.get("call") ?? "";
+    if (!calls.get(callId) || !checkSigned(config.secret, `reminder:${callId}`, q.get("t"))) return twiml("<Hangup/>");
+    return twiml(stream(callId));
+  }
+
+  async function reminderStatus(q: URLSearchParams, p: URLSearchParams) {
+    const callId = q.get("call") ?? "";
+    const s = calls.get(callId);
+    if (!s || !checkSigned(config.secret, `reminder:${callId}`, q.get("t"))) return;
+    const status = p.get("CallStatus");
+    if (status === "completed") return; // the media stream's end handles answered calls
+    // Not answered, busy or failed: no conversation happened.
+    s.finished = true;
+    calls.drop(callId);
+    await store.updateCall(callId, { outcome: "missed", duration_sec: 0, summary: `Reminder call not answered (${status}).` });
+    await store.billCall(callId).catch(() => null);
+    if (s.reminderId) await settleUnansweredReminder(s.reminderId, s.businessId, store, "no_answer", callId, Number(q.get("a") ?? "9"));
+  }
+
+  // ------------------------------------------------------------------ recordings (Pro and Elite)
+  async function recordingDone(q: URLSearchParams, p: URLSearchParams) {
+    const callId = q.get("call") ?? "";
+    const sid = p.get("RecordingSid");
+    if (!sid || !checkSigned(config.secret, `rec:${callId}`, q.get("t"))) return;
+    const url = `${config.publicUrl}/recordings/${sid}.mp3?t=${sign(config.secret, `play:${sid}`)}`;
+    await store.updateCall(callId, { recording_url: url });
+  }
+
+  // ------------------------------------------------------------------ HTTP
+  const server = http.createServer(async (req, res) => {
+    const u = new URL(req.url ?? "/", config.publicUrl);
+    try {
+      if (req.method === "GET" && u.pathname === "/health") {
+        res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ ok: true, liveCalls: calls.size() }));
+        return;
+      }
+      if (req.method === "GET" && u.pathname.startsWith("/recordings/")) {
+        const sid = u.pathname.slice("/recordings/".length).replace(/\.mp3$/, "");
+        if (!/^RE[0-9a-f]{32}$/i.test(sid) || !checkSigned(config.secret, `play:${sid}`, u.searchParams.get("t"))) {
+          res.writeHead(404).end();
+          return;
+        }
+        const r = await phone.fetchRecording(`https://api.twilio.com/2010-04-01/Accounts/${config.twilioSid}/Recordings/${sid}`);
+        if (!r.ok || !r.body) { res.writeHead(404).end(); return; }
+        res.writeHead(200, { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=3600" });
+        res.end(Buffer.from(await r.arrayBuffer()));
+        return;
+      }
+      if (req.method !== "POST" || !u.pathname.startsWith("/twilio/")) { res.writeHead(404).end(); return; }
+
+      // Every Twilio webhook must carry Twilio's signature for this exact URL.
+      const body = await readBody(req);
+      const params = new URLSearchParams(body);
+      const signedUrl = config.publicUrl + u.pathname + u.search;
+      if (!validTwilio(config.twilioToken, signedUrl, params, req.headers["x-twilio-signature"] as string | undefined)) {
+        res.writeHead(403).end("Forbidden");
+        return;
+      }
+      let xml = "";
+      switch (u.pathname) {
+        case "/twilio/incoming": xml = await incoming(params); break;
+        case "/twilio/resume": xml = resume(u.searchParams); break;
+        case "/twilio/reminder": xml = reminderAnswered(u.searchParams); break;
+        case "/twilio/reminder-status": await reminderStatus(u.searchParams, params); break;
+        case "/twilio/recording": await recordingDone(u.searchParams, params); break;
+        default: res.writeHead(404).end(); return;
+      }
+      if (xml) res.writeHead(200, { "Content-Type": "text/xml" }).end(xml);
+      else res.writeHead(204).end();
+    } catch (e) {
+      log("http", u.pathname, e);
+      if (!res.headersSent) {
+        res.writeHead(200, { "Content-Type": "text/xml" })
+          .end(twiml(say("Sorry, we're having trouble taking your call. Please try again in a few minutes.") + "<Hangup/>"));
+      }
+    }
+  });
+
+  // ------------------------------------------------------------------ live audio
+  const wss = new WebSocketServer({ noServer: true });
+  server.on("upgrade", (req, socket, head) => {
+    if (new URL(req.url ?? "/", config.publicUrl).pathname !== "/media") { socket.destroy(); return; }
+    wss.handleUpgrade(req, socket, head, (ws) => onMedia(ws));
+  });
+
+  function onMedia(ws: WebSocket) {
+    const first = (raw: WebSocket.RawData) => {
+      let m: any;
+      try { m = JSON.parse(raw.toString()); } catch { return; }
+      if (m.event === "connected") return;
+      if (m.event !== "start") return;
+      ws.off("message", first);
+      const callId = m.start?.customParameters?.call ?? "";
+      const s = calls.get(callId);
+      if (!s || !checkSigned(config.secret, `media:${callId}`, m.start?.customParameters?.t)) { ws.close(); return; }
+      const resumed = s.paymentResult !== null || s.transcript.length > 0;
+      if (s.can.recorded && !resumed && s.mode === "inbound") {
+        phone.startRecording(s.callSid, `${config.publicUrl}/twilio/recording?call=${callId}&t=${sign(config.secret, `rec:${callId}`)}`)
+          .catch((e) => log(callId, "recording not started", e.message));
+      }
+      bridge(ws, m.start.streamSid, s, deps, {
+        resumed,
+        onEnd: (reason) => {
+          log(callId, "stream ended:", reason, s.paymentPending ? "(on payment step)" : "");
+          if (s.paymentPending) {
+            // Back soon from the keypad step; if not, save the call as it stands.
+            setTimeout(() => { if (calls.get(callId) && s.paymentPending) void done(s); }, PAYMENT_WAIT_MS).unref();
+            return;
+          }
+          void done(s);
+        },
+      });
+    };
+    ws.on("message", first);
+  }
+
+  async function done(s: CallState) {
+    calls.drop(s.callId);
+    await finishCall(s, { store, config, log });
+  }
+
+  return { server, newState };
+}
+
+function readBody(req: http.IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let data = "";
+    req.on("data", (c) => {
+      data += c;
+      if (data.length > 1_000_000) { reject(new Error("too big")); req.destroy(); }
+    });
+    req.on("end", () => resolve(data));
+    req.on("error", reject);
+  });
+}

@@ -1,0 +1,140 @@
+// Builds what the agent knows and how it behaves on one call, from the business's
+// live knowledge base. Nothing about a business is hard-coded here.
+import TRADES from "./shared/trades.json" with { type: "json" };
+import { readableKb } from "./shared/kb-export.ts";
+import type { Answering, Context } from "./store.ts";
+import { nowLocal, spoken } from "./time.ts";
+
+type Trade = { id: string; l: string; n?: string };
+
+export type Abilities = {
+  /** Books straight into the calendar (Pro, Elite). Otherwise bookings are requests staff confirm. */
+  confirmBookings: boolean;
+  /** Calls are recorded (Pro, Elite): the caller is told. */
+  recorded: boolean;
+  /** Elite: reminder calls before bookings. */
+  reminders: boolean;
+  /** Elite with Stripe set up: card payments on the keypad. */
+  payments: { mode: "deposit" | "full"; depositCents: number } | null;
+};
+
+export function abilities(ctx: Context): Abilities {
+  const b = ctx.business;
+  const tier = b.plan === "trial" ? b.chosen_plan : b.plan;
+  const paid = tier === "pro" || tier === "elite";
+  const elite = tier === "elite";
+  const p = ctx.payments;
+  return {
+    // CVRT test centres always take requests: staff enter them on the RSA's CoVIS system.
+    confirmBookings: paid && b.trade !== "cvrt",
+    recorded: paid,
+    reminders: elite,
+    payments: elite && p?.charges_enabled && p.mode !== "off" ? { mode: p.mode, depositCents: p.deposit_cents } : null,
+  };
+}
+
+const euro = (c: number) => `€${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
+const filled = (v: string) => v && v.trim() !== "";
+
+/** The knowledge base as plain lines, leaving out anything the business didn't fill in. */
+export function knowledgeText(ctx: Context): string {
+  const kb = readableKb(ctx.business.trade, ctx.kbData as Record<string, unknown> | null);
+  const out: string[] = [];
+  const biz = Object.entries(kb.business).filter(([, v]) => filled(v));
+  if (biz.length) out.push("BUSINESS DETAILS", ...biz.map(([k, v]) => `- ${k}: ${v}`));
+  const det = Object.entries(kb.trade_details).filter(([, v]) => filled(v));
+  if (det.length) out.push("", "ABOUT THE BUSINESS", ...det.map(([k, v]) => `- ${k}: ${v}`));
+  const pricesOn = kb.prices_on && ctx.pricesOn;
+  if (pricesOn) {
+    const lines = kb.prices.flatMap((c) => c.items.filter((i) => filled(i.name)).map((i) =>
+      `- ${c.category} / ${i.name}: ${filled(i.price) ? i.price : "no set price, offer a quote"}`));
+    if (lines.length) out.push("", "PRICES (only quote these; anything else gets a quote)", ...lines);
+  } else {
+    out.push("", "PRICES: do not give prices on the phone. Offer to take details so the team can quote.");
+  }
+  const ans = kb.answers.filter((a) => filled(a.question) && filled(a.answer));
+  if (ans.length) out.push("", "ANSWERS TO COMMON QUESTIONS", ...ans.map((a) => `- Q: ${a.question}\n  A: ${a.answer}`));
+  const rules = kb.call_rules.filter((r) => r.on);
+  if (rules.length) out.push("", "CALL RULES (what to do for each kind of call)", ...rules.map((r) => `- ${r.rule}: ${r.action}`));
+  const off = kb.call_rules.filter((r) => !r.on);
+  if (off.length) out.push(...off.map((r) => `- ${r.rule}: not handled by phone, take a message`));
+  const cal = Object.entries(kb.calendar).filter(([k, v]) => k !== "uses" && filled(v));
+  if (cal.length) out.push("", "BOOKING SETTINGS", ...cal.map(([k, v]) => `- ${k.replace(/_/g, " ")}: ${v}`));
+  if (filled(kb.notes)) out.push("", "ANYTHING ELSE TO KNOW", kb.notes);
+  return out.join("\n");
+}
+
+export function inboundInstructions(ctx: Context, answering: Answering, callerNumber: string | null): string {
+  const b = ctx.business;
+  const can = abilities(ctx);
+  const trade = (TRADES as Trade[]).find((t) => t.id === b.trade);
+  const now = nowLocal();
+  const lines = [
+    `You are the phone receptionist for ${b.name}, a ${trade?.l.toLowerCase() ?? "business"} in Ireland. You answer their calls 24/7, speaking as part of their team.`,
+    `It is now ${now.words} (Irish time). Today's date in ISO is ${now.iso.slice(0, 10)}.`,
+    callerNumber ? `The caller is ringing from ${callerNumber}. Offer to use that number for call-backs instead of asking for it.` : "",
+    "",
+    "HOW TO TALK",
+    "- This is a phone call. Short, warm, natural sentences. One question at a time. No lists, no markdown.",
+    "- Answer in the language the caller speaks. Default to Irish English.",
+    "- Repeat back names, phone numbers, registrations, dates and times to confirm them.",
+    "- Only use facts from the knowledge below. Never invent prices, times, availability or promises. If you don't know, say a member of the team will get back to them and take a message.",
+    "- Never mention AI companies, phone systems or software (no Twilio, Grok, xAI, Supabase, Stripe, ANSR). If asked, you're the receptionist for the business.",
+    "- If someone's life or safety is at risk, tell them to ring 112 now, then use flag_urgent.",
+    "- Before using a tool that takes a moment, say a few words like \"one second while I check\".",
+    "- When the caller is finished, say goodbye and call end_call.",
+    "",
+    "WHAT YOU CAN DO",
+  ];
+  if (answering === "messages_only") {
+    lines.push(
+      "- Today you can ONLY take messages: take the caller's name, number and a short message with take_message, say someone will call them back, and end the call. Don't answer detailed questions or book anything.",
+    );
+  } else {
+    lines.push(
+      can.confirmBookings
+        ? "- Book appointments: use check_availability, agree a time, then book_appointment. It goes straight into the calendar."
+        : "- Take booking requests: use check_availability, agree a preferred time, then book_appointment. Tell the caller the team will confirm the time shortly. Never promise the slot.",
+      "- If a caller wants to change or cancel an existing booking, use find_my_bookings, then change_booking.",
+      "- Take messages, quote requests and orders with take_message.",
+      "- Anything urgent (as the call rules say, or real emergencies): flag_urgent, so the owner is alerted at once.",
+      "- Sales calls, marketing or spam: politely decline and end the call.",
+    );
+    if (can.reminders) lines.push("- When you book someone in, tell them they'll get a quick reminder call before their appointment.");
+    if (can.payments) {
+      lines.push(
+        can.payments.mode === "deposit"
+          ? `- After booking, take a ${euro(can.payments.depositCents)} deposit to secure it with take_payment (kind "deposit").`
+          : "- After booking, take payment for the full price from the price list with take_payment (kind \"full\"). If there is no set price, don't take payment.",
+        "- Payments: say you'll put them through to secure card entry on their keypad, then call take_payment. NEVER ask for or accept card numbers out loud. If they'd rather not pay now, that's fine.",
+      );
+    }
+  }
+  if (can.recorded) lines.push("", "Start the call by mentioning, briefly, that calls may be recorded.");
+  if (trade?.n) lines.push("", `TRADE NOTE: ${trade.n}`);
+  lines.push("", "KNOWLEDGE", knowledgeText(ctx) || "(The business hasn't filled in its details yet. Take messages.)");
+  return lines.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
+}
+
+export function greeting(ctx: Context, can: Abilities): string {
+  const rec = can.recorded ? " Mention briefly that calls may be recorded." : "";
+  return `The caller has just been connected. Greet them warmly as ${ctx.business.name} and ask how you can help.${rec} Keep it to one or two short sentences.`;
+}
+
+export function reminderInstructions(ctx: Context, booking: { customer_name: string; service: string | null; starts_at: string }): string {
+  const b = ctx.business;
+  return [
+    `You are the receptionist for ${b.name}, making a short reminder call to a customer. It is now ${nowLocal().words} (Irish time).`,
+    `The customer is ${booking.customer_name}. Their booking: ${booking.service || "appointment"} on ${spoken(booking.starts_at)}.`,
+    "",
+    "- YOU speak first. Say who you are, that you're calling to remind them about their booking, and ask if they can still make it.",
+    "- If someone else answers, ask for the customer. Don't share booking details with anyone else.",
+    "- If it's voicemail or an answering machine, say nothing personal: just ask them to call the business back, then call reminder_result with \"no_answer\" and end_call.",
+    "- Yes → reminder_result \"confirmed\". Can't come → offer to move it: check_availability, agree a new time, then reminder_result \"rescheduled\" with new_start. Wants to cancel → reminder_result \"cancelled\".",
+    "- Keep it under a minute. Short, friendly sentences. Never mention AI or software.",
+    "- When done, say goodbye and call end_call.",
+    "",
+    "KNOWLEDGE (only if they ask something)",
+    knowledgeText(ctx),
+  ].join("\n");
+}

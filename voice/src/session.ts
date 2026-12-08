@@ -1,0 +1,189 @@
+// One live phone call: Twilio's audio stream on one side, Grok's realtime voice on the other.
+// Audio passes straight through (both speak 8 kHz μ-law), so there is no re-encoding delay.
+import WebSocket from "ws";
+import type { Config } from "./config.ts";
+import { greeting, inboundInstructions, reminderInstructions } from "./prompt.ts";
+import type { CallState } from "./state.ts";
+import type { Store } from "./store.ts";
+import { runTool, toolDefs } from "./tools.ts";
+import type { Phone } from "./twilio.ts";
+
+export type Deps = { config: Config; store: Store; phone: Phone; log: (...a: unknown[]) => void };
+
+type TwilioMsg =
+  | { event: "connected" }
+  | { event: "start"; start: { streamSid: string; callSid: string; customParameters?: Record<string, string> } }
+  | { event: "media"; media: { payload: string; track?: string } }
+  | { event: "mark"; mark: { name: string } }
+  | { event: "stop" };
+
+/**
+ * Bridges an already-started Twilio stream to Grok for the given call.
+ * `resumed` is true when the caller is coming back from the keypad payment step.
+ */
+export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps: Deps, opts: { resumed: boolean; onEnd: (reason: string) => void }) {
+  const { config, log } = deps;
+  const xai = new WebSocket(`${config.xaiRealtimeUrl}?model=${encodeURIComponent(config.xaiVoiceModel)}`, {
+    headers: { Authorization: `Bearer ${config.xaiKey}` },
+  });
+  let ready = false;
+  let pendingAfter: "hangup" | { payment: string } | null = null;
+  let afterTimer: NodeJS.Timeout | null = null;
+  let closed = false;
+  let agentLine = "";
+  let responding = false; // Grok is in the middle of a response
+
+  const toTwilio = (m: Record<string, unknown>) => twilio.readyState === WebSocket.OPEN && twilio.send(JSON.stringify({ ...m, streamSid }));
+  const toXai = (m: Record<string, unknown>) => xai.readyState === WebSocket.OPEN && xai.send(JSON.stringify(m));
+
+  const instructions = s.mode === "reminder" && s.reminderBooking
+    ? reminderInstructions(s.ctx, s.reminderBooking)
+    : inboundInstructions(s.ctx, s.answering, s.callerNumber);
+
+  function start() {
+    let kickoff: string;
+    if (opts.resumed) {
+      const r = s.paymentResult;
+      const recap = s.transcript.slice(-12).map((t) => `${t.who}: ${t.text}`).join("\n");
+      kickoff = `The caller is back from the secure keypad payment. Result: ${r === "paid" ? "PAID, thank them and confirm" : r === "failed" ? "the card didn't go through; offer to try another card with take_payment or to pay on the day" : "payment was skipped; say that's fine, they can pay on the day"}. Then ask if there's anything else. Conversation so far:\n${recap}`;
+    } else if (s.mode === "reminder") {
+      kickoff = "The customer has answered. Start the reminder call now.";
+    } else {
+      kickoff = greeting(s.ctx, s.can);
+    }
+    toXai({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text: kickoff }] } });
+    toXai({ type: "response.create" });
+  }
+
+  // The agent asked to hang up or hand over: wait until Twilio has played its last words.
+  function afterSpeech() {
+    if (!pendingAfter) return;
+    toTwilio({ event: "mark", mark: { name: "after" } });
+    afterTimer = setTimeout(doAfter, 12_000); // in case the mark never comes back
+    afterTimer.unref();
+  }
+  async function doAfter() {
+    if (afterTimer) clearTimeout(afterTimer);
+    const what = pendingAfter;
+    pendingAfter = null;
+    if (!what) return;
+    try {
+      if (what === "hangup") await deps.phone.hangup(s.callSid);
+      else await deps.phone.redirect(s.callSid, what.payment);
+    } catch (e) {
+      log(s.callId, "after-speech action failed", e);
+      if (what !== "hangup") {
+        s.paymentPending = false;
+        toXai({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text: "The keypad payment couldn't be started. Apologise and say they can pay on the day." }] } });
+        toXai({ type: "response.create" });
+      }
+    }
+  }
+
+  xai.on("message", async (raw) => {
+    let m: any;
+    try { m = JSON.parse(raw.toString()); } catch { return; }
+    switch (m.type) {
+      case "conversation.created":
+        toXai({
+          type: "session.update",
+          session: {
+            instructions,
+            voice: config.xaiVoice,
+            turn_detection: { type: "server_vad" },
+            audio: {
+              input: { format: { type: "audio/pcmu" }, transcription: { model: "grok-transcribe" } },
+              output: { format: { type: "audio/pcmu" } },
+            },
+            tools: toolDefs(s),
+          },
+        });
+        break;
+      case "session.updated":
+        if (!ready) { ready = true; start(); }
+        break;
+      case "response.output_audio.delta":
+      case "response.audio.delta":
+        if (m.delta) toTwilio({ event: "media", media: { payload: m.delta } });
+        break;
+      case "input_audio_buffer.speech_started":
+        toTwilio({ event: "clear" }); // caller talks over the agent: stop playing
+        break;
+      case "response.output_audio_transcript.delta":
+        agentLine += m.delta ?? "";
+        break;
+      case "response.output_audio_transcript.done": {
+        const text = (m.transcript ?? agentLine).trim();
+        agentLine = "";
+        if (text) s.transcript.push({ who: "Agent", text });
+        break;
+      }
+      case "conversation.item.input_audio_transcription.completed":
+        if (m.transcript?.trim()) s.transcript.push({ who: "Caller", text: m.transcript.trim() });
+        break;
+      case "response.output_item.done":
+        if (m.item?.type === "function_call") await onTool(m.item.name, m.item.call_id, m.item.arguments);
+        break;
+      case "response.created":
+        responding = true;
+        break;
+      case "response.done":
+        responding = false;
+        if (pendingAfter) afterSpeech();
+        break;
+      case "error":
+        log(s.callId, "xai error", m.error?.message ?? m);
+        break;
+    }
+  });
+
+  async function onTool(name: string, callId: string, rawArgs: string) {
+    let args: Record<string, any> = {};
+    try { args = JSON.parse(rawArgs || "{}"); } catch { /* keep empty */ }
+    let output: unknown;
+    let after;
+    try {
+      ({ output, after } = await runTool(s, name, args, { store: deps.store, config }));
+    } catch (e) {
+      log(s.callId, `tool ${name} failed`, e);
+      output = { error: "That didn't work. Take a message instead." };
+    }
+    log(s.callId, "tool", name, JSON.stringify(args).slice(0, 300));
+    toXai({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output: JSON.stringify(output) } });
+    if (after?.hangup || after?.payment) {
+      pendingAfter = after.hangup ? "hangup" : { payment: after.payment!.url };
+      // The response may already have finished while the tool ran.
+      if (!responding) afterSpeech();
+      return;
+    }
+    toXai({ type: "response.create" });
+  }
+
+  xai.on("close", () => { if (!closed) log(s.callId, "xai closed"); });
+  xai.on("error", (e) => log(s.callId, "xai socket error", e.message));
+
+  // Audio and marks from Twilio.
+  const onTwilio = (raw: WebSocket.RawData) => {
+    let m: TwilioMsg;
+    try { m = JSON.parse(raw.toString()); } catch { return; }
+    if (m.event === "media" && ready && (m.media.track ?? "inbound") === "inbound") {
+      toXai({ type: "input_audio_buffer.append", audio: m.media.payload });
+    } else if (m.event === "mark" && m.mark.name === "after") {
+      void doAfter();
+    } else if (m.event === "stop") {
+      finish("stop");
+    }
+  };
+  twilio.on("message", onTwilio);
+  twilio.on("close", () => finish("twilio closed"));
+
+  function finish(reason: string) {
+    if (closed) return;
+    closed = true;
+    if (afterTimer) clearTimeout(afterTimer);
+    twilio.off("message", onTwilio);
+    try { xai.close(); } catch { /* already closed */ }
+    opts.onEnd(reason);
+  }
+  return { finish };
+}

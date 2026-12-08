@@ -1,0 +1,38 @@
+// Settings for the voice server, all from environment variables (see .env.example).
+
+function need(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`Missing environment variable ${name}`);
+  return v;
+}
+const opt = (name: string, fallback: string) => process.env[name] || fallback;
+
+export type Config = ReturnType<typeof loadConfig>;
+
+export function loadConfig() {
+  const publicUrl = need("PUBLIC_URL").replace(/\/+$/, ""); // https://voice.ansrmycall.com
+  return {
+    port: Number(opt("PORT", "8080")),
+    publicUrl,
+    wsUrl: publicUrl.replace(/^http/, "ws"),
+    // Signs our own links (media stream, recordings). Any long random string.
+    secret: need("VOICE_SECRET"),
+
+    supabaseUrl: need("SUPABASE_URL"),
+    supabaseServiceKey: need("SUPABASE_SERVICE_ROLE_KEY"),
+
+    twilioSid: need("TWILIO_ACCOUNT_SID"),
+    twilioToken: need("TWILIO_AUTH_TOKEN"),
+
+    xaiKey: need("XAI_API_KEY"),
+    xaiRealtimeUrl: opt("XAI_REALTIME_URL", "wss://api.x.ai/v1/realtime"),
+    xaiVoiceModel: opt("XAI_VOICE_MODEL", "grok-voice-latest"),
+    xaiVoice: opt("XAI_VOICE", "eve"),
+    xaiTextModel: opt("XAI_TEXT_MODEL", "grok-4.7"),
+
+    timezone: "Europe/Dublin",
+    // Reminder calls: how often to look for due ones, and set false to switch them off.
+    reminders: opt("REMINDERS", "on") !== "off",
+    reminderPollMs: Number(opt("REMINDER_POLL_MS", "60000")),
+  };
+}

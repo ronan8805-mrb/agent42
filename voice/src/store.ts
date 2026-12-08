@@ -1,0 +1,172 @@
+// Everything the voice server reads from and writes to Supabase, in one place.
+// Uses the service role key, so this file must only ever run on the server.
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+export type Answering = "full" | "messages_only" | "off";
+export type Plan = "trial" | "starter" | "pro" | "elite";
+
+export type Business = {
+  id: string;
+  name: string;
+  trade: string;
+  plan: Plan;
+  chosen_plan: "starter" | "pro" | "elite";
+  status: string;
+  website: string | null;
+  business_phone: string | null;
+};
+
+export type Context = {
+  business: Business;
+  kbData: Record<string, unknown> | null;
+  pricesOn: boolean;
+  calendar: string | null;
+  googleConnected: boolean;
+  payments: { charges_enabled: boolean; mode: "off" | "deposit" | "full"; deposit_cents: number } | null;
+};
+
+export type BookingRow = {
+  id: string;
+  customer_name: string;
+  customer_phone: string | null;
+  service: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  status: string;
+};
+
+export type DueReminder = {
+  id: string;
+  business_id: string;
+  booking_id: string;
+  customer_phone: string;
+  attempts: number;
+};
+
+export interface Store {
+  numberByE164(e164: string): Promise<{ id: string; business_id: string } | null>;
+  businessNumber(businessId: string): Promise<{ id: string; e164: string } | null>;
+  canAnswer(businessId: string): Promise<Answering>;
+  context(businessId: string): Promise<Context | null>;
+  createCall(row: Record<string, unknown>): Promise<string>;
+  updateCall(id: string, patch: Record<string, unknown>): Promise<void>;
+  billCall(id: string): Promise<string | null>;
+  bookingsBetween(businessId: string, from: Date, to: Date): Promise<BookingRow[]>;
+  googleBusy(businessId: string, from: Date, to: Date): Promise<{ start: string; end: string }[]>;
+  insertBooking(row: Record<string, unknown>): Promise<string>;
+  upcomingBookingsFor(businessId: string, phone: string): Promise<BookingRow[]>;
+  booking(id: string): Promise<(BookingRow & { business_id: string }) | null>;
+  updateBooking(id: string, patch: Record<string, unknown>): Promise<void>;
+  createCallPayment(args: Record<string, unknown>): Promise<string>;
+  claimDueReminders(limit: number): Promise<DueReminder[]>;
+  updateReminder(id: string, patch: Record<string, unknown>): Promise<void>;
+}
+
+export function supabaseStore(url: string, serviceKey: string): Store {
+  const db: SupabaseClient = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const ok = <T>(r: { data: T; error: { message: string } | null }, what: string): T => {
+    if (r.error) throw new Error(`${what}: ${r.error.message}`);
+    return r.data;
+  };
+
+  return {
+    async numberByE164(e164) {
+      const r = await db.from("phone_numbers").select("id, business_id").eq("e164", e164).eq("active", true).maybeSingle();
+      return ok(r, "phone number");
+    },
+    async businessNumber(businessId) {
+      const r = await db.from("phone_numbers").select("id, e164").eq("business_id", businessId).eq("active", true)
+        .order("created_at", { ascending: true }).limit(1).maybeSingle();
+      return ok(r, "business number");
+    },
+    async canAnswer(businessId) {
+      const r = await db.rpc("can_answer", { p_business: businessId });
+      return (ok(r, "can_answer") as Answering | null) ?? "off";
+    },
+    async context(businessId) {
+      const [b, kb, pay, cal] = await Promise.all([
+        db.from("businesses").select("id, name, trade, plan, chosen_plan, status, website, business_phone").eq("id", businessId).maybeSingle(),
+        db.from("knowledge_bases").select("data, prices_on, calendar").eq("business_id", businessId).maybeSingle(),
+        db.from("payment_settings").select("charges_enabled, mode, deposit_cents").eq("business_id", businessId).maybeSingle(),
+        db.from("calendar_connections").select("provider").eq("business_id", businessId).maybeSingle(),
+      ]);
+      const business = ok(b, "business") as Business | null;
+      if (!business) return null;
+      const k = ok(kb, "knowledge base") as { data: Record<string, unknown>; prices_on: boolean; calendar: string | null } | null;
+      return {
+        business,
+        kbData: k?.data ?? null,
+        pricesOn: k?.prices_on ?? true,
+        calendar: k?.calendar ?? null,
+        googleConnected: !!ok(cal, "calendar connection"),
+        payments: (ok(pay, "payment settings") as Context["payments"]) ?? null,
+      };
+    },
+    async createCall(row) {
+      const r = await db.from("calls").insert(row).select("id").single();
+      return (ok(r, "create call") as { id: string }).id;
+    },
+    async updateCall(id, patch) {
+      ok(await db.from("calls").update(patch).eq("id", id), "update call");
+    },
+    async billCall(id) {
+      const r = await db.rpc("bill_call", { p_call: id });
+      return ok(r, "bill_call") as string | null;
+    },
+    async bookingsBetween(businessId, from, to) {
+      const r = await db.from("bookings").select("id, customer_name, customer_phone, service, starts_at, ends_at, status")
+        .eq("business_id", businessId).neq("status", "cancelled")
+        .gte("starts_at", new Date(from.getTime() - 12 * 3600_000).toISOString()).lt("starts_at", to.toISOString())
+        .order("starts_at");
+      return ok(r, "bookings") as BookingRow[];
+    },
+    async googleBusy(businessId, from, to) {
+      const res = await fetch(`${url}/functions/v1/google-calendar`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "busy", business_id: businessId, from: from.toISOString(), to: to.toISOString() }),
+      });
+      if (!res.ok) return [];
+      const j = (await res.json()) as { busy?: { start: string; end: string }[] };
+      return j.busy ?? [];
+    },
+    async insertBooking(row) {
+      const r = await db.from("bookings").insert(row).select("id").single();
+      return (ok(r, "create booking") as { id: string }).id;
+    },
+    async upcomingBookingsFor(businessId, phone) {
+      const r = await db.from("bookings").select("id, customer_name, customer_phone, service, starts_at, ends_at, status")
+        .eq("business_id", businessId).eq("customer_phone", phone).neq("status", "cancelled")
+        .gte("starts_at", new Date().toISOString()).order("starts_at").limit(5);
+      return ok(r, "caller bookings") as BookingRow[];
+    },
+    async booking(id) {
+      const r = await db.from("bookings").select("id, business_id, customer_name, customer_phone, service, starts_at, ends_at, status").eq("id", id).maybeSingle();
+      return ok(r, "booking") as (BookingRow & { business_id: string }) | null;
+    },
+    async updateBooking(id, patch) {
+      ok(await db.from("bookings").update(patch).eq("id", id), "update booking");
+    },
+    async createCallPayment(args) {
+      const r = await db.rpc("create_call_payment", args);
+      return ok(r, "create_call_payment") as string;
+    },
+    async claimDueReminders(limit) {
+      // Pick due rows, then claim each one only if nobody else has (status still queued).
+      const r = await db.from("reminder_calls").select("id, business_id, booking_id, customer_phone, attempts")
+        .eq("status", "queued").lte("due_at", new Date().toISOString()).order("due_at").limit(limit);
+      const due = ok(r, "due reminders") as DueReminder[];
+      const claimed: DueReminder[] = [];
+      for (const d of due) {
+        const c = await db.from("reminder_calls")
+          .update({ status: "calling", attempts: d.attempts + 1, updated_at: new Date().toISOString() })
+          .eq("id", d.id).eq("status", "queued").select("id");
+        if ((ok(c, "claim reminder") as unknown[]).length) claimed.push({ ...d, attempts: d.attempts + 1 });
+      }
+      return claimed;
+    },
+    async updateReminder(id, patch) {
+      ok(await db.from("reminder_calls").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id), "update reminder");
+    },
+  };
+}

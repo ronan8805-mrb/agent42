@@ -1,0 +1,98 @@
+// Test doubles: an in-memory Supabase, a pretend Twilio, and a scripted pretend Grok.
+import { WebSocketServer, type WebSocket } from "ws";
+import type { Config } from "../src/config.ts";
+import type { BookingRow, Context, DueReminder, Store } from "../src/store.ts";
+import type { Phone } from "../src/twilio.ts";
+
+export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages_only" | "off" } = {}) {
+  const calls = new Map<string, Record<string, any>>();
+  const bookings = new Map<string, BookingRow & { business_id: string; [k: string]: any }>();
+  const payments: Record<string, any>[] = [];
+  const reminders = new Map<string, Record<string, any>>();
+  const billed: string[] = [];
+  const id = () => crypto.randomUUID(); // unique across tests, like real database ids
+  const store: Store = {
+    async numberByE164(e164) { return e164 === "+35376000001" ? { id: "num-1", business_id: ctx.business.id } : null; },
+    async businessNumber() { return { id: "num-1", e164: "+35376000001" }; },
+    async canAnswer() { return opts.answering ?? "full"; },
+    async context() { return ctx; },
+    async createCall(row) { const i = id(); calls.set(i, { ...row }); return i; },
+    async updateCall(i, patch) { Object.assign(calls.get(i)!, patch); },
+    async billCall(i) { billed.push(i); return "included"; },
+    async bookingsBetween(_b, from, to) {
+      return [...bookings.values()].filter((b) => b.status !== "cancelled" && new Date(b.starts_at) >= new Date(from.getTime() - 12 * 3600_000) && new Date(b.starts_at) < to);
+    },
+    async googleBusy() { return []; },
+    async insertBooking(row) { const i = id(); bookings.set(i, { id: i, ...(row as any) }); return i; },
+    async upcomingBookingsFor(_b, phone) { return [...bookings.values()].filter((b) => b.customer_phone === phone && b.status !== "cancelled"); },
+    async booking(i) { return bookings.get(i) ?? null; },
+    async updateBooking(i, patch) { Object.assign(bookings.get(i)!, patch); },
+    async createCallPayment(args) { payments.push(args); return "11111111-1111-4111-8111-111111111111"; },
+    async claimDueReminders(): Promise<DueReminder[]> {
+      const due = [...reminders.values()].filter((r) => r.status === "queued");
+      for (const r of due) { r.status = "calling"; r.attempts += 1; }
+      return due.map((r) => ({ id: r.id, business_id: r.business_id, booking_id: r.booking_id, customer_phone: r.customer_phone, attempts: r.attempts }));
+    },
+    async updateReminder(i, patch) { Object.assign(reminders.get(i)!, patch); },
+  };
+  return { store, calls, bookings, payments, reminders, billed };
+}
+
+export function fakePhone() {
+  const done: { what: string; args: unknown[] }[] = [];
+  const phone: Phone = {
+    async redirect(...a) { done.push({ what: "redirect", args: a }); },
+    async hangup(...a) { done.push({ what: "hangup", args: a }); },
+    async startRecording(...a) { done.push({ what: "record", args: a }); },
+    async dial(a) { done.push({ what: "dial", args: [a] }); return "CA-reminder"; },
+    async fetchRecording() { return new Response("mp3"); },
+  };
+  return { phone, done };
+}
+
+export const baseContext = (over: Partial<Context["business"]> = {}, more: Partial<Context> = {}): Context => ({
+  business: { id: "biz-1", name: "Bright Smile Dental", trade: "dental", plan: "pro", chosen_plan: "pro", status: "live", website: null, business_phone: null, ...over },
+  kbData: {
+    biz: { name: "Bright Smile Dental", hours: "Mon–Fri 9am–5pm", address: "1 Main St, Drogheda" },
+    data: { dental: [{ title: "Check-ups", items: [{ name: "Check-up & clean", price: "€65" }, { name: "Whitening", price: "" }] }] },
+  },
+  pricesOn: true,
+  calendar: "ansr",
+  googleConnected: false,
+  payments: null,
+  ...more,
+});
+
+export function testConfig(port: number, xaiUrl: string): Config {
+  return {
+    port, publicUrl: `http://127.0.0.1:${port}`, wsUrl: `ws://127.0.0.1:${port}`, secret: "test-secret",
+    supabaseUrl: "https://example.supabase.co", supabaseServiceKey: "svc",
+    twilioSid: "AC123", twilioToken: "twilio-token",
+    xaiKey: "xai-test", xaiRealtimeUrl: xaiUrl, xaiVoiceModel: "grok-voice-latest", xaiVoice: "eve", xaiTextModel: "grok-4.7",
+    timezone: "Europe/Dublin", reminders: false, reminderPollMs: 60_000,
+  };
+}
+
+/** A pretend Grok realtime server. `script` reacts to each client event. */
+export function fakeXai(script: (m: any, send: (x: any) => void, ws: WebSocket) => void) {
+  const wss = new WebSocketServer({ port: 0 });
+  const seen: any[] = [];
+  wss.on("connection", (ws, req) => {
+    seen.push({ type: "_auth", auth: req.headers.authorization, url: req.url });
+    const send = (x: any) => ws.send(JSON.stringify(x));
+    send({ type: "conversation.created", conversation: { id: "conv_1" } });
+    ws.on("message", (raw) => {
+      const m = JSON.parse(raw.toString());
+      seen.push(m);
+      script(m, send, ws);
+    });
+  });
+  const port = (wss.address() as { port: number }).port;
+  return { url: `ws://127.0.0.1:${port}`, seen, close: () => wss.close() };
+}
+
+export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export async function until(fn: () => boolean, ms = 3000) {
+  const end = Date.now() + ms;
+  while (!fn()) { if (Date.now() > end) throw new Error("timed out waiting"); await wait(10); }
+}
