@@ -15,7 +15,7 @@ import { AdminView } from "./generated/Admin.view";
 import { MainView } from "./generated/Main.view";
 import { TRADES } from "@/lib/ansr/trade-list";
 
-export type PlanKey = "starter" | "pro";
+export type PlanKey = "starter" | "pro" | "elite";
 
 /* ---------------- Dashboard ---------------- */
 const CREDIT_KEYS = ["bal", "auto", "pack", "limit"];
@@ -27,6 +27,7 @@ class LiveDashboard extends DashboardLogic {
       ...(props.credit || {}),
       ind: props.trade || this.state.ind,
       plan: props.plan || this.state.plan,
+      elite: !!props.elite,
       view: props.view || this.state.view,
     };
   }
@@ -65,6 +66,7 @@ export function DashboardPage(props: {
   business?: string;
   preview?: boolean;
   view?: "home" | "usage" | "stats";
+  elite?: boolean;
   credit?: { bal: number; auto: boolean; pack: number; limit: number };
   onCreditChange?: (c: { bal: number; auto: boolean; pack: number; limit: number }) => void;
   onTopUp?: (amount: number) => void;
@@ -312,7 +314,7 @@ class LiveSignup extends SignupLogic {
     const sub = !!props.sub;
     this.state = {
       ...this.state,
-      plan: props.plan === "starter" ? "Starter" : "Pro",
+      plan: props.plan === "starter" ? "Starter" : props.plan === "elite" ? "Elite" : "Pro",
       sub,
       trial: !sub,
       trade: TRADES.some((t) => t.id === props.trade) ? props.trade : this.state.trade,
@@ -375,7 +377,7 @@ class LiveSignup extends SignupLogic {
               phone: s.fPhone.trim(),
               website: s.fWeb.trim(),
               trade: s.trade,
-              plan: s.plan === "Starter" ? "starter" : "pro",
+              plan: s.plan === "Starter" ? "starter" : s.plan === "Elite" ? "elite" : "pro",
               trial: s.trial,
               area: s.area,
             })

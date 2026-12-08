@@ -263,10 +263,10 @@ export function MainView(props: Record<string, unknown>) {
 {" "}
 <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "52px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0 0 16px" }}>{"One missed callout pays for the month."}</h2>
 {" "}
-<p style={{ fontSize: "16px", color: "#A1A1AA", margin: "0" }}>{"Two simple plans with minutes included every month. Prices include VAT. Need more? Extra minutes come from prepaid credit you top up from €10, so there is never a surprise bill. No contract."}</p>
+<p style={{ fontSize: "16px", color: "#A1A1AA", margin: "0" }}>{"Three simple plans with minutes included every month. Prices include VAT. Need more? Extra minutes come from prepaid credit you top up from €10, so there is never a surprise bill. No contract."}</p>
 {" "}</div>
 {" "}
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "20px", alignItems: "stretch", maxWidth: "860px", margin: "0 auto" }}>{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: "20px", alignItems: "stretch", maxWidth: "1180px", margin: "0 auto" }}>{" "}
 <div className="plan" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
 <div><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Starter"}</h3>
 <p style={{ fontSize: "15px", color: "#A1A1AA", margin: "0" }}>{"Never miss a call."}</p></div>
@@ -309,6 +309,26 @@ export function MainView(props: Record<string, unknown>) {
 <li>{"✓ Priority support"}</li></ul>
 {" "}
 <a href="/signup?plan=pro&sub=1" className="btn" style={{ background: "#0A0A0B", color: "#FAFAF9", justifyContent: "center" }}>{"Subscribe now"}</a>
+{" "}</div>
+{" "}
+<div className="plan" style={{ background: "#121214", border: "2px solid #D4FF3F", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}><div><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Elite"}</h3>
+<p style={{ fontSize: "15px", color: "#A1A1AA", margin: "0" }}>{"Stop no-shows."}</p></div>
+<span style={{ background: "#D4FF3F", color: "#0A0A0B", borderRadius: "999px", padding: "6px 12px", fontSize: "12px", fontWeight: "600" }}>{"Reminder calls"}</span></div>
+{" "}
+<div className="plan-price" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€249"}
+<span style={{ fontFamily: "Inter,sans-serif", fontSize: "16px", color: "#8B8B93", fontWeight: "400" }}>{" / month incl. VAT"}</span></div>
+{" "}
+<div className="plan-mins" style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid #2A2A2F", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"300 minutes included"}</span>
+<span style={{ fontSize: "14px", color: "#A1A1AA" }}>{"About 120 calls. Then 12c a minute from prepaid credit."}</span></div>
+{" "}
+<ul className="plan-list" style={{ listStyle: "none", padding: "0", margin: "0", display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", color: "#D4D4D8", flex: "1" }}><li>{"✓ Everything in Pro"}</li>
+<li style={{ fontWeight: "600", color: "#FAFAF9" }}>{"★ ANSR rings your customers before every booking"}</li>
+<li>{"✓ They confirm, cancel or move it on the call"}</li>
+<li>{"✓ Your calendar updates straight away"}</li>
+<li>{"✓ You choose when reminders go out"}</li></ul>
+{" "}
+<a href="/signup?plan=elite&sub=1" className="btn" style={{ background: "#D4FF3F", color: "#0A0A0B", justifyContent: "center" }}>{"Subscribe now"}</a>
 {" "}</div>
 {" "}</div>
 {" "}</div>

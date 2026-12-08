@@ -79,6 +79,7 @@ export function planLabel(plan: string) {
   if (plan === "trial") return "Trial";
   if (plan === "starter") return "Starter";
   if (plan === "pro") return "Pro";
+  if (plan === "elite") return "Elite";
   if (plan === "enterprise") return "Enterprise";
   return plan;
 }

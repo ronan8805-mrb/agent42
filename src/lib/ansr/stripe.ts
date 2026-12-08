@@ -5,6 +5,7 @@ import type { User } from "@/lib/types";
 export const PLAN_LINKS = {
   starter: "https://buy.stripe.com/9B614g9UWcTI3Qh4dGawo00",
   pro: "https://buy.stripe.com/28E4gsd789Hw3QhbG8awo01",
+  elite: "https://buy.stripe.com/dRm9AMebc8Ds9aB8tWawo07",
 } as const;
 
 export const CREDIT_LINKS: Record<number, string> = {
@@ -24,7 +25,7 @@ function withAccount(link: string, user: Pick<User, "email" | "businessId">) {
   return url.toString();
 }
 
-export function planCheckoutUrl(plan: "starter" | "pro", user: Pick<User, "email" | "businessId">) {
+export function planCheckoutUrl(plan: "starter" | "pro" | "elite", user: Pick<User, "email" | "businessId">) {
   return withAccount(PLAN_LINKS[plan], user);
 }
 

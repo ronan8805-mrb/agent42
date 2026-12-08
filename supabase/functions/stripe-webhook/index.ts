@@ -12,9 +12,10 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CREDIT_PACKS = new Set([1000, 2500, 5000, 10000]);
-const PLAN_PRICES: Record<string, "starter" | "pro"> = {
+const PLAN_PRICES: Record<string, "starter" | "pro" | "elite"> = {
   price_1Uk2cC3vZ5Nzo6uOkzFB3l3v: "starter",
   price_1Uk2cD3vZ5Nzo6uOJroOtmPX: "pro",
+  price_1UkEyc3vZ5Nzo6uO2Xu91Ubq: "elite",
 };
 
 // ---------------------------------------------------------------- signature
@@ -73,7 +74,7 @@ async function checkoutCompleted(s: any): Promise<Result> {
 
   if (s.mode === "subscription" || kind === "plan") {
     const plan = s.metadata?.ansr_plan;
-    if (plan !== "starter" && plan !== "pro") return { business, status: "ignored", note: "no plan on checkout" };
+    if (plan !== "starter" && plan !== "pro" && plan !== "elite") return { business, status: "ignored", note: "no plan on checkout" };
     await rpc("stripe_activate_plan", {
       p_business: business,
       p_plan: plan,

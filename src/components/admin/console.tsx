@@ -31,7 +31,7 @@ const EMPTY: Data = {
   kbs: [], requests: [], overview: [], actions: [], settings: null,
 };
 
-const PLAN_PRICE: Record<string, number> = { starter: 99, pro: 149 };
+const PLAN_PRICE: Record<string, number> = { starter: 99, pro: 149, elite: 249 };
 const tradeLabel = (id: string) => TRADES.find((t) => t.id === id)?.label ?? id;
 const eur = (cents: number) => "€" + (cents / 100).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const when = (iso?: string | null) =>
@@ -151,11 +151,11 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
   }
 
   const kpis = useMemo(() => {
-    const paying = data.businesses.filter((b) => b.plan === "starter" || b.plan === "pro");
+    const paying = data.businesses.filter((b) => b.plan === "starter" || b.plan === "pro" || b.plan === "elite");
     return [
       ["Accounts", String(data.businesses.length), `${data.profiles.length} logins`],
       ["On free trial", String(data.businesses.filter((b) => b.plan === "trial").length), "24 hours or 60 minutes"],
-      ["Paying", String(paying.length), `${paying.filter((b) => b.plan === "pro").length} Pro · ${paying.filter((b) => b.plan === "starter").length} Starter`],
+      ["Paying", String(paying.length), `${paying.filter((b) => b.plan === "elite").length} Elite · ${paying.filter((b) => b.plan === "pro").length} Pro · ${paying.filter((b) => b.plan === "starter").length} Starter`],
       ["Monthly plans", eur(paying.reduce((n, b) => n + (PLAN_PRICE[b.plan] ?? 0) * 100, 0)), "incl. VAT"],
       ["Credit held", eur(data.credit.reduce((n, c) => n + (c.balance_cents ?? 0), 0)), "unused prepaid credit"],
       ["Waiting for a number", String(data.requests.filter((r) => r.status === "pending" || r.status === "failed").length), "paid accounts"],
@@ -267,6 +267,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
               <option value="trial">Free trial</option>
               <option value="starter">Starter</option>
               <option value="pro">Pro</option>
+              <option value="elite">Elite</option>
               <option value="paused">Paused</option>
               <option value="cancelled">Cancelled</option>
             </select>
@@ -301,7 +302,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
           <section className={`${card} p-5`}>
             <h2 className="text-lg font-semibold">Twilio 076 numbers</h2>
             <p className="mt-1 text-sm text-[#A1A1AA]">
-              Accounts that become paid (Starter or Pro) without a number are queued here. With automatic on, a national
+              Accounts that become paid (Starter, Pro or Elite) without a number are queued here. With automatic on, a national
               076 number is bought in Twilio and attached as soon as an account is upgraded. You can also attach one by hand
               on any account.
             </p>
@@ -466,7 +467,7 @@ function AccountRow({
   const credit = data.credit.find((c) => c.business_id === b.id);
   const ov = data.overview.find((x) => x.business_id === b.id);
   const req = data.requests.find((r) => r.business_id === b.id);
-  const planPill = b.plan === "pro" ? "bg-[#D4FF3F] text-[#0A0A0B]" : b.plan === "starter" ? "bg-[#FAFAF9] text-[#0A0A0B]" : "border border-[#3F3F46] text-[#D4D4D8]";
+  const planPill = b.plan === "elite" ? "border-2 border-[#D4FF3F] text-[#D4FF3F]" : b.plan === "pro" ? "bg-[#D4FF3F] text-[#0A0A0B]" : b.plan === "starter" ? "bg-[#FAFAF9] text-[#0A0A0B]" : "border border-[#3F3F46] text-[#D4D4D8]";
   const statusColor = b.status === "live" ? "text-[#D4FF3F]" : b.status === "paused" || b.status === "cancelled" ? "text-[#FF8A3D]" : "text-[#A1A1AA]";
 
   return (
@@ -478,7 +479,7 @@ function AccountRow({
             {tradeLabel(b.trade)} · {owner?.email ?? "no owner"}
           </span>
         </span>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${planPill}`}>{b.plan === "trial" ? "Trial" : b.plan === "pro" ? "Pro" : "Starter"}</span>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${planPill}`}>{b.plan === "trial" ? "Trial" : b.plan === "elite" ? "Elite" : b.plan === "pro" ? "Pro" : "Starter"}</span>
         <span className={`text-sm ${statusColor}`}>{b.status.replace("_", " ")}</span>
         <span className="text-sm text-[#D4D4D8]">{nums[0] ? fmt076(nums[0].e164) : req ? "number " + req.status : "no number"}</span>
         <span className="text-sm text-[#A1A1AA]">{eur(credit?.balance_cents ?? 0)}</span>
@@ -515,7 +516,7 @@ function AccountRow({
             <Chips
               label="Plan"
               value={b.plan}
-              options={[["trial", "Trial"], ["starter", "Starter €99"], ["pro", "Pro €149"]]}
+              options={[["trial", "Trial"], ["starter", "Starter €99"], ["pro", "Pro €149"], ["elite", "Elite €249"]]}
               onPick={async (p) => {
                 const ok = await rpc("admin_set_plan", { p_business: b.id, p_plan: p }, "Plan changed");
                 if (ok && p !== "trial" && data.settings?.auto_assign_numbers && !nums.length) {

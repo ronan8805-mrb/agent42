@@ -79,6 +79,8 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <a href="/app/calendar" className="tab">{V.diaryTab}</a>
 {" "}
+<a href="/app/reminders" className="tab">{"Reminders"}</a>
+{" "}
 <a href="/app/numbers" className="tab">{"Your number"}</a>
 {" "}
 <a href="/app/billing" className="tab" title="Card, plan, prepaid credit and invoices">{"Billing"}</a>

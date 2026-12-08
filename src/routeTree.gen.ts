@@ -37,6 +37,7 @@ import { Route as AppBookingsRouteImport } from './routes/app/bookings'
 import { Route as AppCalendarRouteImport } from './routes/app/calendar'
 import { Route as AppMessagesRouteImport } from './routes/app/messages'
 import { Route as AppNumbersRouteImport } from './routes/app/numbers'
+import { Route as AppRemindersRouteImport } from './routes/app/reminders'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppSetupRouteImport } from './routes/app/setup'
 import { Route as AppSupportRouteImport } from './routes/app/support'
@@ -195,6 +196,11 @@ const AppNumbersRoute = AppNumbersRouteImport.update({
   path: '/numbers',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppRemindersRoute = AppRemindersRouteImport.update({
+  id: '/reminders',
+  path: '/reminders',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -309,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/app/calendar': typeof AppCalendarRoute
   '/app/messages': typeof AppMessagesRoute
   '/app/numbers': typeof AppNumbersRoute
+  '/app/reminders': typeof AppRemindersRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/setup': typeof AppSetupRoute
   '/app/support': typeof AppSupportRoute
@@ -353,6 +360,7 @@ export interface FileRoutesByTo {
   '/app/calendar': typeof AppCalendarRoute
   '/app/messages': typeof AppMessagesRoute
   '/app/numbers': typeof AppNumbersRoute
+  '/app/reminders': typeof AppRemindersRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/setup': typeof AppSetupRoute
   '/app/support': typeof AppSupportRoute
@@ -401,6 +409,7 @@ export interface FileRoutesById {
   '/app/calendar': typeof AppCalendarRoute
   '/app/messages': typeof AppMessagesRoute
   '/app/numbers': typeof AppNumbersRoute
+  '/app/reminders': typeof AppRemindersRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/setup': typeof AppSetupRoute
   '/app/support': typeof AppSupportRoute
@@ -450,6 +459,7 @@ export interface FileRouteTypes {
     | '/app/calendar'
     | '/app/messages'
     | '/app/numbers'
+    | '/app/reminders'
     | '/app/settings'
     | '/app/setup'
     | '/app/support'
@@ -494,6 +504,7 @@ export interface FileRouteTypes {
     | '/app/calendar'
     | '/app/messages'
     | '/app/numbers'
+    | '/app/reminders'
     | '/app/settings'
     | '/app/setup'
     | '/app/support'
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/app/calendar'
     | '/app/messages'
     | '/app/numbers'
+    | '/app/reminders'
     | '/app/settings'
     | '/app/setup'
     | '/app/support'
@@ -785,6 +797,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNumbersRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/reminders': {
+      id: '/app/reminders'
+      path: '/reminders'
+      fullPath: '/app/reminders'
+      preLoaderRoute: typeof AppRemindersRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/settings': {
       id: '/app/settings'
       path: '/settings'
@@ -942,6 +961,7 @@ interface AppRouteRouteChildren {
   AppCalendarRoute: typeof AppCalendarRoute
   AppMessagesRoute: typeof AppMessagesRoute
   AppNumbersRoute: typeof AppNumbersRoute
+  AppRemindersRoute: typeof AppRemindersRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSetupRoute: typeof AppSetupRoute
   AppSupportRoute: typeof AppSupportRoute
@@ -957,6 +977,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppCalendarRoute: AppCalendarRoute,
   AppMessagesRoute: AppMessagesRoute,
   AppNumbersRoute: AppNumbersRoute,
+  AppRemindersRoute: AppRemindersRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSetupRoute: AppSetupRoute,
   AppSupportRoute: AppSupportRoute,

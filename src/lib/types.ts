@@ -1,5 +1,5 @@
 export type Role = "customer" | "admin";
-export type Plan = "trial" | "starter" | "pro" | "enterprise";
+export type Plan = "trial" | "starter" | "pro" | "elite" | "enterprise";
 export type CallOutcome = "booked" | "message" | "transferred" | "missed";
 export type InvoiceStatus = "paid" | "open" | "failed";
 export type BookingStatus = "confirmed" | "pending" | "cancelled";
@@ -36,7 +36,7 @@ export type User = {
   mobile?: string;
   phone?: string;
   /** Plan picked at sign-up; used while on the free trial. */
-  chosenPlan?: "starter" | "pro";
+  chosenPlan?: "starter" | "pro" | "elite";
   /** Prepaid credit for minutes beyond the plan's included minutes. */
   credit?: CreditSettings;
   /** "supabase" for real accounts; demo accounts live only in this browser. */

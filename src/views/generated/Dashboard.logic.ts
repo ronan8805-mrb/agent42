@@ -78,7 +78,7 @@ const statKpis = [
 { label: 'Repeat callers', value: (100 - G.newPct) + '%', sub: 'have called you before', color: '#FAFAF9' }
 ];
 const isPro = this.state.plan === 'pro';
-const PLAN = isPro ? { incl: 300, rate: 0.12, fee: 149 } : { incl: 100, rate: 0.15, fee: 99 };
+const PLAN = isPro ? { incl: 300, rate: 0.12, fee: this.state.elite ? 249 : 149 } : { incl: 100, rate: 0.15, fee: 99 };
 const DAY = 7, MDAYS = 31;
 const usedMin = Math.round(vol * 1.6 * DAY / 7);
 const projMin = Math.round(usedMin * MDAYS / DAY);
@@ -100,7 +100,7 @@ const proCost = 149 + Math.max(0, projMin - 300) * 0.12;
 const uPct = Math.min(100, Math.round(usedMin / PLAN.incl * 100));
 return {
 isPro, isStarter: !isPro,
-uPlanNote: (isPro ? 'Pro' : 'Starter') + ' · ' + PLAN.incl + ' minutes included, then ' + Math.round(PLAN.rate * 100) + 'c a minute · resets on 1 January',
+uPlanNote: (this.state.elite ? 'Elite' : isPro ? 'Pro' : 'Starter') + ' · ' + PLAN.incl + ' minutes included, then ' + Math.round(PLAN.rate * 100) + 'c a minute · resets on 1 January',
 uUsed: usedMin.toLocaleString('en-IE'), uIncl: String(PLAN.incl), uPct: String(uPct), uW: uPct + '%',
 uColor: usedMin >= PLAN.incl ? '#FF8A3D' : usedMin >= PLAN.incl * 0.8 ? '#FFB27A' : '#D4FF3F',
 uMini: [

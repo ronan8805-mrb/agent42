@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useAppStore, useSessionUser } from "@/lib/store";
-import { creditOf, planOf, tradeOf } from "@/lib/ansr/account";
+import { creditOf, isElite, planOf, tradeOf } from "@/lib/ansr/account";
 import { DashboardPage } from "@/views/pages";
 import { creditCheckoutUrl } from "@/lib/ansr/stripe";
 import { useRealActivity } from "@/lib/ansr/activity";
@@ -25,10 +25,11 @@ function Overview() {
   const plan = planOf(user);
   return (
     <DashboardPage
-      key={`${user.id}-${trade}-${plan}-${view ?? "home"}`}
+      key={`${user.id}-${trade}-${plan}-${isElite(user)}-${view ?? "home"}`}
       view={view}
       trade={trade}
       plan={plan}
+      elite={isElite(user)}
       business={user.company}
       real={real ? { calls: act.calls ?? [], bookings: act.bookings ?? [], onUrgentDone: (id) => void act.markUrgentDone(id) } : undefined}
       credit={creditOf(user)}

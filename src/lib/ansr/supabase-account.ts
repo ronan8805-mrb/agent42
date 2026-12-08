@@ -18,7 +18,7 @@ export type SignupDetails = {
   phone: string;
   website: string;
   trade: string;
-  plan: "starter" | "pro";
+  plan: "starter" | "pro" | "elite";
   area: string;
 };
 
@@ -136,7 +136,7 @@ export async function loadSupabaseAccount(): Promise<User | null> {
     country: "Ireland",
     industry: business?.trade ?? "",
     trade: business?.trade ?? undefined,
-    chosenPlan: business?.chosen_plan === "starter" ? "starter" : "pro",
+    chosenPlan: business?.chosen_plan === "starter" || business?.chosen_plan === "elite" ? business.chosen_plan : "pro",
     brandColor: "#0F766E",
     notifyEmail: true,
     notifySms: false,

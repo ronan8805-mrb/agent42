@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAppStore, useSessionUser } from "@/lib/store";
-import { planCheckoutUrl } from "@/lib/ansr/stripe";
+import { planCheckoutUrl, portalUrl } from "@/lib/ansr/stripe";
 
 export function UpgradeGate({ feature }: { feature: string }) {
   const addToCart = useAppStore((s) => s.addToCart);
@@ -20,7 +20,7 @@ export function UpgradeGate({ feature }: { feature: string }) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button asChild>
             {real && user ? (
-              <a href={planCheckoutUrl("pro", user)}>Upgrade to Pro</a>
+              <a href={user.plan === "trial" ? planCheckoutUrl("pro", user) : portalUrl(user)}>Upgrade to Pro</a>
             ) : (
               <Link to="/checkout" onClick={() => addToCart("plan-pro")}>
                 Upgrade to Pro

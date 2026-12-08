@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { formatEuro, formatDate, planLabel } from "@/lib/utils";
-import { PLANS, TRIAL, creditOf, planOf } from "@/lib/ansr/account";
+import { PLANS, TRIAL, creditOf, isElite, planOf } from "@/lib/ansr/account";
 import { useEffect, useState } from "react";
 import { planCheckoutUrl, portalUrl } from "@/lib/ansr/stripe";
 import { loadSupabaseAccount } from "@/lib/ansr/supabase-account";
@@ -25,7 +25,7 @@ function Billing() {
   const invoices = allInvoices.filter((i) => i.clientId === user.id);
   const calls = allCalls.filter((c) => c.clientId === user.id);
 
-  const plan = PLANS[planOf(user)];
+  const plan = PLANS[isElite(user) ? "elite" : planOf(user)];
   const credit = creditOf(user);
 
   const startOfMonth = new Date();
@@ -81,10 +81,13 @@ function Billing() {
                   <Button size="sm" variant="outline" asChild>
                     <a href={planCheckoutUrl("pro", user)}>Go Pro €149</a>
                   </Button>
+                  <Button size="sm" variant="outline" asChild>
+                    <a href={planCheckoutUrl("elite", user)}>Go Elite €249</a>
+                  </Button>
                 </>
               ) : (
                 <Button size="sm" variant="outline" asChild>
-                  <a href={portalUrl(user)}>{user.plan === "starter" ? "Upgrade to Pro or change card" : "Change plan or card"}</a>
+                  <a href={portalUrl(user)}>{user.plan === "elite" ? "Change plan or card" : "Upgrade or change card"}</a>
                 </Button>
               )
             ) : user.plan === "trial" ? (
