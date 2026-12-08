@@ -12,14 +12,17 @@
 // POST { action: "refund", id, amountCents? } (signed in) → refunds a call payment (whole or part)
 //
 // Secrets: STRIPE_CONNECT_KEY (or STRIPE_SECRET_KEY) with Connect permissions,
-//          STRIPE_PUBLISHABLE_KEY (pk_live_…, safe to show in the browser).
+//          STRIPE_PUBLISHABLE_KEY optional (the live one is built in below).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
 const KEY = Deno.env.get("STRIPE_CONNECT_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY") ?? "";
-const PK = Deno.env.get("STRIPE_PUBLISHABLE_KEY") ?? "";
+// Publishable key: public by design (it is shown in every browser that loads Stripe).
+const PK =
+  Deno.env.get("STRIPE_PUBLISHABLE_KEY") ??
+  "pk_live_51Ujjmb3vZ5Nzo6uO2RhUyKPJbxdSHONqX9JdSSNIwCCfRuED5KLmpbmPiuL4YUWANksLyJytNb9zkGtRS74zJqyB00vyjVsgp5";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
