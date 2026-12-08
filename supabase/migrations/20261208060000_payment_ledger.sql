@@ -220,3 +220,8 @@ begin
 end;
 $$;
 revoke all on function public.record_payment_dispute(uuid, text, text, integer, text, jsonb) from public, anon, authenticated;
+
+-- Trigger functions aren't for calling directly.
+revoke all on function public.call_payments_trail() from public, anon, authenticated;
+revoke all on function public.call_payments_guard() from public, anon, authenticated;
+revoke all on function public.payment_events_append_only() from public, anon, authenticated;
