@@ -31,6 +31,11 @@ export const TRADES = [
     "group": "Motor & trades"
   },
   {
+    "id": "cvrt",
+    "label": "CVRT test centre",
+    "group": "Motor & trades"
+  },
+  {
     "id": "plumber",
     "label": "Plumber & heating",
     "group": "Motor & trades"

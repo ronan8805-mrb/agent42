@@ -32,7 +32,7 @@ numNote: this.state.trial ? 'Your number is switched on within minutes. Add a ca
 headline: (this.state.trial ? 'You\'re live. ' : 'Paid. ') + ((this.state.biz || '').trim() || 'Your workspace') + ' has its own ANSR number.',
 numberShow: '076 XXX XXXX', numberDial: '076XXXXXXX',
 back: () => this.setState({ step: Math.max(1, st - 1) }),
-groups, tradeLabel: cur.l, tradeLower: cur.l.toLowerCase(),
+groups, tradeLabel: cur.l, tradeLower: cur.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())),
 biz: this.state.biz, setBiz: (e) => this.setState({ biz: e.target.value }),
 bizShow: (this.state.biz || '').trim() || 'Your workspace'
 };

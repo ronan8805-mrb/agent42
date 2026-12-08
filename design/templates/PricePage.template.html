@@ -447,7 +447,7 @@ return { label, on: !off, off, color: off ? '#71717A' : '#FAFAF9', toggle: () =>
 const sel = this.state.sel || [0, 0];
 const item = (d[sel[0]] && d[sel[0]].items[sel[1]]) || (d.find((c) => c.items.length) || { items: [{ name: 'service', price: '' }] }).items[0];
 const p = String(item.price).trim();
-const nm = item.name.toLowerCase();
+const nm = item.name.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
 const bn = (biz.name || '').trim();
 const pOff = !!this.state.noPrices[ind.id];
 const answer = (p && !pOff)
@@ -502,7 +502,7 @@ menuOpen: !!this.state.menu, menuOpenAria: this.state.menu ? 'true' : 'false', c
 toggleMenu: () => this.setState({ menu: !this.state.menu }), closeMenu: () => this.setState({ menu: false }),
 
 rulesOn: ind.r.filter((_, i) => !ro[i]).length + ' of ' + ind.r.length + ' on',
-indLower: ind.l.toLowerCase(),
+indLower: ind.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())),
 bizName: bn || '[Your business name]',
 indLabel: ind.l,
 question: 'Hi, how much would a ' + nm + ' cost?',

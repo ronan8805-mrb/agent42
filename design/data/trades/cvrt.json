@@ -1,0 +1,44 @@
+{"id":"cvrt","g":"Motor & trades","l":"CVRT test centre","n":"ANSR takes a booking request, the same way cvrt.ie does. It always asks for the reg, vehicle type, full test or re-test, company name and the time they want. Your staff enter it on CoVIS and confirm, and ANSR lets the customer know.",
+"d":[
+["Lanes you have","e.g. 1 HGV lane, 2 LCV lanes"],
+["Vehicles you test","e.g. HGVs, trailers, vans & jeeps, buses, ADR"],
+["Test times","e.g. HGV 45 min slots, LCV 30 min slots"],
+["Last test of the day","e.g. HGV 4pm, LCV 4:30pm"],
+["Usual wait for a test","e.g. Usually within the week, same day if a slot frees up"],
+["Re-tests","e.g. Booked here within 21 days of the first test"],
+["Payment","e.g. Card or cash on the day, or paid online on cvrt.ie"],
+["What the presenter must bring","e.g. Driving licence or passport as ID"],
+["Vehicle must arrive","e.g. Clean underneath, unloaded, 15 minutes before the test"],
+["Pre-test & repairs on site?","e.g. Yes, our workshop can do pre-test checks and fail repairs"],
+["Tachograph calibration?","e.g. Yes, book alongside the test"],
+["Parking for trucks & trailers","e.g. Yard space for 6 artics"],
+["Fleet & account customers","e.g. Monthly invoice for fleets with an account"],
+["Things ANSR should never say or promise","e.g. Never promise a pass or a slot before we confirm it"]
+],
+"c":[
+["HGV tests",["HGV full test","HGV re-test","Trailer full test","Trailer re-test","Bus or coach test","ADR test"]],
+["LCV tests",["Van / jeep full test","Van / jeep re-test"]],
+["Extras",["Pre-test check","Tachograph calibration","Replacement CRW validation"]]
+],
+"q":[
+["Can I book a test?","e.g. Yes. ANSR takes your details and the centre confirms your slot by text"],
+["How much is the test?","e.g. Set by the RSA, depends on the vehicle. HGV from €XX"],
+["Have you anything today or tomorrow?","e.g. ANSR takes the request and we ring you back if a slot is free"],
+["My vehicle failed, how do I book a re-test?","e.g. Book it here within 21 days of the first test"],
+["What do I need to bring?","e.g. Driving licence or passport for whoever brings it in"],
+["How long does the test take?","e.g. About 45 minutes for an HGV"],
+["Can I book a few trucks at once?","e.g. Yes, give ANSR each reg and we'll fit them in together"],
+["Do you do pre-test checks or repairs?","e.g. Yes, ask ANSR to add it to your booking"],
+["Can I wait while it's tested?","e.g. Yes, there's a waiting area"],
+["Has my vehicle passed?","e.g. ANSR takes a message and the centre rings you back"]
+],
+"r":[
+["Wants to book a test","book",["book","msg"]],
+["Wants a re-test after a fail","book",["book","msg"]],
+["Fleet booking for several vehicles","msg",["msg","book","put"]],
+["Wants a price","quote",["quote","msg"]],
+["Asking about a result or certificate","msg",["msg","put"]],
+["Cancelling or changing a test","msg",["msg","book"]],
+["Running late or broken down on the way","put",["put","msg"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

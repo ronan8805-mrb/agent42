@@ -19,7 +19,8 @@ const eyebrow = "text-[13px] font-semibold tracking-[0.1em] text-[#D4FF3F] upper
 
 function Industry() {
   const t = Route.useLoaderData();
-  const lower = t.label.toLowerCase();
+  // Lower-case the label but keep acronyms like CVRT or GP as they are.
+  const lower = t.label.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
   const others = TRADE_PAGES.filter((x) => x.group === t.group && x.id !== t.id);
 
   return (
