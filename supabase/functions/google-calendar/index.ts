@@ -18,6 +18,16 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Server keys allowed to ask for busy times: the legacy service role key and the
+// new secret keys (sb_secret_…), which replace it in 2027.
+const SERVER_KEYS = new Set<string>([SERVICE_KEY]);
+try {
+  for (const k of Object.values(JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}") as Record<string, string>)) if (k) SERVER_KEYS.add(k);
+} catch { /* no new keys set */ }
+// The voice server sends its key in x-ansr-server-key (Supabase's gateway may rewrite Authorization).
+const isServer = (req: Request) =>
+  SERVER_KEYS.has(req.headers.get("x-ansr-server-key") ?? "") ||
+  SERVER_KEYS.has((req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, ""));
 const CLIENT_ID = Deno.env.get("GOOGLE_CLIENT_ID") ?? "";
 const CLIENT_SECRET = Deno.env.get("GOOGLE_CLIENT_SECRET") ?? "";
 // Google returns to our own site, which passes the reply on to this function.
@@ -34,7 +44,7 @@ const SCOPES = [
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-ansr-server-key",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
 };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
@@ -234,7 +244,7 @@ Deno.serve(async (req) => {
       return json(await syncBooking(body.booking_id));
     }
     case "busy": {
-      if (req.headers.get("authorization") !== `Bearer ${SERVICE_KEY}`) return json({ error: "Not allowed" }, 403);
+      if (!isServer(req)) return json({ error: "Not allowed" }, 403);
       const g = await accessToken(body.business_id);
       if (!g) return json({ busy: [] });
       const r = await gcal(g.token, "freeBusy", "POST", { timeMin: body.from, timeMax: body.to, timeZone: TZ, items: [{ id: g.calendar }] });

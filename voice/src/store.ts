@@ -123,7 +123,14 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     async googleBusy(businessId, from, to) {
       const res = await fetch(`${url}/functions/v1/google-calendar`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+        // New sb_secret_ keys go in apikey (the gateway turns them into a server token);
+        // x-ansr-server-key is what the calendar function checks.
+        headers: {
+          apikey: serviceKey,
+          "x-ansr-server-key": serviceKey,
+          ...(serviceKey.startsWith("eyJ") ? { Authorization: `Bearer ${serviceKey}` } : {}),
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ action: "busy", business_id: businessId, from: from.toISOString(), to: to.toISOString() }),
       });
       if (!res.ok) return [];
