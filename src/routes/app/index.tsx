@@ -4,6 +4,7 @@ import { useAppStore, useSessionUser } from "@/lib/store";
 import { creditOf, planOf, tradeOf } from "@/lib/ansr/account";
 import { DashboardPage } from "@/views/pages";
 import { creditCheckoutUrl } from "@/lib/ansr/stripe";
+import { useRealActivity } from "@/lib/ansr/activity";
 
 export const Route = createFileRoute("/app/")({
   component: Overview,
@@ -17,6 +18,8 @@ function Overview() {
   const updateUser = useAppStore((s) => s.updateUser);
   const navigate = useNavigate();
   const { view } = Route.useSearch();
+  const real = user?.source === "supabase";
+  const act = useRealActivity(user?.businessId, real);
   if (!user) return null;
   const trade = tradeOf(user);
   const plan = planOf(user);
@@ -27,6 +30,7 @@ function Overview() {
       trade={trade}
       plan={plan}
       business={user.company}
+      real={real ? { calls: act.calls ?? [], bookings: act.bookings ?? [], onUrgentDone: (id) => void act.markUrgentDone(id) } : undefined}
       credit={creditOf(user)}
       onCreditChange={(credit) => updateUser(user.id, { credit })}
       onTopUp={

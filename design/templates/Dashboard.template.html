@@ -90,7 +90,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#D4D4D8;border:1px solid #2A2A2F;border-radius:999px;padding:8px 12px"><span style="width:8px;height:8px;border-radius:50%;background:#D4FF3F"></span>ANSR is answering</span>
 <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#D4D4D8;border:1px solid #2A2A2F;border-radius:999px;padding:8px 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Private to your business</span>
-<span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span>
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span></sc-if>
 </div>
 </div>
 <section class="acc" style="background:#17110C;border:1px solid #FF8A3D;border-radius:18px;overflow:hidden">
@@ -171,6 +171,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <sc-if value="{{fDayOpen}}" hint-placeholder-val="{{ false }}">
 <div style="padding:0 16px 16px">
 <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">See all</a></div>
+<sc-if value="{{noToday}}" hint-placeholder-val="{{ false }}"><p style="margin:4px 0 8px;font-size:15px;color:#A1A1AA">Nothing booked in for today yet. Bookings ANSR makes appear here.</p></sc-if>
+<sc-if value="{{hasToday}}" hint-placeholder-val="{{ true }}">
 <div style="overflow-x:auto">
 <div style="min-width:760px">
 <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;padding:8px 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8B8B93;border-bottom:1px solid #232328">
@@ -183,6 +185,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </sc-for>
 </div>
 </div>
+</sc-if>
 </div>
 </sc-if>
 </section>
@@ -196,6 +199,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <div style="padding:0 16px 16px">
 <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">All calls</a></div>
 <p style="font-size:13px;color:#8B8B93;margin:0 0 10px">Every call is recorded. ANSR always asks the caller’s name, and their number is always captured: if it’s withheld, ANSR asks for it. Callers hear: “This call is recorded for quality and booking.”</p>
+<sc-if value="{{noCalls}}" hint-placeholder-val="{{ false }}"><p style="margin:4px 0 8px;font-size:15px;color:#A1A1AA">No calls yet. Every call ANSR answers shows up here with a summary and recording.</p></sc-if>
 <sc-for list="{{calls}}" as="c" hint-placeholder-count="5">
 <div style="border-top:1px solid #1F1F23;padding:12px 0">
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
@@ -255,6 +259,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </sc-for>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:12px">
+<sc-if value="{{hasAsked}}" hint-placeholder-val="{{ true }}">
 <section style="flex:1 1 380px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
 <h2 style="font-size:18px;font-weight:600;margin:0 0 4px">Most asked this week</h2>
 <p style="font-size:14px;color:#8B8B93;margin:0 0 12px">What your callers want to know.</p>
@@ -264,7 +269,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </div>
 </sc-for>
 </section>
+</sc-if>
 
+<sc-if value="{{hasGaps}}" hint-placeholder-val="{{ true }}">
 <section style="flex:1 1 380px;min-width:0;background:#121214;border:1px solid #232328;border-radius:20px;padding:20px 22px">
 <h2 style="font-size:18px;font-weight:600;margin:0 0 4px">Help ANSR answer more</h2>
 <p style="font-size:14px;color:#8B8B93;margin:0 0 12px">Callers asked these and ANSR had no answer yet, so it took a message.</p>
@@ -275,6 +282,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </div>
 </sc-for>
 </section>
+</sc-if>
 </div>
 <section style="background:#1A1D0E;border:1px solid #3A4410;border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
 <div style="display:flex;align-items:center;gap:14px">
@@ -317,7 +325,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">{{tradeLabel}} · Starter plan</p>
 <h1 style="font-family:'Space Grotesk',sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0">Every call is answered.</h1>
 </div>
-<span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span>
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span></sc-if>
 </div>
 <section style="background:#17110C;border:1px solid #FF8A3D;border-radius:20px;padding:18px 22px">
 <p style="margin:0;font-size:16px;font-weight:600">Urgent calls are emailed to you straight away</p>
@@ -331,6 +339,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <sc-if value="{{fCallsOpen}}" hint-placeholder-val="{{ false }}">
 <div style="padding:0 16px 16px">
 <p style="margin:0 0 6px;font-size:13px;color:#8B8B93">A summary of each one is in your email</p>
+<sc-if value="{{noCalls}}" hint-placeholder-val="{{ false }}"><p style="margin:4px 0 8px;font-size:15px;color:#A1A1AA">No calls yet today.</p></sc-if>
 <sc-for list="{{calls}}" as="c" hint-placeholder-count="5">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #1F1F23">
 <div style="min-width:0;flex:1 1 240px"><p style="margin:0;font-size:15px;font-weight:600">{{c.who}} <a href="{{c.tel}}" style="font-weight:500;font-size:14px;text-decoration:none;margin-left:6px">{{c.phone}}</a></p><p style="margin:3px 0 0;font-size:14px;color:#A1A1AA">{{c.what}} <span style="color:#6B6B73">· {{c.time}}</span></p></div>
@@ -444,7 +453,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">{{tradeLabel}} statistics</p>
 <h1 style="font-family:'Space Grotesk',sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0">What your calls are telling you.</h1>
 </div>
-<span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">Sample data</span>
+<span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">{{statsSample}}</span>
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
@@ -784,6 +793,7 @@ bizLabel: '[' + t.l + ' name]',
 diaryTab: 'Calendar',
 urgent, noUrgent: urgent.length === 0,
 ...(() => { const F = { Urg: true, Cal: false, Day: false, Calls: false, Stats: false, Use: false, ...(this.state.fold || {}) }; const o = {}; Object.keys(F).forEach((k) => { o['f' + k + 'Open'] = !!F[k]; o['f' + k + 'Aria'] = F[k] ? 'true' : 'false'; o['f' + k + 'Rot'] = F[k] ? 'rotate(180deg)' : 'none'; o['f' + k + 'Toggle'] = () => this.setState({ fold: { ...F, [k]: !F[k] } }); }); return o; })(),
+showSample: true, statsSample: 'Sample data', noCalls: false, noToday: false, hasToday: true, hasAsked: true, hasGaps: true,
 fUrgSum: urgent.length ? urgent.length + ' need' + (urgent.length === 1 ? 's' : '') + ' you now' : 'Nothing urgent right now',
 fCalSum: src === 'google' ? 'Synced with Google Calendar' : 'ANSR books straight into it',
 fDaySum: D.t[2].length + ' booked in today',

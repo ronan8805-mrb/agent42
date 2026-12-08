@@ -79,6 +79,8 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <a href="/app/calendar" className="tab">{V.diaryTab}</a>
 {" "}
+<a href="/app/numbers" className="tab">{"Your number"}</a>
+{" "}
 <a href="/app/billing" className="tab" title="Card, plan, prepaid credit and invoices">{"Billing"}</a>
 {" "}
 <a href="/app/setup" className="tab">{"Knowledge base"}</a>
@@ -112,7 +114,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 {"Private to your business"}</span>
 {" "}
-<span style={{ fontSize: "12px", color: "#8B8B93", border: "1px dashed #3F3F46", borderRadius: "999px", padding: "7px 12px" }}>{"Sample data"}</span>
+{V.showSample ? (<><span style={{ fontSize: "12px", color: "#8B8B93", border: "1px dashed #3F3F46", borderRadius: "999px", padding: "7px 12px" }}>{"Sample data"}</span></>) : null}
 {" "}</div>
 {" "}</div>
 {" "}
@@ -222,6 +224,9 @@ export function DashboardView(props: Record<string, unknown>) {
 <div style={{ padding: "0 16px 16px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}><a href="/app/bookings" style={{ fontSize: "14px", fontWeight: "600", textDecoration: "none" }}>{"See all"}</a></div>
 {" "}
+{V.noToday ? (<><p style={{ margin: "4px 0 8px", fontSize: "15px", color: "#A1A1AA" }}>{"Nothing booked in for today yet. Bookings ANSR makes appear here."}</p></>) : null}
+{" "}
+{V.hasToday ? (<>{" "}
 <div style={{ overflowX: "auto" }}>{" "}
 <div style={{ minWidth: "760px" }}>{" "}
 <div style={{ display: "grid", gridTemplateColumns: V.gridCols, gap: "12px", padding: "8px 12px", fontSize: "12px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", borderBottom: "1px solid #232328" }}>{" "}
@@ -235,6 +240,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</Fragment>))}
 {" "}</div>
 {" "}</div>
+{" "}</>) : null}
 {" "}</div>
 {" "}</>) : null}
 {" "}</section>
@@ -252,6 +258,8 @@ export function DashboardView(props: Record<string, unknown>) {
 <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}><a href="/app/calls" style={{ fontSize: "14px", fontWeight: "600", textDecoration: "none" }}>{"All calls"}</a></div>
 {" "}
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "0 0 10px" }}>{"Every call is recorded. ANSR always asks the caller’s name, and their number is always captured: if it’s withheld, ANSR asks for it. Callers hear: “This call is recorded for quality and booking.”"}</p>
+{" "}
+{V.noCalls ? (<><p style={{ margin: "4px 0 8px", fontSize: "15px", color: "#A1A1AA" }}>{"No calls yet. Every call ANSR answers shows up here with a summary and recording."}</p></>) : null}
 {" "}
 {(V.calls || []).map((c: any, __i12: number) => (<Fragment key={__i12}>{" "}
 <div style={{ borderTop: "1px solid #1F1F23", padding: "12px 0" }}>{" "}
@@ -338,6 +346,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "flex-start", marginTop: "12px" }}>{" "}
+{V.hasAsked ? (<>{" "}
 <section style={{ flex: "1 1 380px", minWidth: "0", background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0 0 4px" }}>{"Most asked this week"}</h2>
 {" "}
@@ -350,7 +359,9 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</Fragment>))}
 {" "}</section>
+{" "}</>) : null}
 {" "}
+{V.hasGaps ? (<>{" "}
 <section style={{ flex: "1 1 380px", minWidth: "0", background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "20px 22px" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0 0 4px" }}>{"Help ANSR answer more"}</h2>
 {" "}
@@ -364,6 +375,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</Fragment>))}
 {" "}</section>
+{" "}</>) : null}
 {" "}</div>
 {" "}
 <section style={{ background: "#1A1D0E", border: "1px solid #3A4410", borderRadius: "16px", padding: "14px 16px", marginTop: "12px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px" }}>{" "}
@@ -420,7 +432,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "40px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0" }}>{"Every call is answered."}</h1>
 {" "}</div>
 {" "}
-<span style={{ fontSize: "12px", color: "#8B8B93", border: "1px dashed #3F3F46", borderRadius: "999px", padding: "7px 12px" }}>{"Sample data"}</span>
+{V.showSample ? (<><span style={{ fontSize: "12px", color: "#8B8B93", border: "1px dashed #3F3F46", borderRadius: "999px", padding: "7px 12px" }}>{"Sample data"}</span></>) : null}
 {" "}</div>
 {" "}
 <section style={{ background: "#17110C", border: "1px solid #FF8A3D", borderRadius: "20px", padding: "18px 22px" }}>{" "}
@@ -440,6 +452,8 @@ export function DashboardView(props: Record<string, unknown>) {
 {V.fCallsOpen ? (<>{" "}
 <div style={{ padding: "0 16px 16px" }}>{" "}
 <p style={{ margin: "0 0 6px", fontSize: "13px", color: "#8B8B93" }}>{"A summary of each one is in your email"}</p>
+{" "}
+{V.noCalls ? (<><p style={{ margin: "4px 0 8px", fontSize: "15px", color: "#A1A1AA" }}>{"No calls yet today."}</p></>) : null}
 {" "}
 {(V.calls || []).map((c: any, __i18: number) => (<Fragment key={__i18}>{" "}
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "12px 0", borderTop: "1px solid #1F1F23" }}>{" "}
@@ -607,7 +621,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "40px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0" }}>{"What your calls are telling you."}</h1>
 {" "}</div>
 {" "}
-<span style={{ fontSize: "12px", color: "#8B8B93", border: "1px dashed #3F3F46", borderRadius: "999px", padding: "7px 12px" }}>{"Sample data"}</span>
+<span style={{ fontSize: "12px", color: "#8B8B93", border: "1px dashed #3F3F46", borderRadius: "999px", padding: "7px 12px" }}>{V.statsSample}</span>
 {" "}</div>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "14px" }}>{" "}

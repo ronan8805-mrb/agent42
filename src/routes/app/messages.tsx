@@ -1,3 +1,4 @@
+import { RealCalls } from "@/components/app/real-pages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -6,7 +7,14 @@ import { Input, Textarea } from "@/components/ui/input";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { formatDateTime } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/messages")({ component: Messages });
+export const Route = createFileRoute("/app/messages")({ component: MessagesPage });
+
+// Real accounts see their own data; demo logins keep the demo page.
+function MessagesPage() {
+  const user = useSessionUser();
+  if (user?.source === "supabase") return <RealCalls only="messages" />;
+  return <Messages />;
+}
 
 function Messages() {
   const user = useSessionUser()!;

@@ -3,6 +3,7 @@
 // Live-app wrappers around the generated design views. Each wrapper extends the
 // generated logic so customers only see their own trade and plan, and wires
 // actions (sign-up, save, log out) to the app store.
+import { OUTCOME, ago, dayLabel, hhmm, isToday, mmss, prettyPhone, sameDay, type RealBooking, type RealCall } from "@/lib/ansr/activity";
 import { Logic as DashboardLogic } from "./generated/Dashboard.logic";
 import { DashboardView } from "./generated/Dashboard.view";
 import { Logic as KbLogic } from "./generated/PricePage.logic";
@@ -31,15 +32,20 @@ class LiveDashboard extends DashboardLogic {
   }
   renderVals() {
     // Save prepaid credit changes (top-ups, auto top-up settings) to the account.
-    const set = this.setState.bind(this);
-    this.setState = (patch) => {
-      set(patch);
-      if (this.props.onCreditChange && CREDIT_KEYS.some((k) => k in patch)) {
-        const next = { ...this.state, ...patch };
-        this.props.onCreditChange({ bal: next.bal, auto: next.auto, pack: next.pack, limit: next.limit });
-      }
-    };
-    const v = super.renderVals();
+    if (!this.__wrapped) {
+      const set = this.setState.bind(this);
+      this.setState = (patch) => {
+        set(patch);
+        if (this.props.onCreditChange && CREDIT_KEYS.some((k) => k in patch)) {
+          const next = { ...this.state, ...patch };
+          this.props.onCreditChange({ bal: next.bal, auto: next.auto, pack: next.pack, limit: next.limit });
+        }
+      };
+      this.__wrapped = true;
+    }
+    const base = super.renderVals();
+    // Real accounts: their own calls and bookings replace the sample data.
+    const v = this.props.real ? { ...base, ...realVals(base, this.props.real, this.state, (p) => this.setState(p)) } : base;
     return {
       ...v,
       showPreview: !!this.props.preview,
@@ -63,8 +69,152 @@ export function DashboardPage(props: {
   onCreditChange?: (c: { bal: number; auto: boolean; pack: number; limit: number }) => void;
   onTopUp?: (amount: number) => void;
   onLogout?: () => void;
+  real?: RealData;
 }) {
   return <DashboardView {...props} Logic={LiveDashboard} />;
+}
+
+
+/* ---------------- Real data for real accounts ---------------- */
+type RealData = { calls: RealCall[]; bookings: RealBooking[]; onUrgentDone: (id: string) => void };
+const PILL: Record<string, string> = OUTCOME;
+const DID: Record<string, string> = {
+  booked: "Booked them in.",
+  order: "Took the order.",
+  urgent: "Flagged it as urgent and alerted you.",
+  message: "Took a message for you.",
+  quote: "Took the details for a quote.",
+  answered: "Answered their question.",
+  declined: "Politely declined (sales call).",
+  missed: "The caller hung up before ANSR could help.",
+};
+
+function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
+  const now = new Date();
+  const todayCalls = R.calls.filter((c) => isToday(c.started_at));
+  const weekAgo = Date.now() - 7 * 864e5;
+  const weekCalls = R.calls.filter((c) => new Date(c.started_at).getTime() >= weekAgo);
+  const urgentCalls = R.calls.filter((c) => c.urgent && !c.urgent_done_at);
+  const n = (x: number, one: string, many = one + "s") => `${x} ${x === 1 ? one : many}`;
+
+  const urgent = urgentCalls.map((c, i) => ({
+    i,
+    title: c.summary?.split(/[.!?]/)[0] || "Urgent call",
+    detail: (c.caller_name || "Caller") + (c.summary ? " · " + c.summary : ""),
+    ago: ago(c.started_at),
+    phone: prettyPhone(c.caller_number),
+    tel: "tel:" + c.caller_number,
+    done: () => R.onUrgentDone(c.id),
+  }));
+
+  const calls = R.calls.slice(0, 15).map((c) => {
+    const key = "r:" + c.id;
+    const open = !!(st.open || {})[key];
+    const o = c.outcome || "answered";
+    const extra = Object.entries(c.details || {})
+      .filter(([, x]) => x !== null && x !== "" && typeof x !== "object")
+      .map(([k, x]) => ({ k: k.replace(/_/g, " "), v: String(x) }));
+    return {
+      who: c.caller_name || "Unknown caller",
+      phone: prettyPhone(c.caller_number),
+      tel: "tel:" + c.caller_number,
+      what: c.summary || PILL[o] || "Call",
+      pill: PILL[o] || o,
+      good: o === "booked" || o === "order",
+      hot: o === "urgent" || c.urgent,
+      plain: !(o === "booked" || o === "order" || o === "urgent" || c.urgent),
+      time: isToday(c.started_at) ? hhmm(c.started_at) : dayLabel(c.started_at) + " " + hhmm(c.started_at),
+      len: mmss(c.duration_sec || 0),
+      playing: false,
+      paused: true,
+      open,
+      expanded: open ? "true" : "false",
+      sumLabel: open ? "Hide summary" : "Summary",
+      play: () => {
+        if (c.recording_url) window.open(c.recording_url, "_blank", "noopener");
+      },
+      toggle: () => setState({ open: { ...(st.open || {}), [key]: !open } }),
+      summary: [
+        { k: "Caller", v: (c.caller_name || "Unknown") + " · " + prettyPhone(c.caller_number) },
+        { k: "What they wanted", v: c.summary || "—" },
+        ...extra,
+        { k: "What ANSR did", v: DID[o] || "Handled the call." },
+      ],
+    };
+  });
+
+  // Calendar: the selected day of the coming week.
+  const dayOffset = typeof st.day === "number" ? st.day : 0;
+  const dayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
+  const onDay = (d: Date) => R.bookings.filter((b) => sameDay(new Date(b.starts_at), d));
+  const dayBookings = onDay(dayDate);
+  const hrs = dayBookings.map((b) => new Date(b.starts_at).getHours());
+  const start = Math.min(9, ...hrs);
+  const end = Math.max(17, ...hrs.map((h) => h + 1));
+  const hours = [];
+  for (let h = start; h <= end; h++) {
+    const events = dayBookings
+      .filter((b) => new Date(b.starts_at).getHours() === h)
+      .map((b) => ({ time: hhmm(b.starts_at), title: b.service || "Booking", who: b.customer_name + (b.customer_phone ? " · " + prettyPhone(b.customer_phone) : "") }));
+    hours.push({ label: String(h).padStart(2, "0") + ":00", events, free: events.length === 0 });
+  }
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const count = onDay(d).length;
+    return {
+      day: i === 0 ? "Today" : d.toLocaleDateString("en-IE", { weekday: "short" }),
+      date: String(d.getDate()),
+      count: count + " booked",
+      on: dayOffset === i,
+      off: dayOffset !== i,
+      pick: () => setState({ day: i }),
+    };
+  });
+
+  // Today's table, in the trade's own columns.
+  const cols: string[] = v.todayCols || [];
+  const todays = onDay(now);
+  const todayRows = todays.map((b) => {
+    const cells = [hhmm(b.starts_at), b.customer_name + (b.customer_phone ? "\n" + prettyPhone(b.customer_phone) : ""), b.service || ""];
+    const rest = Object.values(b.details || {}).filter((x) => typeof x !== "object").map(String);
+    while (cells.length < cols.length) cells.push(rest.shift() ?? "");
+    return { cells: cells.slice(0, Math.max(cols.length, 1)) };
+  });
+
+  const booked = weekCalls.filter((c) => c.outcome === "booked" || c.outcome === "order").length;
+  const messages = weekCalls.filter((c) => c.outcome === "message" || c.outcome === "quote").length;
+  const kpis = [
+    { label: "Calls this week", value: String(weekCalls.length), sub: "answered by ANSR" },
+    { label: "Booked or ordered", value: String(booked), sub: "this week" },
+    { label: "Messages taken", value: String(messages), sub: "this week" },
+    { label: "Urgent calls", value: String(weekCalls.filter((c) => c.urgent).length), sub: "this week" },
+  ];
+
+  return {
+    showSample: false,
+    statsSample: "Example: yours fill in after your first calls",
+    urgent,
+    noUrgent: urgent.length === 0,
+    urgentCount: urgent.length ? n(urgent.length, "needs you", "need you") : "All clear",
+    fUrgSum: urgent.length ? (urgent.length === 1 ? "1 needs you now" : `${urgent.length} need you now`) : "Nothing urgent right now",
+    starterUrgent: urgent[0] ? urgent[0].title + " · " + urgent[0].ago : "none yet",
+    calls,
+    noCalls: calls.length === 0,
+    fCallsSum: R.calls.length ? n(todayCalls.length, "call") + " today · tap to see" : "No calls yet",
+    hours,
+    week,
+    todayRows,
+    noToday: todayRows.length === 0,
+    hasToday: todayRows.length > 0,
+    fDaySum: todayRows.length ? `${todayRows.length} booked in today` : "Nothing booked today yet",
+    kpis,
+    fStatsSum: `${weekCalls.length} calls this week · ${booked} booked`,
+    asked: [],
+    hasAsked: false,
+    gaps: [],
+    hasGaps: false,
+    teaser: weekCalls.length ? `${weekCalls.length} calls this week · ${booked} turned into work` : "Your statistics build up as ANSR answers calls",
+  };
 }
 
 /* ---------------- Knowledge base ---------------- */

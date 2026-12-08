@@ -41,6 +41,7 @@ const fmt076 = (e164: string) => e164.replace(/^\+353(76)(\d{3})(\d{4})$/, "0$1 
 const TABS = [
   ["accounts", "Accounts"],
   ["support", "Support"],
+  ["enquiries", "Enquiries"],
   ["numbers", "Numbers"],
   ["transactions", "Transactions"],
   ["kb", "Knowledge bases"],
@@ -422,6 +423,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       {tab === "training" ? <TrainingData /> : null}
 
       {tab === "support" ? <AdminSupport nameOf={nameOf} ownerOf={ownerOf} /> : null}
+      {tab === "enquiries" ? <AdminEnquiries /> : null}
 
       {tab === "activity" ? (
         <section className={`${card} p-5`}>
@@ -873,6 +875,73 @@ function AdminSupport({ nameOf, ownerOf }: { nameOf: (bid: string) => string; ow
           )}
         </ul>
       )}
+    </section>
+  );
+}
+
+/* ---------------- Website contact form ---------------- */
+type Enquiry = { id: string; name: string; email: string; company: string | null; plan: string | null; message: string; handled: boolean; created_at: string };
+
+function AdminEnquiries() {
+  const [rows, setRows] = useState<Enquiry[] | null>(null);
+  const [showDone, setShowDone] = useState(false);
+  const load = useCallback(() => {
+    supabase
+      .from("contact_messages")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(300)
+      .then(({ data }) => setRows((data ?? []) as Enquiry[]));
+  }, []);
+  useEffect(load, [load]);
+
+  async function mark(id: string, handled: boolean) {
+    const { error } = await supabase.from("contact_messages").update({ handled }).eq("id", id);
+    if (error) toast.error(error.message);
+    else load();
+  }
+
+  const shown = (rows ?? []).filter((r) => showDone || !r.handled);
+  const waiting = (rows ?? []).filter((r) => !r.handled).length;
+  return (
+    <section className={`${card} p-4 sm:p-5`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">
+          Website enquiries {waiting ? <span className="ml-1 rounded-full bg-[#FFB27A] px-2 py-0.5 text-xs text-[#0A0A0B]">{waiting} new</span> : null}
+        </h2>
+        <label className="flex items-center gap-2 text-[13px] text-[#A1A1AA]">
+          <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show answered
+        </label>
+      </div>
+      <ul className="mt-3 divide-y divide-[#1F1F23]">
+        {rows === null ? (
+          <li className="py-8 text-center text-sm text-[#8B8B93]">Loading…</li>
+        ) : shown.length === 0 ? (
+          <li className="py-8 text-center text-sm text-[#8B8B93]">No new enquiries from the contact form.</li>
+        ) : (
+          shown.map((r) => (
+            <li key={r.id} className="space-y-1.5 py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[15px] font-semibold">
+                  {r.name}
+                  {r.company ? <span className="font-normal text-[#A1A1AA]"> · {r.company}</span> : null}
+                  {r.plan ? <span className="font-normal text-[#A1A1AA]"> · {r.plan}</span> : null}
+                </p>
+                <span className="text-xs text-[#6B6B73]">{when(r.created_at)}</span>
+              </div>
+              <p className="text-sm whitespace-pre-wrap text-[#D4D4D8]">{r.message}</p>
+              <div className="flex flex-wrap items-center gap-3 text-[13px]">
+                <a href={`mailto:${r.email}?subject=${encodeURIComponent("Re: your message to ANSR")}`} className="font-semibold text-[#D4FF3F] no-underline">
+                  Reply to {r.email}
+                </a>
+                <button onClick={() => void mark(r.id, !r.handled)} className="rounded-full border border-[#3F3F46] px-3 py-1 text-xs font-semibold">
+                  {r.handled ? "Mark as new" : "Mark answered"}
+                </button>
+              </div>
+            </li>
+          ))
+        )}
+      </ul>
     </section>
   );
 }

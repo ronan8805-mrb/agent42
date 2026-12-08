@@ -12,7 +12,6 @@ const COLS = [
     title: "Company",
     links: [
       ["/about", "About"],
-      ["/blog", "Journal"],
       ["/contact", "Contact"],
       ["/login", "Log in"],
     ],

@@ -1,3 +1,4 @@
+import { RealCalls } from "@/components/app/real-pages";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { OutcomePill } from "@/components/app/outcome";
@@ -8,7 +9,7 @@ import { useAppStore, useSessionUser } from "@/lib/store";
 import type { CallOutcome } from "@/lib/types";
 import { formatDateTime, formatDuration } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/calls/")({ component: Calls });
+export const Route = createFileRoute("/app/calls/")({ component: CallsPage });
 
 const FILTERS: Array<{ id: "all" | CallOutcome; label: string }> = [
   { id: "all", label: "All" },
@@ -17,6 +18,13 @@ const FILTERS: Array<{ id: "all" | CallOutcome; label: string }> = [
   { id: "transferred", label: "Transferred" },
   { id: "missed", label: "Missed" },
 ];
+
+// Real accounts see their own data; demo logins keep the demo page.
+function CallsPage() {
+  const user = useSessionUser();
+  if (user?.source === "supabase") return <RealCalls />;
+  return <Calls />;
+}
 
 function Calls() {
   const user = useSessionUser()!;

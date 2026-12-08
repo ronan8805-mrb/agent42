@@ -12,6 +12,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/app/calendar": "Calendar",
   "/app/settings": "Settings",
   "/app/support": "Support",
+  "/app/numbers": "Your number",
 };
 
 function Preview() {

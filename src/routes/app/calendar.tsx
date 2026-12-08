@@ -1,3 +1,4 @@
+import { RealCalendar } from "@/components/app/real-pages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -8,7 +9,14 @@ import { useAppStore, useSessionUser } from "@/lib/store";
 import { formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
-export const Route = createFileRoute("/app/calendar")({ component: Calendar });
+export const Route = createFileRoute("/app/calendar")({ component: CalendarPage });
+
+// Real accounts see their own data; demo logins keep the demo page.
+function CalendarPage() {
+  const user = useSessionUser();
+  if (user?.source === "supabase") return <RealCalendar />;
+  return <Calendar />;
+}
 
 function Calendar() {
   const user = useSessionUser()!;

@@ -1,3 +1,4 @@
+import { Navigate } from "@tanstack/react-router";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -8,8 +9,15 @@ import { useAppStore, useSessionUser } from "@/lib/store";
 import { formatDateTime, formatDuration } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/calls/$id")({
-  component: CallDetail,
+  component: CallDetailPage,
 });
+
+// Real accounts see their own data; demo logins keep the demo page.
+function CallDetailPage() {
+  const user = useSessionUser();
+  if (user?.source === "supabase") return <Navigate to="/app/calls" />;
+  return <CallDetail />;
+}
 
 function CallDetail() {
   const { id } = Route.useParams();
