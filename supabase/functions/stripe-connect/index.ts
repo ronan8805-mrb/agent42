@@ -10,6 +10,9 @@
 // POST { action: "status" }                  (signed in) → { connected, chargesEnabled, payoutsEnabled, detailsSubmitted, due }
 // POST { action: "dashboard" }               (signed in) → { url } one-time link to their Stripe Express dashboard
 // POST { action: "refund", id, amountCents? } (signed in) → refunds a call payment (whole or part)
+//      The caller gets their money back in full; ANSR's fee isn't returned (the card fee and
+//      phone charge are already spent), so the refund comes out of the business's balance.
+//      Every refund is written to the payment trail with who did it and Stripe's refund ID.
 //
 // Secrets: STRIPE_CONNECT_KEY (or STRIPE_SECRET_KEY) with Connect permissions,
 //          STRIPE_PUBLISHABLE_KEY optional (the live one is built in below).
@@ -70,7 +73,7 @@ async function caller(req: Request) {
     .limit(1)
     .maybeSingle();
   if (!m) return null;
-  return { userEmail: data.user.email ?? null, businessId: m.business_id as string };
+  return { userId: data.user.id, userEmail: data.user.email ?? null, businessId: m.business_id as string };
 }
 
 async function settingsOf(businessId: string) {
@@ -142,29 +145,40 @@ async function session(businessId: string, email: string | null) {
   return { clientSecret: sess.client_secret as string, publishableKey: PK };
 }
 
-async function refund(businessId: string, id: string, amountCents?: number) {
+async function refund(businessId: string, id: string, who: string, amountCents?: number) {
   const { data: p } = await db.from("call_payments").select("*").eq("id", id).eq("business_id", businessId).maybeSingle();
   if (!p) throw new Error("Payment not found");
   if (!["paid", "partly_refunded"].includes(p.status) || !p.stripe_payment_intent) throw new Error("Only paid payments can be refunded");
   const left = p.amount_cents - p.refunded_cents;
   const amount = Math.min(left, amountCents && amountCents > 0 ? Math.round(amountCents) : left);
   if (amount <= 0) throw new Error("Nothing left to refund");
-  await stripe(
-    "refunds",
-    {
-      payment_intent: p.stripe_payment_intent,
-      amount,
-      reverse_transfer: true,
-      refund_application_fee: true,
-      metadata: { ansr_call_payment: id },
-    },
-    `ansr-refund-${id}-${p.refunded_cents}-${amount}`,
-  );
-  const refunded = p.refunded_cents + amount;
-  const status = refunded >= p.amount_cents ? "refunded" : "partly_refunded";
-  await db.from("call_payments").update({ refunded_cents: refunded, status, updated_at: new Date().toISOString() }).eq("id", id);
-  if (status === "refunded" && p.booking_id) await db.from("bookings").update({ payment_status: null }).eq("id", p.booking_id);
-  return { status, refundedCents: refunded };
+  let r: any;
+  try {
+    r = await stripe(
+      "refunds",
+      {
+        payment_intent: p.stripe_payment_intent,
+        amount,
+        reverse_transfer: true,
+        refund_application_fee: false,
+        metadata: { ansr_call_payment: id, ansr_reference: p.reference ?? "", ansr_by: who },
+      },
+      `ansr-refund-${id}-${p.refunded_cents}-${amount}`,
+    );
+  } catch (e) {
+    await db.rpc("log_payment_event", {
+      p_payment: id, p_event: "refund_failed", p_amount_cents: amount, p_stripe_object: null, p_actor: who,
+      p_detail: { error: e instanceof Error ? e.message : String(e) },
+    });
+    throw e;
+  }
+  const { data: status, error } = await db.rpc("record_payment_refund", {
+    p_payment: id, p_refund: r.id, p_amount_cents: amount, p_total_refunded: null, p_actor: who,
+    p_detail: { status: r.status, reverse_transfer: true, fee_returned: false, source: "ANSR dashboard" },
+  });
+  if (error) throw new Error(error.message);
+  const { data: after } = await db.from("call_payments").select("refunded_cents").eq("id", id).single();
+  return { status, refundedCents: after?.refunded_cents ?? p.refunded_cents + amount, refund: r.id };
 }
 
 Deno.serve(async (req) => {
@@ -199,7 +213,7 @@ Deno.serve(async (req) => {
       }
       case "refund":
         if (typeof body.id !== "string") return json({ error: "Missing payment" }, 400);
-        return json(await refund(who.businessId, body.id, typeof body.amountCents === "number" ? body.amountCents : undefined));
+        return json(await refund(who.businessId, body.id, `user:${who.userId}${who.userEmail ? ` (${who.userEmail})` : ""}`, typeof body.amountCents === "number" ? body.amountCents : undefined));
       default:
         return json({ error: "Unknown action" }, 400);
     }

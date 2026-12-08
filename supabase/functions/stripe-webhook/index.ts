@@ -191,6 +191,57 @@ async function subscriptionChanged(sub: any): Promise<Result> {
   return { business, note: `subscription ${sub.status}` };
 }
 
+// ---------------------------------------------------------------- Elite call payments (billing trail)
+// Refunds and disputes can also happen in Stripe itself, not only through ANSR. These keep
+// the payment rows and the append-only trail in step with Stripe.
+async function callPaymentFor(obj: any): Promise<{ id: string; business_id: string } | null> {
+  const fromMeta = obj?.metadata?.ansr_call_payment;
+  const pi = idOf(obj?.payment_intent);
+  const charge = idOf(obj?.charge) ?? (obj?.object === "charge" ? obj.id : null);
+  let q = db.from("call_payments").select("id, business_id");
+  if (fromMeta && UUID.test(fromMeta)) q = q.eq("id", fromMeta);
+  else if (pi) q = q.eq("stripe_payment_intent", pi);
+  else if (charge) q = q.eq("stripe_charge", charge);
+  else return null;
+  const { data } = await q.maybeSingle();
+  return data ?? null;
+}
+
+async function refundEvent(obj: any, type: string): Promise<Result> {
+  const p = await callPaymentFor(obj);
+  if (!p) return { status: "ignored", note: "not an ANSR call payment" };
+  if (type === "charge.refunded") {
+    // Charge-level total from Stripe: keeps our figure equal to Stripe's.
+    const status = await rpc<string>("record_payment_refund", {
+      p_payment: p.id, p_refund: `${obj.id}:total:${obj.amount_refunded}`, p_amount_cents: null,
+      p_total_refunded: obj.amount_refunded ?? null, p_actor: "stripe", p_detail: { source: "Stripe", charge: obj.id },
+    });
+    return { business: p.business_id, note: `call payment refunded total ${obj.amount_refunded} (${status})` };
+  }
+  if (obj.status === "failed" || obj.status === "canceled") {
+    await rpc("log_payment_event", {
+      p_payment: p.id, p_event: "refund_failed", p_amount_cents: obj.amount ?? null, p_stripe_object: `${obj.id}:${obj.status}`,
+      p_actor: "stripe", p_detail: { reason: obj.failure_reason ?? null },
+    });
+    return { business: p.business_id, note: `call payment refund ${obj.status}` };
+  }
+  const status = await rpc<string>("record_payment_refund", {
+    p_payment: p.id, p_refund: obj.id, p_amount_cents: obj.amount ?? null, p_total_refunded: null,
+    p_actor: obj.metadata?.ansr_by ?? "stripe", p_detail: { source: obj.metadata?.ansr_by ? "ANSR dashboard" : "Stripe", status: obj.status },
+  });
+  return { business: p.business_id, note: `call payment refund ${obj.id} (${status})` };
+}
+
+async function disputeEvent(d: any, type: string): Promise<Result> {
+  const p = await callPaymentFor(d);
+  if (!p) return { status: "ignored", note: "not an ANSR call payment" };
+  await rpc("record_payment_dispute", {
+    p_payment: p.id, p_dispute: d.id, p_status: d.status ?? null, p_amount_cents: d.amount ?? null, p_event_type: type,
+    p_detail: { reason: d.reason ?? null, charge: idOf(d.charge), evidence_due_by: d.evidence_details?.due_by ?? null },
+  });
+  return { business: p.business_id, note: `call payment dispute ${d.status}` };
+}
+
 // ---------------------------------------------------------------- server
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -219,6 +270,19 @@ Deno.serve(async (req) => {
       case "customer.subscription.updated":
       case "customer.subscription.deleted":
         result = await subscriptionChanged(event.data.object);
+        break;
+      case "refund.created":
+      case "refund.updated":
+      case "refund.failed":
+      case "charge.refunded":
+        result = await refundEvent(event.data.object, event.type);
+        break;
+      case "charge.dispute.created":
+      case "charge.dispute.updated":
+      case "charge.dispute.closed":
+      case "charge.dispute.funds_withdrawn":
+      case "charge.dispute.funds_reinstated":
+        result = await disputeEvent(event.data.object, event.type);
         break;
       default:
         result = { status: "ignored", note: "event not used" };

@@ -17,7 +17,11 @@
 // Secrets: TWILIO_AUTH_TOKEN, STRIPE_CONNECT_KEY (or STRIPE_SECRET_KEY).
 // Optional: TWILIO_PAY_CONNECTOR (the Stripe Pay Connector's unique name in Twilio,
 //           default "Default"), PAY_FEE_FLAT_CENTS (default 35: Twilio Stripe connector $0.15 ≈ 14c + ANSR 20c),
-//           PAY_FEE_CONNECT_PERCENT (default 0.25, Stripe's platform fee).
+//           PAY_FEE_CONNECT_PERCENT (default 0.25, Stripe's platform fee),
+//           PAY_PHONE_FEE_CENTS (default 14, Twilio's Stripe connector, for the breakdown).
+//
+// Every step is written to payment_events (append-only) and the money split is kept on
+// the call_payments row, so each payment can be traced from the call to the payout.
 //
 // ANSR's fee = Stripe's real card fee for that payment + 0.25% + 35c, so ANSR never loses
 // on a payment, whatever the card. Stripe's fee is only known once the card is charged, so
@@ -34,6 +38,7 @@ const TWILIO_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN") ?? "";
 const CONNECTOR = Deno.env.get("TWILIO_PAY_CONNECTOR") ?? "Default";
 const FEE_FLAT = Number(Deno.env.get("PAY_FEE_FLAT_CENTS") ?? "35");
 const FEE_CONNECT_PCT = Number(Deno.env.get("PAY_FEE_CONNECT_PERCENT") ?? "0.25");
+const PHONE_FEE = Number(Deno.env.get("PAY_PHONE_FEE_CENTS") ?? "14");
 const SELF = `${SUPABASE_URL}/functions/v1/phone-pay`;
 const MAX_TRIES = 3;
 
@@ -85,16 +90,25 @@ async function stripeGet(path: string) {
 
 // Stripe's own fee on this charge: exact if the key can read balance transactions,
 // otherwise the dearest rate for this card's country.
-async function stripeFeeOf(charge: any, cents: number): Promise<number> {
-  const bt = charge?.balance_transaction;
-  if (typeof bt === "string" && bt) {
+async function stripeFeeOf(charge: any, cents: number): Promise<{ cents: number; exact: boolean }> {
+  const bt = typeof charge?.balance_transaction === "string" ? charge.balance_transaction : charge?.balance_transaction?.id;
+  if (bt) {
     const r = await stripeGet(`balance_transactions/${bt}`);
     if (r.ok && Array.isArray(r.data?.fee_details)) {
-      return r.data.fee_details.filter((f: any) => f.type === "stripe_fee").reduce((n: number, f: any) => n + Number(f.amount || 0), 0);
+      const fee = r.data.fee_details.filter((f: any) => f.type === "stripe_fee").reduce((n: number, f: any) => n + Number(f.amount || 0), 0);
+      return { cents: fee, exact: true };
     }
   }
   const rate = rateFor(charge?.payment_method_details?.card?.country);
-  return Math.ceil((cents * rate.pct) / 100) + rate.fixed;
+  return { cents: Math.ceil((cents * rate.pct) / 100) + rate.fixed, exact: false };
+}
+
+// The billing trail. Never lets a logging problem stop the call.
+async function trail(payment: string, event: string, amount: number | null, stripeObject: string | null, detail: Record<string, unknown> = {}) {
+  const { error } = await db.rpc("log_payment_event", {
+    p_payment: payment, p_event: event, p_amount_cents: amount, p_stripe_object: stripeObject, p_actor: "system", p_detail: detail,
+  });
+  if (error) console.error("payment trail", payment, event, error.message);
 }
 
 // Back to the voice agent, or a polite goodbye if there is none.
@@ -132,6 +146,9 @@ Deno.serve(async (req) => {
     if (p.status !== "pending" && p.status !== "failed") return twiml(next(p, p.status === "paid" ? "paid" : "skipped"));
     if (p.attempts >= MAX_TRIES) return twiml(say("Sorry, I can't take the card this time.") + next(p, "failed"));
     const action = `${SELF}?step=result&p=${p.id}`;
+    await trail(p.id, "card_requested", p.amount_cents, `request:${p.attempts + 1}`, {
+      attempt: p.attempts + 1, call: params.get("CallSid"),
+    });
     const who = biz?.name ? ` to ${biz.name}` : "";
     return twiml(
       `<Pay paymentConnector="${esc(CONNECTOR)}" tokenType="payment-method" chargeAmount="0" paymentMethod="credit-card"` +
@@ -156,6 +173,7 @@ Deno.serve(async (req) => {
     if (params.get("Result") !== "success" || !token.startsWith("pm_")) {
       const why = params.get("PaymentError") || params.get("Result") || "Card details not completed";
       await db.from("call_payments").update({ status: "failed", attempts, failure_reason: why.slice(0, 200), updated_at: new Date().toISOString() }).eq("id", p.id);
+      await trail(p.id, "card_failed", p.amount_cents, `attempt:${attempts}`, { attempt: attempts, reason: why.slice(0, 200), call: params.get("CallSid") });
       return twiml(say("Sorry, that didn't go through.") + next(p, "failed"));
     }
 
@@ -181,22 +199,52 @@ Deno.serve(async (req) => {
     );
 
     if (ok && data.status === "succeeded") {
+      const charge = data.latest_charge && typeof data.latest_charge === "object" ? data.latest_charge : null;
+      const chargeId = charge?.id ?? (typeof data.latest_charge === "string" ? data.latest_charge : null);
+      const feeId = typeof charge?.application_fee === "string" ? charge.application_fee : charge?.application_fee?.id ?? null;
+      const transferId = typeof charge?.transfer === "string" ? charge.transfer : charge?.transfer?.id ?? null;
+      const card = charge?.payment_method_details?.card ?? {};
+      await trail(p.id, "charged", p.amount_cents, data.id, {
+        payment_intent: data.id, charge: chargeId, transfer: transferId, connected_account: s.connect_account_id,
+        card_brand: card.brand ?? brand, card_last4: card.last4 ?? last4, card_country: card.country ?? null, card_funding: card.funding ?? null,
+        call: params.get("CallSid"), moto: true,
+      });
+      await trail(p.id, "fee_held", hold, feeId ?? `hold:${data.id}`, { application_fee: feeId });
+
       // Keep only Stripe's real fee + ours; give the rest of the held fee back to the business.
-      const charge = data.latest_charge;
       let fee = hold;
+      let returned = 0;
+      let cardFee: { cents: number; exact: boolean } | null = null;
       try {
-        fee = Math.min(hold, feeFor(p.amount_cents, await stripeFeeOf(charge, p.amount_cents)));
+        cardFee = await stripeFeeOf(charge, p.amount_cents);
+        fee = Math.min(hold, feeFor(p.amount_cents, cardFee.cents));
         const back = hold - fee;
-        const feeId = typeof charge?.application_fee === "string" ? charge.application_fee : charge?.application_fee?.id;
         if (back > 0 && feeId) {
-          const r = await stripe(`application_fees/${feeId}/refunds`, { amount: String(back) }, `ansr-callpay-feeback-${p.id}`);
-          if (!r.ok) fee = hold; // couldn't give it back: record what was really kept
+          const r = await stripe(`application_fees/${feeId}/refunds`, { amount: String(back), "metadata[ansr_call_payment]": p.id }, `ansr-callpay-feeback-${p.id}`);
+          if (r.ok) {
+            returned = back;
+            await trail(p.id, "fee_returned", back, r.data?.id ?? `feeback:${feeId}`, { application_fee: feeId, card_fee_exact: cardFee.exact });
+          } else {
+            fee = hold;
+            await trail(p.id, "fee_return_failed", back, `feeback:${feeId}`, { error: r.data?.error?.message ?? "unknown" });
+          }
         } else if (back > 0) fee = hold;
-      } catch { fee = hold; }
+      } catch (e) {
+        fee = hold;
+        await trail(p.id, "fee_return_failed", null, `feeback:${data.id}`, { error: e instanceof Error ? e.message : String(e) });
+      }
+      const platformFee = Math.round((p.amount_cents * FEE_CONNECT_PCT) / 100);
       const now = new Date().toISOString();
       await db.from("call_payments").update({
-        status: "paid", attempts, fee_cents: fee, card_last4: last4, card_brand: brand,
-        stripe_payment_intent: data.id, failure_reason: null, paid_at: now, updated_at: now,
+        status: "paid", attempts, fee_cents: fee, card_last4: card.last4 ?? last4, card_brand: card.brand ?? brand,
+        card_country: card.country ?? null, card_funding: card.funding ?? null,
+        stripe_payment_intent: data.id, stripe_charge: chargeId, stripe_transfer: transferId, stripe_application_fee: feeId,
+        fee_held_cents: hold, fee_returned_cents: returned,
+        card_fee_cents: cardFee?.cents ?? null, card_fee_exact: cardFee?.exact ?? null,
+        platform_fee_cents: platformFee, phone_fee_cents: PHONE_FEE,
+        ansr_margin_cents: cardFee ? fee - cardFee.cents - platformFee - PHONE_FEE : null,
+        net_cents: p.amount_cents - fee,
+        failure_reason: null, paid_at: now, updated_at: now,
       }).eq("id", p.id);
       if (p.booking_id) {
         await db.from("bookings").update({ payment_status: p.kind === "deposit" ? "deposit_paid" : "paid" }).eq("id", p.booking_id);
@@ -208,6 +256,9 @@ Deno.serve(async (req) => {
     await db.from("call_payments").update({
       status: "failed", attempts, card_last4: last4, card_brand: brand, failure_reason: why.slice(0, 200), updated_at: new Date().toISOString(),
     }).eq("id", p.id);
+    await trail(p.id, "declined", p.amount_cents, data?.id ?? data?.error?.payment_intent?.id ?? `attempt:${attempts}`, {
+      attempt: attempts, reason: why.slice(0, 200), decline_code: data?.error?.decline_code ?? null, call: params.get("CallSid"),
+    });
     return twiml(say("Sorry, the card was declined.") + next(p, "failed"));
   }
 

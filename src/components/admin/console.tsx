@@ -5,6 +5,10 @@ import { TRADES } from "@/lib/ansr/trade-list";
 import { listTickets, watchSupport, type SupportTicket } from "@/lib/ansr/support";
 import { StatusPill, SupportThread } from "@/components/support/thread";
 import { download, kbToRows, readableKb, slug, toCsv } from "@/lib/ansr/kb-export";
+import {
+  LEDGER_COLUMNS, actorLabel, adminLedgerCsv, eventLine, eventsCsv, isPaid, keeps, lastMonths, monthRange, saveCsv, stamp, thisMonth,
+  type LedgerEvent, type LedgerPayment,
+} from "@/lib/ansr/payment-ledger";
 
 /**
  * ANSR master control, on live Supabase data. Staff only: every query here is
@@ -44,6 +48,7 @@ const TABS = [
   ["enquiries", "Enquiries"],
   ["numbers", "Numbers"],
   ["transactions", "Transactions"],
+  ["payments", "Elite payments"],
   ["kb", "Knowledge bases"],
   ["training", "Training data"],
   ["activity", "Activity"],
@@ -422,6 +427,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       ) : null}
 
       {tab === "training" ? <TrainingData /> : null}
+      {tab === "payments" ? <AdminPayments nameOf={nameOf} /> : null}
 
       {tab === "support" ? <AdminSupport nameOf={nameOf} ownerOf={ownerOf} /> : null}
       {tab === "enquiries" ? <AdminEnquiries /> : null}
@@ -711,13 +717,193 @@ function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; emp
         <tbody>
           {rows.map((r, i) => (
             <tr key={i} className="border-b border-[#1A1A1E] align-top">
-              {r.map((c, j) => (
-                <td key={j} className="max-w-[320px] px-2 py-2.5 break-words">{c}</td>
-              ))}
+              {r.length === 1 && head.length > 1 ? (
+                <td colSpan={head.length} className="bg-[#0E0E10] px-3 py-3">{r[0]}</td>
+              ) : (
+                r.map((c, j) => (
+                  <td key={j} className="max-w-[320px] px-2 py-2.5 break-words">{c}</td>
+                ))
+              )}
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** Elite card payments across every account: the full billing trail. */
+function AdminPayments({ nameOf }: { nameOf: (bid: string) => string }) {
+  const months = lastMonths(25);
+  const [ym, setYm] = useState(thisMonth());
+  const [biz, setBiz] = useState("all");
+  const [rows, setRows] = useState<LedgerPayment[] | null>(null);
+  const [err, setErr] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const [events, setEvents] = useState<Record<string, LedgerEvent[]>>({});
+
+  const load = useCallback(async () => {
+    setRows(null);
+    setErr("");
+    const { from, to } = monthRange(ym);
+    let q = supabase.from("call_payments").select(LEDGER_COLUMNS).gte("created_at", from).lt("created_at", to).order("created_at", { ascending: false }).limit(5000);
+    if (biz !== "all") q = q.eq("business_id", biz);
+    const { data, error } = await q;
+    if (error) return setErr(error.message);
+    setRows((data as unknown as LedgerPayment[]) ?? []);
+  }, [ym, biz]);
+  useEffect(() => void load(), [load]);
+
+  async function trailOf(id: string) {
+    if (open === id) return setOpen(null);
+    setOpen(id);
+    if (events[id]) return;
+    const { data } = await supabase
+      .from("payment_events")
+      .select("id, payment_id, reference, event, amount_cents, stripe_object, actor, detail, created_at")
+      .eq("payment_id", id)
+      .order("id", { ascending: true });
+    setEvents((m) => ({ ...m, [id]: (data as LedgerEvent[]) ?? [] }));
+  }
+
+  async function exportAll(kind: "ledger" | "trail") {
+    if (!rows?.length) return toast("Nothing to export for that month.");
+    const tag = `${ym}${biz !== "all" ? `-${slug(nameOf(biz))}` : ""}`;
+    if (kind === "ledger") return saveCsv(`ANSR-elite-payments-${tag}.csv`, adminLedgerCsv(rows, nameOf));
+    const { from, to } = monthRange(ym);
+    let q = supabase
+      .from("payment_events")
+      .select("id, payment_id, reference, event, amount_cents, stripe_object, actor, detail, created_at")
+      .gte("created_at", from)
+      .lt("created_at", to)
+      .order("id", { ascending: true })
+      .limit(20000);
+    if (biz !== "all") q = q.eq("business_id", biz);
+    const { data, error } = await q;
+    if (error) return toast.error(error.message);
+    saveCsv(`ANSR-payment-trail-${tag}.csv`, eventsCsv((data as LedgerEvent[]) ?? [], true));
+  }
+
+  const paid = (rows ?? []).filter(isPaid);
+  const sum = (f: (p: LedgerPayment) => number | null) => paid.reduce((n, p) => n + (f(p) ?? 0), 0);
+  const estimates = paid.filter((p) => p.card_fee_exact === false).length;
+  const disputes = (rows ?? []).filter((p) => p.dispute_status).length;
+  const elite = Array.from(new Set((rows ?? []).map((p) => p.business_id)));
+
+  return (
+    <div className="space-y-4">
+      <section className={`${card} p-5`}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">Elite card payments</h2>
+            <p className="mt-1 max-w-2xl text-sm text-[#A1A1AA]">
+              Every payment taken on a call, with its reference, Stripe IDs, the split of the money and a step-by-step trail. The trail can't be
+              edited or deleted, and paid payments can't be removed.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <select value={ym} onChange={(e) => setYm(e.target.value)} className={input} aria-label="Month">
+              {months.map(([k, l]) => (
+                <option key={k} value={k}>{l}</option>
+              ))}
+            </select>
+            <select value={biz} onChange={(e) => setBiz(e.target.value)} className={input} aria-label="Business">
+              <option value="all">All businesses</option>
+              {elite.map((b) => (
+                <option key={b} value={b}>{nameOf(b)}</option>
+              ))}
+            </select>
+            <button className={btnLime} onClick={() => exportAll("ledger")}>Export ledger</button>
+            <button className={btnLine} onClick={() => exportAll("trail")}>Export trail</button>
+          </div>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+          {([
+            ["Payments", String(paid.length)],
+            ["Taken", eur(sum((p) => p.amount_cents))],
+            ["Refunded", eur(sum((p) => p.refunded_cents))],
+            ["Fees kept", eur(sum((p) => p.fee_cents))],
+            ["Card fees", eur(sum((p) => p.card_fee_cents))],
+            ["Platform + phone", eur(sum((p) => (p.platform_fee_cents ?? 0) + (p.phone_fee_cents ?? 0)))],
+            ["ANSR margin", eur(sum((p) => p.ansr_margin_cents))],
+            ["Businesses keep", eur(sum(keeps))],
+          ] as const).map(([k, v]) => (
+            <div key={k} className="rounded-xl border border-[#232328] p-3">
+              <p className="text-[11px] tracking-[0.06em] text-[#8B8B93] uppercase">{k}</p>
+              <p className="mt-0.5 text-lg font-semibold">{v}</p>
+            </div>
+          ))}
+        </div>
+        {estimates || disputes ? (
+          <p className="mt-3 text-sm text-[#FF8A3D]">
+            {estimates ? `${estimates} payment${estimates === 1 ? "" : "s"} used an estimated card fee (the Stripe key can't read balance transactions). ` : ""}
+            {disputes ? `${disputes} disputed payment${disputes === 1 ? "" : "s"}.` : ""}
+          </p>
+        ) : null}
+        {err ? <p className="mt-3 text-sm text-[#FF8A3D]">{err}</p> : null}
+      </section>
+
+      <section className={`${card} p-5`}>
+        {rows === null ? (
+          <p className="text-sm text-[#8B8B93]">Loading…</p>
+        ) : (
+          <Table
+            head={["Reference", "Business", "Paid", "Amount", "Fee kept", "Card fee", "Margin", "Business keeps", "Status", ""]}
+            empty="No Elite card payments that month."
+            rows={rows.flatMap((p) => {
+              const main: ReactNode[] = [
+                <span className="font-mono text-xs">{p.reference}</span>,
+                nameOf(p.business_id),
+                when(p.paid_at ?? p.created_at),
+                eur(p.amount_cents),
+                isPaid(p) ? eur(p.fee_cents) : "—",
+                p.card_fee_cents == null ? "—" : `${eur(p.card_fee_cents)}${p.card_fee_exact === false ? " est." : ""}`,
+                p.ansr_margin_cents == null ? "—" : eur(p.ansr_margin_cents),
+                isPaid(p) ? eur(keeps(p)) : "—",
+                <span>
+                  {p.status.replace("_", " ")}
+                  {p.refunded_cents ? <span className="block text-xs text-[#8B8B93]">{eur(p.refunded_cents)} refunded</span> : null}
+                  {p.dispute_status ? <span className="block text-xs text-[#FF8A3D]">dispute: {p.dispute_status.replace(/_/g, " ")}</span> : null}
+                </span>,
+                <button className={`${btnLine} min-h-8 px-3 text-xs`} onClick={() => void trailOf(p.id)}>{open === p.id ? "Hide" : "Trail"}</button>,
+              ];
+              if (open !== p.id) return [main];
+              const ev = events[p.id];
+              const detail: ReactNode[] = [
+                <div className="space-y-3 text-sm">
+                  <div className="grid gap-1 text-xs text-[#A1A1AA] sm:grid-cols-2">
+                    <span>Caller: {p.caller_name || "—"} {p.caller_phone ?? ""}</span>
+                    <span>Card: {p.card_brand ? `${p.card_brand.toUpperCase()} ••${p.card_last4} (${p.card_country ?? "?"})` : "—"}</span>
+                    <span>Held {eur(p.fee_held_cents)} · returned {eur(p.fee_returned_cents)} · platform {eur(p.platform_fee_cents ?? 0)} · phone {eur(p.phone_fee_cents ?? 0)}</span>
+                    <span>Booking {p.booking_id ?? "—"} · call {p.call_id ?? "—"}</span>
+                    {p.stripe_payment_intent ? (
+                      <a className="text-[#D4FF3F]" href={`https://dashboard.stripe.com/payments/${p.stripe_payment_intent}`} target="_blank" rel="noreferrer">
+                        Stripe {p.stripe_payment_intent}
+                      </a>
+                    ) : null}
+                    <span className="font-mono">{[p.stripe_charge, p.stripe_transfer, p.stripe_application_fee].filter(Boolean).join(" · ") || ""}</span>
+                  </div>
+                  {ev === undefined ? (
+                    <p className="text-[#8B8B93]">Loading trail…</p>
+                  ) : (
+                    <ol className="space-y-1.5">
+                      {ev.map((e) => (
+                        <li key={e.id} className="border-l-2 border-[#2A2A2F] pl-3">
+                          <span className="block">{eventLine(e, true)}</span>
+                          <span className="block text-xs text-[#8B8B93]">
+                            #{e.id} · {stamp(e.created_at)} · {actorLabel(e.actor)}{e.stripe_object ? ` · ${e.stripe_object}` : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>,
+              ];
+              return [main, detail];
+            })}
+          />
+        )}
+      </section>
     </div>
   );
 }

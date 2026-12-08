@@ -7,6 +7,10 @@ import { isElite } from "@/lib/ansr/account";
 import { planCheckoutUrl, portalUrl } from "@/lib/ansr/stripe";
 import { prettyPhone } from "@/lib/ansr/activity";
 import type { User } from "@/lib/types";
+import {
+  LEDGER_COLUMNS, actorLabel, ansrFee, businessStatementCsv, eventLine, eventsCsv, isPaid, keeps, lastMonths, monthRange,
+  saveCsv, stamp, thisMonth, type LedgerEvent, type LedgerPayment,
+} from "@/lib/ansr/payment-ledger";
 
 export const Route = createFileRoute("/app/payments")({
   component: Payments,
@@ -15,21 +19,7 @@ export const Route = createFileRoute("/app/payments")({
 
 type Status = { connected: boolean; chargesEnabled?: boolean; payoutsEnabled?: boolean; detailsSubmitted?: boolean; due?: number };
 type Settings = { mode: "off" | "deposit" | "full"; deposit_cents: number };
-type Payment = {
-  id: string;
-  caller_name: string | null;
-  caller_phone: string | null;
-  description: string;
-  kind: string;
-  amount_cents: number;
-  refunded_cents: number;
-  status: string;
-  card_brand: string | null;
-  card_last4: string | null;
-  failure_reason: string | null;
-  created_at: string;
-  paid_at: string | null;
-};
+type Payment = LedgerPayment;
 
 const card = "rounded-2xl border border-[#232328] bg-[#121214] p-5";
 const eur = (c: number) => "€" + (c / 100).toLocaleString("en-IE", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
@@ -126,7 +116,7 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
       supabase.from("payment_settings").select("mode, deposit_cents").eq("business_id", businessId).maybeSingle(),
       supabase
         .from("call_payments")
-        .select("id, caller_name, caller_phone, description, kind, amount_cents, refunded_cents, status, card_brand, card_last4, failure_reason, created_at, paid_at")
+        .select(LEDGER_COLUMNS)
         .eq("business_id", businessId)
         .order("created_at", { ascending: false })
         .limit(100),
@@ -135,7 +125,7 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
       setSettings(s as Settings);
       setSaved(s as Settings);
     }
-    setRows((list as Payment[]) ?? []);
+    setRows((list as unknown as Payment[]) ?? []);
   }, [businessId]);
 
   useEffect(() => {
@@ -168,7 +158,12 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
 
   async function refund(p: Payment) {
     const left = p.amount_cents - p.refunded_cents;
-    if (!window.confirm(`Refund ${eur(left)} to ${p.caller_name || "this caller"}?`)) return;
+    if (
+      !window.confirm(
+        `Refund ${eur(left)} to ${p.caller_name || "this caller"} (${p.reference ?? "payment"})?\n\nThe caller gets the full ${eur(left)} back. The fees on this payment aren't returned, so it comes out of your balance.`,
+      )
+    )
+      return;
     try {
       await connect("refund", { id: p.id });
       toast.success("Refunded. It reaches their card in 5 to 10 days.");
@@ -178,12 +173,15 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
     }
   }
 
-  const paidRows = (rows ?? []).filter((r) => r.status === "paid" || r.status === "partly_refunded" || r.status === "refunded");
+  const paidRows = (rows ?? []).filter(isPaid);
   const net = (r: Payment) => r.amount_cents - r.refunded_cents;
   const today = new Date().toDateString();
-  const month = new Date().getMonth();
+  const mStart = monthRange(thisMonth()).from;
+  const monthRows = paidRows.filter((r) => r.paid_at && r.paid_at >= mStart);
   const takenToday = paidRows.filter((r) => r.paid_at && new Date(r.paid_at).toDateString() === today).reduce((n, r) => n + net(r), 0);
-  const takenMonth = paidRows.filter((r) => r.paid_at && new Date(r.paid_at).getMonth() === month).reduce((n, r) => n + net(r), 0);
+  const takenMonth = monthRows.reduce((n, r) => n + net(r), 0);
+  const feesMonth = monthRows.reduce((n, r) => n + r.fee_cents, 0);
+  const keepMonth = monthRows.reduce((n, r) => n + keeps(r), 0);
 
   return (
     <>
@@ -281,59 +279,215 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
         </div>
       </section>
 
-      {/* ---------------- totals + list */}
-      <section className="grid grid-cols-2 gap-3">
-        <div className={card}>
-          <p className="text-xs uppercase tracking-wider text-[#8B8B93]">Taken today</p>
-          <p className="mt-1 text-2xl font-semibold">{eur(takenToday)}</p>
-        </div>
-        <div className={card}>
-          <p className="text-xs uppercase tracking-wider text-[#8B8B93]">This month</p>
-          <p className="mt-1 text-2xl font-semibold">{eur(takenMonth)}</p>
-        </div>
+      {/* ---------------- totals */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {([
+          ["Taken today", takenToday],
+          ["Taken this month", takenMonth],
+          ["Fees this month", feesMonth],
+          ["You receive this month", keepMonth],
+        ] as const).map(([k, v]) => (
+          <div key={k} className={card}>
+            <p className="text-xs uppercase tracking-wider text-[#8B8B93]">{k}</p>
+            <p className="mt-1 text-2xl font-semibold">{eur(v)}</p>
+          </div>
+        ))}
       </section>
 
+      <Statement businessId={businessId} />
+
+      {/* ---------------- list */}
       <section className={card}>
         <h2 className="font-semibold">Payments on calls</h2>
+        <p className="mt-1 text-xs text-[#8B8B93]">Tap a payment to see every step, the fees and the Stripe reference.</p>
         {rows === null ? (
           <p className="mt-3 text-sm text-[#8B8B93]">Loading…</p>
         ) : rows.length === 0 ? (
           <p className="mt-3 text-sm text-[#8B8B93]">No payments yet. They show here as soon as a caller pays.</p>
         ) : (
           <ul className="mt-2 divide-y divide-[#232328]">
-            {rows.map((r) => {
-              const [label, cls] = STATUS[r.status] ?? [r.status, "text-[#A1A1AA] border-[#3F3F46]"];
-              const canRefund = (r.status === "paid" || r.status === "partly_refunded") && net(r) > 0;
-              return (
-                <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-                  <span className="min-w-0 flex-1 basis-56">
-                    <span className="block font-medium">
-                      {r.caller_name || "Caller"}
-                      {r.caller_phone ? (
-                        <a href={`tel:${r.caller_phone}`} className="ml-2 text-sm font-normal text-[#D4FF3F]">{prettyPhone(r.caller_phone)}</a>
-                      ) : null}
-                    </span>
-                    <span className="block text-sm text-[#8B8B93]">
-                      {r.description} · {r.kind === "deposit" ? "Deposit" : r.kind === "full" ? "Paid in full" : "Payment"} · {when(r.paid_at ?? r.created_at)}
-                      {r.card_last4 ? ` · card ending ${r.card_last4}` : ""}
-                      {r.status === "failed" && r.failure_reason ? ` · ${r.failure_reason}` : ""}
-                    </span>
-                  </span>
-                  <span className="text-right">
-                    <span className="block font-semibold">{eur(r.amount_cents)}</span>
-                    {r.refunded_cents ? <span className="block text-xs text-[#8B8B93]">{eur(r.refunded_cents)} refunded</span> : null}
-                  </span>
-                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>
-                  {canRefund ? (
-                    <button onClick={() => refund(r)} className="min-h-[36px] rounded-full border border-[#3F3F46] px-3 text-xs font-semibold">Refund</button>
-                  ) : null}
-                </li>
-              );
-            })}
+            {rows.map((r) => (
+              <PaymentRow key={r.id} r={r} onRefund={() => refund(r)} />
+            ))}
           </ul>
         )}
       </section>
     </>
+  );
+}
+
+function PaymentRow({ r, onRefund }: { r: Payment; onRefund: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [events, setEvents] = useState<LedgerEvent[] | null>(null);
+  const [label, cls] = STATUS[r.status] ?? [r.status, "text-[#A1A1AA] border-[#3F3F46]"];
+  const left = r.amount_cents - r.refunded_cents;
+  const canRefund = (r.status === "paid" || r.status === "partly_refunded") && left > 0 && !r.dispute_status;
+  const paid = isPaid(r);
+
+  async function toggle() {
+    const next = !open;
+    setOpen(next);
+    if (next) {
+      const { data } = await supabase
+        .from("payment_events")
+        .select("id, payment_id, reference, event, amount_cents, stripe_object, actor, detail, created_at")
+        .eq("payment_id", r.id)
+        .order("id", { ascending: true });
+      setEvents((data as LedgerEvent[]) ?? []);
+    }
+  }
+
+  return (
+    <li className="py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <button onClick={toggle} aria-expanded={open} className="min-w-0 flex-1 basis-56 text-left">
+          <span className="block font-medium">
+            {r.caller_name || "Caller"}
+            <span className="ml-2 text-xs font-normal text-[#8B8B93]">{r.reference}</span>
+          </span>
+          <span className="block text-sm text-[#8B8B93]">
+            {r.description} · {r.kind === "deposit" ? "Deposit" : r.kind === "full" ? "Paid in full" : "Payment"} · {when(r.paid_at ?? r.created_at)}
+            {r.card_last4 ? ` · card ending ${r.card_last4}` : ""}
+            {r.status === "failed" && r.failure_reason ? ` · ${r.failure_reason}` : ""}
+          </span>
+        </button>
+        <span className="text-right">
+          <span className="block font-semibold">{eur(r.amount_cents)}</span>
+          {paid ? <span className="block text-xs text-[#8B8B93]">you receive {eur(keeps(r))}</span> : null}
+        </span>
+        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>
+        {r.dispute_status ? (
+          <span className="rounded-full border border-[#FF8A3D] px-2.5 py-0.5 text-xs font-semibold text-[#FF8A3D]">Disputed</span>
+        ) : null}
+        {r.caller_phone ? (
+          <a href={`tel:${r.caller_phone}`} className="text-sm text-[#D4FF3F]">{prettyPhone(r.caller_phone)}</a>
+        ) : null}
+        {canRefund ? (
+          <button onClick={onRefund} className="min-h-[36px] rounded-full border border-[#3F3F46] px-3 text-xs font-semibold">Refund</button>
+        ) : null}
+      </div>
+
+      {open ? (
+        <div className="mt-3 grid gap-4 rounded-xl border border-[#232328] bg-[#0A0A0B] p-4 sm:grid-cols-2">
+          <div className="space-y-1.5 text-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#8B8B93]">Money</p>
+            <Line k="Amount paid by caller" v={eur(r.amount_cents)} />
+            {paid ? (
+              <>
+                <Line k={r.card_fee_exact === false ? "Card fee (estimate)" : "Card fee"} v={r.card_fee_cents == null ? "—" : `−${eur(r.card_fee_cents)}`} />
+                <Line k="ANSR fee" v={ansrFee(r) == null ? "—" : `−${eur(ansrFee(r) ?? 0)}`} />
+                {r.refunded_cents ? <Line k="Refunded to caller" v={`−${eur(r.refunded_cents)}`} /> : null}
+                <Line k="You receive" v={eur(keeps(r))} strong />
+              </>
+            ) : null}
+            <p className="pt-2 text-xs font-semibold uppercase tracking-wider text-[#8B8B93]">References</p>
+            <Line k="ANSR reference" v={r.reference ?? "—"} />
+            {r.stripe_payment_intent ? <Line k="Stripe payment" v={r.stripe_payment_intent} mono /> : null}
+            {r.card_last4 ? <Line k="Card" v={`${(r.card_brand ?? "card").toUpperCase()} ending ${r.card_last4}`} /> : null}
+          </div>
+          <div className="text-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#8B8B93]">What happened</p>
+            {events === null ? (
+              <p className="mt-2 text-[#8B8B93]">Loading…</p>
+            ) : (
+              <ol className="mt-2 space-y-2">
+                {events.map((e) => {
+                  const line = eventLine(e);
+                  if (!line) return null;
+                  return (
+                    <li key={e.id} className="border-l-2 border-[#2A2A2F] pl-3">
+                      <span className="block">{line}</span>
+                      <span className="block text-xs text-[#8B8B93]">{stamp(e.created_at)} · {actorLabel(e.actor)}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+function Line({ k, v, strong, mono }: { k: string; v: string; strong?: boolean; mono?: boolean }) {
+  return (
+    <p className={`flex justify-between gap-3 ${strong ? "border-t border-[#232328] pt-1.5 font-semibold" : ""}`}>
+      <span className="text-[#8B8B93]">{k}</span>
+      <span className={`text-right break-all ${mono ? "font-mono text-xs" : ""}`}>{v}</span>
+    </p>
+  );
+}
+
+/** Monthly statement: every payment with its fees and references, plus the full history. */
+function Statement({ businessId }: { businessId: string }) {
+  const months = lastMonths(13);
+  const [ym, setYm] = useState(thisMonth());
+  const [busy, setBusy] = useState(false);
+
+  async function get(kind: "statement" | "history") {
+    setBusy(true);
+    try {
+      const { from, to } = monthRange(ym);
+      const { data: list, error } = await supabase
+        .from("call_payments")
+        .select(LEDGER_COLUMNS)
+        .eq("business_id", businessId)
+        .gte("created_at", from)
+        .lt("created_at", to)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      const rows = (list as unknown as Payment[]) ?? [];
+      if (kind === "statement") {
+        if (!rows.length) return void toast("No payments that month.");
+        saveCsv(`ANSR-payments-${ym}.csv`, businessStatementCsv(rows));
+      } else {
+        const { data: ev, error: e2 } = await supabase
+          .from("payment_events")
+          .select("id, payment_id, reference, event, amount_cents, stripe_object, actor, detail, created_at")
+          .eq("business_id", businessId)
+          .gte("created_at", from)
+          .lt("created_at", to)
+          .order("id", { ascending: true });
+        if (e2) throw e2;
+        if (!ev?.length) return void toast("Nothing happened that month.");
+        saveCsv(`ANSR-payment-history-${ym}.csv`, eventsCsv(ev as LedgerEvent[], false));
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't make the file");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={`${card} space-y-3`}>
+      <div>
+        <h2 className="font-semibold">Statements</h2>
+        <p className="text-sm text-[#8B8B93]">
+          Every payment with its fees, refunds and Stripe reference, ready for your accountant. The history file lists every step with the
+          time and who did it.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={ym}
+          onChange={(e) => setYm(e.target.value)}
+          className="min-h-[44px] rounded-xl border border-[#2A2A2F] bg-[#0A0A0B] px-3 text-sm"
+          aria-label="Month"
+        >
+          {months.map(([k, l]) => (
+            <option key={k} value={k}>{l}</option>
+          ))}
+        </select>
+        <button disabled={busy} onClick={() => get("statement")} className="min-h-[44px] rounded-full bg-[#D4FF3F] px-4 text-sm font-semibold text-[#0A0A0B] disabled:opacity-50">
+          Download statement
+        </button>
+        <button disabled={busy} onClick={() => get("history")} className="min-h-[44px] rounded-full border border-[#3F3F46] px-4 text-sm font-semibold disabled:opacity-50">
+          Download full history
+        </button>
+      </div>
+    </section>
   );
 }
 
