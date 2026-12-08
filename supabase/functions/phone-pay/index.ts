@@ -16,9 +16,15 @@
 //
 // Secrets: TWILIO_AUTH_TOKEN, STRIPE_CONNECT_KEY (or STRIPE_SECRET_KEY).
 // Optional: TWILIO_PAY_CONNECTOR (the Stripe Pay Connector's unique name in Twilio,
-//           default "Default"), PAY_FEE_PERCENT (default 1.75), PAY_FEE_FIXED_CENTS (default 55).
-// The fee covers Stripe (about 1.5% + 25c on EU cards, more on others), Twilio's per-payment
-// charge and our running costs. Stripe fees are charged to ANSR, not the business.
+//           default "Default"), PAY_FEE_FLAT_CENTS (default 30: Twilio's 10c + ANSR's 20c),
+//           PAY_FEE_CONNECT_PERCENT (default 0.25, Stripe's platform fee).
+//
+// ANSR's fee = Stripe's real card fee for that payment + 0.25% + 30c, so ANSR never loses
+// on a payment, whatever the card. Stripe's fee is only known once the card is charged, so
+// the charge first holds back a fee big enough for the dearest card, then the difference
+// goes straight back to the business (application fee refund). The exact fee comes from
+// the charge's balance transaction; if the key can't read that, the card's country gives
+// the dearest rate for that kind of card.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -26,8 +32,8 @@ const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
 const KEY = Deno.env.get("STRIPE_CONNECT_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const TWILIO_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN") ?? "";
 const CONNECTOR = Deno.env.get("TWILIO_PAY_CONNECTOR") ?? "Default";
-const FEE_PCT = Number(Deno.env.get("PAY_FEE_PERCENT") ?? "1.75");
-const FEE_FIXED = Number(Deno.env.get("PAY_FEE_FIXED_CENTS") ?? "55");
+const FEE_FLAT = Number(Deno.env.get("PAY_FEE_FLAT_CENTS") ?? "30");
+const FEE_CONNECT_PCT = Number(Deno.env.get("PAY_FEE_CONNECT_PERCENT") ?? "0.25");
 const SELF = `${SUPABASE_URL}/functions/v1/phone-pay`;
 const MAX_TRIES = 3;
 
@@ -36,7 +42,17 @@ const twiml = (inner: string) =>
   new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`, { headers: { "Content-Type": "text/xml" } });
 const say = (text: string) => `<Say voice="Polly.Amy" language="en-GB">${esc(text)}</Say>`;
 const euro = (cents: number) => (cents % 100 === 0 ? `${cents / 100} euro` : `${(cents / 100).toFixed(2)} euro`);
-export const feeFor = (cents: number) => Math.min(cents - 50, Math.round((cents * FEE_PCT) / 100) + FEE_FIXED);
+// Stripe Ireland card rates (percent, fixed cents). Premium EEA is the dearest EEA rate.
+const EEA = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE".split(" "));
+const RATE_DEAREST = { pct: 3.15, fixed: 25 }; // cards from outside Europe
+const rateFor = (country: string | null | undefined) =>
+  country && EEA.has(country) ? { pct: 2.8, fixed: 25 } : country === "GB" ? { pct: 2.5, fixed: 25 } : RATE_DEAREST;
+const ourPart = (cents: number) => Math.round((cents * FEE_CONNECT_PCT) / 100) + FEE_FLAT;
+const capped = (cents: number, fee: number) => Math.max(0, Math.min(cents - 50, fee));
+// Held back when charging: enough for the dearest card.
+export const holdFor = (cents: number) =>
+  capped(cents, Math.ceil((cents * RATE_DEAREST.pct) / 100) + RATE_DEAREST.fixed + ourPart(cents));
+export const feeFor = (cents: number, stripeFee: number) => capped(cents, stripeFee + ourPart(cents));
 
 // ---------- Twilio signature: base64(HMAC-SHA1(token, url + sorted key/value pairs))
 async function validTwilio(req: Request, url: string, params: URLSearchParams) {
@@ -61,6 +77,24 @@ async function stripe(path: string, body: Record<string, string>, idem: string) 
     body: new URLSearchParams(body),
   });
   return { ok: res.ok, data: await res.json() };
+}
+async function stripeGet(path: string) {
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, { headers: { Authorization: `Bearer ${KEY}` } });
+  return { ok: res.ok, data: await res.json() };
+}
+
+// Stripe's own fee on this charge: exact if the key can read balance transactions,
+// otherwise the dearest rate for this card's country.
+async function stripeFeeOf(charge: any, cents: number): Promise<number> {
+  const bt = charge?.balance_transaction;
+  if (typeof bt === "string" && bt) {
+    const r = await stripeGet(`balance_transactions/${bt}`);
+    if (r.ok && Array.isArray(r.data?.fee_details)) {
+      return r.data.fee_details.filter((f: any) => f.type === "stripe_fee").reduce((n: number, f: any) => n + Number(f.amount || 0), 0);
+    }
+  }
+  const rate = rateFor(charge?.payment_method_details?.card?.country);
+  return Math.ceil((cents * rate.pct) / 100) + rate.fixed;
 }
 
 // Back to the voice agent, or a polite goodbye if there is none.
@@ -125,7 +159,7 @@ Deno.serve(async (req) => {
       return twiml(say("Sorry, that didn't go through.") + next(p, "failed"));
     }
 
-    const fee = Math.max(0, feeFor(p.amount_cents));
+    const hold = holdFor(p.amount_cents);
     const { ok, data } = await stripe(
       "payment_intents",
       {
@@ -137,15 +171,28 @@ Deno.serve(async (req) => {
         confirm: "true",
         on_behalf_of: s.connect_account_id,
         "transfer_data[destination]": s.connect_account_id,
-        application_fee_amount: String(fee),
+        application_fee_amount: String(hold),
         description: `${biz?.name ?? "ANSR"}: ${p.description}`.slice(0, 200),
         "metadata[ansr_business]": p.business_id,
         "metadata[ansr_call_payment]": p.id,
+        "expand[]": "latest_charge",
       },
       `ansr-callpay-${p.id}-${attempts}`,
     );
 
     if (ok && data.status === "succeeded") {
+      // Keep only Stripe's real fee + ours; give the rest of the held fee back to the business.
+      const charge = data.latest_charge;
+      let fee = hold;
+      try {
+        fee = Math.min(hold, feeFor(p.amount_cents, await stripeFeeOf(charge, p.amount_cents)));
+        const back = hold - fee;
+        const feeId = typeof charge?.application_fee === "string" ? charge.application_fee : charge?.application_fee?.id;
+        if (back > 0 && feeId) {
+          const r = await stripe(`application_fees/${feeId}/refunds`, { amount: String(back) }, `ansr-callpay-feeback-${p.id}`);
+          if (!r.ok) fee = hold; // couldn't give it back: record what was really kept
+        } else if (back > 0) fee = hold;
+      } catch { fee = hold; }
       const now = new Date().toISOString();
       await db.from("call_payments").update({
         status: "paid", attempts, fee_cents: fee, card_last4: last4, card_brand: brand,
