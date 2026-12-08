@@ -273,7 +273,7 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#232328] pt-4">
           <p className="text-xs text-[#8B8B93]">
-            {ready ? "A small ANSR fee of 2.9% + 40c comes off each payment. No other card fees." : "Switches on once card payments are set up."}
+            {ready ? "A small ANSR fee of 1.75% + 55c comes off each payment. No other card fees." : "Switches on once card payments are set up."}
           </p>
           <button onClick={save} disabled={!dirty || busy} className="min-h-[44px] rounded-full bg-[#D4FF3F] px-5 text-sm font-semibold text-[#0A0A0B] disabled:opacity-40">
             {busy ? "Saving…" : dirty ? "Save" : "Saved"}

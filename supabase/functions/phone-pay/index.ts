@@ -16,7 +16,7 @@
 //
 // Secrets: TWILIO_AUTH_TOKEN, STRIPE_CONNECT_KEY (or STRIPE_SECRET_KEY).
 // Optional: TWILIO_PAY_CONNECTOR (the Stripe Pay Connector's unique name in Twilio,
-//           default "Default"), PAY_FEE_PERCENT (default 2.9), PAY_FEE_FIXED_CENTS (default 40).
+//           default "Default"), PAY_FEE_PERCENT (default 1.75), PAY_FEE_FIXED_CENTS (default 55).
 // The fee covers Stripe (about 1.5% + 25c on EU cards, more on others), Twilio's per-payment
 // charge and our running costs. Stripe fees are charged to ANSR, not the business.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -26,8 +26,8 @@ const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
 const KEY = Deno.env.get("STRIPE_CONNECT_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const TWILIO_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN") ?? "";
 const CONNECTOR = Deno.env.get("TWILIO_PAY_CONNECTOR") ?? "Default";
-const FEE_PCT = Number(Deno.env.get("PAY_FEE_PERCENT") ?? "2.9");
-const FEE_FIXED = Number(Deno.env.get("PAY_FEE_FIXED_CENTS") ?? "40");
+const FEE_PCT = Number(Deno.env.get("PAY_FEE_PERCENT") ?? "1.75");
+const FEE_FIXED = Number(Deno.env.get("PAY_FEE_FIXED_CENTS") ?? "55");
 const SELF = `${SUPABASE_URL}/functions/v1/phone-pay`;
 const MAX_TRIES = 3;
 
