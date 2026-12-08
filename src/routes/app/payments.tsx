@@ -156,22 +156,7 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
     }
   }
 
-  async function refund(p: Payment) {
-    const left = p.amount_cents - p.refunded_cents;
-    if (
-      !window.confirm(
-        `Refund ${eur(left)} to ${p.caller_name || "this caller"} (${p.reference ?? "payment"})?\n\nThe caller gets the full ${eur(left)} back. The fees on this payment aren't returned, so it comes out of your balance.`,
-      )
-    )
-      return;
-    try {
-      await connect("refund", { id: p.id });
-      toast.success("Refunded. It reaches their card in 5 to 10 days.");
-      void load();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Refund didn't go through");
-    }
-  }
+  const [refunding, setRefunding] = useState<Payment | null>(null);
 
   const paidRows = (rows ?? []).filter(isPaid);
   const net = (r: Payment) => r.amount_cents - r.refunded_cents;
@@ -295,6 +280,16 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
       </section>
 
       <Statement businessId={businessId} />
+      {refunding ? (
+        <RefundDialog
+          p={refunding}
+          onClose={() => setRefunding(null)}
+          onDone={() => {
+            setRefunding(null);
+            void load();
+          }}
+        />
+      ) : null}
 
       {/* ---------------- list */}
       <section className={card}>
@@ -307,7 +302,7 @@ function ElitePayments({ businessId, setup }: { businessId: string; setup: boole
         ) : (
           <ul className="mt-2 divide-y divide-[#232328]">
             {rows.map((r) => (
-              <PaymentRow key={r.id} r={r} onRefund={() => refund(r)} />
+              <PaymentRow key={r.id} r={r} onRefund={() => setRefunding(r)} />
             ))}
           </ul>
         )}
@@ -407,6 +402,82 @@ function PaymentRow({ r, onRefund }: { r: Payment; onRefund: () => void }) {
         </div>
       ) : null}
     </li>
+  );
+}
+
+/** Refund: whole or part, and the account password has to be typed again. */
+function RefundDialog({ p, onClose, onDone }: { p: Payment; onClose: () => void; onDone: () => void }) {
+  const left = p.amount_cents - p.refunded_cents;
+  const [amount, setAmount] = useState((left / 100).toFixed(2));
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const cents = Math.round(Number(amount.replace(",", ".")) * 100);
+  const valid = Number.isFinite(cents) && cents >= 1 && cents <= left && password.length > 0;
+
+  async function go(e: React.FormEvent) {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    setErr("");
+    try {
+      await connect("refund", { id: p.id, amountCents: cents, password });
+      toast.success(`${eur(cents)} refunded. It reaches their card in 5 to 10 days.`);
+      onDone();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : "Refund didn't go through");
+      setPassword("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label="Refund">
+      <form onSubmit={go} className="w-full max-w-md space-y-4 rounded-2xl border border-[#2A2A2F] bg-[#121214] p-5 text-[#FAFAF9]">
+        <div>
+          <p className="text-lg font-semibold">Refund {p.caller_name || "caller"}</p>
+          <p className="text-sm text-[#8B8B93]">
+            {p.reference} · paid {eur(p.amount_cents)}
+            {p.refunded_cents ? ` · ${eur(p.refunded_cents)} already refunded` : ""}
+          </p>
+        </div>
+        <label className="block space-y-1 text-sm">
+          <span className="text-[#A1A1AA]">How much to give back (up to {eur(left)})</span>
+          <span className="flex items-center rounded-xl border border-[#2A2A2F] bg-[#0A0A0B] px-3">
+            €
+            <input
+              inputMode="decimal"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="min-h-[44px] w-full bg-transparent px-2 outline-none"
+              aria-label="Refund amount in euro"
+            />
+          </span>
+        </label>
+        <label className="block space-y-1 text-sm">
+          <span className="text-[#A1A1AA]">Your ANSR password</span>
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="min-h-[44px] w-full rounded-xl border border-[#2A2A2F] bg-[#0A0A0B] px-3 outline-none"
+          />
+        </label>
+        <p className="text-xs text-[#8B8B93]">
+          The caller gets this back on the card they paid with. The fees on the payment aren't returned, so the refund comes out of your balance.
+          Every refund is recorded with your name and the time.
+        </p>
+        {err ? <p className="text-sm text-[#FF8A3D]">{err}</p> : null}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-[44px] rounded-full border border-[#3F3F46] px-4 text-sm font-semibold">Cancel</button>
+          <button type="submit" disabled={!valid || busy} className="min-h-[44px] rounded-full bg-[#D4FF3F] px-5 text-sm font-semibold text-[#0A0A0B] disabled:opacity-40">
+            {busy ? "Refunding…" : Number.isFinite(cents) && cents > 0 ? `Refund ${eur(cents)}` : "Refund"}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
 

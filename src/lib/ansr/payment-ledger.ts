@@ -104,6 +104,8 @@ export function eventLine(e: LedgerEvent, staff = false): string | null {
       return `Refund failed${d.error ? `: ${d.error}` : d.reason ? `: ${d.reason}` : ""}`;
     case "dispute":
       return `Card dispute: ${String(d.status ?? "").replace(/_/g, " ")}${d.reason ? ` (${String(d.reason).replace(/_/g, " ")})` : ""}${e.amount_cents ? ` · ${eur(e.amount_cents)}` : ""}`;
+    case "note":
+      return d.text ? String(d.text) : staff ? "note" : null;
     case "status_changed":
       return staff ? `Status ${d.from} → ${d.to}` : null;
     default:

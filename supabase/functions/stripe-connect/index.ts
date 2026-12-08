@@ -9,7 +9,9 @@
 //      for the embedded sign-up form
 // POST { action: "status" }                  (signed in) → { connected, chargesEnabled, payoutsEnabled, detailsSubmitted, due }
 // POST { action: "dashboard" }               (signed in) → { url } one-time link to their Stripe Express dashboard
-// POST { action: "refund", id, amountCents? } (signed in) → refunds a call payment (whole or part)
+// POST { action: "refund", id, password, amountCents? } (signed in) → refunds a call payment (whole or part)
+//      The account password must be typed again: it's checked with Supabase Auth before
+//      any money moves. 5 wrong passwords in 15 minutes locks refunds for 15 minutes.
 //      The caller gets their money back in full; ANSR's fee isn't returned (the card fee and
 //      phone charge are already spent), so the refund comes out of the business's balance.
 //      Every refund is written to the payment trail with who did it and Stripe's refund ID.
@@ -22,6 +24,8 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
   auth: { persistSession: false },
 });
 const KEY = Deno.env.get("STRIPE_CONNECT_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 // Publishable key: public by design (it is shown in every browser that loads Stripe).
 const PK =
   Deno.env.get("STRIPE_PUBLISHABLE_KEY") ??
@@ -145,6 +149,38 @@ async function session(businessId: string, email: string | null) {
   return { clientSecret: sess.client_secret as string, publishableKey: PK };
 }
 
+// ---------- refund password check
+const LOCK_TRIES = 5;
+const LOCK_MINUTES = 15;
+async function checkPassword(businessId: string, paymentId: string, userId: string, email: string | null, password: unknown, who: string) {
+  if (typeof password !== "string" || !password) throw new Error("Type your ANSR password to refund");
+  if (!email || !ANON) throw new Error("Refunds can't be checked right now. Try again later.");
+  const since = new Date(Date.now() - LOCK_MINUTES * 60_000).toISOString();
+  const { count } = await db
+    .from("payment_events")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", businessId)
+    .eq("event", "note")
+    .eq("detail->>kind", "refund_password_wrong")
+    .gte("created_at", since);
+  if ((count ?? 0) >= LOCK_TRIES) throw new Error(`Too many wrong passwords. Refunds are locked for ${LOCK_MINUTES} minutes.`);
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: ANON, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (res.ok && body?.user?.id === userId) return;
+  if (res.status === 400 || res.status === 401 || (res.ok && body?.user?.id !== userId)) {
+    await db.rpc("log_payment_event", {
+      p_payment: paymentId, p_event: "note", p_amount_cents: null, p_stripe_object: null, p_actor: who,
+      p_detail: { kind: "refund_password_wrong", text: "Refund blocked: wrong password" },
+    });
+    throw new Error("That password isn't right");
+  }
+  throw new Error("Couldn't check your password. Try again in a minute.");
+}
+
 async function refund(businessId: string, id: string, who: string, amountCents?: number) {
   const { data: p } = await db.from("call_payments").select("*").eq("id", id).eq("business_id", businessId).maybeSingle();
   if (!p) throw new Error("Payment not found");
@@ -213,6 +249,11 @@ Deno.serve(async (req) => {
       }
       case "refund":
         if (typeof body.id !== "string") return json({ error: "Missing payment" }, 400);
+        {
+          const { data: mine } = await db.from("call_payments").select("id").eq("id", body.id).eq("business_id", who.businessId).maybeSingle();
+          if (!mine) return json({ error: "Payment not found" }, 404);
+        }
+        await checkPassword(who.businessId, body.id, who.userId, who.userEmail, body.password, `user:${who.userId}${who.userEmail ? ` (${who.userEmail})` : ""}`);
         return json(await refund(who.businessId, body.id, `user:${who.userId}${who.userEmail ? ` (${who.userEmail})` : ""}`, typeof body.amountCents === "number" ? body.amountCents : undefined));
       default:
         return json({ error: "Unknown action" }, 400);
