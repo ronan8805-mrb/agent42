@@ -66,7 +66,7 @@ export async function signOutOfSupabase() {
 
 export async function sendPasswordReset(email: string): Promise<string | null> {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: typeof window !== "undefined" ? `${window.location.origin}/login` : undefined,
+    redirectTo: typeof window !== "undefined" ? `${window.location.origin}/reset-password` : undefined,
   });
   return error ? friendly(error.message) : null;
 }
@@ -231,9 +231,8 @@ export function watchSupabaseSession() {
     setTimeout(() => {
       if (event === "SIGNED_OUT") clearSupabaseUsers();
       else if (event === "PASSWORD_RECOVERY") {
-        void loadSupabaseAccount().then(() => {
-          window.location.assign("/app/settings?reset=1");
-        });
+        // The /reset-password page asks for the new password.
+        if (window.location.pathname !== "/reset-password") window.location.assign("/reset-password");
       }
       else if (event === "SIGNED_IN" || event === "USER_UPDATED") void loadSupabaseAccount();
     }, 0);
