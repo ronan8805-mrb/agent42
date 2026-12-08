@@ -25,7 +25,13 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 const KEY = Deno.env.get("STRIPE_CONNECT_KEY") ?? Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const ANON = (() => {
+  try {
+    const keys = Object.values(JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}") as Record<string, string>).filter(Boolean);
+    if (keys.length) return keys[0];
+  } catch { /* fall back to the legacy anon key */ }
+  return Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+})();
 // Publishable key: public by design (it is shown in every browser that loads Stripe).
 const PK =
   Deno.env.get("STRIPE_PUBLISHABLE_KEY") ??
