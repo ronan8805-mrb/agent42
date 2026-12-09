@@ -190,6 +190,7 @@ function BookingForm(props: {
   const [endTime, setEndTime] = useState(b?.ends_at ? dublinTime(b.ends_at) : "17:00");
   const [allDay, setAllDay] = useState(block && b ? dublinTime(b.starts_at) === "00:00" && minutesOf(b) >= 1439 : false);
   const [mins, setMins] = useState(b ? minutesOf(b) : 60);
+  const [lastDay, setLastDay] = useState("");
   const [notes, setNotes] = useState(b ? notesOf(b) : "");
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLElement>(null);
@@ -205,6 +206,8 @@ function BookingForm(props: {
   const clashes = props.others.filter(
     (o) => o.id !== b?.id && +new Date(o.starts_at) < +endsAt && +new Date(o.ends_at ?? +new Date(o.starts_at) + 3600000) > +startsAt,
   );
+  // Several whole days off are saved as one block per day (each day stays a normal booking row).
+  const spanDays = block && allDay && !b && lastDay && lastDay > date ? Math.min(60, Math.round((+new Date(lastDay) - +new Date(date)) / 864e5) + 1) : 1;
   const valid = !!date && !badEnd && (block || name.trim().length > 0);
 
   async function save() {
@@ -225,12 +228,18 @@ function BookingForm(props: {
       ends_at: endsAt.toISOString(),
       details,
     };
-    const { error } = b
-      ? await supabase.from("bookings").update(row).eq("id", b.id)
-      : await supabase.from("bookings").insert({ ...row, business_id: props.businessId, status: "confirmed", calendar: "ansr" });
+    const rowsToAdd = Array.from({ length: spanDays }, (_, i) => ({
+      ...row,
+      starts_at: i ? dublinToUtc(addDays(date, i), "00:00").toISOString() : row.starts_at,
+      ends_at: i ? dublinToUtc(addDays(date, i + 1), "00:00").toISOString() : row.ends_at,
+      business_id: props.businessId,
+      status: "confirmed",
+      calendar: "ansr",
+    }));
+    const { error } = b ? await supabase.from("bookings").update(row).eq("id", b.id) : await supabase.from("bookings").insert(rowsToAdd);
     setBusy(false);
     if (error) return void toast.error(error.message);
-    toast.success(b ? "Saved" : block ? "Time blocked off. ANSR won't book anyone in then." : "Booking added");
+    toast.success(b ? "Saved" : block ? `${spanDays > 1 ? `${spanDays} days` : "Time"} blocked off. ANSR won't book anyone in then.` : "Booking added");
     props.onSaved();
   }
 
@@ -303,6 +312,13 @@ function BookingForm(props: {
             <input type="time" step={300} className={input} value={time} onChange={(e) => setTime(e.target.value)} />
           </label>
         )}
+
+        {block && allDay && !b ? (
+          <label className="space-y-1 text-sm">
+            <span className="text-[#A1A1AA]">Last day off (optional)</span>
+            <input type="date" className={input} value={lastDay} min={date} onChange={(e) => setLastDay(e.target.value)} />
+          </label>
+        ) : null}
 
         {block && !allDay ? (
           <>
