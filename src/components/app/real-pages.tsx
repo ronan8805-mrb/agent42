@@ -2,7 +2,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSessionUser } from "@/lib/store";
-import { CalendarConnect } from "@/components/app/calendar-connect";
+import { CalendarEditor } from "@/components/app/calendar-editor";
 import {
   OUTCOME,
   dayLabel,
@@ -11,7 +11,6 @@ import {
   mmss,
   prettyPhone,
   useRealActivity,
-  type RealBooking,
   type RealCall,
 } from "@/lib/ansr/activity";
 
@@ -109,64 +108,7 @@ export function RealCalls({ only }: { only?: "messages" }) {
   );
 }
 
+/** Calendar for real accounts: view, add, edit, cancel, and block time off. */
 export function RealCalendar() {
-  const user = useSessionUser();
-  const { bookings } = useRealActivity(user?.businessId, true);
-  const groups = new Map<string, RealBooking[]>();
-  for (const b of bookings ?? []) {
-    const k = new Date(b.starts_at).toDateString();
-    groups.set(k, [...(groups.get(k) ?? []), b]);
-  }
-  return (
-    <div className="mx-auto max-w-3xl space-y-4 text-[#FAFAF9]">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
-        <p className="mt-1 text-sm text-[#8B8B93]">Bookings ANSR made for the next two weeks.</p>
-      </div>
-      <CalendarConnect />
-      {bookings === null ? (
-        <Empty>Loading…</Empty>
-      ) : groups.size === 0 ? (
-        <Empty>Nothing booked yet. When ANSR books a caller in, it shows up here.</Empty>
-      ) : (
-        [...groups.entries()].map(([day, list]) => (
-          <section key={day} className={card}>
-            <h2 className="border-b border-[#1F1F23] px-4 py-3 text-[15px] font-semibold">
-              {isToday(list[0].starts_at) ? "Today" : dayLabel(list[0].starts_at)}
-            </h2>
-            <ul>
-              {list.map((b) => (
-                <li key={b.id} className="flex items-start justify-between gap-3 border-t border-[#1F1F23] px-4 py-3 first:border-t-0">
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold">
-                      {hhmm(b.starts_at)} · {b.service || "Booking"}
-                    </span>
-                    <span className="block text-sm text-[#A1A1AA]">
-                      {b.customer_name}
-                      {b.customer_phone ? (
-                        <>
-                          {" · "}
-                          <a href={`tel:${b.customer_phone}`} className="text-[#D4FF3F]">
-                            {prettyPhone(b.customer_phone)}
-                          </a>
-                        </>
-                      ) : null}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
-                    {b.payment_status ? (
-                      <span className="rounded-full bg-[#D4FF3F] px-2.5 py-0.5 text-xs font-semibold text-[#0A0A0B]">
-                        {b.payment_status === "paid" ? "Paid" : "Deposit paid"}
-                      </span>
-                    ) : null}
-                    {b.status === "pending" ? <span className="rounded-full border border-[#FFB27A] px-2.5 py-0.5 text-xs text-[#FFB27A]">To confirm</span> : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
-    </div>
-  );
+  return <CalendarEditor />;
 }
