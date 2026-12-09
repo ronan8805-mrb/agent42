@@ -1,0 +1,41 @@
+{"id":"massage","g":"Beauty & wellness","l":"Massage & spa","n":"Please arrive 10 minutes early to fill in a short health form. Let us know about any injuries, medical conditions or pregnancy when you book.",
+"d":[
+["Therapists' names","e.g. Anna, Marek, Sinéad"],
+["Who specialises in what","e.g. Marek: sports massage, Anna: pregnancy & hot stones"],
+["Male or female therapist on request?","e.g. Yes, ask when booking"],
+["Couples room?","e.g. Yes, one couples room"],
+["Deposit rule","e.g. €20 for treatments over 60 minutes"],
+["Cancellation / no-show policy","e.g. 24 hours or deposit kept"],
+["Health questions before booking","e.g. Injuries, blood pressure, pregnancy, recent surgery"],
+["Pregnancy massage","e.g. From 12 weeks, with a trained therapist"],
+["Health insurance receipts","e.g. Receipts for VHI, Laya & Irish Life Health where covered"],
+["Walk-ins?","e.g. Only if a therapist is free"],
+["Gift vouchers","e.g. Yes, any amount, posted or emailed"],
+["Parking","e.g. Free parking behind the building"],
+["Payment methods","e.g. Card, cash, vouchers"]
+],
+"c":[
+["Massage",["Swedish / relaxing massage (30 min)","Swedish / relaxing massage (60 min)","Deep tissue massage (60 min)","Sports massage (45 min)","Back, neck & shoulders (30 min)","Hot stone massage (75 min)","Aromatherapy massage (60 min)","Indian head massage (30 min)","Reflexology (45 min)"]],
+["Pregnancy & specialist",["Pregnancy massage (60 min)","Lymphatic drainage (60 min)","Injury / remedial massage (45 min)"]],
+["Couples & packages",["Couples massage (60 min)","Spa day package","Massage & facial package"]],
+["Spa extras",["Express facial","Body scrub","Sauna / steam room"]],
+["Gift vouchers",["Gift voucher (any amount)","Treatment voucher"]]
+],
+"q":[
+["Have you anything today?","e.g. ANSR checks the diary and offers the next slot"],
+["How much is a 60-minute massage?","e.g. From €XX"],
+["What's the difference between Swedish and deep tissue?","e.g. Swedish is relaxing, deep tissue works on tight muscles"],
+["Can I ask for a male or female therapist?","e.g. Yes, we'll do our best"],
+["Do you do couples massages?","e.g. Yes, in our couples room"],
+["Can I have a massage while pregnant?","e.g. Yes, from 12 weeks, with a trained therapist"],
+["Can I claim it on my health insurance?","e.g. We give receipts for VHI, Laya and Irish Life Health"],
+["Do you sell gift vouchers?","e.g. Yes, any amount"]
+],
+"r":[
+["Wants to book a treatment","book",["book","msg"]],
+["Cancelling with less than 24 hours' notice","msg",["msg","book","put"]],
+["Pain or a reaction after a treatment","put",["put","msg"]],
+["Couples or group booking","quote",["quote","msg"]],
+["Complaint","msg",["msg","put"]],
+["Sales or marketing call","block",["block","msg"]]
+]}

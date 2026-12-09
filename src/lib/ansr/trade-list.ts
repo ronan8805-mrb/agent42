@@ -16,6 +16,11 @@ export const TRADES = [
     "group": "Beauty & wellness"
   },
   {
+    "id": "massage",
+    "label": "Massage & spa",
+    "group": "Beauty & wellness"
+  },
+  {
     "id": "gym",
     "label": "Gym & fitness",
     "group": "Beauty & wellness"

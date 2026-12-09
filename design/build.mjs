@@ -26,7 +26,7 @@ fs.mkdirSync(TMP, { recursive: true });
 
 // ---------- data
 const ORDER = [
-  "salon", "barber", "beauty", "gym",
+  "salon", "barber", "beauty", "massage", "gym",
   "garage", "tyres", "cvrt", "plumber", "electric", "lock", "taxi", "driving",
   "steel", "carpenter",
   "dental", "gp", "physio", "vet",

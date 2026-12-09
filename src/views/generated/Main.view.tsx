@@ -251,7 +251,7 @@ export function MainView(props: Record<string, unknown>) {
 {" "}
 <a href="/industries/courier" style={{ padding: "14px 22px", border: "1px solid #2A2A2F", borderRadius: "999px", color: "#FAFAF9", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"Logistics"}</a>
 {" "}
-<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #D4FF3F", borderRadius: "999px", color: "#D4FF3F", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"All 26 trades"}</a>
+<a href="/industries" style={{ padding: "14px 22px", border: "1px solid #D4FF3F", borderRadius: "999px", color: "#D4FF3F", textDecoration: "none", fontSize: "16px" }} className="ind-chip">{"All 27 trades"}</a>
 {" "}</div>
 {" "}</div>
 {" "}</section>

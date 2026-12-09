@@ -26,7 +26,7 @@ const ACT: Record<string, string> = {
 };
 
 const IMAGE: Record<string, string> = {
-  salon: "salon", barber: "salon", beauty: "salon", gym: "alcove",
+  salon: "salon", barber: "salon", beauty: "salon", massage: "alcove", gym: "alcove",
   garage: "trades", tyres: "trades", cvrt: "warehouse", plumber: "trades", electric: "trades", lock: "trades",
   taxi: "city-dusk", driving: "city-dusk", steel: "warehouse", carpenter: "trades",
   dental: "clinic", gp: "clinic", physio: "clinic", vet: "clinic",
