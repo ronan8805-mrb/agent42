@@ -30,6 +30,7 @@ const ORDER = [
   "garage", "tyres", "cvrt", "plumber", "electric", "lock", "taxi", "driving",
   "steel", "carpenter",
   "dental", "gp", "physio", "vet",
+  "groomer",
   "resto", "takeaway", "hotel",
   "solicitor", "accountant", "property", "clean", "courier",
   "other", // general template for any business not listed

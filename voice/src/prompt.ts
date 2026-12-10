@@ -46,7 +46,9 @@ export function knowledgeText(ctx: Context): string {
   if (det.length) out.push("", "ABOUT THE BUSINESS", ...det.map(([k, v]) => `- ${k}: ${v}`));
   const pricesOn = kb.prices_on && ctx.pricesOn;
   if (pricesOn) {
-    const lines = kb.prices.flatMap((c) => c.items.filter((i) => filled(i.name)).map((i) =>
+    // Big price lists (a groomer lists 200+ breeds) only send the items that have a price.
+    const many = kb.prices.reduce((n, c) => n + c.items.length, 0) > 80;
+    const lines = kb.prices.flatMap((c) => c.items.filter((i) => filled(i.name) && (!many || filled(i.price))).map((i) =>
       `- ${c.category} / ${i.name}: ${filled(i.price) ? i.price : "no set price, offer a quote"}`));
     if (lines.length) out.push("", "PRICES (only quote these; anything else gets a quote)", ...lines);
   } else {

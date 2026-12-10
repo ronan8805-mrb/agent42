@@ -1,0 +1,767 @@
+{
+"id": "groomer",
+"g": "Pets",
+"l": "Dog groomer",
+"n": "Please walk your dog before the appointment and bring their vaccination card on the first visit. Tell us the breed, size, age, coat condition and any health problems, nerves or skin issues when you book. Prices depend on breed, size and coat: matted coats cost more. Double-coated breeds (huskies, shepherds, retrievers) are deshedded, not shaved.",
+"d": [
+[
+"Groomers' names",
+"e.g. Shauna, Kev, Laura"
+],
+[
+"Who specialises in what",
+"e.g. Laura: hand stripping & terriers, Kev: big dogs & doodles"
+],
+[
+"Qualifications & insurance",
+"e.g. City & Guilds qualified, fully insured"
+],
+[
+"Dogs you groom",
+"e.g. All breeds and sizes, no dogs over 50 kg"
+],
+[
+"Cats or other pets?",
+"e.g. Cats by appointment, no rabbits"
+],
+[
+"How prices are worked out",
+"e.g. By breed, size and coat condition. Matted coats cost extra"
+],
+[
+"How long a groom takes",
+"e.g. 2–4 hours depending on size and coat"
+],
+[
+"Drop-off & collection",
+"e.g. Drop off 9–10am, we text when ready"
+],
+[
+"Cage-free or crates?",
+"e.g. Cage-free, dogs wait in a quiet room"
+],
+[
+"Breeds you don't take",
+"e.g. None / no giant breeds over 60 kg / no cords (Puli, Komondor)"
+],
+[
+"Biggest dog you can lift and bath",
+"e.g. Up to 70 kg with our walk-in bath"
+],
+[
+"Coat types you're best at",
+"e.g. Doodles & poodle crosses, hand stripping terriers, show trims"
+],
+[
+"Do you shave double-coated breeds?",
+"e.g. No, deshed only unless the vet asks. Shaving damages the coat"
+],
+[
+"Styles you offer",
+"e.g. Puppy, teddy bear, lamb, breed standard, show, Asian fusion"
+],
+[
+"Creative grooming / pet-safe colour?",
+"e.g. Yes, pet-safe dyes for ears and tails"
+],
+[
+"Vaccinations required",
+"e.g. Up-to-date vaccines incl. kennel cough, bring the card on first visit"
+],
+[
+"Puppy introduction",
+"e.g. Puppy intro groom from 12 weeks, once vaccinated"
+],
+[
+"Nervous, reactive or senior dogs",
+"e.g. Quiet early slots, one-to-one, owner can stay"
+],
+[
+"Matted coats policy",
+"e.g. We shave off heavy matting for the dog's welfare, extra charge"
+],
+[
+"Aggressive dogs / muzzles",
+"e.g. Muzzle may be used for safety, we stop if the dog is distressed"
+],
+[
+"Health problems",
+"e.g. Tell us about skin issues, lumps, heart or joint problems. We'll flag anything we find"
+],
+[
+"Fleas policy",
+"e.g. Flea bath at extra cost, dog must be treated first"
+],
+[
+"Products & allergies",
+"e.g. Hypoallergenic shampoo on request"
+],
+[
+"Hand stripping",
+"e.g. Yes for terriers & spaniels"
+],
+[
+"Breed standard cuts",
+"e.g. Yes, show and breed trims"
+],
+[
+"Mobile grooming van?",
+"e.g. Yes within 20 km, €XX extra"
+],
+[
+"Collection & drop-home",
+"e.g. Pet taxi within 10 km, €XX"
+],
+[
+"Deposit rule",
+"e.g. €10 for new clients and big dogs"
+],
+[
+"Cancellation / no-show policy",
+"e.g. 24 hours' notice or the deposit is kept"
+],
+[
+"Late collection",
+"e.g. €XX for every 30 minutes after closing"
+],
+[
+"Rebooking",
+"e.g. Most dogs every 6–8 weeks, book the next one at collection"
+],
+[
+"Retail",
+"e.g. Shampoos, brushes, treats & collars"
+],
+[
+"Gift vouchers",
+"e.g. Yes, any amount"
+],
+[
+"Parking",
+"e.g. Free parking outside"
+],
+[
+"Payment methods",
+"e.g. Card, cash, Revolut"
+]
+],
+"c": [
+[
+"Full groom by size (bath, dry, cut, nails, ears)",
+[
+"Full groom – toy (under 5 kg)",
+"Full groom – small (5–10 kg)",
+"Full groom – medium (10–25 kg)",
+"Full groom – large (25–40 kg)",
+"Full groom – giant (40 kg +)"
+]
+],
+[
+"Full groom price by breed – curly & non-shedding coats",
+[
+"Toy Poodle",
+"Miniature Poodle",
+"Standard Poodle",
+"Bichon Frise",
+"Bolognese",
+"Coton de Tulear",
+"Portuguese Water Dog",
+"Spanish Water Dog",
+"Lagotto Romagnolo",
+"Irish Water Spaniel",
+"Curly-coated Retriever",
+"Barbet",
+"Bedlington Terrier",
+"Kerry Blue Terrier",
+"Soft-coated Wheaten Terrier",
+"Löwchen"
+]
+],
+[
+"Full groom price by breed – doodles & designer crosses",
+[
+"Cockapoo",
+"Cavapoo",
+"Maltipoo",
+"Labradoodle (mini)",
+"Labradoodle (standard)",
+"Australian Labradoodle",
+"Goldendoodle (mini)",
+"Goldendoodle (standard)",
+"Bernedoodle",
+"Sheepadoodle",
+"Aussiedoodle",
+"Schnoodle",
+"Yorkiepoo",
+"Shih-poo",
+"Poochon / Bichpoo",
+"Cavachon",
+"Springerdoodle / Sproodle",
+"Pomapoo",
+"Westiepoo",
+"Jackapoo",
+"Puggle",
+"Chorkie",
+"Morkie",
+"Jug",
+"Other crossbreed (by size & coat)"
+]
+],
+[
+"Full groom price by breed – long & silky coats",
+[
+"Shih Tzu",
+"Lhasa Apso",
+"Maltese",
+"Yorkshire Terrier",
+"Havanese",
+"Pekingese",
+"Japanese Chin",
+"Papillon",
+"Tibetan Terrier",
+"Tibetan Spaniel",
+"Silky Terrier",
+"Skye Terrier",
+"Long-haired Chihuahua",
+"Long-haired Dachshund (miniature)",
+"Long-haired Dachshund (standard)",
+"Cavalier King Charles Spaniel",
+"King Charles Spaniel",
+"Chinese Crested (powderpuff)",
+"Afghan Hound",
+"Bearded Collie",
+"Old English Sheepdog",
+"Briard",
+"Polish Lowland Sheepdog",
+"Bergamasco",
+"Puli (cords)",
+"Komondor (cords)"
+]
+],
+[
+"Full groom price by breed – spaniels & setters",
+[
+"Cocker Spaniel (working)",
+"Cocker Spaniel (show)",
+"American Cocker Spaniel",
+"English Springer Spaniel",
+"Welsh Springer Spaniel",
+"Field Spaniel",
+"Sussex Spaniel",
+"Clumber Spaniel",
+"Brittany",
+"Irish Setter",
+"Irish Red and White Setter",
+"English Setter",
+"Gordon Setter",
+"Large Münsterländer",
+"Small Münsterländer"
+]
+],
+[
+"Full groom price by breed – wire coats & hand stripping",
+[
+"Border Terrier",
+"West Highland White Terrier",
+"Cairn Terrier",
+"Scottish Terrier",
+"Norfolk Terrier",
+"Norwich Terrier",
+"Wire Fox Terrier",
+"Airedale Terrier",
+"Welsh Terrier",
+"Lakeland Terrier",
+"Irish Terrier",
+"Glen of Imaal Terrier",
+"Sealyham Terrier",
+"Dandie Dinmont Terrier",
+"Jack Russell (wire / broken coat)",
+"Parson Russell Terrier (wire)",
+"Patterdale Terrier (wire)",
+"Wire-haired Dachshund (miniature)",
+"Wire-haired Dachshund (standard)",
+"Miniature Schnauzer",
+"Standard Schnauzer",
+"Giant Schnauzer",
+"Affenpinscher",
+"Brussels Griffon",
+"Petit Basset Griffon Vendéen",
+"Grand Basset Griffon Vendéen",
+"German Wirehaired Pointer",
+"Wirehaired Vizsla",
+"Italian Spinone",
+"Irish Wolfhound",
+"Scottish Deerhound",
+"Otterhound",
+"Bouvier des Flandres",
+"Wire-haired Lurcher"
+]
+],
+[
+"Full groom price by breed – double coats (deshedding)",
+[
+"Golden Retriever",
+"Labrador Retriever",
+"Flat-coated Retriever",
+"Nova Scotia Duck Tolling Retriever",
+"Chesapeake Bay Retriever",
+"German Shepherd",
+"Belgian Shepherd (Malinois)",
+"Belgian Shepherd (Tervueren)",
+"Belgian Shepherd (Groenendael)",
+"Dutch Shepherd",
+"Border Collie",
+"Rough Collie",
+"Smooth Collie",
+"Shetland Sheepdog",
+"Australian Shepherd",
+"Miniature American Shepherd",
+"Pembroke Welsh Corgi",
+"Cardigan Welsh Corgi",
+"Siberian Husky",
+"Alaskan Malamute",
+"Samoyed",
+"Akita",
+"Japanese Akita",
+"Shiba Inu",
+"Chow Chow",
+"Keeshond",
+"Pomeranian",
+"Japanese Spitz",
+"German Spitz",
+"Finnish Lapphund",
+"Swedish Vallhund",
+"Norwegian Elkhound",
+"Eurasier",
+"Bernese Mountain Dog",
+"Greater Swiss Mountain Dog",
+"Newfoundland",
+"Saint Bernard",
+"Leonberger",
+"Pyrenean Mountain Dog",
+"Tibetan Mastiff",
+"Anatolian Shepherd",
+"Caucasian Shepherd",
+"Estrela Mountain Dog",
+"Hovawart",
+"Rottweiler"
+]
+],
+[
+"Bath & tidy price by breed – short & smooth coats",
+[
+"Chihuahua (smooth)",
+"Miniature Pinscher",
+"Pug",
+"French Bulldog",
+"Boston Terrier",
+"Dachshund (smooth, miniature)",
+"Dachshund (smooth, standard)",
+"Jack Russell Terrier (smooth)",
+"Parson Russell Terrier (smooth)",
+"Patterdale Terrier (smooth)",
+"Manchester Terrier",
+"English Toy Terrier",
+"Beagle",
+"Basset Hound",
+"Bloodhound",
+"Whippet",
+"Italian Greyhound",
+"Greyhound",
+"Lurcher (smooth)",
+"Saluki",
+"Sloughi",
+"Borzoi",
+"Basenji",
+"Pharaoh Hound",
+"Ibizan Hound",
+"Staffordshire Bull Terrier",
+"American Staffordshire Terrier",
+"American Bully",
+"Bull Terrier",
+"Miniature Bull Terrier",
+"English Bulldog",
+"American Bulldog",
+"Boxer",
+"Dalmatian",
+"Dobermann",
+"Great Dane",
+"Weimaraner",
+"Hungarian Vizsla",
+"German Shorthaired Pointer",
+"English Pointer",
+"Rhodesian Ridgeback",
+"Shar Pei",
+"Mastiff",
+"Bullmastiff",
+"Cane Corso",
+"Dogue de Bordeaux",
+"Neapolitan Mastiff",
+"Boerboel",
+"Labrador cross (short coat)",
+"Chinese Crested (hairless)",
+"Xoloitzcuintle"
+]
+],
+[
+"Styles & cuts",
+[
+"Puppy cut (same length all over)",
+"Teddy bear cut (round face)",
+"Lamb cut (short body, fuller legs)",
+"Kennel / short all-over cut",
+"Summer cut (non-double coats only)",
+"Breed standard trim",
+"Show trim",
+"Lion cut",
+"Continental clip (poodle)",
+"English saddle clip (poodle)",
+"Modern / Dutch clip",
+"Sporting / retriever clip",
+"Miami / bikini clip",
+"Schnauzer trim (beard & eyebrows)",
+"Westie / terrier round head",
+"Topknot (Shih Tzu, Yorkie, Maltese)",
+"Asian fusion / Korean style",
+"Bedlington lamb trim",
+"Spaniel field trim",
+"Spaniel show trim",
+"Doodle teddy face",
+"Round pom-pom head",
+"Mohawk",
+"Show coat maintenance (long coat kept long)",
+"Cord care (Puli, Komondor)",
+"Creative colour (pet-safe dye)"
+]
+],
+[
+"Bath & tidy",
+[
+"Bath, blow-dry & brush – small",
+"Bath, blow-dry & brush – medium",
+"Bath, blow-dry & brush – large",
+"Face, feet & tail tidy",
+"Sanitary trim"
+]
+],
+[
+"Specialist coats",
+[
+"Hand stripping",
+"Deshedding treatment",
+"De-matting (per 15 min)",
+"Breed standard / show trim",
+"Double coat undercoat removal"
+]
+],
+[
+"Puppies & seniors",
+[
+"Puppy introduction groom",
+"Puppy bath & tidy",
+"Senior / gentle groom",
+"Nervous dog one-to-one groom"
+]
+],
+[
+"Quick services",
+[
+"Nail clip",
+"Nail grind",
+"Ear cleaning",
+"Teeth brushing",
+"Paw balm & pad trim",
+"Anal gland expression"
+]
+],
+[
+"Spa extras",
+[
+"Flea bath",
+"Medicated shampoo",
+"Oatmeal / sensitive shampoo",
+"Conditioning mask",
+"Blueberry facial",
+"Cologne & bandana"
+]
+],
+[
+"Cats",
+[
+"Cat groom",
+"Cat lion cut",
+"Cat nail clip"
+]
+],
+[
+"Mobile & collection",
+[
+"Mobile van groom",
+"Pet taxi collection",
+"Drop-home service"
+]
+],
+[
+"Packages & vouchers",
+[
+"Groom package (6 grooms)",
+"Monthly maintenance plan",
+"Gift voucher"
+]
+]
+],
+"q": [
+[
+"Have you anything this week?",
+"e.g. ANSR checks the diary and offers the next free slot"
+],
+[
+"How much for a full groom?",
+"e.g. Depends on breed and size: small from €XX, large from €XX"
+],
+[
+"How much for my cockapoo / doodle?",
+"e.g. From €XX, more if matted"
+],
+[
+"How much for a Shih Tzu / cockapoo / labradoodle?",
+"e.g. ANSR quotes your price for that breed and size"
+],
+[
+"Can you do a teddy bear cut?",
+"e.g. Yes, round face and fluffy legs"
+],
+[
+"Can you shave my husky / golden retriever?",
+"e.g. We deshed double coats instead. Shaving damages the coat and doesn't keep them cool"
+],
+[
+"Can you do a breed standard / show trim?",
+"e.g. Yes, tell us if it's for a show"
+],
+[
+"Can you do a Continental or lion clip on my poodle?",
+"e.g. Yes, poodle clips are priced by size"
+],
+[
+"Do you do creative colour?",
+"e.g. Yes, pet-safe dye on ears and tails"
+],
+[
+"My dog's coat is corded (Puli / Komondor), can you do him?",
+"e.g. Yes, cord care by appointment / no, we refer you to [groomer]"
+],
+[
+"How long will it take?",
+"e.g. 2–4 hours, we text you when ready"
+],
+[
+"Can I stay with my dog?",
+"e.g. For nervous dogs and puppies, yes"
+],
+[
+"My dog is very nervous / reactive, can you still do him?",
+"e.g. Yes, we book a quiet early slot one-to-one"
+],
+[
+"When can my puppy have his first groom?",
+"e.g. From 12 weeks, once fully vaccinated"
+],
+[
+"Does my dog need vaccinations?",
+"e.g. Yes, including kennel cough. Bring the card the first time"
+],
+[
+"My dog is matted, can you brush it out?",
+"e.g. Light knots yes. Heavy matting is shaved off for his welfare"
+],
+[
+"Do you do hand stripping?",
+"e.g. Yes for terriers and spaniels"
+],
+[
+"Can you do just a nail clip?",
+"e.g. Yes, walk-in or a 10-minute slot"
+],
+[
+"Do you use cages?",
+"e.g. No, we're cage-free"
+],
+[
+"Do you have a mobile van / can you collect him?",
+"e.g. Mobile van within 20 km, pet taxi within 10 km"
+],
+[
+"Do you groom cats?",
+"e.g. Yes, by appointment"
+],
+[
+"How often should my dog be groomed?",
+"e.g. Every 6–8 weeks for most coats"
+],
+[
+"Do you do flea baths?",
+"e.g. Yes, at extra cost"
+],
+[
+"Do you sell gift vouchers?",
+"e.g. Yes, any amount"
+],
+[
+"Is my dog ready?",
+"e.g. ANSR takes a message and the groomer texts you"
+]
+],
+"r": [
+[
+"Wants to book a groom",
+"book",
+[
+"book",
+"msg"
+]
+],
+[
+"New client (ask breed, size, coat, vaccines, health issues)",
+"book",
+[
+"book",
+"msg"
+]
+],
+[
+"Nervous, reactive or aggressive dog",
+"msg",
+[
+"msg",
+"book"
+]
+],
+[
+"Dog has a health problem, skin condition or is elderly",
+"msg",
+[
+"msg",
+"book",
+"put"
+]
+],
+[
+"Heavily matted coat",
+"quote",
+[
+"quote",
+"book",
+"msg"
+]
+],
+[
+"Injury, cut or reaction after a groom",
+"put",
+[
+"put",
+"msg"
+]
+],
+[
+"Wants a double-coated breed shaved",
+"msg",
+[
+"msg",
+"book"
+]
+],
+[
+"Wants a show trim before a dog show",
+"book",
+[
+"book",
+"quote",
+"msg"
+]
+],
+[
+"Dog unwell or injured right now (tell them to ring their vet)",
+"put",
+[
+"put",
+"msg"
+]
+],
+[
+"Complaint about a groom",
+"put",
+[
+"put",
+"msg"
+]
+],
+[
+"Cancelling or moving with less than 24 hours' notice",
+"msg",
+[
+"msg",
+"book",
+"put"
+]
+],
+[
+"Running late to collect",
+"msg",
+[
+"msg",
+"put"
+]
+],
+[
+"Asking if their dog is ready",
+"msg",
+[
+"msg",
+"put"
+]
+],
+[
+"Mobile van or pet taxi booking",
+"book",
+[
+"book",
+"quote",
+"msg"
+]
+],
+[
+"Group or multi-dog booking",
+"quote",
+[
+"quote",
+"book",
+"msg"
+]
+],
+[
+"Wants to buy a gift voucher",
+"msg",
+[
+"msg",
+"put"
+]
+],
+[
+"Groomer job enquiry",
+"msg",
+[
+"msg",
+"block"
+]
+],
+[
+"Sales or marketing call",
+"block",
+[
+"block",
+"msg"
+]
+]
+]
+}

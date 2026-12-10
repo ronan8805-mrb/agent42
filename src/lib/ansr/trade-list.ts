@@ -96,6 +96,11 @@ export const TRADES = [
     "group": "Health"
   },
   {
+    "id": "groomer",
+    "label": "Dog groomer",
+    "group": "Pets"
+  },
+  {
     "id": "resto",
     "label": "Restaurant",
     "group": "Food & hospitality"
