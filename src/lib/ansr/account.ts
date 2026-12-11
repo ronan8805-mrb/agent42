@@ -1,11 +1,12 @@
 import type { CreditSettings, User } from "@/lib/types";
 import { TRADES } from "./trade-list";
 
-/** Prices include VAT. Extra minutes come from prepaid credit. */
+/** Prices include VAT. Extra minutes come from prepaid credit: 15c a minute for answering calls
+ *  on every plan; Elite reminder calls (outbound) have their own included minutes and rate. */
 export const PLANS = {
-  starter: { name: "Starter", price: 99, included: 100, rate: 0.15 },
-  pro: { name: "Pro", price: 149, included: 300, rate: 0.12 },
-  elite: { name: "Elite", price: 249, included: 300, rate: 0.12 },
+  starter: { name: "Starter", price: 99, included: 100, rate: 0.15, outIncluded: 0, outRate: 0 },
+  pro: { name: "Pro", price: 149, included: 300, rate: 0.15, outIncluded: 0, outRate: 0 },
+  elite: { name: "Elite", price: 249, included: 300, rate: 0.15, outIncluded: 150, outRate: 0.23 },
 } as const;
 export const TRIAL = { hours: 24, minutes: 60 } as const;
 export const CREDIT_PACKS = [10, 25, 50, 100] as const;

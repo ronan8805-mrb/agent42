@@ -78,7 +78,9 @@ const statKpis = [
 { label: 'Repeat callers', value: (100 - G.newPct) + '%', sub: 'have called you before', color: '#FAFAF9' }
 ];
 const isPro = this.state.plan === 'pro';
-const PLAN = isPro ? { incl: 300, rate: 0.12, fee: this.state.elite ? 249 : 149 } : { incl: 100, rate: 0.15, fee: 99 };
+const PLAN = isPro ? { incl: 300, rate: 0.15, fee: this.state.elite ? 249 : 149 } : { incl: 100, rate: 0.15, fee: 99 };
+const OUT = { incl: 150, rate: 0.23 };
+const outUsed = this.state.elite ? Math.round(vol * 0.9) : 0;
 const DAY = 7, MDAYS = 31;
 const usedMin = Math.round(vol * 1.6 * DAY / 7);
 const projMin = Math.round(usedMin * MDAYS / DAY);
@@ -96,11 +98,17 @@ const coverMin = (bal + allowed * (pack + (BONUS[pack] || 0))) / PLAN.rate;
 const runDay = runsOut ? Math.min(MDAYS, Math.max(DAY, Math.ceil((Math.max(usedMin, PLAN.incl) + coverMin) / perDay))) : 0;
 const projCost = PLAN.fee + (extraNow * PLAN.rate) + Math.min(needLeft, bal + allowed * pack);
 const starterCost = 99 + Math.max(0, projMin - 100) * 0.15;
-const proCost = 149 + Math.max(0, projMin - 300) * 0.12;
+const proCost = 149 + Math.max(0, projMin - 300) * 0.15;
 const uPct = Math.min(100, Math.round(usedMin / PLAN.incl * 100));
 return {
 isPro, isStarter: !isPro,
-uPlanNote: (this.state.elite ? 'Elite' : isPro ? 'Pro' : 'Starter') + ' · ' + PLAN.incl + ' minutes included, then ' + Math.round(PLAN.rate * 100) + 'c a minute · resets on 1 January',
+uPlanNote: (this.state.elite ? 'Elite' : isPro ? 'Pro' : 'Starter') + ' · ' + PLAN.incl + ' answering minutes included, then ' + Math.round(PLAN.rate * 100) + 'c a minute · resets on 1 January',
+hasOut: !!this.state.elite,
+oUsed: outUsed.toLocaleString('en-IE'), oIncl: String(OUT.incl),
+oPct: String(Math.min(100, Math.round(outUsed / OUT.incl * 100))), oW: Math.min(100, Math.round(outUsed / OUT.incl * 100)) + '%',
+oColor: outUsed >= OUT.incl ? '#FF8A3D' : outUsed >= OUT.incl * 0.8 ? '#FFB27A' : '#D4FF3F',
+oNote: 'Calls ANSR makes to remind your customers · ' + OUT.incl + ' minutes included, then ' + Math.round(OUT.rate * 100) + 'c a minute',
+uRates: [{ label: 'Answering calls (inbound)', value: Math.round(PLAN.rate * 100) + 'c a minute', sub: 'after your ' + PLAN.incl + ' included minutes' }].concat(this.state.elite ? [{ label: 'Reminder calls (outbound)', value: Math.round(OUT.rate * 100) + 'c a minute', sub: 'after your ' + OUT.incl + ' included minutes' }] : []),
 uUsed: usedMin.toLocaleString('en-IE'), uIncl: String(PLAN.incl), uPct: String(uPct), uW: uPct + '%',
 uColor: usedMin >= PLAN.incl ? '#FF8A3D' : usedMin >= PLAN.incl * 0.8 ? '#FFB27A' : '#D4FF3F',
 uMini: [

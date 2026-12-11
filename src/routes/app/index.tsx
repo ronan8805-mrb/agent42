@@ -31,7 +31,7 @@ function Overview() {
       plan={plan}
       elite={isElite(user)}
       business={user.company}
-      real={real ? { calls: act.calls ?? [], bookings: act.bookings ?? [], onUrgentDone: (id) => void act.markUrgentDone(id) } : undefined}
+      real={real ? { calls: act.calls ?? [], bookings: act.bookings ?? [], usage: act.usage, onUrgentDone: (id) => void act.markUrgentDone(id) } : undefined}
       credit={creditOf(user)}
       onCreditChange={(credit) => updateUser(user.id, { credit })}
       onTopUp={

@@ -47,6 +47,8 @@ export interface Store {
   numberByE164(e164: string): Promise<{ id: string; business_id: string } | null>;
   businessNumber(businessId: string): Promise<{ id: string; e164: string } | null>;
   canAnswer(businessId: string): Promise<Answering>;
+  /** Elite reminder calls: included reminder minutes left, or credit for at least 2 outbound minutes. */
+  canCallOut(businessId: string): Promise<boolean>;
   context(businessId: string): Promise<Context | null>;
   createCall(row: Record<string, unknown>): Promise<string>;
   updateCall(id: string, patch: Record<string, unknown>): Promise<void>;
@@ -82,6 +84,10 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     async canAnswer(businessId) {
       const r = await db.rpc("can_answer", { p_business: businessId });
       return (ok(r, "can_answer") as Answering | null) ?? "off";
+    },
+    async canCallOut(businessId) {
+      const r = await db.rpc("can_call_out", { p_business: businessId });
+      return (ok(r, "can_call_out") as boolean | null) === true;
     },
     async context(businessId) {
       const [b, kb, pay, cal] = await Promise.all([

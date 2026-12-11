@@ -315,3 +315,32 @@ test("Elite reminder call: rings from the business number and records the answer
     ws.close();
   } finally { srv.close(); }
 });
+
+test("Elite reminder call: skipped when there are no reminder minutes or credit left", async () => {
+  const srv = await startServer({ plan: "elite", chosen_plan: "elite" }, () => {}, {}, { callOut: false });
+  try {
+    const start = new Date(Date.now() + 26 * 3600_000).toISOString();
+    const bid = await srv.mem.store.insertBooking({ business_id: "biz-1", customer_name: "Ann", customer_phone: "+353871234567", service: "Check-up", starts_at: start, status: "confirmed" });
+    srv.mem.reminders.set("rem-2", { id: "rem-2", business_id: "biz-1", booking_id: bid, customer_phone: "+353871234567", status: "queued", attempts: 0 });
+    const loop = startReminderLoop(srv.deps, srv.newState);
+    await loop.tick();
+    loop.stop();
+    assert.equal(srv.mem.reminders.get("rem-2")!.status, "skipped");
+    assert.match(srv.mem.reminders.get("rem-2")!.outcome_note, /top up/);
+    assert.equal(srv.tel.done.filter((d) => d.what === "dial").length, 0);
+  } finally { srv.close(); }
+});
+
+test("Elite reminder call is saved as an outbound call", async () => {
+  const srv = await startServer({ plan: "elite", chosen_plan: "elite" }, () => {});
+  try {
+    const start = new Date(Date.now() + 26 * 3600_000).toISOString();
+    const bid = await srv.mem.store.insertBooking({ business_id: "biz-1", customer_name: "Ann", customer_phone: "+353871234567", service: "Check-up", starts_at: start, status: "confirmed" });
+    srv.mem.reminders.set("rem-3", { id: "rem-3", business_id: "biz-1", booking_id: bid, customer_phone: "+353871234567", status: "queued", attempts: 0 });
+    const loop = startReminderLoop(srv.deps, srv.newState);
+    await loop.tick();
+    loop.stop();
+    const row = [...srv.mem.calls.values()].find((c) => c.caller_number === "+353871234567")!;
+    assert.equal(row.direction, "outbound");
+  } finally { srv.close(); }
+});

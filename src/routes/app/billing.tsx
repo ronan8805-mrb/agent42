@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { planCheckoutUrl, portalUrl } from "@/lib/ansr/stripe";
 import { loadSupabaseAccount } from "@/lib/ansr/supabase-account";
 import { supabase } from "@/lib/supabase";
+import { useRealActivity } from "@/lib/ansr/activity";
 
 export const Route = createFileRoute("/app/billing")({
   component: Billing,
@@ -31,10 +32,15 @@ function Billing() {
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
-  const minutes = Math.round(
-    calls.filter((c) => new Date(c.startedAt) >= startOfMonth).reduce((n, c) => n + c.durationSec, 0) / 60,
-  );
-  const included = user.plan === "trial" ? TRIAL.minutes : plan.included;
+  // Real accounts: this billing month's minutes from the database (answering and reminder calls apart).
+  const usage = useRealActivity(user.businessId, user.source === "supabase").usage;
+  const minutes = usage
+    ? usage.minutes_used
+    : Math.round(calls.filter((c) => new Date(c.startedAt) >= startOfMonth).reduce((n, c) => n + c.durationSec, 0) / 60);
+  const included = usage ? usage.included_minutes : user.plan === "trial" ? TRIAL.minutes : plan.included;
+  const outIncl = usage ? usage.outbound_included_minutes : plan.outIncluded;
+  const outUsed = usage ? usage.outbound_minutes_used : 0;
+  const outExtra = Math.max(0, outUsed - outIncl);
   const extra = Math.max(0, minutes - included);
   const pct = Math.min(100, Math.round((minutes / included) * 100));
 
@@ -69,7 +75,11 @@ function Billing() {
           <p className="text-sm text-muted">
             {user.plan === "trial"
               ? `${TRIAL.hours} hours or ${TRIAL.minutes} minutes of calls, no card needed. Then ${formatEuro(plan.price)} a month incl. VAT.`
-              : `${formatEuro(plan.price)} a month incl. VAT · ${plan.included} minutes included, then ${Math.round(plan.rate * 100)}c a minute from prepaid credit.`}
+              : `${formatEuro(plan.price)} a month incl. VAT · ${plan.included} answering minutes included, then ${Math.round(plan.rate * 100)}c a minute` +
+                (plan.outIncluded
+                  ? ` · ${plan.outIncluded} reminder-call minutes included, then ${Math.round(plan.outRate * 100)}c a minute`
+                  : "") +
+                ". Extra minutes come from prepaid credit."}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {real ? (
@@ -108,7 +118,7 @@ function Billing() {
         </section>
 
         <section className="rounded-2xl border border-line p-5">
-          <p className="text-xs text-muted">Minutes this month</p>
+          <p className="text-xs text-muted">Answering minutes this month</p>
           <p className="mt-2 text-lg font-medium tabular">
             {minutes} <span className="text-sm font-normal text-muted">of {included} included</span>
           </p>
@@ -118,8 +128,21 @@ function Billing() {
           <p className="mt-2 text-sm text-muted">
             {extra
               ? `${extra} extra minutes paid from prepaid credit (${formatEuro(extra * plan.rate)}).`
-              : `${included - minutes} included minutes left. Resets on the 1st.`}
+              : `${included - minutes} included minutes left. Resets each billing month.`}
           </p>
+          {outIncl > 0 && (
+            <div className="mt-4 border-t border-line pt-3">
+              <p className="text-xs text-muted">Reminder-call minutes this month</p>
+              <p className="mt-1 text-lg font-medium tabular">
+                {outUsed} <span className="text-sm font-normal text-muted">of {outIncl} included</span>
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {outExtra
+                  ? `${outExtra} extra reminder minutes paid from prepaid credit (${formatEuro(outExtra * plan.outRate)}).`
+                  : `${outIncl - outUsed} included reminder minutes left, then ${Math.round(plan.outRate * 100)}c a minute.`}
+              </p>
+            </div>
+          )}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
             <span>
               Prepaid credit <span className="font-medium tabular">{formatEuro(credit.bal)}</span>

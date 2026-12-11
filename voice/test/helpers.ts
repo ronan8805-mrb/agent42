@@ -4,7 +4,7 @@ import type { Config } from "../src/config.ts";
 import type { BookingRow, Context, DueReminder, Store } from "../src/store.ts";
 import type { Phone } from "../src/twilio.ts";
 
-export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages_only" | "off" } = {}) {
+export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages_only" | "off"; callOut?: boolean } = {}) {
   const calls = new Map<string, Record<string, any>>();
   const bookings = new Map<string, BookingRow & { business_id: string; [k: string]: any }>();
   const payments: Record<string, any>[] = [];
@@ -15,6 +15,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async numberByE164(e164) { return e164 === "+353419000001" ? { id: "num-1", business_id: ctx.business.id } : null; },
     async businessNumber() { return { id: "num-1", e164: "+353419000001" }; },
     async canAnswer() { return opts.answering ?? "full"; },
+    async canCallOut() { return opts.callOut ?? true; },
     async context() { return ctx; },
     async createCall(row) { const i = id(); calls.set(i, { ...row }); return i; },
     async updateCall(i, patch) { Object.assign(calls.get(i)!, patch); },

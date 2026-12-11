@@ -15,22 +15,26 @@ export function startReminderLoop(deps: Deps, newState: (b: any) => CallState) {
     try {
       for (const r of await store.claimDueReminders(5)) {
         try {
-          const [booking, ctx, num, answering] = await Promise.all([
+          const [booking, ctx, num, answering, room] = await Promise.all([
             store.booking(r.booking_id), store.context(r.business_id), store.businessNumber(r.business_id), store.canAnswer(r.business_id),
+            store.canCallOut(r.business_id),
           ]);
           const tooLate = !booking || booking.status === "cancelled" || new Date(booking.starts_at).getTime() < Date.now() + 30 * 60_000;
-          if (tooLate || !ctx || !num || answering !== "full") {
-            await store.updateReminder(r.id, { status: "skipped", outcome_note: tooLate ? "Booking too soon or cancelled" : "Business not taking calls" });
+          if (tooLate || !ctx || !num || answering === "off" || !room) {
+            const why = tooLate ? "Booking too soon or cancelled"
+              : !room ? "No reminder minutes or credit left: top up to restart reminder calls"
+              : "Business not taking calls";
+            await store.updateReminder(r.id, { status: "skipped", outcome_note: why });
             continue;
           }
           const callId = await store.createCall({
-            business_id: r.business_id, phone_number_id: num.id, caller_number: r.customer_phone,
+            business_id: r.business_id, phone_number_id: num.id, caller_number: r.customer_phone, direction: "outbound",
             caller_name: booking.customer_name, started_at: new Date().toISOString(), duration_sec: 0,
             details: { Type: "Reminder call", Booking: booking.service ?? "Appointment" },
           });
           const t = sign(config.secret, `reminder:${callId}`);
           const s = newState({
-            callId, callSid: "", mode: "reminder", businessId: r.business_id, ctx, answering,
+            callId, callSid: "", mode: "reminder", businessId: r.business_id, ctx, answering: "full",
             callerNumber: r.customer_phone, callerName: booking.customer_name,
             reminderId: r.id, reminderBooking: { id: booking.id, customer_name: booking.customer_name, service: booking.service, starts_at: booking.starts_at },
           });

@@ -3,7 +3,7 @@
 // Live-app wrappers around the generated design views. Each wrapper extends the
 // generated logic so customers only see their own trade and plan, and wires
 // actions (sign-up, save, log out) to the app store.
-import { OUTCOME, ago, dayLabel, hhmm, isToday, mmss, prettyPhone, sameDay, type RealBooking, type RealCall } from "@/lib/ansr/activity";
+import { OUTCOME, ago, dayLabel, hhmm, isToday, mmss, prettyPhone, sameDay, type RealBooking, type RealCall, type RealUsage } from "@/lib/ansr/activity";
 import { Logic as DashboardLogic } from "./generated/Dashboard.logic";
 import { DashboardView } from "./generated/Dashboard.view";
 import { Logic as KbLogic } from "./generated/PricePage.logic";
@@ -78,7 +78,57 @@ export function DashboardPage(props: {
 
 
 /* ---------------- Real data for real accounts ---------------- */
-type RealData = { calls: RealCall[]; bookings: RealBooking[]; onUrgentDone: (id: string) => void };
+type RealData = { calls: RealCall[]; bookings: RealBooking[]; usage?: RealUsage | null; onUrgentDone: (id: string) => void };
+
+/** The account's real minutes this period: answering (inbound) and, on Elite, reminder calls (outbound). */
+function usageVals(u: RealUsage, bal: number) {
+  const fmtE = (x: number) => "€" + x.toFixed(2).replace(/\.00$/, "");
+  const rate = (u.extra_rate_cents ?? 15) / 100;
+  const used = u.minutes_used;
+  const incl = u.included_minutes;
+  const pct = incl ? Math.min(100, Math.round((used / incl) * 100)) : 0;
+  const extra = Math.max(0, used - incl);
+  const color = (x: number, of: number) => (x >= of ? "#FF8A3D" : x >= of * 0.8 ? "#FFB27A" : "#D4FF3F");
+  const name = u.plan === "elite" ? "Elite" : u.plan === "pro" ? "Pro" : u.plan === "starter" ? "Starter" : "Free trial";
+  const hasOut = u.outbound_included_minutes > 0 || u.outbound_rate_cents > 0;
+  const oUsed = u.outbound_minutes_used;
+  const oIncl = u.outbound_included_minutes;
+  const oRate = u.outbound_rate_cents / 100;
+  const oPct = oIncl ? Math.min(100, Math.round((oUsed / oIncl) * 100)) : 0;
+  const left = Math.max(0, incl - used);
+  return {
+    uPlanNote: `${name} · ${incl} answering minutes included${u.plan === "trial" ? "" : `, then ${Math.round(rate * 100)}c a minute`} · resets each billing month`,
+    uUsed: used.toLocaleString("en-IE"),
+    uIncl: String(incl),
+    uPct: String(pct),
+    uW: pct + "%",
+    uColor: color(used, incl),
+    uMini: [
+      { label: "Left", value: left.toLocaleString("en-IE") + " min", color: used >= incl ? "#FFB27A" : "#FAFAF9" },
+      ...(hasOut ? [{ label: "Reminders left", value: Math.max(0, oIncl - oUsed).toLocaleString("en-IE") + " min", color: oUsed >= oIncl ? "#FFB27A" : "#FAFAF9" }] : []),
+      { label: "Credit", value: fmtE(bal), color: bal < 5 ? "#FF8A3D" : "#D4FF3F" },
+    ],
+    uStats: [
+      { label: "Minutes left", value: left.toLocaleString("en-IE"), sub: extra ? `+${extra} extra (${fmtE(extra * rate)})` : "this billing month", color: used >= incl ? "#FFB27A" : "#FAFAF9" },
+      { label: "Credit", value: fmtE(bal), sub: `≈${Math.floor(bal / rate).toLocaleString("en-IE")} extra answering min`, color: bal < 5 ? "#FF8A3D" : "#D4FF3F" },
+      hasOut
+        ? { label: "Reminder minutes left", value: Math.max(0, oIncl - oUsed).toLocaleString("en-IE"), sub: `of ${oIncl} included`, color: oUsed >= oIncl ? "#FFB27A" : "#FAFAF9" }
+        : { label: "Used", value: used.toLocaleString("en-IE"), sub: "answering minutes", color: "#FAFAF9" },
+    ],
+    fUseSum: `${used.toLocaleString("en-IE")} / ${incl} min · ${fmtE(bal)} credit`,
+    hasOut,
+    oUsed: oUsed.toLocaleString("en-IE"),
+    oIncl: String(oIncl),
+    oPct: String(oPct),
+    oW: oPct + "%",
+    oColor: color(oUsed, oIncl),
+    oNote: `Calls ANSR makes to remind your customers · ${oIncl} minutes included, then ${Math.round(oRate * 100)}c a minute`,
+    uRates: [
+      { label: "Answering calls (inbound)", value: `${Math.round(rate * 100)}c a minute`, sub: `after your ${incl} included minutes` },
+      ...(hasOut ? [{ label: "Reminder calls (outbound)", value: `${Math.round(oRate * 100)}c a minute`, sub: `after your ${oIncl} included minutes` }] : []),
+    ],
+  };
+}
 const PILL: Record<string, string> = OUTCOME;
 const DID: Record<string, string> = {
   booked: "Booked them in.",
@@ -219,6 +269,7 @@ function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
     gaps: [],
     hasGaps: false,
     teaser: weekCalls.length ? `${weekCalls.length} calls this week · ${booked} turned into work` : "Your statistics build up as ANSR answers calls",
+    ...(R.usage ? usageVals(R.usage, R.usage.balance_cents != null ? R.usage.balance_cents / 100 : Number(st.bal) || 0) : {}),
   };
 }
 

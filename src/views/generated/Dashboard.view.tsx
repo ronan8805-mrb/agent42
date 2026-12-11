@@ -557,13 +557,35 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</Fragment>))}
 {" "}</div>
 {" "}
+{V.hasOut ? (<>{" "}
+<div style={{ borderTop: "1px solid #1F1F23", paddingTop: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>{" "}
+<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "10px" }}>{" "}
+<div><h2 style={{ fontSize: "15px", fontWeight: "600", margin: "0" }}>{"Reminder calls this month"}</h2>
+<p style={{ margin: "2px 0 0", fontSize: "12px", color: "#8B8B93" }}>{V.oNote}</p></div>
+{" "}
+<p style={{ margin: "0", fontFamily: "'Space Grotesk',sans-serif", fontSize: "20px", fontWeight: "600", letterSpacing: "-.02em" }}>{V.oUsed}
+<span style={{ fontFamily: "Inter,sans-serif", fontSize: "14px", color: "#8B8B93", fontWeight: "400" }}>{" of "}{V.oIncl}{" included"}</span></p>
+{" "}</div>
+{" "}
+<div role="progressbar" aria-label="Included reminder minutes used" aria-valuemin="0" aria-valuemax="100" aria-valuenow={V.oPct} style={{ height: "6px", borderRadius: "999px", background: "#232328", overflow: "hidden" }}><div style={{ height: "100%", width: V.oW, background: V.oColor, borderRadius: "999px" }} /></div>
+{" "}</div>
+{" "}</>) : null}
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: "8px" }}>{" "}
+{(V.uRates || []).map((x: any, __i22: number) => (<Fragment key={__i22}>{" "}
+<div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "12px", padding: "8px 10px" }}><p style={{ margin: "0", fontSize: "11px", color: "#8B8B93" }}>{x.label}</p>
+<p style={{ margin: "2px 0 0", fontSize: "16px", fontWeight: "600", color: "#FAFAF9" }}>{x.value}</p>
+<p style={{ margin: "2px 0 0", fontSize: "11px", color: "#8B8B93" }}>{x.sub}</p></div>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}
 <div style={{ borderTop: "1px solid #1F1F23", paddingTop: "12px", display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>{" "}
 <div style={{ minWidth: "0", flex: "1 1 260px" }}><p style={{ margin: "0", fontSize: "15px", fontWeight: "600" }}>{"Top up prepaid credit"}</p>
 <p style={{ margin: "3px 0 0", fontSize: "13px", color: "#8B8B93" }}>{"Paid by card straight away through Stripe. Credit never expires."}</p></div>
 {" "}
 <div role="group" aria-label="Top up now" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
-{(V.buyOpts || []).map((b: any, __i22: number) => (<Fragment key={__i22}><button onClick={b.buy} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #3F3F46", background: "transparent", color: "#FAFAF9", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{b.label}</button></Fragment>))}
+{(V.buyOpts || []).map((b: any, __i23: number) => (<Fragment key={__i23}><button onClick={b.buy} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #3F3F46", background: "transparent", color: "#FAFAF9", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{b.label}</button></Fragment>))}
 {" "}</div>
 {" "}</div>
 {" "}
@@ -582,7 +604,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "10px" }}>{" "}
 <div><p style={{ margin: "0 0 8px", fontSize: "12px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{"Amount each time"}</p>
 <div role="group" aria-label="Auto top-up amount" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
-{(V.packOpts || []).map((o: any, __i23: number) => (<Fragment key={__i23}>{" "}
+{(V.packOpts || []).map((o: any, __i24: number) => (<Fragment key={__i24}>{" "}
 {o.on ? (<><button aria-pressed="true" onClick={o.pick} style={{ minHeight: "34px", padding: "0 12px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button></>) : null}
 {" "}
 {o.off ? (<><button aria-pressed="false" onClick={o.pick} style={{ minHeight: "34px", padding: "0 12px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button></>) : null}
@@ -591,7 +613,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <div><p style={{ margin: "0 0 8px", fontSize: "12px", letterSpacing: ".06em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{"Most auto top-up a month"}</p>
 <div role="group" aria-label="Monthly auto top-up limit" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
-{(V.limitOpts || []).map((o: any, __i24: number) => (<Fragment key={__i24}>{" "}
+{(V.limitOpts || []).map((o: any, __i25: number) => (<Fragment key={__i25}>{" "}
 {o.on ? (<><button aria-pressed="true" onClick={o.pick} style={{ minHeight: "34px", padding: "0 12px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button></>) : null}
 {" "}
 {o.off ? (<><button aria-pressed="false" onClick={o.pick} style={{ minHeight: "34px", padding: "0 12px", borderRadius: "999px", border: "1px solid #2A2A2F", background: "transparent", color: "#A1A1AA", fontSize: "13px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button></>) : null}
@@ -631,7 +653,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "14px" }}>{" "}
-{(V.statKpis || []).map((k: any, __i25: number) => (<Fragment key={__i25}>{" "}
+{(V.statKpis || []).map((k: any, __i26: number) => (<Fragment key={__i26}>{" "}
 <div style={{ background: "#121214", border: "1px solid #232328", borderRadius: "18px", padding: "18px 20px" }}>{" "}
 <p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA" }}>{k.label}</p>
 {" "}
@@ -649,7 +671,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "4px 0 16px" }}>{V.weekNote}</p>
 {" "}
 <div style={{ display: "flex", alignItems: "flex-end", gap: "10px", height: "180px" }} role="img" aria-label={V.weekNote}>{" "}
-{(V.weekBars || []).map((b: any, __i26: number) => (<Fragment key={__i26}>{" "}
+{(V.weekBars || []).map((b: any, __i27: number) => (<Fragment key={__i27}>{" "}
 <div style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "6px", height: "180px" }}>{" "}
 <span style={{ fontSize: "12px", color: "#D4D4D8" }}>{b.n}</span>
 {" "}
@@ -667,7 +689,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "4px 0 16px" }}>{V.trendNote}</p>
 {" "}
 <div style={{ display: "flex", alignItems: "flex-end", gap: "10px", height: "180px" }} role="img" aria-label={V.trendNote}>{" "}
-{(V.trendBars || []).map((b: any, __i27: number) => (<Fragment key={__i27}>{" "}
+{(V.trendBars || []).map((b: any, __i28: number) => (<Fragment key={__i28}>{" "}
 <div style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "6px", height: "180px" }}>{" "}
 <span style={{ fontSize: "12px", color: "#D4D4D8" }}>{b.n}</span>
 {" "}
@@ -687,7 +709,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "4px 0 16px" }}>{V.xSub}</p>
 {" "}
 <div style={{ display: "flex", alignItems: "flex-end", gap: "12px", height: "190px" }} role="img" aria-label={V.xTitle}>{" "}
-{(V.xBars || []).map((b: any, __i28: number) => (<Fragment key={__i28}>{" "}
+{(V.xBars || []).map((b: any, __i29: number) => (<Fragment key={__i29}>{" "}
 <div style={{ flex: "1", minWidth: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "6px", height: "190px" }}>{" "}
 <span style={{ fontSize: "12px", color: "#D4D4D8" }}>{b.n}</span>
 {" "}
@@ -704,7 +726,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "4px 0 16px" }}>{"Every call this week, by what ANSR did"}</p>
 {" "}
-{(V.outcomes || []).map((o: any, __i29: number) => (<Fragment key={__i29}>{" "}
+{(V.outcomes || []).map((o: any, __i30: number) => (<Fragment key={__i30}>{" "}
 <div style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) 50px", gap: "12px", alignItems: "center", marginBottom: "12px" }}>{" "}
 <span style={{ fontSize: "14px" }}>{o.name}</span>
 {" "}
@@ -741,7 +763,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "4px 0 16px" }}>{"Distance from your business"}</p>
 {" "}
-{(V.dist || []).map((d: any, __i30: number) => (<Fragment key={__i30}>{" "}
+{(V.dist || []).map((d: any, __i31: number) => (<Fragment key={__i31}>{" "}
 <div style={{ display: "grid", gridTemplateColumns: "96px minmax(0,1fr) 44px", gap: "10px", alignItems: "center", marginBottom: "10px" }}>{" "}
 <span style={{ fontSize: "14px" }}>{d.name}</span>
 {" "}
@@ -757,7 +779,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "13px", color: "#8B8B93", margin: "4px 0 16px" }}>{V.whyNote}</p>
 {" "}
-{(V.why || []).map((w: any, __i31: number) => (<Fragment key={__i31}>{" "}
+{(V.why || []).map((w: any, __i32: number) => (<Fragment key={__i32}>{" "}
 <div style={{ marginBottom: "12px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", fontSize: "14px", marginBottom: "4px" }}><span>{w.name}</span>
 <span style={{ color: "#A1A1AA", flex: "none" }}>{w.n}</span></div>
@@ -780,7 +802,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "12px", marginBottom: "16px" }}>{" "}
-{(V.growKpis || []).map((g: any, __i32: number) => (<Fragment key={__i32}>{" "}
+{(V.growKpis || []).map((g: any, __i33: number) => (<Fragment key={__i33}>{" "}
 <div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "16px", padding: "16px 18px" }}>{" "}
 <p style={{ margin: "0", fontSize: "13px", color: "#A1A1AA" }}>{g.label}</p>
 {" "}
@@ -798,7 +820,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ margin: "4px 0 14px", fontSize: "13px", color: "#8B8B93" }}>{V.peakNote}</p>
 {" "}
 <div style={{ display: "flex", alignItems: "flex-end", gap: "6px", height: "130px" }} role="img" aria-label={V.peakNote}>{" "}
-{(V.bars || []).map((b: any, __i33: number) => (<Fragment key={__i33}>{" "}
+{(V.bars || []).map((b: any, __i34: number) => (<Fragment key={__i34}>{" "}
 <div style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "6px", height: "130px" }}>{" "}
 <div style={{ width: "100%", maxWidth: "28px", borderRadius: "6px 6px 2px 2px", background: b.color, height: b.h }} />
 {" "}
@@ -813,7 +835,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}
 <p style={{ margin: "4px 0 14px", fontSize: "13px", color: "#8B8B93" }}>{"What callers asked for this week"}</p>
 {" "}
-{(V.demand || []).map((d: any, __i34: number) => (<Fragment key={__i34}>{" "}
+{(V.demand || []).map((d: any, __i35: number) => (<Fragment key={__i35}>{" "}
 <div style={{ marginBottom: "10px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", marginBottom: "4px" }}><span>{d.name}</span>
 <span style={{ color: "#A1A1AA" }}>{d.n}{" calls"}</span></div>
@@ -827,7 +849,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ margin: "0 0 10px", fontSize: "15px", fontWeight: "600" }}>{"Ideas to grow"}</p>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "12px" }}>{" "}
-{(V.tips || []).map((tp: any, __i35: number) => (<Fragment key={__i35}>{" "}
+{(V.tips || []).map((tp: any, __i36: number) => (<Fragment key={__i36}>{" "}
 <div style={{ background: "#1A1D0E", border: "1px solid #3A4410", borderRadius: "16px", padding: "16px 18px" }}>{" "}
 <p style={{ margin: "0", fontSize: "15px", fontWeight: "600", lineHeight: "1.4" }}>{tp.stat}</p>
 {" "}
@@ -855,7 +877,7 @@ export function DashboardView(props: Record<string, unknown>) {
 <p style={{ fontSize: "15px", color: "#D4D4D8", margin: "0 0 16px", lineHeight: "1.5" }}>{V.upText}</p>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "8px 16px", marginBottom: "18px" }}>{" "}
-{(V.proPerks || []).map((pp: any, __i36: number) => (<Fragment key={__i36}><p style={{ margin: "0", fontSize: "14px", display: "flex", gap: "8px" }}><span style={{ color: "#D4FF3F" }}>{"✓"}</span>
+{(V.proPerks || []).map((pp: any, __i37: number) => (<Fragment key={__i37}><p style={{ margin: "0", fontSize: "14px", display: "flex", gap: "8px" }}><span style={{ color: "#D4FF3F" }}>{"✓"}</span>
 {pp}</p></Fragment>))}
 {" "}</div>
 {" "}

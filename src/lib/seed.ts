@@ -709,7 +709,7 @@ export const BLOG = [
     image: "/images/alcove.jpg",
     body: [
       "Phone minutes are not software seats. Some months you use two hundred. Some months you use seven hundred. So every plan includes a set of minutes: 100 on Starter and 300 on Pro.",
-      "Past that, extra minutes come from prepaid credit: 15c a minute on Starter, 12c on Pro. You top up from €10, or switch on auto top-up with a monthly limit. You see every minute in your dashboard.",
+      "Past that, extra minutes come from prepaid credit: 15c a minute on every plan. Elite also includes 150 minutes of reminder calls, then 23c a minute. You top up from €10, or switch on auto top-up with a monthly limit. You see every minute in your dashboard.",
       "This is not a virtue. It is arithmetic. The businesses we like working with already think this way about stock, labour, and heat. The phone should not be the one line on the P&L they cannot explain.",
       "If your credit runs out, ANSR keeps answering and takes messages until you top up. If you need a second number, that is an Enterprise conversation, not an add-on hiding in a cart.",
     ],
