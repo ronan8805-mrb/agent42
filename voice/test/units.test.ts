@@ -30,6 +30,8 @@ test("phone numbers become E.164", () => {
 test("plan decides what the agent can do", () => {
   assert.deepEqual(abilities(baseContext({ plan: "starter", chosen_plan: "starter" })), { confirmBookings: false, recorded: false, reminders: false, payments: null });
   assert.equal(abilities(baseContext({ plan: "trial", chosen_plan: "pro" })).confirmBookings, true);
+  assert.equal(abilities(baseContext({ plan: "trial", chosen_plan: "starter" })).recorded, true); // the trial always shows Pro
+  assert.equal(abilities(baseContext({ plan: "trial", chosen_plan: "elite" })).reminders, false);
   const elite = abilities(baseContext({ plan: "elite" }, { payments: { charges_enabled: true, mode: "deposit", deposit_cents: 1500 } }));
   assert.deepEqual(elite.payments, { mode: "deposit", depositCents: 1500 });
   // Payments only once Stripe is ready.

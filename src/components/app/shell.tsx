@@ -17,6 +17,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
 import { TrialBanner, TrialStrip } from "@/components/app/trial-banner";
+import { TrialLocked, useTrialOver } from "@/components/app/trial-lock";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { cn, planLabel } from "@/lib/utils";
 import { toast } from "sonner";
@@ -43,6 +44,7 @@ export function AppShell() {
   const [open, setOpen] = useState(false);
   // Called once, before any early return, so the hook order never changes.
   useRealtimeMessages();
+  const trialOver = useTrialOver(user);
 
   if (!hydrated) {
   return (
@@ -53,6 +55,9 @@ export function AppShell() {
   }
   if (!user) return <Navigate to="/login" />;
   if (user.role === "admin") return <Navigate to="/admin" />;
+
+  // Trial over: everything is locked until a paid plan is picked.
+  if (trialOver) return <TrialLocked user={user} />;
 
   const paused = user.paused;
 

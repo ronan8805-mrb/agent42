@@ -353,7 +353,7 @@ export function MainView(props: Record<string, unknown>) {
 {" "}
 <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "60px", lineHeight: "1.02", letterSpacing: "-.035em", fontWeight: "600", margin: "0 auto 20px", maxWidth: "760px" }}>{"Let ANSR take tonight's calls."}</h2>
 {" "}
-<p style={{ fontSize: "18px", lineHeight: "1.6", color: "#A1A1AA", margin: "0 auto 36px", maxWidth: "520px" }}>{"Start a free 24-hour night shift with up to 60 minutes of calls, no card needed. If you like what you hear in the morning, keep the number."}</p>
+<p style={{ fontSize: "18px", lineHeight: "1.6", color: "#A1A1AA", margin: "0 auto 36px", maxWidth: "520px" }}>{"Start a free 24-hour night shift with up to 60 minutes of calls, no card needed, with every Pro feature switched on: bookings, recordings, your dashboard and statistics. If you like what you hear in the morning, pick a plan and keep the number."}</p>
 {" "}
 <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", justifyContent: "center" }}>{" "}
 <a href="/signup" className="btn" style={{ background: "#D4FF3F", color: "#0A0A0B" }}>{"Start the free night shift"}</a>

@@ -20,7 +20,8 @@ export type Abilities = {
 
 export function abilities(ctx: Context): Abilities {
   const b = ctx.business;
-  const tier = b.plan === "trial" ? b.chosen_plan : b.plan;
+  // The free trial shows Pro, whatever plan was picked at sign-up.
+  const tier = b.plan === "trial" ? "pro" : b.plan;
   const paid = tier === "pro" || tier === "elite";
   const elite = tier === "elite";
   const p = ctx.payments;

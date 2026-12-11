@@ -28,15 +28,15 @@ export function tradeOf(user: Pick<User, "trade" | "industry"> | null | undefine
   return byLabel ? byLabel.id : "salon";
 }
 
-/** Starter keeps Starter features; a trial gets the plan picked at sign-up; Pro and Elite get Pro features. */
+/** Starter keeps Starter features; Pro and Elite get Pro features. The free trial always shows Pro,
+ *  whatever plan was picked at sign-up, to show off the dashboard, statistics and recordings. */
 export function planOf(user: Pick<User, "plan" | "chosenPlan"> | null | undefined): "starter" | "pro" {
-  const p = user?.plan === "trial" ? (user.chosenPlan ?? "pro") : user?.plan;
-  return p === "starter" ? "starter" : "pro";
+  return user?.plan === "starter" ? "starter" : "pro";
 }
 
-/** Elite is Pro plus AI reminder calls before bookings. A trial counts if Elite was picked at sign-up. */
+/** Elite is Pro plus AI reminder calls and card payments on calls. Paid Elite accounts only. */
 export function isElite(user: Pick<User, "plan" | "chosenPlan"> | null | undefined): boolean {
-  return user?.plan === "elite" || (user?.plan === "trial" && user.chosenPlan === "elite");
+  return user?.plan === "elite";
 }
 
 export const DEFAULT_CREDIT: CreditSettings = { bal: 0, auto: true, pack: 25, limit: 100 };
