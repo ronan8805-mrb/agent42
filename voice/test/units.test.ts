@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { abilities, inboundInstructions, knowledgeText } from "../src/prompt.ts";
+import { abilities, greeting, inboundInstructions, knowledgeText, reminderInstructions } from "../src/prompt.ts";
 import { twilioSignature } from "../src/security.ts";
 import { localDay, localToUtc, toE164, utcToLocal } from "../src/time.ts";
 import { baseContext } from "./helpers.ts";
@@ -51,7 +51,9 @@ test("knowledge text: only what the business filled in; prices can be switched o
 
 test("instructions never name the software behind ANSR as something to say", () => {
   const ins = inboundInstructions(baseContext(), "full", "+353871234567");
-  assert.match(ins, /Never mention AI companies/);
+  assert.match(ins, /Never name the companies or software behind you/);
+  assert.match(ins, /AI receptionist/);
+  assert.doesNotMatch(ins, /you're the receptionist for the business/);
   assert.match(ins, /calls may be recorded/);
   assert.match(ins, /\+353871234567/);
 });
@@ -62,4 +64,13 @@ test("receipt emails are cleaned up or refused", () => {
   assert.equal(cleanEmail("not an email"), null);
   assert.equal(cleanEmail("a@b"), null);
   assert.equal(cleanEmail(42), null);
+});
+
+test("callers are told they're talking to an AI (EU AI Act)", () => {
+  const ctx = baseContext();
+  const g = greeting(ctx, abilities(ctx));
+  assert.match(g, /Hello, this is Bright Smile Dental, I'm their AI receptionist, how can I help you\?/);
+  const r = reminderInstructions(ctx, { customer_name: "Mary", service: "Check-up", starts_at: "2026-12-20T10:00:00Z" });
+  assert.match(r, /Bright Smile Dental's AI receptionist, calling about your booking/);
+  assert.doesNotMatch(r, /Never mention AI/);
 });
