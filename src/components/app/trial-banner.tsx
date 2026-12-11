@@ -78,7 +78,7 @@ export function TrialStrip({ trialEndsAt }: { trialEndsAt: string | null }) {
       >
         <span>
           {r?.expired
-            ? "Your free trial has ended. Add your card to keep your number."
+            ? "Your free trial has ended and your number is off. Pick a plan to switch it back on."
             : `Free trial: ${r ? r.label : "24 hours"} left, or until 60 minutes of calls are used.`}
         </span>
         <a href="/app/billing" style={{ color: "#D4FF3F", fontWeight: 600, textDecoration: "none" }}>

@@ -77,7 +77,8 @@ export function TrialLocked({ user }: { user: User }) {
         <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Your free trial has ended</p>
         <h1 className="mt-3 text-3xl font-medium tracking-tight">Pick a plan to unlock {user.company || "your account"}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Your number, knowledge base, calls and bookings are all saved. Choose a plan and everything switches straight back on.
+          Your number is switched off until you pick a plan. Your knowledge base, calls and bookings are all saved, and everything
+          switches straight back on when you choose. Your plan starts with its full minutes: unused trial minutes don't carry over.
           Prices include VAT. No contract, cancel any time.
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
