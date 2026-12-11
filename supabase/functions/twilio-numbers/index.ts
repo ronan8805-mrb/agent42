@@ -14,7 +14,7 @@
 // Secrets (Supabase → Edge Functions → Secrets):
 //   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN   required
 //   TWILIO_VOICE_URL                        the voice agent's webhook for incoming calls (optional)
-//   TWILIO_BUNDLE_SID, TWILIO_ADDRESS_SID   Irish regulatory bundle and address, if Twilio requires them
+//   TWILIO_BUNDLE_SID, TWILIO_ADDRESS_SID   optional overrides; FUTURECHAT's Ireland Local registration is built in below
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
@@ -32,6 +32,9 @@ const TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN");
 const VOICE_URL = Deno.env.get("TWILIO_VOICE_URL");
 const BUNDLE_SID = Deno.env.get("TWILIO_BUNDLE_SID");
 const ADDRESS_SID = Deno.env.get("TWILIO_ADDRESS_SID");
+// FUTURECHAT LIMITED's Ireland Local registration (Drogheda). Twilio IDs, not secrets.
+const DEFAULT_BUNDLE = "BU8787ed50daad8b77b821dba9f3ce5747";
+const DEFAULT_ADDRESS = "ADedfa38aa14a48857157aa922cc185363";
 
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
@@ -60,11 +63,19 @@ function toE164(raw: string) {
   return n;
 }
 
-/** The area code new numbers come from ("041" by default) as digits after +353, e.g. "41". */
-async function areaDigits() {
-  const { data } = await db.from("admin_settings").select("default_area_code").maybeSingle();
+/** Number settings: area code (digits after +353, e.g. "41") and the regulatory bundle and address.
+ *  Env vars win, then admin_settings, then FUTURECHAT's registration above. */
+async function numberSettings() {
+  const { data } = await db.from("admin_settings")
+    .select("default_area_code, twilio_bundle_sid, twilio_address_sid").maybeSingle();
   const code = String(data?.default_area_code ?? "041").replace(/\D/g, "").replace(/^0/, "");
-  return /^[1-9]\d{0,2}$/.test(code) ? code : "41";
+  const bundle = BUNDLE_SID || data?.twilio_bundle_sid || DEFAULT_BUNDLE;
+  const address = ADDRESS_SID || data?.twilio_address_sid || DEFAULT_ADDRESS;
+  return {
+    area: /^[1-9]\d{0,2}$/.test(code) ? code : "41",
+    bundle: /^BU[0-9a-f]{32}$/.test(bundle) ? bundle : "",
+    address: /^AD[0-9a-f]{32}$/.test(address) ? address : "",
+  };
 }
 
 async function isStaff(req: Request) {
@@ -120,15 +131,15 @@ async function attachExisting(businessId: string, raw: string) {
 
 async function buyNew(businessId: string) {
   const b = await business(businessId);
-  const area = await areaDigits();
+  const { area, bundle, address } = await numberSettings();
   const prefix = `+353${area}`;
   const search = await twilio(`/AvailablePhoneNumbers/IE/Local.json?Contains=${encodeURIComponent(prefix)}&VoiceEnabled=true&PageSize=20`);
   const pick = (search.available_phone_numbers ?? []).find((n: { phone_number: string }) => n.phone_number.startsWith(prefix));
   if (!pick) throw new Error(`Twilio has no 0${area} numbers available right now`);
   const p = new URLSearchParams({ PhoneNumber: pick.phone_number });
   routeCalls(p, b.name);
-  if (BUNDLE_SID) p.set("BundleSid", BUNDLE_SID);
-  if (ADDRESS_SID) p.set("AddressSid", ADDRESS_SID);
+  if (bundle) p.set("BundleSid", bundle);
+  if (address) p.set("AddressSid", address);
   const bought = await twilio(`/IncomingPhoneNumbers.json`, { method: "POST", body: p });
   await record(businessId, bought.phone_number, bought.sid, "buy_number");
   return { e164: bought.phone_number, sid: bought.sid };
