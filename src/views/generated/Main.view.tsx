@@ -295,8 +295,8 @@ export function MainView(props: Record<string, unknown>) {
 <div className="plan-price" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€149"}
 <span style={{ fontFamily: "Inter,sans-serif", fontSize: "16px", color: "#3A4410", fontWeight: "400" }}>{" / month incl. VAT"}</span></div>
 {" "}
-<div className="plan-mins" style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid rgba(10,10,11,.25)", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"300 minutes included"}</span>
-<span style={{ fontSize: "14px", color: "#3A4410" }}>{"About 120 calls. Then 15c a minute from prepaid credit."}</span></div>
+<div className="plan-mins" style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid rgba(10,10,11,.25)", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"250 minutes included"}</span>
+<span style={{ fontSize: "14px", color: "#3A4410" }}>{"About 100 calls. Then 15c a minute from prepaid credit."}</span></div>
 {" "}
 <ul className="plan-list" style={{ listStyle: "none", padding: "0", margin: "0", display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", flex: "1" }}><li>{"✓ Everything in Starter"}</li>
 <li>{"✓ Books straight into your calendar (Google or ANSR)"}</li>
@@ -319,8 +319,8 @@ export function MainView(props: Record<string, unknown>) {
 <div className="plan-price" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€249"}
 <span style={{ fontFamily: "Inter,sans-serif", fontSize: "16px", color: "#8B8B93", fontWeight: "400" }}>{" / month incl. VAT"}</span></div>
 {" "}
-<div className="plan-mins" style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid #2A2A2F", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"300 answering minutes + 150 reminder minutes"}</span>
-<span style={{ fontSize: "14px", color: "#A1A1AA" }}>{"Answering: about 120 calls, then 15c a minute. Reminder calls: about 150 reminders, then 23c a minute. Extra minutes come from prepaid credit."}</span></div>
+<div className="plan-mins" style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "14px 16px", border: "1px solid #2A2A2F", borderRadius: "14px" }}><span style={{ fontSize: "17px", fontWeight: "600" }}>{"400 answering minutes + 100 reminder minutes"}</span>
+<span style={{ fontSize: "14px", color: "#A1A1AA" }}>{"Answering: about 160 calls, then 15c a minute. Reminder calls: about 100 reminders, then 23c a minute. Extra minutes come from prepaid credit."}</span></div>
 {" "}
 <ul className="plan-list" style={{ listStyle: "none", padding: "0", margin: "0", display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", color: "#D4D4D8", flex: "1" }}><li>{"✓ Everything in Pro"}</li>
 <li style={{ fontWeight: "600", color: "#FAFAF9" }}>{"★ ANSR rings your customers before every booking"}</li>

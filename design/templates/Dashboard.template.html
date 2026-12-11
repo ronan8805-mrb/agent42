@@ -725,8 +725,8 @@ const statKpis = [
 { label: 'Repeat callers', value: (100 - G.newPct) + '%', sub: 'have called you before', color: '#FAFAF9' }
 ];
 const isPro = this.state.plan === 'pro';
-const PLAN = isPro ? { incl: 300, rate: 0.15, fee: this.state.elite ? 249 : 149 } : { incl: 100, rate: 0.15, fee: 99 };
-const OUT = { incl: 150, rate: 0.23 };
+const PLAN = isPro ? { incl: this.state.elite ? 400 : 250, rate: 0.15, fee: this.state.elite ? 249 : 149 } : { incl: 100, rate: 0.15, fee: 99 };
+const OUT = { incl: 100, rate: 0.23 };
 const outUsed = this.state.elite ? Math.round(vol * 0.9) : 0;
 const DAY = 7, MDAYS = 31;
 const usedMin = Math.round(vol * 1.6 * DAY / 7);
@@ -745,7 +745,7 @@ const coverMin = (bal + allowed * (pack + (BONUS[pack] || 0))) / PLAN.rate;
 const runDay = runsOut ? Math.min(MDAYS, Math.max(DAY, Math.ceil((Math.max(usedMin, PLAN.incl) + coverMin) / perDay))) : 0;
 const projCost = PLAN.fee + (extraNow * PLAN.rate) + Math.min(needLeft, bal + allowed * pack);
 const starterCost = 99 + Math.max(0, projMin - 100) * 0.15;
-const proCost = 149 + Math.max(0, projMin - 300) * 0.15;
+const proCost = 149 + Math.max(0, projMin - 250) * 0.15;
 const uPct = Math.min(100, Math.round(usedMin / PLAN.incl * 100));
 return {
 isPro, isStarter: !isPro,

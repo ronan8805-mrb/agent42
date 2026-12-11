@@ -15,7 +15,7 @@ export function UpgradeGate({ feature }: { feature: string }) {
           {feature} lives on Pro
         </h2>
         <p className="mt-2 text-sm text-muted">
-          Starter keeps the number and the summaries. Pro adds call recordings, the calendar, statistics and 300 minutes.
+          Starter keeps the number and the summaries. Pro adds call recordings, the calendar, statistics and 250 minutes.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button asChild>

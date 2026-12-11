@@ -5,8 +5,8 @@ import { TRADES } from "./trade-list";
  *  on every plan; Elite reminder calls (outbound) have their own included minutes and rate. */
 export const PLANS = {
   starter: { name: "Starter", price: 99, included: 100, rate: 0.15, outIncluded: 0, outRate: 0 },
-  pro: { name: "Pro", price: 149, included: 300, rate: 0.15, outIncluded: 0, outRate: 0 },
-  elite: { name: "Elite", price: 249, included: 300, rate: 0.15, outIncluded: 150, outRate: 0.23 },
+  pro: { name: "Pro", price: 149, included: 250, rate: 0.15, outIncluded: 0, outRate: 0 },
+  elite: { name: "Elite", price: 249, included: 400, rate: 0.15, outIncluded: 100, outRate: 0.23 },
 } as const;
 export const TRIAL = { hours: 24, minutes: 60 } as const;
 export const CREDIT_PACKS = [10, 25, 50, 100] as const;
