@@ -178,7 +178,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <span style={{ fontSize: "13px", color: "#D4FF3F" }}>{V.voiceStatus}</span>
 {" "}</div>
 {" "}
-<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Pick the voice your callers hear. Have a listen to both first. It's used on every call, reminder calls included, and you can change it any time."}</p>
+<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Pick the voice your callers hear. It's used on every call, reminder calls included, and you can change it any time. Irish voices are coming soon."}</p>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "12px" }}>{" "}
 {(V.voices || []).map((v: any, __i7: number) => (<Fragment key={__i7}>{" "}
@@ -186,8 +186,6 @@ export function PricePageView(props: Record<string, unknown>) {
 <p style={{ margin: "0", fontSize: "16px", fontWeight: "600" }}>{v.name}</p>
 {" "}
 <p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{v.blurb}</p>
-{" "}
-<audio controls="controls" preload="none" src={v.src} style={{ width: "100%", height: "40px" }} />
 {" "}
 <button onClick={v.pick} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: v.btnBorder, background: v.btnBg, color: v.btnColor, fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{v.label}</button>
 {" "}</div>
