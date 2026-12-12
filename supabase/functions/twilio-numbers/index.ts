@@ -29,7 +29,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SID = Deno.env.get("TWILIO_ACCOUNT_SID");
 const TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN");
-const VOICE_URL = Deno.env.get("TWILIO_VOICE_URL");
+const VOICE_URL = Deno.env.get("TWILIO_VOICE_URL") || "https://agent42-production.up.railway.app/twilio/incoming";
 const BUNDLE_SID = Deno.env.get("TWILIO_BUNDLE_SID");
 const ADDRESS_SID = Deno.env.get("TWILIO_ADDRESS_SID");
 // FUTURECHAT LIMITED's Ireland Local registration (Drogheda). Twilio IDs, not secrets.
