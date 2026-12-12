@@ -101,7 +101,15 @@ const areaOf = (e164: string) => {
 };
 
 async function record(businessId: string, e164: string, sid: string, action: string) {
-  const { error } = await db.from("phone_numbers").insert({ business_id: businessId, e164, twilio_sid: sid, area_code: areaOf(e164) });
+  // A released number can move to another business: reuse its row rather than add a second one.
+  const { data: had } = await db.from("phone_numbers").select("id, active, business_id").eq("e164", e164).maybeSingle();
+  if (had?.active && had.business_id !== businessId) {
+    throw new Error(`${e164} is still attached to another business. Release it there first.`);
+  }
+  const row = { business_id: businessId, e164, twilio_sid: sid, area_code: areaOf(e164), active: true };
+  const { error } = had
+    ? await db.from("phone_numbers").update(row).eq("id", had.id)
+    : await db.from("phone_numbers").insert(row);
   if (error) throw new Error(error.message);
   await db.from("number_requests").upsert({ business_id: businessId, status: "assigned", error: null, updated_at: new Date().toISOString() });
   await db.from("businesses").update({ status: "live" }).eq("id", businessId).eq("status", "setting_up");
