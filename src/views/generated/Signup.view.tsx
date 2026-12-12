@@ -231,6 +231,14 @@ export function SignupView(props: Record<string, unknown>) {
 <p style={{ margin: "4px 0 0", fontSize: "15px", fontWeight: "600" }}>{"**21*"}{V.numberDial}{"#"}</p></div>
 {" "}</div>
 {" "}
+<p style={{ margin: "16px 0 6px", fontSize: "14px", fontWeight: "600" }}>{"Or do it in your phone's settings"}</p>
+{" "}
+<p style={{ margin: "0 0 4px", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}><b style={{ color: "#FAFAF9" }}>{"iPhone:"}</b>
+{" Settings → Apps → Phone → Call Forwarding → turn it on → enter your ANSR number. This sends every call to ANSR."}</p>
+{" "}
+<p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}><b style={{ color: "#FAFAF9" }}>{"Android:"}</b>
+{" open the Phone app → ⋮ (top right) → Settings → Calls or Supplementary services → Call forwarding → Voice calls → pick when (for example \"When unanswered\") → enter your ANSR number. Menu names vary a little by phone."}</p>
+{" "}
 <p style={{ margin: "12px 0 0", fontSize: "13px", color: "#8B8B93" }}>{"For a landline, ask your phone provider to divert to this number. You can test it straight away by ringing your own number."}</p>
 {" "}</div>
 {" "}
