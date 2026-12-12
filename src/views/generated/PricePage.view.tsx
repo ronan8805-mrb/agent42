@@ -173,6 +173,30 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 <section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
+<h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Choose ANSR's voice"}</h2>
+{" "}
+<span style={{ fontSize: "13px", color: "#D4FF3F" }}>{V.voiceStatus}</span>
+{" "}</div>
+{" "}
+<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Pick the voice your callers hear. Have a listen to both first. It's used on every call, reminder calls included, and you can change it any time."}</p>
+{" "}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "12px" }}>{" "}
+{(V.voices || []).map((v: any, __i7: number) => (<Fragment key={__i7}>{" "}
+<div style={{ background: "#0A0A0B", border: `1px solid ${v.border}`, borderRadius: "16px", padding: "18px", display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
+<p style={{ margin: "0", fontSize: "16px", fontWeight: "600" }}>{v.name}</p>
+{" "}
+<p style={{ margin: "0", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}>{v.blurb}</p>
+{" "}
+<audio controls="controls" preload="none" src={v.src} style={{ width: "100%", height: "40px" }} />
+{" "}
+<button onClick={v.pick} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: v.btnBorder, background: v.btnBg, color: v.btnColor, fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{v.label}</button>
+{" "}</div>
+{" "}</Fragment>))}
+{" "}</div>
+{" "}</section>
+{" "}
+<section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "22px" }}>{" "}
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>{" "}
 <h2 style={{ fontSize: "18px", fontWeight: "600", margin: "0" }}>{"Connect your calendar"}</h2>
 {" "}
 <span style={{ fontSize: "13px", color: "#D4FF3F" }}>{V.calStatus}</span>
@@ -232,7 +256,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "12px" }}>{" "}
-{(V.fields || []).map((f: any, __i7: number) => (<Fragment key={__i7}>{" "}
+{(V.fields || []).map((f: any, __i8: number) => (<Fragment key={__i8}>{" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{f.label}{" "}
 <input value={f.value} onChange={f.set} placeholder={f.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
@@ -249,7 +273,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "12px" }}>{" "}
-{(V.tradeFields || []).map((f: any, __i8: number) => (<Fragment key={__i8}>{" "}
+{(V.tradeFields || []).map((f: any, __i9: number) => (<Fragment key={__i9}>{" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{f.label}{" "}
 <input value={f.value} onChange={f.set} placeholder={f.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
@@ -289,7 +313,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</div>
 {" "}
-{(V.cats || []).map((c: any, __i9: number) => (<Fragment key={__i9}>{" "}
+{(V.cats || []).map((c: any, __i10: number) => (<Fragment key={__i10}>{" "}
 <section className="kbsec" style={{ background: "#121214", border: "1px solid #232328", borderRadius: "20px", padding: "18px 18px 8px" }}>{" "}
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px", marginBottom: "8px" }}>{" "}
 <h3 style={{ fontSize: "16px", fontWeight: "600", margin: "0" }}>{c.title}</h3>
@@ -301,7 +325,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <span>{"Price"}</span>
 <span /></div>
 {" "}
-{(c.rows || []).map((r: any, __i10: number) => (<Fragment key={__i10}>{" "}
+{(c.rows || []).map((r: any, __i11: number) => (<Fragment key={__i11}>{" "}
 <div className="prow" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 112px 34px", gap: "6px", alignItems: "center", padding: "3px 0" }}>{" "}
 <input value={r.name} onChange={r.setName} onFocus={r.select} aria-label="Service name" placeholder="Service name" style={{ width: "100%", minHeight: "42px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box", textOverflow: "ellipsis" }} />
 {" "}
@@ -335,7 +359,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 16px" }}>{"The questions "}{V.indLower}{" callers ask most. Answer in your own words and ANSR says it for you."}</p>
 {" "}
 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>{" "}
-{(V.questions || []).map((q: any, __i11: number) => (<Fragment key={__i11}>{" "}
+{(V.questions || []).map((q: any, __i12: number) => (<Fragment key={__i12}>{" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "15px", color: "#FAFAF9", fontWeight: "500" }}>{"“"}{q.label}{"” "}
 <input value={q.value} onChange={q.set} placeholder={q.hint} style={{ minHeight: "44px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 12px", color: "#FAFAF9", fontSize: "15px", fontWeight: "400", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
@@ -348,7 +372,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <p style={{ margin: "0 0 10px", fontSize: "13px", color: "#8B8B93" }}>{"Anything else callers ask. Add, change or remove these any time."}</p>
 {" "}
 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>{" "}
-{(V.myQs || []).map((m: any, __i12: number) => (<Fragment key={__i12}>{" "}
+{(V.myQs || []).map((m: any, __i13: number) => (<Fragment key={__i13}>{" "}
 <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 34px", gap: "6px", alignItems: "start", background: "#0A0A0B", border: "1px solid #232328", borderRadius: "12px", padding: "8px" }}>{" "}
 <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "0" }}>{" "}
 <input value={m.q} onChange={m.setQ} placeholder="The question, e.g. Do you open on bank holidays?" aria-label="Question" style={{ minHeight: "40px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "9px", padding: "0 10px", color: "#FAFAF9", fontSize: "15px", fontWeight: "600", minWidth: "0", boxSizing: "border-box" }} />
@@ -395,7 +419,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "0 0 8px" }}>{"Every call lands on your own ANSR dashboard. Urgent alerts go to the top of it. Switch a rule off and ANSR just takes a message for your dashboard."}</p>
 {" "}
-{(V.rules || []).map((r: any, __i13: number) => (<Fragment key={__i13}>{" "}
+{(V.rules || []).map((r: any, __i14: number) => (<Fragment key={__i14}>{" "}
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", padding: "12px 0", borderTop: "1px solid #1F1F23" }}>{" "}
 <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: "1 1 260px", minWidth: "0" }}>{" "}
 {r.on ? (<>{" "}
@@ -415,7 +439,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}
 {r.on ? (<>{" "}
 <div role="group" aria-label="What ANSR does" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>{" "}
-{(r.opts || []).map((o: any, __i14: number) => (<Fragment key={__i14}>{" "}
+{(r.opts || []).map((o: any, __i15: number) => (<Fragment key={__i15}>{" "}
 {o.on ? (<>{" "}
 <button aria-pressed="true" onClick={o.pick} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", border: "1px solid #D4FF3F", background: "#D4FF3F", color: "#0A0A0B", fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{o.label}</button>
 {" "}</>) : null}

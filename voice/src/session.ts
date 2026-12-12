@@ -4,9 +4,13 @@ import WebSocket from "ws";
 import type { Config } from "./config.ts";
 import { greeting, inboundInstructions, reminderInstructions } from "./prompt.ts";
 import type { CallState } from "./state.ts";
-import type { Store } from "./store.ts";
+import type { Context, Store } from "./store.ts";
 import { runTool, toolDefs } from "./tools.ts";
 import type { Phone } from "./twilio.ts";
+
+/** The business's chosen ANSR voice: "male" or the Dublin female voice by default. */
+export const voiceFor = (config: Pick<Config, "xaiVoiceFemale" | "xaiVoiceMale">, ctx: Context) =>
+  (ctx.kbData as { voice?: string } | null)?.voice === "male" ? config.xaiVoiceMale : config.xaiVoiceFemale;
 
 export type Deps = { config: Config; store: Store; phone: Phone; log: (...a: unknown[]) => void };
 
@@ -89,7 +93,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
           type: "session.update",
           session: {
             instructions,
-            voice: config.xaiVoice,
+            voice: voiceFor(config, s.ctx),
             turn_detection: { type: "server_vad" },
             audio: {
               input: { format: { type: "audio/pcmu" }, transcription: { model: "grok-transcribe" } },

@@ -5,7 +5,7 @@ import __DATA__ from "@/lib/ansr/trades.json";
 const IND = __DATA__;
 const ACT = { book: 'Book it in', put: 'Urgent alert to dashboard', msg: 'Message to dashboard', quote: 'Take details for a quote', block: 'Politely decline', emerg: 'Tell them to ring 112', order: 'Take the order' };
 export class Logic extends DCLogic {
-constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, myq: {}, plan: 'pro' }; }
+constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, myq: {}, plan: 'pro', voice: 'female' }; }
 cur() { return IND.find((x) => x.id === this.state.ind) || IND[0]; }
 dataFor(ind) {
 const s = this.state.data[ind.id];
@@ -112,6 +112,8 @@ scanLabel: this.state.scanned ? 'Read it again' : 'Read my website',
 webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
 webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,
 toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
+voices: [{ id: 'female', name: 'Dublin female', blurb: 'Warm, friendly Northside Dublin woman', src: '/voices/dublin-female.mp3' }, { id: 'male', name: 'Dublin male', blurb: 'Relaxed, confident Northside Dublin man', src: '/voices/dublin-male.mp3' }].map(v => { const on = (this.state.voice || 'female') === v.id; return { ...v, border: on ? '#D4FF3F' : '#232328', label: on ? 'Chosen' : 'Use this voice', btnBg: on ? '#D4FF3F' : 'transparent', btnColor: on ? '#0A0A0B' : '#FAFAF9', btnBorder: on ? 'none' : '1px solid #3F3F46', pick: () => this.setState({ voice: v.id }) }; }),
+voiceStatus: (this.state.voice === 'male' ? 'Dublin male' : 'Dublin female') + ' answers your calls',
 groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
 myQs: (this.state.myq[ind.id] || []).map((m, i) => ({ q: m.q, a: m.a,
 setQ: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], q: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },

@@ -144,6 +144,24 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 
 <section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+<h2 style="font-size:18px;font-weight:600;margin:0">Choose ANSR's voice</h2>
+<span style="font-size:13px;color:#D4FF3F">{{voiceStatus}}</span>
+</div>
+<p style="font-size:14px;line-height:1.6;color:#8B8B93;margin:0 0 16px;max-width:680px">Pick the voice your callers hear. Have a listen to both first. It's used on every call, reminder calls included, and you can change it any time.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<sc-for list="{{voices}}" as="v" hint-placeholder-count="2">
+<div style="background:#0A0A0B;border:1px solid {{v.border}};border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;font-size:16px;font-weight:600">{{v.name}}</p>
+<p style="margin:0;font-size:14px;color:#A1A1AA;line-height:1.5">{{v.blurb}}</p>
+<audio controls="controls" preload="none" src="{{v.src}}" style="width:100%;height:40px"></audio>
+<button onClick="{{v.pick}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:{{v.btnBorder}};background:{{v.btnBg}};color:{{v.btnColor}};font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">{{v.label}}</button>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="kbsec" style="background:#121214;border:1px solid #232328;border-radius:20px;padding:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
 <h2 style="font-size:18px;font-weight:600;margin:0">Connect your calendar</h2>
 <span style="font-size:13px;color:#D4FF3F">{{calStatus}}</span>
 </div>
@@ -382,7 +400,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 const IND = /*TRADES*/[]/*END TRADES*/;
 const ACT = { book: 'Book it in', put: 'Urgent alert to dashboard', msg: 'Message to dashboard', quote: 'Take details for a quote', block: 'Politely decline', emerg: 'Tell them to ring 112', order: 'Take the order' };
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, myq: {}, plan: 'pro' }; }
+constructor(props) { super(props); this.state = { ind: IND[0].id, data: {}, sel: null, biz: {}, trade: {}, ans: {}, rule: {}, ruleOff: {}, web: '', scanned: false, weekly: true, cal: '', noPrices: {}, myq: {}, plan: 'pro', voice: 'female' }; }
 cur() { return IND.find((x) => x.id === this.state.ind) || IND[0]; }
 dataFor(ind) {
 const s = this.state.data[ind.id];
@@ -489,6 +507,8 @@ scanLabel: this.state.scanned ? 'Read it again' : 'Read my website',
 webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
 webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,
 toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
+voices: [{ id: 'female', name: 'Dublin female', blurb: 'Warm, friendly Northside Dublin woman', src: '/voices/dublin-female.mp3' }, { id: 'male', name: 'Dublin male', blurb: 'Relaxed, confident Northside Dublin man', src: '/voices/dublin-male.mp3' }].map(v => { const on = (this.state.voice || 'female') === v.id; return { ...v, border: on ? '#D4FF3F' : '#232328', label: on ? 'Chosen' : 'Use this voice', btnBg: on ? '#D4FF3F' : 'transparent', btnColor: on ? '#0A0A0B' : '#FAFAF9', btnBorder: on ? 'none' : '1px solid #3F3F46', pick: () => this.setState({ voice: v.id }) }; }),
+voiceStatus: (this.state.voice === 'male' ? 'Dublin male' : 'Dublin female') + ' answers your calls',
 groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
 myQs: (this.state.myq[ind.id] || []).map((m, i) => ({ q: m.q, a: m.a,
 setQ: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], q: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },

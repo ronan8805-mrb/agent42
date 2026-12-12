@@ -74,3 +74,12 @@ test("callers are told they're talking to an AI (EU AI Act)", () => {
   assert.match(r, /Bright Smile Dental's AI receptionist, calling about your booking/);
   assert.doesNotMatch(r, /Never mention AI/);
 });
+
+test("each business gets the Dublin voice it picked (female by default)", async () => {
+  const { voiceFor } = await import("../src/session.ts");
+  const cfg = { xaiVoiceFemale: "voice-dublin-f", xaiVoiceMale: "voice-dublin-m" };
+  assert.equal(voiceFor(cfg, baseContext()), "voice-dublin-f");
+  const male = baseContext();
+  male.kbData = { ...(male.kbData ?? {}), voice: "male" };
+  assert.equal(voiceFor(cfg, male), "voice-dublin-m");
+});

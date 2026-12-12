@@ -28,6 +28,9 @@ export function loadConfig() {
     xaiRealtimeUrl: opt("XAI_REALTIME_URL", "wss://api.x.ai/v1/realtime"),
     xaiVoiceModel: opt("XAI_VOICE_MODEL", "grok-voice-latest"),
     xaiVoice: opt("XAI_VOICE", "eve"),
+    // ANSR's two Dublin voices (custom voice IDs from the xAI console); each business picks one.
+    xaiVoiceFemale: opt("XAI_VOICE_FEMALE", opt("XAI_VOICE", "eve")),
+    xaiVoiceMale: opt("XAI_VOICE_MALE", "rex"),
     xaiTextModel: opt("XAI_TEXT_MODEL", "grok-4.7"),
 
     timezone: "Europe/Dublin",
