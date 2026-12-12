@@ -30,7 +30,7 @@ export function loadConfig() {
     xaiVoice: opt("XAI_VOICE", "eve"),
     // ANSR's two Dublin voices (custom voice IDs from the xAI console); each business picks one.
     xaiVoiceFemale: opt("XAI_VOICE_FEMALE", opt("XAI_VOICE", "eve")),
-    xaiVoiceMale: opt("XAI_VOICE_MALE", "rex"),
+    xaiVoiceMale: opt("XAI_VOICE_MALE", "leo"),
     xaiTextModel: opt("XAI_TEXT_MODEL", "grok-4.7"),
 
     timezone: "Europe/Dublin",
