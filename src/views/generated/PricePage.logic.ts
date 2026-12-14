@@ -59,7 +59,10 @@ const tv = this.state.trade[ind.id] || {};
 const tradeFields = ind.d.map(([label, hint], i) => ({ label, hint, value: tv[i] || '', set: (e) => this.keyed('trade', ind.id, i, e.target.value) }));
 const av = this.state.ans[ind.id] || {};
 const questions = ind.q.map(([label, hint], i) => ({ label, hint, value: av[i] || '', set: (e) => this.keyed('ans', ind.id, i, e.target.value) }));
-const answeredN = ind.q.filter((_, i) => String(av[i] || '').trim()).length;
+const ownQs = (this.state.myq[ind.id] || []).filter((m) => String(m.q || '').trim());
+// Every question counts: the trade's own plus the business's (and its website's) questions.
+const answeredN = ind.q.filter((_, i) => String(av[i] || '').trim()).length + ownQs.filter((m) => String(m.a || '').trim()).length;
+const questionsN = ind.q.length + ownQs.length;
 const rv = this.state.rule[ind.id] || {};
 const ro = this.state.ruleOff[ind.id] || {};
 const rules = ind.r.map(([label, def, opts], i) => {
@@ -138,8 +141,8 @@ indLabel: ind.l,
 question: 'Hi, how much would a ' + nm + ' cost?',
 answer: (bn ? 'Thanks for calling ' + bn + '. ' : '') + answer,
 filled: pOff ? 'Off' : done + ' / ' + total,
-answered: answeredN + ' / ' + ind.q.length,
-qCount: answeredN + ' of ' + ind.q.length + ' answered',
+answered: answeredN + ' / ' + questionsN,
+qCount: answeredN + ' of ' + questionsN + ' answered',
 notesHint: 'e.g. ' + ind.n
 };
 }

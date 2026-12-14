@@ -388,8 +388,6 @@ function questionVals(st: any, r: any, v: Record<string, any>) {
   const all = (v.questions ?? []) as { value: string }[];
   const shown = all.filter((_, i) => !set.has(i));
   const more = all.filter((_, i) => set.has(i));
-  const own = ((st.myq ?? {})[ind] ?? []) as { q: string; a: string }[];
-  const answered = all.filter((q) => String(q.value || "").trim()).length + own.filter((m) => m.q?.trim() && m.a?.trim()).length;
   return {
     ownTop: true,
     ownBottom: false,
@@ -402,7 +400,6 @@ function questionVals(st: any, r: any, v: Record<string, any>) {
     moreQs: more,
     moreQsOn: more.length > 0,
     moreQsTitle: `Other things callers often ask (optional, ${more.length})`,
-    qCount: `${answered} answered`,
   };
 }
 LiveKb.prototype.readWebsite = async function (this: any) {
