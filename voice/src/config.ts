@@ -32,6 +32,8 @@ export function loadConfig() {
     xaiVoiceFemale: opt("XAI_VOICE_FEMALE", opt("XAI_VOICE", "eve")),
     xaiVoiceMale: opt("XAI_VOICE_MALE", "leo"),
     xaiTextModel: opt("XAI_TEXT_MODEL", "grok-4.7"),
+    // The website reader's model: the cheapest, quickest text model is plenty for pulling facts out of pages.
+    xaiSiteModel: opt("XAI_SITE_MODEL", "grok-4.3"),
 
     timezone: "Europe/Dublin",
     // Reminder calls: how often to look for due ones, and set false to switch them off.

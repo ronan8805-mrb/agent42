@@ -31,7 +31,7 @@ export type WebsiteRow = {
   business_id: string;
   url: string;
   weekly?: boolean;
-  status: "ok" | "failed";
+  status: "ok" | "failed" | "reading";
   error?: string | null;
   facts?: string;
   extracted?: unknown;

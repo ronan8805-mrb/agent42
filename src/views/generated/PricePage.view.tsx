@@ -142,7 +142,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 {V.scanBusy ? (<>{" "}
-<p role="status" style={{ margin: "12px 0 0", fontSize: "14px", color: "#D4D4D8" }}>{"Reading your website. This usually takes 20 to 60 seconds…"}</p>
+<p role="status" style={{ margin: "12px 0 0", fontSize: "14px", color: "#D4D4D8" }}>{"Reading your website. This usually takes 1 to 2 minutes. You can keep editing below…"}</p>
 {" "}</>) : null}
 {" "}
 {V.webErrorOn ? (<>{" "}

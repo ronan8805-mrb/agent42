@@ -421,8 +421,23 @@ LiveKb.prototype.readWebsite = async function (this: any) {
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ business_id: this.props.businessId, url, trade: ind.id, items, weekly: this.state.weekly !== false }),
     });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(j.error || "Couldn't read your website. Please try again.");
+    const started = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(started.error || "Couldn't read your website. Please try again.");
+    // The voice server reads in the background; watch for the result (up to 5 minutes).
+    const since = Date.now() - 5_000;
+    let j: any = null;
+    for (let i = 0; i < 100 && !j; i++) {
+      await new Promise((r) => setTimeout(r, 3_000));
+      const { data: w } = await supabase.from("business_websites")
+        .select("status, error, extracted, url, pages_read, pdfs_read, updated_at")
+        .eq("business_id", this.props.businessId).maybeSingle();
+      if (!w || w.status === "reading" || new Date(w.updated_at).getTime() < since) continue;
+      if (w.status === "failed") throw new Error(w.error || "Couldn't read your website. Please try again.");
+      j = { url: w.url, pages: w.pages_read, pdfs: w.pdfs_read, extracted: w.extracted };
+    }
+    if (!j) throw new Error("Still reading after 5 minutes. Refresh the page in a little while to see it.");
+    const { facts: _facts, ...extracted } = j.extracted ?? {};
+    j.extracted = extracted;
     const { patch, counts, foldQs } = fillBlanks(this.state, ind, cats, j.extracted, j.url);
     const siteRead = { url: j.url, pages: j.pages, pdfs: j.pdfs, extracted: j.extracted, counts, foldQs, trade: ind.id, at: new Date().toISOString() };
     const next = { ...this.state, ...patch, web: this.state.web, scanned: true, siteRead, __reading: false };

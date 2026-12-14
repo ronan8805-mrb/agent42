@@ -90,12 +90,14 @@ test("extraction calls the text model and parses JSON", async () => {
   let sent: any = null;
   const fake = (async (_u: string, init: RequestInit) => {
     sent = JSON.parse(String(init.body));
-    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ business: { hours: "9–5" }, facts: "Open late Thursdays." }) } }] }));
+    const isFacts = String(JSON.parse(String(init.body)).messages[0].content).includes("fact sheet for its phone receptionist");
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(isFacts ? { facts: "Open late Thursdays." } : { business: { hours: "9–5" } }) } }] }));
   }) as unknown as typeof fetch;
   const x = await extract(testConfig(8080, "ws://127.0.0.1:1"), tradeById("clean"), [], "WEBSITE TEXT", fake);
   assert.equal(x.business.hours, "9–5");
   assert.equal(x.facts, "Open late Thursdays.");
   assert.equal(sent.response_format.type, "json_object");
+  assert.equal(sent.model, "grok-4.3");
 });
 
 test("website facts are backup only, and respect prices off", () => {
@@ -135,11 +137,12 @@ test("the /site/read endpoint checks the owner, reads, saves and rate-limits", a
   assert.equal(pre.headers.get("access-control-allow-origin"), "*");
   assert.equal((await call("someone-else")).status, 403);
   const ok = await call("owner-token");
-  assert.equal(ok.status, 200);
-  const j = await ok.json();
-  assert.equal(j.extracted.business.hours, "9–5");
-  assert.equal(j.extracted.facts, undefined, "the fact sheet stays on the server");
-  assert.equal(mem.websites.get(ctx.business.id)?.facts, "Facts here.");
+  assert.equal(ok.status, 202, "reading runs in the background");
+  for (let i = 0; i < 50 && mem.websites.get(ctx.business.id)?.status !== "ok"; i++) await new Promise((r) => setTimeout(r, 10));
+  const saved = mem.websites.get(ctx.business.id)!;
+  assert.equal(saved.status, "ok");
+  assert.equal(saved.facts, "Facts here.");
+  assert.equal((saved.extracted as any).business.hours, "9–5");
   assert.equal((await call("owner-token")).status, 429);
   assert.equal(reads, 1);
   server.close();

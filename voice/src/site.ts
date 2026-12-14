@@ -8,8 +8,8 @@ type Trade = { id: string; l: string; d: [string, string][]; q: [string, string]
 
 const MAX_PAGES = 15;
 const MAX_PDFS = 3;
-const PAGE_CHARS = 9_000;
-const TOTAL_CHARS = 70_000;
+const PAGE_CHARS = 7_000;
+const TOTAL_CHARS = 50_000;
 
 const SKIP = /\.(jpe?g|png|gif|webp|svg|ico|css|js|json|xml|zip|mp4|mp3|mov|avi|woff2?|ttf|eot|docx?|xlsx?)($|\?)/i;
 const GOOD = /(price|pricing|rates|fees|cost|menu|service|treatment|book|appoint|contact|find-us|location|direction|hour|opening|about|team|staff|people|faq|question|help|terms|policy|polic|cancel|deposit|delivery|collection|areas|offer|package)/i;
@@ -175,7 +175,6 @@ export function extractionPrompt(trade: Trade, itemNames: string[]): string {
     ` "trade_details": {"<number>": "answer"}, "answers": {"<number>": "answer"},`,
     ` "prices": [{"category": "", "name": "service or product", "price": "as written, e.g. 18 or from 25", "match": "exact name from EXISTING ITEMS if it is the same thing, else null"}],`,
     ` "faqs": [{"q": "", "a": ""}], "likely_questions": [{"q": "", "a": ""}], "staff": ["names, with role if shown"],`,
-    ` "facts": "a clear fact sheet for the receptionist, up to 6000 characters",`,
     ` "found": {"services_prices": bool, "hours": bool, "faqs": bool, "staff": bool, "location": bool, "policies": bool, "other": bool}}`,
     "",
     "RULES",
@@ -184,7 +183,6 @@ export function extractionPrompt(trade: Trade, itemNames: string[]): string {
     "- trade_details and answers: the keys are the numbers in the lists below. Only include a number when the site clearly answers it. Keep each answer short and phone-friendly.",
     "- faqs: questions and answers the site gives (FAQ pages, policies, delivery, parking) that are NOT already one of the numbered questions.",
     "- likely_questions: up to 10 questions a caller would realistically ask THIS business about what it actually sells or does (e.g. \"Do you clean curtains?\", \"Do you collect from Laytown?\", \"Can I get it back the same day?\"), each answered in one or two phone-friendly sentences using ONLY facts on the site. Skip any you can't answer from the site, and skip ones already covered by the numbered questions or faqs.",
-    "- facts: everything else a receptionist could use on a call: what they do, areas served, parking and directions, booking, deposit and cancellation policies, offers, guarantees, payment methods, staff, anything notable. Plain sentences, no marketing fluff, no prices that aren't on the site.",
     "",
     "TRADE DETAILS (key: label — hint)",
     ...trade.d.map(([l, h], i) => `${i}: ${l} — ${h}`),
@@ -197,27 +195,37 @@ export function extractionPrompt(trade: Trade, itemNames: string[]): string {
   ].join("\n");
 }
 
-export async function extract(config: Config, trade: Trade, itemNames: string[], text: string, fetcher: typeof fetch = fetch): Promise<Extracted> {
+export const FACTS_PROMPT = [
+  "You read a business's website and write a fact sheet for its phone receptionist. Reply with JSON only: {\"facts\": \"...\"}.",
+  "Up to 5000 characters of plain sentences: what they do, areas served, opening hours, parking and directions, booking, deposit and cancellation policies, collection or delivery, offers, guarantees, payment methods, staff, anything else a caller might ask.",
+  "Use ONLY what the website says. No marketing fluff, no guessing, no prices that aren't on the site.",
+].join("\n");
+
+async function askJson(config: Config, system: string, text: string, fetcher: typeof fetch): Promise<Record<string, unknown>> {
   const res = await fetcher("https://api.x.ai/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${config.xaiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: config.xaiTextModel,
+      model: config.xaiSiteModel,
       temperature: 0,
       response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: extractionPrompt(trade, itemNames) },
-        { role: "user", content: `WEBSITE\n\n${text}` },
-      ],
+      messages: [{ role: "system", content: system }, { role: "user", content: `WEBSITE\n\n${text}` }],
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(240_000),
   });
-  if (!res.ok) throw new Error(`reading service error ${res.status}`);
+  if (!res.ok) throw new Error(`reading service error ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
   const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const content = j.choices?.[0]?.message?.content ?? "{}";
-  let parsed: unknown;
-  try { parsed = JSON.parse(content); } catch { parsed = JSON.parse(content.replace(/^[^{]*/, "").replace(/[^}]*$/, "")); }
-  return cleanExtracted(parsed, trade);
+  try { return JSON.parse(content); } catch { return JSON.parse(content.replace(/^[^{]*/, "").replace(/[^}]*$/, "")); }
+}
+
+/** Two requests side by side (details and prices; the fact sheet), so a big site reads in about half the time. */
+export async function extract(config: Config, trade: Trade, itemNames: string[], text: string, fetcher: typeof fetch = fetch): Promise<Extracted> {
+  const [main, facts] = await Promise.all([
+    askJson(config, extractionPrompt(trade, itemNames), text, fetcher),
+    askJson(config, FACTS_PROMPT, text, fetcher).catch(() => ({ facts: "" })),
+  ]);
+  return cleanExtracted({ ...main, facts: facts.facts ?? "" }, trade);
 }
 
 export const tradeById = (id: string): Trade => ((TRADES as unknown as Trade[]).find((t) => t.id === id) ?? (TRADES as unknown as Trade[])[0]);

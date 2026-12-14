@@ -108,23 +108,26 @@ export function createServer(deps: Deps) {
     const ctx = await store.context(businessId);
     const trade = typeof body.trade === "string" && /^[a-z0-9_-]{1,40}$/.test(body.trade) ? body.trade : ctx?.business.trade ?? "";
     const items = (Array.isArray(body.items) ? body.items : []).map((x) => String(x ?? "").slice(0, 100)).filter(Boolean).slice(0, 400);
-    try {
-      const r = await siteRead(trade, url, items);
-      await store.saveWebsite({
-        business_id: businessId, url: r.url, weekly: body.weekly !== false, status: "ok", error: null,
-        facts: r.extracted.facts, extracted: r.extracted, pages: r.pageList, pages_read: r.pages, pdfs_read: r.pdfs,
-        read_at: new Date().toISOString(),
-      });
-      log("site read", businessId, r.url, `${r.pages} pages, ${r.pdfs} pdfs, ${r.extracted.prices.length} prices`);
-      const { facts, ...extracted } = r.extracted;
-      return [200, { ok: true, url: r.url, pages: r.pages, pdfs: r.pdfs, pageList: r.pageList, factsChars: facts.length, extracted }];
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      log("site read failed", businessId, url, msg);
-      await store.saveWebsite({ business_id: businessId, url, status: "failed", error: msg.slice(0, 300) }).catch(() => null);
-      const friendly = /reading service|abort|timeout/i.test(msg) ? "Reading took too long. Please try again." : msg;
-      return [422, { error: friendly }];
-    }
+    // Reading takes a minute or two, so it runs in the background; the page watches business_websites.
+    await store.saveWebsite({ business_id: businessId, url, status: "reading", error: null });
+    const started = Date.now();
+    void (async () => {
+      try {
+        const r = await siteRead(trade, url, items);
+        await store.saveWebsite({
+          business_id: businessId, url: r.url, weekly: body.weekly !== false, status: "ok", error: null,
+          facts: r.extracted.facts, extracted: r.extracted, pages: r.pageList, pages_read: r.pages, pdfs_read: r.pdfs,
+          read_at: new Date().toISOString(),
+        });
+        log("site read", businessId, r.url, `${r.pages} pages, ${r.pdfs} pdfs, ${r.extracted.prices.length} prices, ${Math.round((Date.now() - started) / 1000)}s`);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        log("site read failed", businessId, url, msg, `${Math.round((Date.now() - started) / 1000)}s`);
+        const friendly = /reading service|abort|timeout/i.test(msg) ? "Reading your website took too long. Please try again in a minute." : msg;
+        await store.saveWebsite({ business_id: businessId, url, status: "failed", error: friendly.slice(0, 300) }).catch(() => null);
+      }
+    })();
+    return [202, { ok: true, started: true }];
   }
 
   // ------------------------------------------------------------------ HTTP

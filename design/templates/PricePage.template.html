@@ -119,7 +119,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <button onClick="{{scan}}" disabled="{{scanBusy}}" style="min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif;opacity:{{scanOpacity}}">{{scanLabel}}</button>
 </div>
 <sc-if value="{{scanBusy}}" hint-placeholder-val="{{ false }}">
-<p role="status" style="margin:12px 0 0;font-size:14px;color:#D4D4D8">Reading your website. This usually takes 20 to 60 seconds…</p>
+<p role="status" style="margin:12px 0 0;font-size:14px;color:#D4D4D8">Reading your website. This usually takes 1 to 2 minutes. You can keep editing below…</p>
 </sc-if>
 <sc-if value="{{webErrorOn}}" hint-placeholder-val="{{ false }}">
 <p role="alert" style="margin:12px 0 0;font-size:14px;color:#FFB27A">{{webError}}</p>

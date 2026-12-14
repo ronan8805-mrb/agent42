@@ -74,7 +74,7 @@ export function testConfig(port: number, xaiUrl: string): Config {
     port, publicUrl: `http://127.0.0.1:${port}`, wsUrl: `ws://127.0.0.1:${port}`, secret: "test-secret",
     supabaseUrl: "https://example.supabase.co", supabaseServiceKey: "svc",
     twilioSid: "AC123", twilioToken: "twilio-token",
-    xaiKey: "xai-test", xaiRealtimeUrl: xaiUrl, xaiVoiceModel: "grok-voice-latest", xaiVoice: "eve", xaiVoiceFemale: "voice-dublin-f", xaiVoiceMale: "voice-dublin-m", xaiTextModel: "grok-4.7",
+    xaiKey: "xai-test", xaiRealtimeUrl: xaiUrl, xaiVoiceModel: "grok-voice-latest", xaiVoice: "eve", xaiVoiceFemale: "voice-dublin-f", xaiVoiceMale: "voice-dublin-m", xaiTextModel: "grok-4.7", xaiSiteModel: "grok-4.3",
     timezone: "Europe/Dublin", reminders: false, reminderPollMs: 60_000,
   };
 }
