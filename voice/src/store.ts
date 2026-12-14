@@ -70,6 +70,8 @@ export interface Store {
   context(businessId: string): Promise<Context | null>;
   createCall(row: Record<string, unknown>): Promise<string>;
   updateCall(id: string, patch: Record<string, unknown>): Promise<void>;
+  /** Where to email the business: the account owners' addresses. */
+  ownerEmails(businessId: string): Promise<string[]>;
   /** The call a Twilio recording belongs to, with its business's retention period (null if none). */
   recordingCall(recordingSid: string): Promise<{ callId: string; startedAt: string; retentionDays: number } | null>;
   billCall(id: string): Promise<string | null>;
@@ -140,6 +142,13 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     async createCall(row) {
       const r = await db.from("calls").insert(row).select("id").single();
       return (ok(r, "create call") as { id: string }).id;
+    },
+    async ownerEmails(businessId) {
+      const m = await db.from("business_members").select("user_id, role").eq("business_id", businessId);
+      const ids = (ok(m, "members") as { user_id: string; role: string }[] | null ?? []).map((x) => x.user_id);
+      if (!ids.length) return [];
+      const p = await db.from("profiles").select("email").in("id", ids);
+      return [...new Set((ok(p, "profiles") as { email: string | null }[] | null ?? []).map((x) => x.email?.trim()).filter((e): e is string => !!e && e.includes("@")))].slice(0, 5);
     },
     async recordingCall(recordingSid) {
       const r = await db.from("calls").select("id, started_at, businesses!inner(recording_retention_days)")

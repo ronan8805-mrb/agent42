@@ -123,3 +123,46 @@ test("old recordings are deleted from Twilio once past the business's retention,
   assert.deepEqual(deleted.sort(), ["RE_old", "RE_orphan"]);
   assert.deepEqual(cleared, ["c1"]);
 });
+
+test("call emails: summary to the owner, URGENT subject, caller confirmation, reminders only when cancelled or moved", async () => {
+  const { sendCallEmails } = await import("../src/finish.ts");
+  const { baseContext } = await import("./helpers.ts");
+  const sent: any[] = [];
+  const mail = async (m: any) => { sent.push(m); };
+  const store = { async ownerEmails() { return ["owner@biz.ie"]; } } as any;
+  const base = (over: any) => ({
+    callId: "c1", businessId: "biz-1", mode: "inbound", ctx: baseContext(), callerNumber: "+353871234567",
+    urgent: false, notes: [], details: {}, callerEmail: null, booked: null, ...over,
+  }) as any;
+  const saved = { summary: "Mary booked a check-up.", outcome: "booked", callerName: "Mary Byrne", details: { Booking: "Check-up, Tuesday 10am" } };
+
+  await sendCallEmails(base({ callerEmail: "mary@gmail.com", booked: { service: "Check-up & clean", start: "2026-12-22T10:00:00Z", pending: false } }), saved, { store, log: () => {}, mail });
+  assert.equal(sent.length, 2);
+  assert.deepEqual(sent[0].to, ["owner@biz.ie"]);
+  assert.equal(sent[0].subject, "Booked: Mary Byrne");
+  assert.match(sent[0].html, /Mary booked a check-up\./);
+  assert.deepEqual(sent[1].to, ["mary@gmail.com"]);
+  assert.equal(sent[1].replyTo, "owner@biz.ie");
+  assert.equal(sent[1].fromName, "Bright Smile Dental");
+  assert.match(sent[1].subject, /^Booking confirmed: Check-up & clean/);
+
+  sent.length = 0;
+  await sendCallEmails(base({ urgent: true }), { ...saved, outcome: "urgent", callerName: null }, { store, log: () => {}, mail });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].subject, "URGENT: +353871234567 needs you now");
+
+  sent.length = 0;
+  await sendCallEmails(base({ mode: "reminder", notes: ["Reminder call: confirmed."] }), saved, { store, log: () => {}, mail });
+  assert.equal(sent.length, 0);
+  await sendCallEmails(base({ mode: "reminder", notes: ["Reminder call: cancelled (can't make it)."] }), saved, { store, log: () => {}, mail });
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].subject, /^Reminder call: Mary Byrne/);
+
+  // Names with HTML are escaped.
+  sent.length = 0;
+  await sendCallEmails(base({}), { ...saved, summary: "<script>x</script>" }, { store, log: () => {}, mail });
+  assert.ok(!sent[0].html.includes("<script>"));
+
+  // A failing mailer never throws.
+  await sendCallEmails(base({}), saved, { store, log: () => {}, mail: async () => { throw new Error("down"); } });
+});

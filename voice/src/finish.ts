@@ -1,5 +1,6 @@
 // When a call ends: write a summary, save the call, bill it, and settle any reminder.
 import type { Config } from "./config.ts";
+import { type Mailer, businessEmail, callerConfirmation, resendMailer, wantsBusinessEmail } from "./email.ts";
 import { type CallState, transcriptText } from "./state.ts";
 import type { Store } from "./store.ts";
 
@@ -44,7 +45,7 @@ export async function summarise(s: CallState, config: Config): Promise<Summary> 
   }
 }
 
-export async function finishCall(s: CallState, deps: { store: Store; config: Config; log: (...a: unknown[]) => void }) {
+export async function finishCall(s: CallState, deps: { store: Store; config: Config; log: (...a: unknown[]) => void; mail?: Mailer | null }) {
   if (s.finished) return;
   s.finished = true;
   const { store, config, log } = deps;
@@ -52,13 +53,15 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   const sum = await summarise(s, config);
   const details: Record<string, string> = { ...(sum.details ?? {}), ...s.details };
   const outcome = s.outcome ?? (s.mode === "reminder" ? (s.reminderDone ? "answered" : "missed") : callerSpoke ? "answered" : "missed");
+  const summary = (s.urgent && s.notes[0] ? `${s.notes[0]} ` : "") + sum.summary;
+  const callerName = s.callerName ?? sum.caller_name ?? null;
   try {
     await store.updateCall(s.callId, {
       duration_sec: Math.max(0, Math.round((Date.now() - s.startedAt) / 1000)),
       outcome,
       urgent: s.urgent,
-      summary: (s.urgent && s.notes[0] ? `${s.notes[0]} ` : "") + sum.summary,
-      caller_name: s.callerName ?? sum.caller_name ?? null,
+      summary,
+      caller_name: callerName,
       details,
       transcript: transcriptText(s) || null,
       language: sum.language ?? null,
@@ -68,6 +71,7 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   } catch (e) {
     log(s.callId, "saving the call failed", e);
   }
+  await sendCallEmails(s, { summary, outcome, callerName, details }, { ...deps, mail: deps.mail === undefined ? resendMailer(config) : deps.mail });
   if (s.mode === "reminder" && s.reminderId && !s.reminderDone) {
     await settleUnansweredReminder(s.reminderId, s.ctx.business.id, store, callerSpoke ? "failed" : "no_answer", s.callId);
   }
@@ -79,5 +83,27 @@ export async function settleUnansweredReminder(reminderId: string, _businessId: 
     await store.updateReminder(reminderId, { status: "queued", due_at: new Date(Date.now() + 3600_000).toISOString(), outcome_note: "No answer, trying again in an hour", call_id: callId });
   } else {
     await store.updateReminder(reminderId, { status, outcome_note: status === "no_answer" ? "No answer" : "Call ended without an answer", call_id: callId });
+  }
+}
+
+/** The business's call summary, and the caller's booking confirmation if they asked for one. Never throws. */
+export async function sendCallEmails(
+  s: CallState,
+  saved: { summary: string; outcome: string; callerName: string | null; details: Record<string, string> },
+  deps: { store: Store; log: (...a: unknown[]) => void; mail: Mailer | null },
+) {
+  const { store, log, mail } = deps;
+  if (!mail) return;
+  let owners: string[] = [];
+  try { owners = await store.ownerEmails(s.businessId); } catch (e) { log(s.callId, "owner emails", (e as Error).message); }
+  if (owners.length && wantsBusinessEmail(s, saved.outcome)) {
+    try { await mail({ to: owners, ...businessEmail(s, saved) }); log(s.callId, "call email sent"); }
+    catch (e) { log(s.callId, "call email failed", (e as Error).message); }
+  }
+  if (s.callerEmail && s.booked) {
+    try {
+      await mail({ to: [s.callerEmail], replyTo: owners[0], ...callerConfirmation(s, { service: s.booked.service, start: new Date(s.booked.start), pending: s.booked.pending }) });
+      log(s.callId, "booking confirmation sent");
+    } catch (e) { log(s.callId, "booking confirmation failed", (e as Error).message); }
   }
 }

@@ -29,6 +29,10 @@ export type CallState = {
   paymentPending: boolean;
   paymentResult: string | null;
   finished: boolean;
+  /** The caller's email, if they asked for a booking confirmation (spelled back and confirmed). */
+  callerEmail?: string | null;
+  /** The last booking made on this call, for the confirmation email. */
+  booked?: { service: string; start: string; pending: boolean } | null;
 };
 
 /** Adds a transcript line. The speech recogniser can send the same sentence again as it grows

@@ -164,6 +164,7 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
       can.confirmBookings
         ? "- Book appointments: use check_availability, agree a time, then book_appointment. It goes straight into the calendar."
         : "- Take booking requests: use check_availability, agree a preferred time, then book_appointment. Tell the caller the team will confirm the time shortly. Never promise the slot.",
+      "- Before you call book_appointment, ask once: \"Would you like a confirmation by email?\" If yes, get the address and spell it back letter by letter (e.g. 'm, a, r, y, at gmail dot com'), and only pass it as email once they say it's right. If no, that's fine, carry on.",
       "- If a caller wants to change or cancel an existing booking, use find_my_bookings, then change_booking.",
       "- Take messages, quote requests and orders with take_message.",
       "- Anything urgent (as the call rules say, or real emergencies): flag_urgent, so the owner is alerted at once.",

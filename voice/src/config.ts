@@ -44,6 +44,10 @@ export function loadConfig() {
     cartesiaVoiceFemale: opt("CARTESIA_VOICE_FEMALE", "d79d2b77-9192-4e10-9407-5d43ca034803"), // Siobhan, Irish
     cartesiaVoiceMale: opt("CARTESIA_VOICE_MALE", "15a13943-32a7-49a9-b944-d6062129c5a3"), // Cillian, Irish
 
+    // Emails after calls (resend.com). No key: no emails, calls carry on as normal.
+    resendKey: opt("RESEND_API_KEY", ""),
+    emailFrom: opt("EMAIL_FROM", "no-reply@ansrmycall.com"),
+
     timezone: "Europe/Dublin",
     // Reminder calls: how often to look for due ones, and set false to switch them off.
     reminders: opt("REMINDERS", "on") !== "off",

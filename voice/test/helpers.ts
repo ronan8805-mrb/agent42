@@ -41,6 +41,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async saveWebsite(row) { websites.set(row.business_id, { ...websites.get(row.business_id), ...row }); },
     async websitesDue() { return []; },
     async recordingCall() { return null; },
+    async ownerEmails() { return ["owner@example.com"]; },
   };
   return { store, calls, bookings, payments, reminders, billed, websites };
 }
@@ -79,6 +80,7 @@ export function testConfig(port: number, xaiUrl: string): Config {
     twilioSid: "AC123", twilioToken: "twilio-token",
     xaiKey: "xai-test", xaiRealtimeUrl: xaiUrl, xaiVoiceModel: "grok-voice-latest", xaiVoice: "eve", xaiVoiceFemale: "voice-dublin-f", xaiVoiceMale: "voice-dublin-m", xaiTextModel: "grok-4.7", xaiSiteModel: "grok-4.3",
     cartesiaKey: "", cartesiaUrl: "ws://127.0.0.1:1", cartesiaVersion: "2026-08-14", cartesiaModel: "sonic-3.6", cartesiaVoiceFemale: "siobhan-id", cartesiaVoiceMale: "",
+    resendKey: "", emailFrom: "no-reply@ansrmycall.com",
     timezone: "Europe/Dublin", reminders: false, reminderPollMs: 60_000,
   };
 }

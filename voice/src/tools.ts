@@ -77,6 +77,7 @@ export function toolDefs(s: CallState): ToolDef[] {
         start: str("Start, YYYY-MM-DDTHH:MM (Irish time)."),
         duration_minutes: { type: "number", description: "How long, if known. Default 30." },
         details: detailsParam,
+        email: str("The caller's email for a booking confirmation, exactly as they confirmed it after you spelled it back. Leave out if they don't want one."),
       }, ["customer_name", "service", "start"]),
     },
     {
@@ -179,6 +180,9 @@ export async function runTool(s: CallState, name: string, args: Record<string, a
         status, calendar: "ansr", details: args.details && typeof args.details === "object" ? args.details : {},
       });
       setOutcome(s, "booked");
+      const confirmTo = cleanEmail(args.email);
+      if (confirmTo) s.callerEmail = confirmTo;
+      s.booked = { service: String(args.service).slice(0, 200), start: start.toISOString(), pending: status === "pending" };
       s.details["Booking"] = `${args.service}, ${spoken(start)}${status === "pending" ? " (to confirm)" : ""}`;
       s.notes.push(`${status === "pending" ? "Booking request" : "Booked"}: ${args.service} for ${name}, ${spoken(start)}.`);
       return {
