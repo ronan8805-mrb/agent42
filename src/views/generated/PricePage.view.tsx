@@ -15,7 +15,7 @@ export function PricePageView(props: Record<string, unknown>) {
 
 {" "}
 <div style={{ background: "#0A0A0B", color: "#FAFAF9", fontFamily: "Inter,system-ui,sans-serif", minHeight: "100vh" }}>{" "}
-<header style={{ borderBottom: "1px solid #1F1F23" }}>{" "}
+{V.showPreview ? (<><header style={{ borderBottom: "1px solid #1F1F23" }}>{" "}
 <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 28px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px", minHeight: "72px" }}>{" "}
 <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>{" "}
 <img src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "30px", width: "auto", display: "block" }} />
@@ -39,6 +39,7 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</div>
 {" "}</header>
+{" "}</>) : null}
 {" "}
 <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "32px 28px 64px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", gap: "28px", alignItems: "flex-start" }}>{" "}
 {V.showPreview ? (<><aside className="side" style={{ flex: "1 1 240px", maxWidth: "280px", minWidth: "0" }}>{" "}

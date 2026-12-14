@@ -92,6 +92,8 @@ const PAGES = {
   Dashboard(s) {
     const n = "Dashboard";
     s = wrapBetween(s, '<div style="border-bottom:1px dashed #3F3F46;background:#0F0F11">', '<header style="border-bottom:1px solid #1F1F23">', "showPreview", n);
+    // In the app the shared header (src/components/app/app-header.tsx) replaces this one; previews keep it.
+    s = wrapBetween(s, '<header style="border-bottom:1px solid #1F1F23">', '<main style="max-width:1400px', "showPreview", n);
     s = rep(s, '<a href="#" class="tab">Calls</a>', '<a href="/app/calls" class="tab">Calls</a>', { name: n });
     s = rep(s, '<a href="#" class="tab">Messages</a>', '<a href="/app/messages" class="tab">Messages</a>', { name: n });
     s = rep(s, '<a href="#" class="tab">{{diaryTab}}</a>', '<a href="/app/calendar" class="tab">{{diaryTab}}</a>', { name: n });
@@ -106,6 +108,7 @@ const PAGES = {
   },
   PricePage(s) {
     const n = "PricePage";
+    s = wrapBetween(s, '<header style="border-bottom:1px solid #1F1F23">', '<div style="max-width:1400px;margin:0 auto;padding:32px 28px 64px', "showPreview", n);
     s = wrapBetween(s, '<aside class="side"', "<main ", "showPreview", n);
     s = wrapBetween(s, '<div class="chips" role="group" aria-label="Preview plan"', '<p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 6px">{{indLabel}} knowledge base</p>', "showPreview", n);
     s = rep(s, '<button style="min-height:44px;padding:0 20px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">Save</button>', '<sc-if value="{{canSave}}"><button onClick="{{save}}" style="min-height:44px;padding:0 20px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">{{saveLabel}}</button></sc-if>', { name: n });

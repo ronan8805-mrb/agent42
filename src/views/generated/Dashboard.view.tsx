@@ -56,7 +56,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</>) : null}
 {" "}
-<header style={{ borderBottom: "1px solid #1F1F23" }}>{" "}
+{V.showPreview ? (<><header style={{ borderBottom: "1px solid #1F1F23" }}>{" "}
 <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 28px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px", minHeight: "72px" }}>{" "}
 <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>{" "}
 <img src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "30px", width: "auto", display: "block" }} />
@@ -97,6 +97,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</nav>
 {" "}</div>
 {" "}</header>
+{" "}</>) : null}
 {" "}
 <main style={{ maxWidth: "1400px", margin: "0 auto", padding: "28px 28px 64px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "20px" }}>{" "}
 {V.vHome ? (<>{" "}
