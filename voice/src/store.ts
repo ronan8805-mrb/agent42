@@ -14,6 +14,8 @@ export type Business = {
   status: string;
   website: string | null;
   business_phone: string | null;
+  /** 'cartesia' speaks with a Cartesia voice (e.g. the Irish Siobhan); otherwise Grok's own voice. */
+  voice_engine?: string | null;
 };
 
 export type Context = {
@@ -113,7 +115,7 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     },
     async context(businessId) {
       const [b, kb, pay, cal, site] = await Promise.all([
-        db.from("businesses").select("id, name, trade, plan, chosen_plan, status, website, business_phone").eq("id", businessId).maybeSingle(),
+        db.from("businesses").select("id, name, trade, plan, chosen_plan, status, website, business_phone, voice_engine").eq("id", businessId).maybeSingle(),
         db.from("knowledge_bases").select("data, prices_on, calendar").eq("business_id", businessId).maybeSingle(),
         db.from("payment_settings").select("charges_enabled, mode, deposit_cents").eq("business_id", businessId).maybeSingle(),
         db.from("calendar_connections").select("provider").eq("business_id", businessId).maybeSingle(),

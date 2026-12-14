@@ -35,6 +35,15 @@ export function loadConfig() {
     // The website reader's model: the cheapest, quickest text model is plenty for pulling facts out of pages.
     xaiSiteModel: opt("XAI_SITE_MODEL", "grok-4.3"),
 
+    // Cartesia voices (e.g. the Irish "Siobhan"), used instead of Grok's own voice for businesses
+    // switched to it (businesses.voice_engine = 'cartesia'). No key: everyone stays on Grok's voice.
+    cartesiaKey: opt("CARTESIA_API_KEY", ""),
+    cartesiaUrl: opt("CARTESIA_URL", "wss://api.cartesia.ai/tts/websocket"),
+    cartesiaVersion: opt("CARTESIA_VERSION", "2026-08-14"),
+    cartesiaModel: opt("CARTESIA_MODEL", "sonic-3.6"),
+    cartesiaVoiceFemale: opt("CARTESIA_VOICE_FEMALE", "d79d2b77-9192-4e10-9407-5d43ca034803"), // Siobhan, Irish
+    cartesiaVoiceMale: opt("CARTESIA_VOICE_MALE", "15a13943-32a7-49a9-b944-d6062129c5a3"), // Cillian, Irish
+
     timezone: "Europe/Dublin",
     // Reminder calls: how often to look for due ones, and set false to switch them off.
     reminders: opt("REMINDERS", "on") !== "off",

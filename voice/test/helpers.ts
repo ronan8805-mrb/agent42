@@ -75,6 +75,7 @@ export function testConfig(port: number, xaiUrl: string): Config {
     supabaseUrl: "https://example.supabase.co", supabaseServiceKey: "svc",
     twilioSid: "AC123", twilioToken: "twilio-token",
     xaiKey: "xai-test", xaiRealtimeUrl: xaiUrl, xaiVoiceModel: "grok-voice-latest", xaiVoice: "eve", xaiVoiceFemale: "voice-dublin-f", xaiVoiceMale: "voice-dublin-m", xaiTextModel: "grok-4.7", xaiSiteModel: "grok-4.3",
+    cartesiaKey: "", cartesiaUrl: "ws://127.0.0.1:1", cartesiaVersion: "2026-08-14", cartesiaModel: "sonic-3.6", cartesiaVoiceFemale: "siobhan-id", cartesiaVoiceMale: "",
     timezone: "Europe/Dublin", reminders: false, reminderPollMs: 60_000,
   };
 }
@@ -95,6 +96,28 @@ export function fakeXai(script: (m: any, send: (x: any) => void, ws: WebSocket) 
   });
   const port = (wss.address() as { port: number }).port;
   return { url: `ws://127.0.0.1:${port}`, seen, close: () => wss.close() };
+}
+
+/** A pretend Cartesia TTS server: answers each finished reply with audio chunks, then done. */
+export function fakeCartesia(opts: { holdDone?: boolean } = {}) {
+  const wss = new WebSocketServer({ port: 0 });
+  const seen: any[] = [];
+  const heldDone: (() => void)[] = [];
+  wss.on("connection", (ws, req) => {
+    seen.push({ type: "_conn", key: req.headers["x-api-key"], url: req.url });
+    ws.on("message", (raw) => {
+      const m = JSON.parse(raw.toString());
+      seen.push(m);
+      if (m.cancel) return;
+      ws.send(JSON.stringify({ type: "chunk", context_id: m.context_id, data: "SIOBHAN:" + m.transcript, done: false }));
+      if (m.continue === false) {
+        const done = () => ws.send(JSON.stringify({ type: "done", context_id: m.context_id, done: true }));
+        if (opts.holdDone) heldDone.push(done); else done();
+      }
+    });
+  });
+  const port = (wss.address() as { port: number }).port;
+  return { url: `ws://127.0.0.1:${port}`, seen, releaseDone: () => heldDone.splice(0).forEach((f) => f()), close: () => wss.close() };
 }
 
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

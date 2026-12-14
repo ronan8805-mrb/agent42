@@ -83,3 +83,13 @@ test("each business gets the Dublin voice it picked (female by default)", async 
   male.kbData = { ...(male.kbData ?? {}), voice: "male" };
   assert.equal(voiceFor(cfg, male), "voice-dublin-m");
 });
+
+test("Cartesia text is cut at natural breaks so speech starts early", async () => {
+  const { cutPoint } = await import("../src/cartesia.ts");
+  assert.equal(cutPoint("Hello there"), -1);
+  assert.equal(cutPoint("Hello, this is Mr Bubbles, how"), "Hello, this is Mr Bubbles, ".length);
+  assert.equal(cutPoint("It's €65. Shall I"), "It's €65. ".length);
+  assert.equal(cutPoint("€6.50 each"), -1); // a decimal point is not a sentence end
+  const long = "word ".repeat(25);
+  assert.equal(cutPoint(long.trim()), long.trim().lastIndexOf(" ") + 1);
+});

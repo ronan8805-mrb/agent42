@@ -2,6 +2,7 @@
 // Audio passes straight through (both speak 8 kHz μ-law), so there is no re-encoding delay.
 import WebSocket from "ws";
 import type { Config } from "./config.ts";
+import { type Speaker, cartesiaSpeaker } from "./cartesia.ts";
 import { greeting, inboundInstructions, keyTerms, reminderInstructions } from "./prompt.ts";
 import { type CallState, addLine } from "./state.ts";
 import type { Context, Store } from "./store.ts";
@@ -11,6 +12,12 @@ import type { Phone } from "./twilio.ts";
 /** The business's chosen ANSR voice: "male" or the Dublin female voice by default. */
 export const voiceFor = (config: Pick<Config, "xaiVoiceFemale" | "xaiVoiceMale">, ctx: Context) =>
   (ctx.kbData as { voice?: string } | null)?.voice === "male" ? config.xaiVoiceMale : config.xaiVoiceFemale;
+
+/** The Cartesia voice ID for this business, or "" to use Grok's own voice. */
+export function cartesiaVoiceFor(config: Pick<Config, "cartesiaKey" | "cartesiaVoiceFemale" | "cartesiaVoiceMale">, ctx: Context) {
+  if (!config.cartesiaKey || ctx.business.voice_engine !== "cartesia") return "";
+  return (ctx.kbData as { voice?: string } | null)?.voice === "male" ? config.cartesiaVoiceMale : config.cartesiaVoiceFemale;
+}
 
 export type Deps = {
   config: Config; store: Store; phone: Phone; log: (...a: unknown[]) => void;
@@ -52,6 +59,23 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
   const say = (text: string) => toXai({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
 
   const toTwilio = (m: Record<string, unknown>) => twilio.readyState === WebSocket.OPEN && twilio.send(JSON.stringify({ ...m, streamSid }));
+
+  // Cartesia voice (if this business uses one): Grok's words are spoken by Cartesia and Grok's own
+  // audio is dropped. If Cartesia fails, the call carries on in Grok's voice.
+  const cVoice = cartesiaVoiceFor(config, s.ctx);
+  let speaker: Speaker | null = null;
+  let spokeLine = false; // this reply's words have started going to Cartesia
+  if (cVoice) {
+    speaker = cartesiaSpeaker({
+      url: config.cartesiaUrl, key: config.cartesiaKey, version: config.cartesiaVersion, model: config.cartesiaModel,
+      voice: cVoice, language: "en", log: (...a) => log(s.callId, ...a),
+      onAudio: (b64) => toTwilio({ event: "media", media: { payload: b64 } }),
+      onFail: () => { speaker = null; },
+    });
+    log(s.callId, "voice: cartesia", cVoice);
+  }
+  /** Runs once the caller's audio for everything said so far has been sent. */
+  const afterAudio = (fn: () => void) => (speaker ? speaker.whenQuiet(fn) : fn());
   const toXai = (m: Record<string, unknown>) => xai.readyState === WebSocket.OPEN && xai.send(JSON.stringify(m));
 
   const instructions = s.mode === "reminder" && s.reminderBooking
@@ -91,9 +115,12 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
   // The agent asked to hang up or hand over: wait until Twilio has played its last words.
   function afterSpeech() {
     if (!pendingAfter) return;
-    toTwilio({ event: "mark", mark: { name: "after" } });
-    afterTimer = setTimeout(doAfter, 12_000); // in case the mark never comes back
-    afterTimer.unref();
+    afterAudio(() => {
+      if (!pendingAfter || closed) return;
+      toTwilio({ event: "mark", mark: { name: "after" } });
+      afterTimer = setTimeout(doAfter, 12_000); // in case the mark never comes back
+      afterTimer.unref();
+    });
   }
   async function doAfter() {
     if (afterTimer) clearTimeout(afterTimer);
@@ -146,17 +173,25 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
         break;
       case "response.output_audio.delta":
       case "response.audio.delta":
-        if (m.delta) toTwilio({ event: "media", media: { payload: m.delta } });
+        if (m.delta && !speaker) toTwilio({ event: "media", media: { payload: m.delta } });
         break;
       case "input_audio_buffer.speech_started":
         toTwilio({ event: "clear" }); // caller talks over the agent: stop playing
+        speaker?.cancel();
+        spokeLine = false;
         introCutShort();
         break;
       case "response.output_audio_transcript.delta":
         agentLine += m.delta ?? "";
+        if (speaker && m.delta) { speaker.push(m.delta); spokeLine = true; }
         break;
       case "response.output_audio_transcript.done": {
         const text = (m.transcript ?? agentLine).trim();
+        if (speaker) {
+          if (!spokeLine && text) speaker.push(text);
+          speaker.end();
+        }
+        spokeLine = false;
         agentLine = "";
         if (text) addLine(s, "Agent", text);
         break;
@@ -173,8 +208,10 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
         break;
       case "response.done":
         responding = false;
+        speaker?.end();
+        spokeLine = false;
         // Twilio echoes this mark once the greeting has finished playing to the caller.
-        if (intro === "playing") toTwilio({ event: "mark", mark: { name: "greeting" } });
+        if (intro === "playing") afterAudio(() => { if (intro === "playing") toTwilio({ event: "mark", mark: { name: "greeting" } }); });
         if (pendingAfter) afterSpeech();
         break;
       case "error":
@@ -231,6 +268,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     if (afterTimer) clearTimeout(afterTimer);
     if (introTimer) clearTimeout(introTimer);
     twilio.off("message", onTwilio);
+    speaker?.close();
     try { xai.close(); } catch { /* already closed */ }
     opts.onEnd(reason);
   }

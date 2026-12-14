@@ -6,7 +6,7 @@ import { createServer } from "../src/server.ts";
 import { startReminderLoop } from "../src/reminders.ts";
 import { calls } from "../src/state.ts";
 import { localToUtc, utcToLocal } from "../src/time.ts";
-import { baseContext, fakePhone, fakeXai, memoryStore, testConfig, until, wait } from "./helpers.ts";
+import { baseContext, fakeCartesia, fakePhone, fakeXai, memoryStore, testConfig, until, wait } from "./helpers.ts";
 
 // The text-model summary is skipped in tests: every outside fetch fails fast.
 const realFetch = globalThis.fetch;
@@ -19,7 +19,7 @@ async function post(base: string, path: string, params: Record<string, string>, 
   return realFetch(base + path, { method: "POST", headers: { "x-twilio-signature": sig, "Content-Type": "application/x-www-form-urlencoded" }, body });
 }
 
-async function startServer(ctxOver: Parameters<typeof baseContext>[0], script: Parameters<typeof fakeXai>[0], more = {}, storeOpts = {}) {
+async function startServer(ctxOver: Parameters<typeof baseContext>[0], script: Parameters<typeof fakeXai>[0], more = {}, storeOpts = {}, configOver: Record<string, unknown> = {}) {
   const xai = fakeXai(script);
   const mem = memoryStore(baseContext(ctxOver, more), storeOpts);
   const tel = fakePhone();
@@ -29,7 +29,7 @@ async function startServer(ctxOver: Parameters<typeof baseContext>[0], script: P
   await new Promise<void>((r) => probe.listen(0, r));
   const port = (probe.address() as { port: number }).port;
   await new Promise<void>((r) => probe.close(() => r()));
-  const config = testConfig(port, xai.url);
+  const config = { ...testConfig(port, xai.url), ...configOver };
   const { server, newState } = createServer({ config, store: mem.store, phone: tel.phone, log: (...a) => logs.push(a) });
   await new Promise<void>((r) => server.listen(port, r));
   const deps = { config, store: mem.store, phone: tel.phone, log: (...a: unknown[]) => logs.push(a) };
@@ -345,4 +345,97 @@ test("Elite reminder call is saved as an outbound call", async () => {
     const row = [...srv.mem.calls.values()].find((c) => c.caller_number === "+353871234567")!;
     assert.equal(row.direction, "outbound");
   } finally { srv.close(); }
+});
+
+/** Grok script for a short call: greets, then says goodbye and hangs up when the caller speaks. */
+const greetThenBye = (m: any, send: (x: any) => void) => {
+  if (m.type === "session.update" && m.session?.instructions) send({ type: "session.updated" });
+  if (m.type === "response.create" && !greetThenBye.greeted) {
+    greetThenBye.greeted = true;
+    send({ type: "response.created" });
+    send({ type: "response.output_audio.delta", delta: "GROK_AUDIO" });
+    send({ type: "response.output_audio_transcript.delta", delta: "Hello, this is Bright Smile Dental, " });
+    send({ type: "response.output_audio_transcript.delta", delta: "I'm their AI receptionist, how can I help you?" });
+    send({ type: "response.output_audio_transcript.done", transcript: "Hello, this is Bright Smile Dental, I'm their AI receptionist, how can I help you?" });
+    send({ type: "response.done" });
+  }
+  if (m.type === "input_audio_buffer.append" && !greetThenBye.bye) {
+    greetThenBye.bye = true;
+    send({ type: "response.created" });
+    send({ type: "response.output_audio_transcript.done", transcript: "No problem. Goodbye!" });
+    send({ type: "response.output_item.done", item: { type: "function_call", name: "end_call", call_id: "e1", arguments: "{}" } });
+    send({ type: "response.done" });
+  }
+};
+greetThenBye.greeted = false; greetThenBye.bye = false;
+
+test("Cartesia voice: Siobhan speaks the agent's words, Grok's audio is dropped, hang-up waits for her", async () => {
+  greetThenBye.greeted = false; greetThenBye.bye = false;
+  const cart = fakeCartesia({ holdDone: true });
+  const srv = await startServer({ voice_engine: "cartesia" }, greetThenBye, {}, {}, { cartesiaKey: "cart-key", cartesiaUrl: cart.url });
+  try {
+    const r = await post(srv.base, "/twilio/incoming", { To: "+353419000001", From: "0871234567", CallSid: "CA1" });
+    const { ws, got } = await connectStream(srv.ws, await r.text());
+    await until(() => got.some((g) => g.event === "media" && String(g.media.payload).startsWith("SIOBHAN:")));
+    assert.equal(cart.seen[0].key, "cart-key");
+    assert.match(cart.seen[0].url, /cartesia_version=2026-08-14/);
+    const first = cart.seen.find((m) => m.transcript);
+    assert.equal(first.voice.id, "siobhan-id");
+    assert.deepEqual(first.output_format, { container: "raw", encoding: "pcm_mulaw", sample_rate: 8000 });
+    // Sent in pieces as Grok writes, the first piece before the sentence is finished.
+    assert.equal(first.transcript, "Hello, this is Bright Smile Dental, ");
+    assert.equal(first.continue, true);
+    assert.ok(!got.some((g) => g.event === "media" && g.media.payload === "GROK_AUDIO"), "Grok's own audio must not reach the caller");
+
+    // Greeting mark only once Siobhan has finished the greeting.
+    await wait(100);
+    assert.ok(!got.some((g) => g.event === "mark" && g.mark.name === "greeting"));
+    cart.releaseDone();
+    await until(() => got.some((g) => g.event === "mark" && g.mark.name === "greeting"));
+
+    // Caller speaks; the agent says goodbye and hangs up, but only after Siobhan's goodbye is out.
+    ws.send(JSON.stringify({ event: "media", media: { track: "inbound", payload: "CALLER" } }));
+    await until(() => got.some((g) => g.event === "media" && g.media.payload === "SIOBHAN:Goodbye!"));
+    await wait(100);
+    assert.ok(!got.some((g) => g.event === "mark" && g.mark.name === "after"));
+    cart.releaseDone();
+    await until(() => got.some((g) => g.event === "mark" && g.mark.name === "after"));
+    ws.send(JSON.stringify({ event: "mark", mark: { name: "after" } }));
+    await until(() => srv.tel.done.some((d) => d.what === "hangup"));
+    ws.send(JSON.stringify({ event: "stop" }));
+    await until(() => srv.mem.billed.length > 0);
+    ws.close();
+  } finally { srv.close(); cart.close(); }
+});
+
+test("Cartesia down: the call carries on in Grok's own voice", async () => {
+  greetThenBye.greeted = false; greetThenBye.bye = false;
+  // Nothing listens on this address, so the Cartesia connection fails straight away.
+  const srv = await startServer({ voice_engine: "cartesia" }, greetThenBye, {}, {}, { cartesiaKey: "cart-key", cartesiaUrl: "ws://127.0.0.1:9" });
+  try {
+    await wait(200); // let the failed connection be noticed before Grok speaks
+    const r = await post(srv.base, "/twilio/incoming", { To: "+353419000001", From: "0871234567", CallSid: "CA1" });
+    const { ws, got } = await connectStream(srv.ws, await r.text());
+    await until(() => got.some((g) => g.event === "media" && g.media.payload === "GROK_AUDIO"));
+    await until(() => got.some((g) => g.event === "mark" && g.mark.name === "greeting"));
+    assert.ok(srv.logs.some((l) => /cartesia failed/.test(l.join(" "))));
+    ws.send(JSON.stringify({ event: "stop" }));
+    await until(() => srv.mem.billed.length > 0);
+    ws.close();
+  } finally { srv.close(); }
+});
+
+test("businesses not switched to Cartesia keep Grok's voice even with a key set", async () => {
+  greetThenBye.greeted = false; greetThenBye.bye = false;
+  const cart = fakeCartesia();
+  const srv = await startServer({}, greetThenBye, {}, {}, { cartesiaKey: "cart-key", cartesiaUrl: cart.url });
+  try {
+    const r = await post(srv.base, "/twilio/incoming", { To: "+353419000001", From: "0871234567", CallSid: "CA1" });
+    const { ws, got } = await connectStream(srv.ws, await r.text());
+    await until(() => got.some((g) => g.event === "media" && g.media.payload === "GROK_AUDIO"));
+    assert.equal(cart.seen.length, 0);
+    ws.send(JSON.stringify({ event: "stop" }));
+    await until(() => srv.mem.billed.length > 0);
+    ws.close();
+  } finally { srv.close(); cart.close(); }
 });
