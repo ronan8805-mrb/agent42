@@ -22,9 +22,14 @@ type KbState = {
   ans?: Record<string, Record<string, string>>;
   myq?: Record<string, { q: string; a: string }[]>;
   data?: Record<string, Cat[]>;
+  siteRead?: { extracted?: { prices?: { name: string; price: string }[] } };
 };
 
-export type FillCounts = { details: number; prices: number; pricesAdded: number; answers: number; faqs: number; hours: boolean; address: boolean };
+export type FillCounts = {
+  details: number; answers: number; faqs: number; hours: boolean; address: boolean;
+  /** Price list: replaced by the website's items? How many priced from the site, listed without a price, the business's own kept, samples removed. */
+  rebuilt: boolean; prices: number; noPrice: number; kept: number; removed: number;
+};
 
 const blank = (v: unknown) => !String(v ?? "").trim();
 const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
@@ -41,7 +46,7 @@ export function cleanPrice(p: string): string {
  * `cats` is the trade's current price list (the page's dataFor()).
  */
 export function fillBlanks(state: KbState, trade: TradeDef, cats: Cat[], x: Extracted, url: string) {
-  const counts: FillCounts = { details: 0, prices: 0, pricesAdded: 0, answers: 0, faqs: 0, hours: false, address: false };
+  const counts: FillCounts = { details: 0, answers: 0, faqs: 0, hours: false, address: false, rebuilt: false, prices: 0, noPrice: 0, kept: 0, removed: 0 };
 
   // Business details
   const biz = { ...(state.biz ?? {}) };
@@ -67,27 +72,46 @@ export function fillBlanks(state: KbState, trade: TradeDef, cats: Cat[], x: Extr
     if (i >= 0 && i < trade.q.length && v && blank(av[i])) { av[i] = v; counts.answers++; }
   }
 
-  // Prices: fill empty prices on matching items; add new priced items under "From your website".
-  const list: Cat[] = cats.map((c) => ({ title: c.title, items: c.items.map((i) => ({ ...i })) }));
-  const index = new Map<string, Item>();
-  for (const c of list) for (const i of c.items) if (!index.has(norm(i.name))) index.set(norm(i.name), i);
-  const extraTitle = "From your website";
-  let extra = list.find((c) => c.title === extraTitle);
-  for (const p of x.prices) {
-    const price = cleanPrice(p.price);
-    const hit = (p.match && index.get(norm(p.match))) || index.get(norm(p.name));
-    if (hit) {
-      if (price && blank(hit.price)) { hit.price = price; counts.prices++; }
-      continue;
+  // Prices: when the site lists what it sells, the price list becomes the website's list.
+  // Kept: prices the business typed itself. Dropped: sample items from the trade template that
+  // the site doesn't sell. A price that came from an earlier read can be updated by this one.
+  const prevSite = new Map<string, string>();
+  for (const p of state.siteRead?.extracted?.prices ?? []) prevSite.set(norm(p.name), cleanPrice(p.price));
+  const typed = (i: Item) => !blank(i.price) && prevSite.get(norm(i.name)) !== cleanPrice(i.price);
+  let list: Cat[] = cats.map((c) => ({ title: c.title, items: c.items.map((i) => ({ ...i })) }));
+  const siteItems = x.prices.filter((p) => p.name);
+  if (siteItems.some((p) => cleanPrice(p.price))) {
+    const existing = new Map<string, Item>();
+    for (const c of cats) for (const i of c.items) if (!existing.has(norm(i.name))) existing.set(norm(i.name), i);
+    const used = new Set<string>();
+    const rebuilt: Cat[] = [];
+    const catFor = (title: string) => {
+      let c = rebuilt.find((r) => norm(r.title) === norm(title));
+      if (!c) { c = { title, items: [] }; rebuilt.push(c); }
+      return c;
+    };
+    for (const p of siteItems.slice(0, 300)) {
+      const old = (p.match && existing.get(norm(p.match))) || existing.get(norm(p.name));
+      const key = norm(p.name);
+      if (used.has(key)) continue;
+      used.add(key);
+      if (old) used.add(norm(old.name));
+      const sitePrice = cleanPrice(p.price);
+      const keep = old && typed(old);
+      catFor(p.category || "Services").items.push({ name: p.name, price: keep ? old!.price : sitePrice });
+      if (keep) counts.kept++;
+      else if (sitePrice) counts.prices++;
+      else counts.noPrice++;
     }
-    if (!price || counts.pricesAdded >= 60) continue;
-    if (!extra) { extra = { title: extraTitle, items: [] }; list.push(extra); }
-    const item = { name: p.name, price };
-    extra.items.push(item);
-    index.set(norm(p.name), item);
-    counts.pricesAdded++;
+    // The business's own priced items the website doesn't mention stay, under their own headings.
+    for (const c of cats) for (const i of c.items) {
+      if (used.has(norm(i.name))) continue;
+      if (typed(i)) { catFor(c.title).items.push({ ...i }); used.add(norm(i.name)); counts.kept++; }
+      else counts.removed++;
+    }
+    list = rebuilt.filter((c) => c.items.length);
+    counts.rebuilt = true;
   }
-
   // The website's own FAQs, added as extra questions (skipping ones already there).
   const own = [...(state.myq?.[trade.id] ?? [])];
   const known = new Set([...trade.q.map(([q]) => norm(q)), ...own.map((m) => norm(m.q))]);
@@ -104,7 +128,7 @@ export function fillBlanks(state: KbState, trade: TradeDef, cats: Cat[], x: Extr
     trade: { ...(state.trade ?? {}), [trade.id]: tv },
     ans: { ...(state.ans ?? {}), [trade.id]: av },
     myq: { ...(state.myq ?? {}), [trade.id]: own },
-    data: counts.prices || counts.pricesAdded ? { ...(state.data ?? {}), [trade.id]: list } : state.data ?? {},
+    data: counts.rebuilt ? { ...(state.data ?? {}), [trade.id]: list } : state.data ?? {},
   };
   return { patch, counts };
 }
@@ -116,8 +140,10 @@ export function learnedCards(r: { pages: number; pdfs: number; extracted: Extrac
   const x = r.extracted;
   const priced = x.prices.filter((p) => p.price).length;
   const cards: [string, boolean, string][] = [
-    ["Services & prices", priced > 0,
-      priced ? `${plural(priced, "price")} found · ${r.counts.prices} filled in${r.counts.pricesAdded ? `, ${r.counts.pricesAdded} added under "From your website"` : ""}` : "No prices found on your site"],
+    ["Services & prices", r.counts.rebuilt,
+      r.counts.rebuilt
+        ? `Price list now matches your website: ${plural(r.counts.prices + r.counts.noPrice + r.counts.kept, "item")}${r.counts.kept ? `, ${plural(r.counts.kept, "price")} you typed kept` : ""}${r.counts.removed ? `, ${plural(r.counts.removed, "sample item")} removed` : ""}`
+        : priced ? `${plural(priced, "price")} found` : "No prices found on your site, so your list is unchanged"],
     ["Opening hours", !!x.business.hours, x.business.hours ? `${x.business.hours}${r.counts.hours ? " · filled in" : " · you'd already typed your hours, so yours are kept"}` : "Not found on your site"],
     ["FAQs", x.faqs.length > 0 || r.counts.answers > 0,
       x.faqs.length || r.counts.answers ? `${r.counts.answers} of your questions answered · ${plural(r.counts.faqs, "extra question")} added` : "No FAQs found"],

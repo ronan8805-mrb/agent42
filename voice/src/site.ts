@@ -133,7 +133,7 @@ export function cleanExtracted(raw: unknown, trade: Trade): Extracted {
     return out;
   };
   const prices = (Array.isArray(r.prices) ? r.prices : []).slice(0, 300).map((p: any) => ({
-    category: str(p?.category, 60) || "From your website",
+    category: str(p?.category, 60) || "Services",
     name: str(p?.name, 100),
     price: str(p?.price, 40),
     match: str(p?.match, 120) || null,
@@ -175,7 +175,7 @@ export function extractionPrompt(trade: Trade, itemNames: string[]): string {
     "",
     "RULES",
     "- Use ONLY what the website says. Never guess, never fill gaps from general knowledge. Leave a field \"\" (or leave a number out) when the site doesn't say.",
-    "- Prices in euro without the € sign when it's a plain amount (\"18\", \"25.50\"); keep words like \"from\" or \"per hour\". Skip items with no price unless they are clearly services offered.",
+    "- prices: EVERY product or service the site offers for sale, grouped under the site's own headings (category). This list will replace their price list, so be complete and don't add anything the site doesn't sell. Price in euro without the € sign when it's a plain amount (\"18\", \"25.50\"); keep words like \"from\" or \"per hour\"; \"\" when the site lists the item but gives no price.",
     "- trade_details and answers: the keys are the numbers in the lists below. Only include a number when the site clearly answers it. Keep each answer short and phone-friendly.",
     "- faqs: questions and answers the site gives (FAQ pages, policies, delivery, parking) that are NOT already one of the numbered questions.",
     "- facts: everything else a receptionist could use on a call: what they do, areas served, parking and directions, booking, deposit and cancellation policies, offers, guarantees, payment methods, staff, anything notable. Plain sentences, no marketing fluff, no prices that aren't on the site.",

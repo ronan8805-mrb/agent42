@@ -131,7 +131,7 @@ export function PricePageView(props: Record<string, unknown>) {
 <span style={{ fontSize: "13px", color: "#D4FF3F" }}>{V.webStatus}</span>
 {" "}</div>
 {" "}
-<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Paste your website and ANSR reads it: services, prices, opening hours, FAQs, staff, directions and any price-list PDFs. Whatever it finds fills in the blanks below (it never changes what you've typed), and the rest of your site becomes backup answers for calls. If your website and this page disagree, what you type on this page wins."}</p>
+<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Paste your website and ANSR reads it: services, prices, opening hours, FAQs, staff, directions and any price-list PDFs. Your price list is replaced with what your website actually sells (any price you typed yourself is kept), whatever else it finds fills in the blanks below, and the rest of your site becomes backup answers for calls. If your website and this page disagree, what you type on this page wins."}</p>
 {" "}
 <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "flex-end" }}>{" "}
 <label style={{ flex: "1 1 280px", minWidth: "0", display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"Your website address "}

@@ -78,7 +78,7 @@ test("model output is cleaned: wrong keys dropped, sizes capped, found derived",
   assert.equal(x.business.address, "");
   assert.deepEqual(Object.keys(x.trade_details), ["0"]);
   assert.equal(x.prices.length, 1);
-  assert.equal(x.prices[0].category, "From your website");
+  assert.equal(x.prices[0].category, "Services");
   assert.equal(x.faqs.length, 1);
   assert.equal(x.found.services_prices, true);
   assert.equal(x.found.hours, true);
