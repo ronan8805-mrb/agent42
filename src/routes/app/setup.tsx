@@ -15,6 +15,7 @@ function SetupPage() {
     <KnowledgeBasePage
       key={`${user.id}-${trade}`}
       trade={trade}
+      businessId={user.businessId}
       plan={planOf(user)}
       business={user.company}
       email={user.email}

@@ -4,6 +4,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { finishCall, settleUnansweredReminder } from "./finish.ts";
 import { abilities } from "./prompt.ts";
 import { checkSigned, sign, validTwilio, xmlEscape } from "./security.ts";
+import { readSite } from "./site.ts";
 import { bridge, type Deps } from "./session.ts";
 import { type CallState, calls } from "./state.ts";
 import { toE164 } from "./time.ts";
@@ -87,9 +88,62 @@ export function createServer(deps: Deps) {
     await store.updateCall(callId, { recording_url: url });
   }
 
+  // ------------------------------------------------------------------ website reader (called by the knowledge base page)
+  const lastRead = new Map<string, number[]>();
+  const siteRead = deps.readSite ?? ((t: string, url: string, items: string[]) => readSite(config, t, url, items));
+  async function websiteRead(req: http.IncomingMessage): Promise<[number, unknown]> {
+    const token = String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
+    let body: { business_id?: string; url?: string; trade?: string; items?: unknown; weekly?: boolean };
+    try { body = JSON.parse(await readBody(req)); } catch { return [400, { error: "Bad request" }]; }
+    const businessId = String(body.business_id ?? "");
+    if (!(await store.canEditBusiness(token, businessId))) return [403, { error: "Please sign in again." }];
+    const url = String(body.url ?? "").trim().slice(0, 300);
+    if (!url) return [400, { error: "Type your website address first." }];
+    // Each read costs money: at most one every 20 seconds and 20 a day per business.
+    const now = Date.now();
+    const recent = (lastRead.get(businessId) ?? []).filter((t) => now - t < 86400_000);
+    if (recent.length && now - recent[recent.length - 1] < 20_000) return [429, { error: "Still reading. Give it a moment." }];
+    if (recent.length >= 20) return [429, { error: "That's the most reads for today. Try again tomorrow." }];
+    lastRead.set(businessId, [...recent, now]);
+    const ctx = await store.context(businessId);
+    const trade = typeof body.trade === "string" && /^[a-z0-9_-]{1,40}$/.test(body.trade) ? body.trade : ctx?.business.trade ?? "";
+    const items = (Array.isArray(body.items) ? body.items : []).map((x) => String(x ?? "").slice(0, 100)).filter(Boolean).slice(0, 400);
+    try {
+      const r = await siteRead(trade, url, items);
+      await store.saveWebsite({
+        business_id: businessId, url: r.url, weekly: body.weekly !== false, status: "ok", error: null,
+        facts: r.extracted.facts, extracted: r.extracted, pages: r.pageList, pages_read: r.pages, pdfs_read: r.pdfs,
+        read_at: new Date().toISOString(),
+      });
+      log("site read", businessId, r.url, `${r.pages} pages, ${r.pdfs} pdfs, ${r.extracted.prices.length} prices`);
+      const { facts, ...extracted } = r.extracted;
+      return [200, { ok: true, url: r.url, pages: r.pages, pdfs: r.pdfs, pageList: r.pageList, factsChars: facts.length, extracted }];
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      log("site read failed", businessId, url, msg);
+      await store.saveWebsite({ business_id: businessId, url, status: "failed", error: msg.slice(0, 300) }).catch(() => null);
+      const friendly = /reading service|abort|timeout/i.test(msg) ? "Reading took too long. Please try again." : msg;
+      return [422, { error: friendly }];
+    }
+  }
+
   // ------------------------------------------------------------------ HTTP
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url ?? "/", config.publicUrl);
+    if (u.pathname === "/site/read") {
+      // Called from the browser with the customer's own session token (no cookies), so any origin is fine.
+      const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+      if (req.method === "OPTIONS") { res.writeHead(204, cors).end(); return; }
+      if (req.method !== "POST") { res.writeHead(405, cors).end(); return; }
+      try {
+        const [status, out] = await websiteRead(req);
+        res.writeHead(status, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify(out));
+      } catch (e) {
+        log("site read", e);
+        if (!res.headersSent) res.writeHead(500, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify({ error: "Something went wrong. Please try again." }));
+      }
+      return;
+    }
     try {
       if (req.method === "GET" && u.pathname === "/health") {
         res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ ok: true, liveCalls: calls.size() }));

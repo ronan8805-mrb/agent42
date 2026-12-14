@@ -67,6 +67,21 @@ export function knowledgeText(ctx: Context): string {
   return out.join("\n");
 }
 
+/** The website fact sheet, as backup only: the knowledge base wins, and prices stay off when the business turned them off. */
+export function websiteText(ctx: Context): string {
+  const facts = String(ctx.siteFacts ?? "").trim().slice(0, 8000);
+  if (!facts) return "";
+  const kb = readableKb(ctx.business.trade, ctx.kbData as Record<string, unknown> | null);
+  const pricesOn = kb.prices_on && ctx.pricesOn;
+  return [
+    "FROM THEIR WEBSITE (backup: use this only when the knowledge above doesn't answer the question; if the two disagree, the knowledge above is right)",
+    pricesOn
+      ? "- Prices here may be out of date: only quote one if it isn't in the price list above, and say it's the price on their website."
+      : "- Never give prices from the website: the business doesn't give prices on the phone.",
+    facts,
+  ].join("\n");
+}
+
 export function inboundInstructions(ctx: Context, answering: Answering, callerNumber: string | null): string {
   const b = ctx.business;
   const can = abilities(ctx);
@@ -116,7 +131,9 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
   }
   if (can.recorded) lines.push("", "Start the call by mentioning, briefly, that calls may be recorded.");
   if (trade?.n) lines.push("", `TRADE NOTE: ${trade.n}`);
-  lines.push("", "KNOWLEDGE", knowledgeText(ctx) || "(The business hasn't filled in its details yet. Take messages.)");
+  const site = websiteText(ctx);
+  lines.push("", "KNOWLEDGE", knowledgeText(ctx) || (site ? "(Nothing filled in yet: use the website facts below.)" : "(The business hasn't filled in its details yet. Take messages.)"));
+  if (site) lines.push("", site);
   return lines.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
 }
 

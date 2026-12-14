@@ -2,6 +2,7 @@
 import { loadConfig } from "./config.ts";
 import { startReminderLoop } from "./reminders.ts";
 import { createServer } from "./server.ts";
+import { startWeeklySiteLoop } from "./site-weekly.ts";
 import { supabaseStore } from "./store.ts";
 import { twilioPhone } from "./twilio.ts";
 
@@ -17,6 +18,7 @@ const deps = {
 const { server, newState } = createServer(deps);
 server.listen(config.port, () => log(`ANSR voice listening on :${config.port} as ${config.publicUrl}`));
 if (config.reminders) startReminderLoop(deps, newState);
+if (process.env.SITE_WEEKLY !== "off") startWeeklySiteLoop(deps);
 
 for (const sig of ["SIGTERM", "SIGINT"] as const) {
   process.on(sig, () => {

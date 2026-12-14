@@ -14,6 +14,10 @@ import { Logic as AdminLogic } from "./generated/Admin.logic";
 import { AdminView } from "./generated/Admin.view";
 import { MainView } from "./generated/Main.view";
 import { TRADES } from "@/lib/ansr/trade-list";
+import { supabase } from "@/lib/supabase";
+import { fillBlanks, learnedCards, type FillCounts, type ReadResponse } from "@/lib/ansr/site-fill";
+
+const VOICE_URL = (import.meta.env.VITE_VOICE_URL as string | undefined) || "https://agent42-production.up.railway.app";
 
 export type PlanKey = "starter" | "pro" | "elite";
 
@@ -297,7 +301,7 @@ class LiveKb extends KbLogic {
       this.__wrapped = true;
     }
     const v = super.renderVals();
-    const { __saved, __dirty, ...data } = this.state;
+    const { __saved, __dirty, __reading, __siteError, ...data } = this.state;
     return {
       ...v,
       showPreview: !!this.props.preview,
@@ -325,14 +329,72 @@ class LiveKb extends KbLogic {
           ];
         }),
       ),
+      ...this.siteVals(v),
       gAccount: this.props.email || v.gAccount,
       homeHref: this.props.homeHref || "/app",
       homeLabel: this.props.homeLabel || "Dashboard",
     };
   }
 }
+// Website reader: reads the real site on the voice server, fills the blanks, saves.
+interface LiveKb {
+  siteVals(v: Record<string, any>): Record<string, unknown>;
+  readWebsite(): Promise<void>;
+}
+LiveKb.prototype.siteVals = function (this: any, v: Record<string, any>) {
+  const st = this.state;
+  const r = st.siteRead as (ReadResponse & { counts: FillCounts; at: string }) | undefined;
+  const busy = !!st.__reading;
+  const host = (r?.url || st.web || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const when = r?.at ? new Date(r.at).toLocaleDateString("en-IE", { day: "numeric", month: "short" }) : "";
+  // Preview pages and old saves (before the real reader) keep the design's sample cards.
+  if (!this.props.businessId) return {};
+  return {
+    scan: () => void this.readWebsite(),
+    scanBusy: busy,
+    scanOpacity: busy ? 0.6 : 1,
+    scanLabel: busy ? "Reading…" : r ? "Read it again" : "Read my website",
+    scanned: !!r && !busy,
+    webStatus: busy ? "Reading…" : r ? `Read ${when}` : "Not read yet",
+    webError: st.__siteError || "",
+    webErrorOn: !!st.__siteError && !busy,
+    readSummary: r ? `What ANSR found on ${host} (${r.pages} ${r.pages === 1 ? "page" : "pages"}${r.pdfs ? `, ${r.pdfs} PDF${r.pdfs === 1 ? "" : "s"}` : ""}):` : v.readSummary,
+    learned: r ? learnedCards(r) : [],
+  };
+};
+LiveKb.prototype.readWebsite = async function (this: any) {
+  const url = String(this.state.web || "").trim();
+  if (!url) { this.setState({ __siteError: "Type your website address first.", __saved: this.state.__saved }); return; }
+  this.setState({ __reading: true, __siteError: "", __saved: this.state.__saved });
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Please sign in again.");
+    const ind = this.cur();
+    const cats = this.dataFor(ind);
+    const items = cats.flatMap((c: { items: { name: string }[] }) => c.items.map((i) => i.name)).filter(Boolean);
+    const res = await fetch(`${VOICE_URL}/site/read`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ business_id: this.props.businessId, url, trade: ind.id, items, weekly: this.state.weekly !== false }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || "Couldn't read your website. Please try again.");
+    const { patch, counts } = fillBlanks(this.state, ind, cats, j.extracted, j.url);
+    const siteRead = { url: j.url, pages: j.pages, pdfs: j.pdfs, extracted: j.extracted, counts, at: new Date().toISOString() };
+    const next = { ...this.state, ...patch, web: this.state.web, scanned: true, siteRead, __reading: false };
+    const { __saved, __dirty, __reading, __siteError, ...save } = next;
+    this.setState({ ...patch, scanned: true, siteRead, __reading: false, __saved: false });
+    await this.props.onSave?.(save);
+    this.setState({ __saved: true, __dirty: false });
+  } catch (e) {
+    this.setState({ __reading: false, __siteError: e instanceof Error ? e.message : "Couldn't read your website.", __saved: this.state.__saved });
+  }
+};
+
 export function KnowledgeBasePage(props: {
   trade?: string;
+  businessId?: string;
   plan?: PlanKey;
   business?: string;
   email?: string;

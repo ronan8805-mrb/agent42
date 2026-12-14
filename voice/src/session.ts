@@ -12,7 +12,11 @@ import type { Phone } from "./twilio.ts";
 export const voiceFor = (config: Pick<Config, "xaiVoiceFemale" | "xaiVoiceMale">, ctx: Context) =>
   (ctx.kbData as { voice?: string } | null)?.voice === "male" ? config.xaiVoiceMale : config.xaiVoiceFemale;
 
-export type Deps = { config: Config; store: Store; phone: Phone; log: (...a: unknown[]) => void };
+export type Deps = {
+  config: Config; store: Store; phone: Phone; log: (...a: unknown[]) => void;
+  /** Swappable website reader (tests). Defaults to the real one. */
+  readSite?: (tradeId: string, url: string, items: string[]) => Promise<import("./site.ts").ReadResult>;
+};
 
 type TwilioMsg =
   | { event: "connected" }

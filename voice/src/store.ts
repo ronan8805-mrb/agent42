@@ -23,6 +23,22 @@ export type Context = {
   calendar: string | null;
   googleConnected: boolean;
   payments: { charges_enabled: boolean; mode: "off" | "deposit" | "full"; deposit_cents: number } | null;
+  /** Backup fact sheet from the business's website (empty if never read). */
+  siteFacts?: string;
+};
+
+export type WebsiteRow = {
+  business_id: string;
+  url: string;
+  weekly?: boolean;
+  status: "ok" | "failed";
+  error?: string | null;
+  facts?: string;
+  extracted?: unknown;
+  pages?: unknown;
+  pages_read?: number;
+  pdfs_read?: number;
+  read_at?: string | null;
 };
 
 export type BookingRow = {
@@ -62,6 +78,12 @@ export interface Store {
   createCallPayment(args: Record<string, unknown>): Promise<string>;
   claimDueReminders(limit: number): Promise<DueReminder[]>;
   updateReminder(id: string, patch: Record<string, unknown>): Promise<void>;
+  /** Who is signed in with this Supabase session token, and whether they may edit this business. */
+  canEditBusiness(token: string, businessId: string): Promise<boolean>;
+  website(businessId: string): Promise<WebsiteRow | null>;
+  saveWebsite(row: WebsiteRow): Promise<void>;
+  /** Websites due their weekly re-read (Pro, Elite and trial accounts with weekly on). */
+  websitesDue(limit: number): Promise<{ business_id: string; url: string; trade: string; kb: Record<string, unknown> | null }[]>;
 }
 
 export function supabaseStore(url: string, serviceKey: string): Store {
@@ -90,11 +112,12 @@ export function supabaseStore(url: string, serviceKey: string): Store {
       return (ok(r, "can_call_out") as boolean | null) === true;
     },
     async context(businessId) {
-      const [b, kb, pay, cal] = await Promise.all([
+      const [b, kb, pay, cal, site] = await Promise.all([
         db.from("businesses").select("id, name, trade, plan, chosen_plan, status, website, business_phone").eq("id", businessId).maybeSingle(),
         db.from("knowledge_bases").select("data, prices_on, calendar").eq("business_id", businessId).maybeSingle(),
         db.from("payment_settings").select("charges_enabled, mode, deposit_cents").eq("business_id", businessId).maybeSingle(),
         db.from("calendar_connections").select("provider").eq("business_id", businessId).maybeSingle(),
+        db.from("business_websites").select("facts, status").eq("business_id", businessId).maybeSingle(),
       ]);
       const business = ok(b, "business") as Business | null;
       if (!business) return null;
@@ -106,6 +129,8 @@ export function supabaseStore(url: string, serviceKey: string): Store {
         calendar: k?.calendar ?? null,
         googleConnected: !!ok(cal, "calendar connection"),
         payments: (ok(pay, "payment settings") as Context["payments"]) ?? null,
+        // A missing table or row must never stop a call: the site is only backup.
+        siteFacts: site.error ? "" : String((site.data as { facts?: string } | null)?.facts ?? ""),
       };
     },
     async createCall(row) {
@@ -180,6 +205,38 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     },
     async updateReminder(id, patch) {
       ok(await db.from("reminder_calls").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id), "update reminder");
+    },
+    async canEditBusiness(token, businessId) {
+      if (!token || !/^[0-9a-f-]{36}$/i.test(businessId)) return false;
+      const { data, error } = await db.auth.getUser(token);
+      if (error || !data.user) return false;
+      const uid = data.user.id;
+      const [m, p] = await Promise.all([
+        db.from("business_members").select("role").eq("business_id", businessId).eq("user_id", uid).maybeSingle(),
+        db.from("profiles").select("role").eq("id", uid).maybeSingle(),
+      ]);
+      return !!m.data || (p.data as { role?: string } | null)?.role === "admin";
+    },
+    async website(businessId) {
+      const r = await db.from("business_websites").select("*").eq("business_id", businessId).maybeSingle();
+      return ok(r, "website") as WebsiteRow | null;
+    },
+    async saveWebsite(row) {
+      ok(await db.from("business_websites").upsert({ ...row, updated_at: new Date().toISOString() }), "save website");
+      if (row.status === "ok" && row.url) await db.from("businesses").update({ website: row.url }).eq("id", row.business_id);
+    },
+    async websitesDue(limit) {
+      const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString();
+      const r = await db.from("business_websites").select("business_id, url, businesses!inner(trade, plan)")
+        .eq("weekly", true).lt("read_at", weekAgo).in("businesses.plan", ["pro", "elite", "trial"])
+        .order("read_at").limit(limit);
+      const rows = ok(r, "websites due") as unknown as { business_id: string; url: string; businesses: { trade: string } }[];
+      const out = [];
+      for (const w of rows) {
+        const k = await db.from("knowledge_bases").select("data").eq("business_id", w.business_id).maybeSingle();
+        out.push({ business_id: w.business_id, url: w.url, trade: w.businesses.trade, kb: (k.data as { data?: Record<string, unknown> } | null)?.data ?? null });
+      }
+      return out;
     },
   };
 }

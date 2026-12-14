@@ -131,24 +131,33 @@ export function PricePageView(props: Record<string, unknown>) {
 <span style={{ fontSize: "13px", color: "#D4FF3F" }}>{V.webStatus}</span>
 {" "}</div>
 {" "}
-<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Paste your website and ANSR reads every page: services, prices, opening hours, FAQs, staff and directions. That way it can answer almost anything a caller asks. If your website and this page disagree, what you type on this page wins."}</p>
+<p style={{ fontSize: "14px", lineHeight: "1.6", color: "#8B8B93", margin: "0 0 16px", maxWidth: "680px" }}>{"Paste your website and ANSR reads it: services, prices, opening hours, FAQs, staff, directions and any price-list PDFs. Whatever it finds fills in the blanks below (it never changes what you've typed), and the rest of your site becomes backup answers for calls. If your website and this page disagree, what you type on this page wins."}</p>
 {" "}
 <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "flex-end" }}>{" "}
 <label style={{ flex: "1 1 280px", minWidth: "0", display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", color: "#A1A1AA" }}>{"Your website address "}
 <input value={V.webUrl} onChange={V.setWeb} placeholder="www.yourbusiness.ie" inputMode="url" style={{ minHeight: "48px", background: "#0A0A0B", border: "1px solid #2A2A2F", borderRadius: "10px", padding: "0 14px", color: "#FAFAF9", fontSize: "15px", minWidth: "0", boxSizing: "border-box" }} />
 {" "}</label>
 {" "}
-<button onClick={V.scan} style={{ minHeight: "48px", padding: "0 22px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{V.scanLabel}</button>
+<button onClick={V.scan} disabled={V.scanBusy} style={{ minHeight: "48px", padding: "0 22px", borderRadius: "999px", border: "none", background: "#D4FF3F", color: "#0A0A0B", fontWeight: "600", fontSize: "15px", cursor: "pointer", fontFamily: "Inter,sans-serif", opacity: V.scanOpacity }}>{V.scanLabel}</button>
 {" "}</div>
+{" "}
+{V.scanBusy ? (<>{" "}
+<p role="status" style={{ margin: "12px 0 0", fontSize: "14px", color: "#D4D4D8" }}>{"Reading your website. This usually takes 20 to 60 seconds…"}</p>
+{" "}</>) : null}
+{" "}
+{V.webErrorOn ? (<>{" "}
+<p role="alert" style={{ margin: "12px 0 0", fontSize: "14px", color: "#FFB27A" }}>{V.webError}</p>
+{" "}</>) : null}
 {" "}
 {V.scanned ? (<>{" "}
 <div style={{ marginTop: "18px", borderTop: "1px solid #1F1F23", paddingTop: "16px" }}>{" "}
-<p style={{ fontSize: "13px", color: "#A1A1AA", margin: "0 0 12px" }}>{"What ANSR read from "}{V.webHost}{":"}</p>
+<p style={{ fontSize: "13px", color: "#A1A1AA", margin: "0 0 12px" }}>{V.readSummary}</p>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "10px" }}>{" "}
 {(V.learned || []).map((l: any, __i6: number) => (<Fragment key={__i6}>{" "}
 <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", background: "#0A0A0B", border: "1px solid #232328", borderRadius: "12px", padding: "12px" }}>{" "}
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", marginTop: "1px" }}><path d="M5 12l5 5L20 7" /></svg>
+{l.ok ? (<><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-label="Found" style={{ flex: "none", marginTop: "1px" }}><path d="M5 12l5 5L20 7" /></svg></>) : null}
+{l.no ? (<><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" strokeWidth="2.4" strokeLinecap="round" aria-label="Not found" style={{ flex: "none", marginTop: "1px" }}><path d="M6 12h12" /></svg></>) : null}
 {" "}
 <div><p style={{ margin: "0", fontSize: "14px", fontWeight: "600" }}>{l.title}</p>
 <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#8B8B93" }}>{l.where}</p></div>

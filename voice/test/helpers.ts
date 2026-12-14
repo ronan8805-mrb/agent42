@@ -1,7 +1,7 @@
 // Test doubles: an in-memory Supabase, a pretend Twilio, and a scripted pretend Grok.
 import { WebSocketServer, type WebSocket } from "ws";
 import type { Config } from "../src/config.ts";
-import type { BookingRow, Context, DueReminder, Store } from "../src/store.ts";
+import type { BookingRow, Context, DueReminder, Store, WebsiteRow } from "../src/store.ts";
 import type { Phone } from "../src/twilio.ts";
 
 export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages_only" | "off"; callOut?: boolean } = {}) {
@@ -10,6 +10,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
   const payments: Record<string, any>[] = [];
   const reminders = new Map<string, Record<string, any>>();
   const billed: string[] = [];
+  const websites = new Map<string, WebsiteRow>();
   const id = () => crypto.randomUUID(); // unique across tests, like real database ids
   const store: Store = {
     async numberByE164(e164) { return e164 === "+353419000001" ? { id: "num-1", business_id: ctx.business.id } : null; },
@@ -35,8 +36,12 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
       return due.map((r) => ({ id: r.id, business_id: r.business_id, booking_id: r.booking_id, customer_phone: r.customer_phone, attempts: r.attempts }));
     },
     async updateReminder(i, patch) { Object.assign(reminders.get(i)!, patch); },
+    async canEditBusiness(token, businessId) { return token === "owner-token" && businessId === ctx.business.id; },
+    async website(b) { return websites.get(b) ?? null; },
+    async saveWebsite(row) { websites.set(row.business_id, { ...websites.get(row.business_id), ...row }); },
+    async websitesDue() { return []; },
   };
-  return { store, calls, bookings, payments, reminders, billed };
+  return { store, calls, bookings, payments, reminders, billed, websites };
 }
 
 export function fakePhone() {

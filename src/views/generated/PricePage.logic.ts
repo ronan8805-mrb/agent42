@@ -87,7 +87,7 @@ const learned = [
 ['Booking, deposit & cancellation policies', 'From your terms & booking pages'],
 ['Menus & price-list PDFs', 'Any linked files are read too'],
 ['Anything else on your site', 'News, offers, reviews, about us']
-].map(([title, where]) => ({ title, where }));
+].map(([title, where]) => ({ title, where, ok: true, no: false }));
 const cal = this.state.cal;
 const STAFF = { dental: 'Dentists & hygienists', gp: 'Doctors & nurses', physio: 'Therapists', vet: 'Vets', salon: 'Stylists', barber: 'Barbers', beauty: 'Therapists', gym: 'Trainers & classes', garage: 'Mechanics / bays', tyres: 'Fitting bays', resto: 'Tables / areas', hotel: 'Rooms', taxi: 'Cars & drivers', driving: 'Instructors', solicitor: 'Solicitors', property: 'Agents', lock: 'Vans / locksmiths', plumber: 'Engineers', electric: 'Electricians', clean: 'Teams', courier: 'Drivers', takeaway: 'Collection slots' };
 const staff = STAFF[ind.id] || 'Staff';
@@ -107,7 +107,8 @@ pickGoogle: () => this.setState({ cal: 'google' }), pickAnsr: () => this.setStat
 staffCalLabel: 'Which Google calendar is each of your ' + staff.toLowerCase() + '?',
 staffCalHint: 'e.g. one calendar per person or bay',
 webUrl: this.state.web, setWeb: (e) => this.setState({ web: e.target.value }),
-scan: () => this.setState({ scanned: true }), scanned: this.state.scanned,
+scan: () => this.setState({ scanned: true }), scanned: this.state.scanned, scanBusy: false, scanOpacity: 1, webError: '', webErrorOn: false,
+readSummary: 'What ANSR read from ' + webHost + ':',
 scanLabel: this.state.scanned ? 'Read it again' : 'Read my website',
 webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
 webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,

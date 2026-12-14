@@ -111,20 +111,26 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <h2 style="font-size:18px;font-weight:600;margin:0">Start here · Connect your website</h2>
 <span style="font-size:13px;color:#D4FF3F">{{webStatus}}</span>
 </div>
-<p style="font-size:14px;line-height:1.6;color:#8B8B93;margin:0 0 16px;max-width:680px">Paste your website and ANSR reads every page: services, prices, opening hours, FAQs, staff and directions. That way it can answer almost anything a caller asks. If your website and this page disagree, what you type on this page wins.</p>
+<p style="font-size:14px;line-height:1.6;color:#8B8B93;margin:0 0 16px;max-width:680px">Paste your website and ANSR reads it: services, prices, opening hours, FAQs, staff, directions and any price-list PDFs. Whatever it finds fills in the blanks below (it never changes what you've typed), and the rest of your site becomes backup answers for calls. If your website and this page disagree, what you type on this page wins.</p>
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
 <label style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A1A1AA">Your website address
 <input value="{{webUrl}}" onChange="{{setWeb}}" placeholder="www.yourbusiness.ie" inputmode="url" style="min-height:48px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 14px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
 </label>
-<button onClick="{{scan}}" style="min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">{{scanLabel}}</button>
+<button onClick="{{scan}}" disabled="{{scanBusy}}" style="min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif;opacity:{{scanOpacity}}">{{scanLabel}}</button>
 </div>
+<sc-if value="{{scanBusy}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin:12px 0 0;font-size:14px;color:#D4D4D8">Reading your website. This usually takes 20 to 60 seconds…</p>
+</sc-if>
+<sc-if value="{{webErrorOn}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin:12px 0 0;font-size:14px;color:#FFB27A">{{webError}}</p>
+</sc-if>
 <sc-if value="{{scanned}}" hint-placeholder-val="{{ false }}">
 <div style="margin-top:18px;border-top:1px solid #1F1F23;padding-top:16px">
-<p style="font-size:13px;color:#A1A1AA;margin:0 0 12px">What ANSR read from {{webHost}}:</p>
+<p style="font-size:13px;color:#A1A1AA;margin:0 0 12px">{{readSummary}}</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
 <sc-for list="{{learned}}" as="l" hint-placeholder-count="6">
 <div style="display:flex;gap:10px;align-items:flex-start;background:#0A0A0B;border:1px solid #232328;border-radius:12px;padding:12px">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 12l5 5L20 7"></path></svg>
+<sc-if value="{{l.ok}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Found" style="flex:none;margin-top:1px"><path d="M5 12l5 5L20 7"></path></svg></sc-if><sc-if value="{{l.no}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2.4" stroke-linecap="round" aria-label="Not found" style="flex:none;margin-top:1px"><path d="M6 12h12"></path></svg></sc-if>
 <div><p style="margin:0;font-size:14px;font-weight:600">{{l.title}}</p><p style="margin:2px 0 0;font-size:13px;color:#8B8B93">{{l.where}}</p></div>
 </div>
 </sc-for>
@@ -481,7 +487,7 @@ const learned = [
 ['Booking, deposit & cancellation policies', 'From your terms & booking pages'],
 ['Menus & price-list PDFs', 'Any linked files are read too'],
 ['Anything else on your site', 'News, offers, reviews, about us']
-].map(([title, where]) => ({ title, where }));
+].map(([title, where]) => ({ title, where, ok: true, no: false }));
 const cal = this.state.cal;
 const STAFF = { dental: 'Dentists & hygienists', gp: 'Doctors & nurses', physio: 'Therapists', vet: 'Vets', salon: 'Stylists', barber: 'Barbers', beauty: 'Therapists', gym: 'Trainers & classes', garage: 'Mechanics / bays', tyres: 'Fitting bays', resto: 'Tables / areas', hotel: 'Rooms', taxi: 'Cars & drivers', driving: 'Instructors', solicitor: 'Solicitors', property: 'Agents', lock: 'Vans / locksmiths', plumber: 'Engineers', electric: 'Electricians', clean: 'Teams', courier: 'Drivers', takeaway: 'Collection slots' };
 const staff = STAFF[ind.id] || 'Staff';
@@ -501,7 +507,8 @@ pickGoogle: () => this.setState({ cal: 'google' }), pickAnsr: () => this.setStat
 staffCalLabel: 'Which Google calendar is each of your ' + staff.toLowerCase() + '?',
 staffCalHint: 'e.g. one calendar per person or bay',
 webUrl: this.state.web, setWeb: (e) => this.setState({ web: e.target.value }),
-scan: () => this.setState({ scanned: true }), scanned: this.state.scanned,
+scan: () => this.setState({ scanned: true }), scanned: this.state.scanned, scanBusy: false, scanOpacity: 1, webError: '', webErrorOn: false,
+readSummary: 'What ANSR read from ' + webHost + ':',
 scanLabel: this.state.scanned ? 'Read it again' : 'Read my website',
 webStatus: this.state.scanned ? 'Connected' : 'Not connected yet',
 webHost, learned, weekly: this.state.weekly, notWeekly: !this.state.weekly,
