@@ -20,7 +20,7 @@ function Privacy() {
               ANSR (ansrmycall.com) is run by FUTURECHAT LIMITED, a company registered in Ireland (CRO 795253), Unit 5A Aston Green, Aston Village, Drogheda, Co. Louth, A92 D7D8. In this policy "ANSR", "we" and "us" mean FUTURECHAT LIMITED.
             </p>
             <p>
-              ANSR is an AI receptionist: it answers phone calls for businesses, takes messages and bookings, and can call their customers before a booking. Questions about privacy: <a className="underline" href="mailto:privacy@ansrmycall.com">privacy@ansrmycall.com</a>.
+              ANSR is an AI receptionist: it answers phone calls for businesses, takes messages and bookings, and can call their customers before a booking. Questions about privacy: <a className="underline" href="mailto:ronanansr@gmail.com">ronanansr@gmail.com</a>.
             </p>
           </S>
 
@@ -65,7 +65,7 @@ function Privacy() {
 
           <S title="Anonymised copies to improve ANSR">
             <p>
-              When a call ends, we keep an anonymised copy of its transcript and summary with the trade, outcome and length of the call. Before it is kept, names, phone numbers, email addresses and Eircodes are removed, and the copy is not linked to the business or the caller. We use these copies to develop and train ANSR's own systems, and keep them after the recording is deleted. A business can ask us to stop keeping copies of its calls by writing to privacy@ansrmycall.com.
+              When a call ends, we keep an anonymised copy of its transcript and summary with the trade, outcome and length of the call. Before it is kept, names, phone numbers, email addresses and Eircodes are removed, and the copy is not linked to the business or the caller. We use these copies to develop and train ANSR's own systems, and keep them after the recording is deleted. A business can ask us to stop keeping copies of its calls by writing to ronanansr@gmail.com.
             </p>
           </S>
 
@@ -108,7 +108,7 @@ function Privacy() {
 
           <S title="Your rights">
             <p>
-              You can ask to see, correct, delete or move your data, to restrict how it is used, or object to it being used. Write to <a className="underline" href="mailto:privacy@ansrmycall.com">privacy@ansrmycall.com</a> and we will answer within one month. You can also complain to the Data Protection Commission (<a className="underline" href="https://www.dataprotection.ie" rel="noreferrer" target="_blank">dataprotection.ie</a>).
+              You can ask to see, correct, delete or move your data, to restrict how it is used, or object to it being used. Write to <a className="underline" href="mailto:ronanansr@gmail.com">ronanansr@gmail.com</a> and we will answer within one month. You can also complain to the Data Protection Commission (<a className="underline" href="https://www.dataprotection.ie" rel="noreferrer" target="_blank">dataprotection.ie</a>).
             </p>
           </S>
 

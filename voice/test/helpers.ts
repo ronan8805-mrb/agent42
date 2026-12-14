@@ -40,6 +40,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async website(b) { return websites.get(b) ?? null; },
     async saveWebsite(row) { websites.set(row.business_id, { ...websites.get(row.business_id), ...row }); },
     async websitesDue() { return []; },
+    async recordingCall() { return null; },
   };
   return { store, calls, bookings, payments, reminders, billed, websites };
 }
@@ -52,6 +53,8 @@ export function fakePhone() {
     async startRecording(...a) { done.push({ what: "record", args: a }); },
     async dial(a) { done.push({ what: "dial", args: [a] }); return "CA-reminder"; },
     async fetchRecording() { return new Response("mp3"); },
+    async listRecordingsBefore() { return []; },
+    async deleteRecording(sid) { done.push({ what: "deleteRecording", args: [sid] }); },
   };
   return { phone, done };
 }

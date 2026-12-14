@@ -94,7 +94,7 @@ function Terms() {
 
           <S title="9. Cancelling and suspension">
             <p>
-              You can cancel at any time by emailing support@ansrmycall.com. Your plan runs to the end of the month you have paid for; we do not refund part months or unused included minutes.
+              You can cancel at any time by emailing ronanansr@gmail.com. Your plan runs to the end of the month you have paid for; we do not refund part months or unused included minutes.
             </p>
             <p>
               We may suspend or close an account that is unpaid, used unlawfully or puts the service or other customers at risk. Where we can, we will warn you first.
@@ -115,7 +115,7 @@ function Terms() {
 
           <S title="12. Changes, law and contact">
             <p>
-              We may update these terms; we will email you at least 30 days before an important change. These terms are governed by Irish law and the Irish courts have jurisdiction. Questions: <a className="underline" href="mailto:support@ansrmycall.com">support@ansrmycall.com</a>.
+              We may update these terms; we will email you at least 30 days before an important change. These terms are governed by Irish law and the Irish courts have jurisdiction. Questions: <a className="underline" href="mailto:ronanansr@gmail.com">ronanansr@gmail.com</a>.
             </p>
           </S>
         </div>

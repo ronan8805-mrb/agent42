@@ -70,6 +70,8 @@ export interface Store {
   context(businessId: string): Promise<Context | null>;
   createCall(row: Record<string, unknown>): Promise<string>;
   updateCall(id: string, patch: Record<string, unknown>): Promise<void>;
+  /** The call a Twilio recording belongs to, with its business's retention period (null if none). */
+  recordingCall(recordingSid: string): Promise<{ callId: string; startedAt: string; retentionDays: number } | null>;
   billCall(id: string): Promise<string | null>;
   bookingsBetween(businessId: string, from: Date, to: Date): Promise<BookingRow[]>;
   googleBusy(businessId: string, from: Date, to: Date): Promise<{ start: string; end: string }[]>;
@@ -138,6 +140,12 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     async createCall(row) {
       const r = await db.from("calls").insert(row).select("id").single();
       return (ok(r, "create call") as { id: string }).id;
+    },
+    async recordingCall(recordingSid) {
+      const r = await db.from("calls").select("id, started_at, businesses!inner(recording_retention_days)")
+        .like("recording_url", `%/recordings/${recordingSid}.mp3%`).limit(1).maybeSingle();
+      const row = ok(r, "recording call") as { id: string; started_at: string; businesses: { recording_retention_days: number } } | null;
+      return row ? { callId: row.id, startedAt: row.started_at, retentionDays: row.businesses.recording_retention_days } : null;
     },
     async updateCall(id, patch) {
       ok(await db.from("calls").update(patch).eq("id", id), "update call");

@@ -93,3 +93,33 @@ test("Cartesia text is cut at natural breaks so speech starts early", async () =
   const long = "word ".repeat(25);
   assert.equal(cutPoint(long.trim()), long.trim().lastIndexOf(" ") + 1);
 });
+
+test("old recordings are deleted from Twilio once past the business's retention, young ones kept", async () => {
+  const { deleteExpiredRecordings } = await import("../src/recordings-cleanup.ts");
+  const now = new Date("2026-12-15T12:00:00Z");
+  const daysAgo = (d: number) => new Date(now.getTime() - d * 86400_000);
+  const deleted: string[] = [];
+  const cleared: string[] = [];
+  const calls: Record<string, { callId: string; startedAt: string; retentionDays: number }> = {
+    RE_old: { callId: "c1", startedAt: daysAgo(95).toISOString(), retentionDays: 90 },
+    RE_kept_longer: { callId: "c2", startedAt: daysAgo(95).toISOString(), retentionDays: 365 },
+    RE_recent: { callId: "c3", startedAt: daysAgo(40).toISOString(), retentionDays: 90 },
+  };
+  const phone = {
+    async listRecordingsBefore() {
+      return [
+        { sid: "RE_old", created: daysAgo(95) }, { sid: "RE_kept_longer", created: daysAgo(95) },
+        { sid: "RE_recent", created: daysAgo(40) }, { sid: "RE_orphan", created: daysAgo(31) }, { sid: "RE_new_orphan", created: daysAgo(5) },
+      ];
+    },
+    async deleteRecording(sid: string) { deleted.push(sid); },
+  } as any;
+  const store = {
+    async recordingCall(sid: string) { return calls[sid] ?? null; },
+    async updateCall(id: string, patch: Record<string, unknown>) { if (patch.recording_url === null) cleared.push(id); },
+  } as any;
+  const n = await deleteExpiredRecordings({ store, phone, log: () => {} }, now);
+  assert.equal(n, 2);
+  assert.deepEqual(deleted.sort(), ["RE_old", "RE_orphan"]);
+  assert.deepEqual(cleared, ["c1"]);
+});

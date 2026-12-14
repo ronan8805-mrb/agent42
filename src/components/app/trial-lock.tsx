@@ -118,7 +118,7 @@ export function TrialLocked({ user }: { user: User }) {
           })}
         </div>
         <p className="mt-6 text-sm text-muted">
-          Questions? Email <a className="text-accent" href="mailto:hello@ansrmycall.com">hello@ansrmycall.com</a>.
+          Questions? Email <a className="text-accent" href="mailto:ronanansr@gmail.com">ronanansr@gmail.com</a>.
         </p>
       </main>
     </div>
