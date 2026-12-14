@@ -81,7 +81,7 @@ export function fillBlanks(state: KbState, trade: TradeDef, cats: Cat[], x: Extr
   const typed = (i: Item) => !blank(i.price) && prevSite.get(norm(i.name)) !== cleanPrice(i.price);
   let list: Cat[] = cats.map((c) => ({ title: c.title, items: c.items.map((i) => ({ ...i })) }));
   const siteItems = x.prices.filter((p) => p.name);
-  if (siteItems.some((p) => cleanPrice(p.price))) {
+  if (siteItems.some((p) => cleanPrice(p.price)) || siteItems.length >= 3) {
     const existing = new Map<string, Item>();
     for (const c of cats) for (const i of c.items) if (!existing.has(norm(i.name))) existing.set(norm(i.name), i);
     const used = new Set<string>();
@@ -146,14 +146,14 @@ export function learnedCards(r: { pages: number; pdfs: number; extracted: Extrac
     ["Services & prices", r.counts.rebuilt,
       r.counts.rebuilt
         ? `Price list now matches your website: ${plural(r.counts.prices + r.counts.noPrice + r.counts.kept, "item")}${r.counts.kept ? `, ${plural(r.counts.kept, "price")} you typed kept` : ""}${r.counts.removed ? `, ${plural(r.counts.removed, "sample item")} removed` : ""}`
-        : priced ? `${plural(priced, "price")} found` : "No prices found on your site, so your list is unchanged"],
+        : priced ? `${plural(priced, "price")} found` : "No prices or services list found on your site, so your list is unchanged"],
     ["Opening hours", !!x.business.hours, x.business.hours ? `${x.business.hours}${r.counts.hours ? " · filled in" : " · you'd already typed your hours, so yours are kept"}` : "Not found on your site"],
     ["Questions callers ask", r.counts.faqs > 0 || r.counts.answers > 0,
       r.counts.faqs || r.counts.answers ? `${plural(r.counts.faqs, "question")} from your website added · ${r.counts.answers} common ${r.counts.answers === 1 ? "question" : "questions"} answered` : "No answers found on your site"],
     ["Staff & team names", x.staff.length > 0, x.staff.length ? `${x.staff.slice(0, 3).join(", ")}${x.staff.length > 3 ? ` and ${x.staff.length - 3} more` : ""} · callers can ask by name` : "No names found"],
     ["Location, parking & directions", x.found.location, x.business.address ? `${x.business.address}${r.counts.address ? " · filled in" : ""}` : x.found.location ? "Found · used for calls" : "Not found on your site"],
     ["Booking, deposit & cancellation policies", x.found.policies, x.found.policies ? "Found · used for calls" : "Not found on your site"],
-    ["Price-list PDFs", r.pdfs > 0, r.pdfs ? `${plural(r.pdfs, "PDF")} read` : "No readable PDFs linked"],
+    ["PDFs on your site", r.pdfs > 0, r.pdfs ? `${plural(r.pdfs, "PDF")} read${priced ? "" : " · no prices in them"}` : "No readable PDFs linked"],
     ["Everything else on your site", r.pages > 0, `${plural(r.pages, "page")} read · kept as backup answers for calls`],
   ];
   return cards.map(([title, ok, where]) => ({ title, where, ok, no: !ok }));

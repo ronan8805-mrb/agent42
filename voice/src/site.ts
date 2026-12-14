@@ -102,8 +102,10 @@ export function siteText(c: Crawl): string {
     parts.push(`=== ${label} ===\n${t}`);
     used += t.length;
   };
-  for (const p of c.pages) add(`PAGE ${p.url}${p.title ? ` (${p.title})` : ""}`, p.text);
+  const [home, ...rest] = c.pages;
+  if (home) add(`PAGE ${home.url}${home.title ? ` (${home.title})` : ""}`, home.text);
   for (const p of c.pdfTexts) add(`PDF ${p.url}`, p.text);
+  for (const p of rest) add(`PAGE ${p.url}${p.title ? ` (${p.title})` : ""}`, p.text);
   return parts.join("\n\n");
 }
 
@@ -179,7 +181,7 @@ export function extractionPrompt(trade: Trade, itemNames: string[]): string {
     "",
     "RULES",
     "- Use ONLY what the website says. Never guess, never fill gaps from general knowledge. Leave a field \"\" (or leave a number out) when the site doesn't say.",
-    "- prices: EVERY product or service the site offers for sale, grouped under the site's own headings (category). This list will replace their price list, so be complete and don't add anything the site doesn't sell. Price in euro without the € sign when it's a plain amount (\"18\", \"25.50\"); keep words like \"from\" or \"per hour\"; \"\" when the site lists the item but gives no price.",
+    "- prices: EVERY product or service the site offers for sale, grouped under the site's own headings (category). This list will replace their price list, so be complete and don't add anything the site doesn't sell. List the services even when the site gives no prices at all (price \"\"). Price in euro without the € sign when it's a plain amount (\"18\", \"25.50\"); keep words like \"from\" or \"per hour\"; \"\" when the site lists the item but gives no price.",
     "- trade_details and answers: the keys are the numbers in the lists below. Only include a number when the site clearly answers it. Keep each answer short and phone-friendly.",
     "- faqs: questions and answers the site gives (FAQ pages, policies, delivery, parking) that are NOT already one of the numbered questions.",
     "- likely_questions: up to 10 questions a caller would realistically ask THIS business about what it actually sells or does (e.g. \"Do you clean curtains?\", \"Do you collect from Laytown?\", \"Can I get it back the same day?\"), each answered in one or two phone-friendly sentences using ONLY facts on the site. Skip any you can't answer from the site, and skip ones already covered by the numbered questions or faqs.",
