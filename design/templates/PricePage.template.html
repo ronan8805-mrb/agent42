@@ -401,6 +401,18 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </section>
 </sc-if>
 <sc-if value="{{canSave}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:4px 0">
+<sc-if value="{{clearIdle}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{askClear}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#A1A1AA;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Clear all answers</button>
+</sc-if>
+<sc-if value="{{clearAsk}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin:0;font-size:14px;color:#FFB27A;flex:1 1 100%;text-align:center">Clear every price, answer and trade detail for {{indLower}}? Your business details, call rules and calendar stay. This can't be undone.</p>
+<button onClick="{{doClear}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#FFB27A;color:#0A0A0B;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Yes, clear all</button>
+<button onClick="{{cancelClear}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #3F3F46;background:transparent;color:#FAFAF9;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Cancel</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{canSave}}" hint-placeholder-val="{{ false }}">
 <div style="position:sticky;bottom:12px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#17171A;border:1px solid {{saveBorder}};border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.5)">
 <p style="margin:0;font-size:14px;color:{{saveColor}};font-weight:600">{{saveNote}}</p>
 <button onClick="{{save}}" style="min-height:42px;padding:0 20px;border-radius:999px;border:none;background:#D4FF3F;color:#0A0A0B;font-weight:600;font-size:15px;cursor:pointer;font-family:Inter,sans-serif">{{saveLabel}}</button>
@@ -552,6 +564,7 @@ toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
 voices: [{ id: 'female', name: 'Female voice', blurb: 'Bright and friendly, with an English accent' }, { id: 'male', name: 'Male voice', blurb: 'Calm and assured, with an English accent' }].map(v => { const on = (this.state.voice || 'female') === v.id; return { ...v, border: on ? '#D4FF3F' : '#232328', label: on ? 'Chosen' : 'Use this voice', btnBg: on ? '#D4FF3F' : 'transparent', btnColor: on ? '#0A0A0B' : '#FAFAF9', btnBorder: on ? 'none' : '1px solid #3F3F46', pick: () => this.setState({ voice: v.id }) }; }),
 voiceStatus: (this.state.voice === 'male' ? 'Male voice' : 'Female voice') + ' answers your calls',
 groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
+clearIdle: true, clearAsk: false, askClear: () => {}, doClear: () => {}, cancelClear: () => {},
 moreQs: [], moreQsOn: false, moreQsTitle: '', stdOn: true, ownTop: false, ownBottom: true, ownTitle: 'Your own questions', ownNote: 'Anything else callers ask. Add, change or remove these any time.',
 stdTitle: 'Questions ' + ind.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())) + ' callers ask most', qIntro: 'The questions ' + ind.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())) + ' callers ask most. Answer in your own words and ANSR says it for you.',
 myQs: (this.state.myq[ind.id] || []).map((m, i) => ({ q: m.q, a: m.a,

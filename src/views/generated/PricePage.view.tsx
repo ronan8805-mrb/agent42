@@ -520,6 +520,22 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</>) : null}
 {" "}
 {V.canSave ? (<>{" "}
+<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "10px", padding: "4px 0" }}>{" "}
+{V.clearIdle ? (<>{" "}
+<button onClick={V.askClear} style={{ minHeight: "44px", padding: "0 16px", borderRadius: "999px", border: "1px solid #3F3F46", background: "transparent", color: "#A1A1AA", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Clear all answers"}</button>
+{" "}</>) : null}
+{" "}
+{V.clearAsk ? (<>{" "}
+<p role="alert" style={{ margin: "0", fontSize: "14px", color: "#FFB27A", flex: "1 1 100%", textAlign: "center" }}>{"Clear every price, answer and trade detail for "}{V.indLower}{"? Your business details, call rules and calendar stay. This can't be undone."}</p>
+{" "}
+<button onClick={V.doClear} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "none", background: "#FFB27A", color: "#0A0A0B", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Yes, clear all"}</button>
+{" "}
+<button onClick={V.cancelClear} style={{ minHeight: "44px", padding: "0 18px", borderRadius: "999px", border: "1px solid #3F3F46", background: "transparent", color: "#FAFAF9", fontSize: "14px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{"Cancel"}</button>
+{" "}</>) : null}
+{" "}</div>
+{" "}</>) : null}
+{" "}
+{V.canSave ? (<>{" "}
 <div style={{ position: "sticky", bottom: "12px", zIndex: "30", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", background: "#17171A", border: `1px solid ${V.saveBorder}`, borderRadius: "16px", padding: "10px 10px 10px 16px", boxShadow: "0 12px 30px rgba(0,0,0,.5)" }}>{" "}
 <p style={{ margin: "0", fontSize: "14px", color: V.saveColor, fontWeight: "600" }}>{V.saveNote}</p>
 {" "}

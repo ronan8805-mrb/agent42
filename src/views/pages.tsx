@@ -301,7 +301,7 @@ class LiveKb extends KbLogic {
       this.__wrapped = true;
     }
     const v = super.renderVals();
-    const { __saved, __dirty, __reading, __siteError, ...data } = this.state;
+    const { __saved, __dirty, __reading, __siteError, __clearAsk, ...data } = this.state;
     return {
       ...v,
       showPreview: !!this.props.preview,
@@ -330,6 +330,22 @@ class LiveKb extends KbLogic {
         }),
       ),
       ...this.siteVals(v),
+      clearIdle: !this.state.__clearAsk,
+      clearAsk: !!this.state.__clearAsk,
+      askClear: () => this.setState({ __clearAsk: true, __saved: this.state.__saved }),
+      cancelClear: () => this.setState({ __clearAsk: false, __saved: this.state.__saved }),
+      doClear: async () => {
+        // Empties this trade's prices, answers, details and own questions. Business details, rules and calendar stay.
+        const id = this.state.ind;
+        const drop = (o: Record<string, unknown> | undefined) => { const c = { ...(o || {}) }; delete c[id]; return c; };
+        const cleared = { data: drop(this.state.data), ans: drop(this.state.ans), trade: drop(this.state.trade), myq: drop(this.state.myq), siteRead: undefined, scanned: false };
+        const { __saved, __dirty, __reading, __siteError, __clearAsk, ...rest } = { ...this.state, ...cleared };
+        this.setState({ ...cleared, __clearAsk: false, sel: null, __saved: false });
+        try {
+          await this.props.onSave?.(rest);
+          this.setState({ __saved: true, __dirty: false });
+        } catch { /* the page shows its own error */ }
+      },
       gAccount: this.props.email || v.gAccount,
       homeHref: this.props.homeHref || "/app",
       homeLabel: this.props.homeLabel || "Dashboard",
@@ -410,7 +426,7 @@ LiveKb.prototype.readWebsite = async function (this: any) {
     const { patch, counts, foldQs } = fillBlanks(this.state, ind, cats, j.extracted, j.url);
     const siteRead = { url: j.url, pages: j.pages, pdfs: j.pdfs, extracted: j.extracted, counts, foldQs, trade: ind.id, at: new Date().toISOString() };
     const next = { ...this.state, ...patch, web: this.state.web, scanned: true, siteRead, __reading: false };
-    const { __saved, __dirty, __reading, __siteError, ...save } = next;
+    const { __saved, __dirty, __reading, __siteError, __clearAsk, ...save } = next;
     this.setState({ ...patch, scanned: true, siteRead, __reading: false, __saved: false });
     await this.props.onSave?.(save);
     this.setState({ __saved: true, __dirty: false });
