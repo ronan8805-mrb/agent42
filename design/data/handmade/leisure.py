@@ -1,0 +1,190 @@
+from h import dash, ins
+
+# ── Kennels & daycare ──
+dash("kennels",
+     [["Stays booked", "24", "this week"], ["Dogs in today", "31", "boarding + daycare"], ["Christmas spaces left", "4", "of 40"], ["Calls answered", "43", "this week · 0 missed"]],
+     "Today's check-ins & check-outs", "Time|Owner|Pet|Stay|Vaccines|Notes",
+     ["08:00|@Fiona Barrett|Bruno (Labrador)|Daycare, full day|Up to date|Regular, Mon/Wed/Fri",
+      "10:00|@The Corrigans|Daisy & Pip (Jack Russells)|Boarding, 10 nights|Kennel cough due|Sharing a kennel",
+      "12:00|@Martin Byrne|Smudge (cat)|Boarding, 5 nights|Up to date|Needs tablets twice a day",
+      "17:00|@Hazel Quirke|Max (Spaniel)|Check-out|Up to date|Bath before going home"],
+     [["The Corrigans", "Two dogs for 10 nights over Christmas", "booked", "Booked: 20 to 30 Dec, sharing; Vaccines: Kennel cough due, told to get it done"],
+      ["Martin Byrne", "Cat boarding, needs tablets", "booked", "Booked: 5 nights from Monday; Meds: Tablets twice a day"],
+      ["Jenny Walsh", "Daycare for a new rescue dog", "message", "Dog: 2-year-old collie cross; Next step: Free trial day"],
+      ["Hazel Quirke", "What time can I collect Max?", "answered", "Told: Until 6pm, bath done by 4"],
+      ["Pet food rep", "Sales call", "declined", "Why declined: Sales call"]])
+ins("kennels", 16, "62%", "of calls became stays", "€4,860", 11, "wanted Christmas and you were full", "day",
+    "Christmas boarding:28; Daycare:21; Cat boarding:11; Vaccines:9; Collection & drop-off:5",
+    [["Christmas was full by October", "11 callers were turned away. Open bookings in August next year."],
+     ["Vaccine questions come up on 1 in 4 calls", "ANSR explains you need kennel cough 2 weeks before."],
+     ["Daycare customers come back every week", "Offer a 10-day pass to every first-timer."]],
+    ("Guests by type", "Who's staying", "Dogs, boarding:46; Daycare:34; Cats:20"),
+    33, "Full at Christmas:11; Vaccines not up to date:4; Price:3; Just comparing:2")
+
+# ── Dog walker & pet sitter ──
+dash("petsitter",
+     [["Visits booked", "46", "this week"], ["Walks today", "11", "dogs"], ["Holiday sits", "3", "this month"], ["Calls answered", "21", "this week · 0 missed"]],
+     "Today's walks & visits", "Time|Owner|Pet|Visit|Key|Notes",
+     ["09:00|@Clodagh Nevin|Rocco (Boxer)|Solo walk (1 hour)|Key safe|Pulls on lead",
+      "11:00|@Group walk|Bella, Ollie, Teddy, Luna|Group walk (1 hour)|Collected|Beach at Portmarnock",
+      "14:00|@Ger Hanlon|Mittens (cat)|Cat visit|Spare key|Feed and litter, owners in Spain",
+      "16:30|@Amy Treacy|Coco (puppy)|Puppy visit|Key safe|Toilet break, 12 weeks old"],
+     [["Ger Hanlon", "Cat visits while they're in Spain", "booked", "Booked: Daily cat visit, 6 days; Key: Spare key with neighbour"],
+      ["Amy Treacy", "Puppy visits while she's at work", "booked", "Booked: Mon to Fri, 12:30; Puppy: 12 weeks"],
+      ["Rob Clince", "Walker for his anxious rescue dog", "message", "Dog: Greyhound, not good with other dogs; Wants: Solo walks"],
+      ["Clodagh Nevin", "Can Rocco join group walks?", "answered", "Told: Solo walks first, then a trial group walk"],
+      ["Dog app company", "Sales call", "declined", "Why declined: Sales call"]])
+ins("petsitter", 9, "66%", "of calls became visits", "€1,580", 4, "wanted a walk after 5pm", "eve",
+    "Weekly walks:19; Holiday sitting:12; Cat visits:9; Puppy visits:7; Group walks:6",
+    [["Most calls come while you're out walking", "ANSR took 21 calls you'd have missed with dogs on the lead."],
+     ["Holiday sits book early for summer", "Open summer bookings in March."],
+     ["4 people wanted walks after 5pm", "An early evening slot could add 4 regulars."]],
+    ("Visits by type", "What owners book", "Walks:52; Cat visits:22; Puppy visits:15; Overnights:11"),
+    41, "Wanted after 5pm:4; Outside your area:3; Dog not good with others:2; Price:1")
+
+# ── Wedding & event venue ──
+dash("venue",
+     [["Show-rounds booked", "11", "this week"], ["Weddings booked", "3", "this month"], ["2027 Saturdays left", "9", "of 44"], ["Calls answered", "39", "this week · 0 missed"]],
+     "Today\'s show-rounds & events", "Time|Couple / client|Event|Date wanted|With|Notes",
+     ["09:00|@Aoife & Cian|Wedding show-round|Sat 18 Sep 2027|Rachel (weddings)|150 guests",
+      "11:30|@Kerry Group|Corporate day|5 March|Events team|60 delegates, lunch",
+      "14:00|@Siobhán & Ray|Wedding show-round|Fri 4 June 2027|Rachel|Civil ceremony on site",
+      "16:30|@The Hallorans|Communion party|16 May|Duty manager|80 guests, kids' menu"],
+     [["Aoife & Cian", "Saturday wedding in September 2027", "booked", "Booked: Show-round Tuesday 6pm; Guests: About 150; Date: 18 Sep 2027 held for 7 days"],
+      ["Siobhán & Ray", "Civil ceremony and reception", "booked", "Booked: Show-round Thursday 5pm; Date: Friday 4 June 2027"],
+      ["Kerry Group", "Corporate day for 60", "quote", "Delegates: 60; Needs: Room, lunch, AV"],
+      ["Bride (Clare M.)", "Can we add 10 evening guests?", "message", "Wedding: 12 June; Call back: Rachel, today"],
+      ["Wedding directory", "Sales call", "declined", "Why declined: Sales call"]])
+ins("venue", 21, "39%", "of wedding calls booked a show-round", "€52,000", 14, "wanted a Saturday you'd booked", "eve",
+    "Wedding dates:31; Prices per guest:18; Communions:9; Corporate days:7; Civil ceremonies:6",
+    [["21 calls came after 7pm", "Couples ring together after work. ANSR booked 5 show-rounds."],
+     ["14 callers wanted a Saturday you'd booked", "ANSR offered Fridays and Sundays: 4 booked show-rounds."],
+     ["Winter weddings sell when priced lower", "Push your winter rate on every off-season call."]],
+    ("Weddings by day", "Days couples book", "Saturday:46; Friday:29; Sunday:13; Midweek:12"),
+    68, "Saturday booked:14; Price per guest:6; Too few guests:2; Just comparing venues:5")
+
+# ── Golf & leisure ──
+dash("golf",
+     [["Tee times booked", "64", "this week"], ["Society bookings", "4", "this month"], ["Lessons", "12", "this week"], ["Calls answered", "52", "this week · 0 missed"]],
+     "Today's tee sheet & bookings", "Time|Golfer / member|Booking|Players|Buggy|Notes",
+     ["08:10|@Tom Hickey|Tee time|4 (visitors)|1|Green fee, weekend rate",
+      "10:30|@Ladies' Wednesday|Competition|32|—|Shotgun start",
+      "13:20|@Liam Grady|Lesson (30 min)|1|—|With pro, driver",
+      "15:00|@Dundalk Lions Society|Society package|24|4|Dinner after at 7pm"],
+     [["Tom Hickey", "Weekend tee time for four visitors", "booked", "Booked: Saturday 8:10; Players: 4, one buggy"],
+      ["Dundalk Lions", "Society outing for 24", "booked", "Booked: Friday 3pm shotgun; Package: Golf and dinner"],
+      ["Áine Walsh", "Swim lessons for her two kids", "message", "Children: Aged 6 and 8; Call back: Leisure desk"],
+      ["Ray Mullins", "Is the course open after the rain?", "answered", "Told: Open, buggies on paths only"],
+      ["Golf equipment rep", "Sales call", "declined", "Why declined: Sales call"]])
+ins("golf", 17, "68%", "of calls became bookings", "€6,950", 9, "wanted Saturday morning", "morning",
+    "Tee times:34; Course open?:18; Societies:9; Lessons:8; Swim & gym:7",
+    [["\"Is the course open?\" was asked 18 times", "Update ANSR each morning and it answers for you."],
+     ["Saturday morning fills by Wednesday", "Offer Saturday afternoon at a lower rate."],
+     ["Societies spend on dinner too", "Ask ANSR to offer a dinner package on every society call."]],
+    ("Bookings by type", "What callers book", "Visitor tee times:38; Member times:27; Societies:19; Lessons & leisure:16"),
+    44, "Saturday morning full:9; Price:3; Course closed:2; Just comparing:2")
+
+# ── Florist ──
+dash("florist",
+     [["Orders taken", "41", "this week"], ["Funeral orders", "12", "this week"], ["Deliveries today", "14", "Van out 10am"], ["Calls answered", "57", "this week · 0 missed"]],
+     "Today's orders", "Time|Customer|Order|Deliver to|Card message|Notes",
+     ["09:30|@Mary Duggan|Funeral wreath|Gormley's Funeral Home|Rest in peace, Tom|For 11am Mass",
+      "11:00|@Seán Riordan|Rose bouquet (dozen)|Office, Fairview|Happy anniversary x|Red roses",
+      "13:00|@St Joseph's Hospital|Sympathy bouquet|Ward 3, Ms Dolan|Thinking of you|Check ward allows flowers",
+      "15:00|@Rachel & Tom|Bridal consultation|In shop|—|Wedding 14 August"],
+     [["Mary Duggan", "Wreath for a funeral tomorrow", "order", "Order: Funeral wreath, white lilies; Deliver: Gormley's by 9am; Card: Rest in peace, Tom"],
+      ["Seán Riordan", "Anniversary roses to her office", "order", "Order: Dozen red roses; Deliver: Today before 1pm"],
+      ["Rachel & Tom", "Wedding flowers for August", "booked", "Booked: Consultation Saturday 3pm; Wedding: 14 August"],
+      ["Kate O'Neill", "Do you deliver to Navan?", "answered", "Told: Yes, delivery charge from your list"],
+      ["Wholesale flowers app", "Sales call", "declined", "Why declined: Sales call"]])
+ins("florist", 14, "73%", "of calls became orders", "€3,860", 6, "wanted a same-day delivery after 2pm", "morning",
+    "Funeral flowers:23; Birthday bouquets:17; Roses:11; Weddings:8; Delivery questions:7",
+    [["Funeral orders come in early", "ANSR took 9 before you opened. Check orders first thing."],
+     ["Valentine's will be 5 times a normal week", "Let ANSR take pre-orders from 1 February."],
+     ["6 callers wanted delivery after 2pm", "Add a second afternoon delivery run."]],
+    ("Orders by occasion", "What people send flowers for", "Funerals:34; Birthdays:27; Love & anniversary:19; Weddings & events:20"),
+    47, "Too late for same day:6; Outside delivery area:3; Price:2; Just comparing:1")
+
+# ── Pub & bar ──
+dash("pub",
+     [["Tables booked", "37", "this week"], ["Function room", "3", "parties this month"], ["Match day bookings", "9", "Saturday"], ["Calls answered", "62", "this week · 0 missed"]],
+     "Today's bookings", "Time|Customer|Booking|People|Area|Notes",
+     ["13:00|@The Moynihans|Sunday carvery|6|Lounge|High chair needed",
+      "16:30|@Barry Keane|Match day booking|8|Bar, by the big screen|Ireland v France",
+      "19:00|@Lisa Donnelly|Bar food|4|Snug|One coeliac",
+      "20:00|@Ciara's 40th|Function room hire|45|Function room|Finger food at 9:30"],
+     [["The Moynihans", "Sunday carvery for 6", "booked", "Booked: Sunday 1pm; Needs: High chair"],
+      ["Barry Keane", "Table for the Ireland match", "booked", "Booked: Saturday 4:30, by the big screen; People: 8"],
+      ["Ciara Byrne", "Function room for her 40th", "booked", "Booked: Saturday 8pm, 45 guests; Food: Finger food at 9:30"],
+      ["Lisa Donnelly", "Do you do gluten-free?", "answered", "Told: Yes, gluten-free menu, tell staff on arrival"],
+      ["Drinks wholesaler", "Sales call", "declined", "Why declined: Sales call"]])
+ins("pub", 19, "64%", "of calls became bookings", "€3,180", 12, "wanted a match-day table you didn't have", "eve",
+    "Sunday carvery:22; Match days:17; Function room:9; Food times:8; Gluten-free & allergies:6",
+    [["Match days fill 4 days before", "Let ANSR take a deposit for big match tables."],
+     ["Calls during service go unanswered", "ANSR took 19 calls while your staff were pulling pints."],
+     ["Function room bookings bring €1,000+", "Ask ANSR to mention the room on every party call."]],
+    ("Bookings by type", "What tables are for", "Sunday lunch:34; Evening food:27; Sport:22; Parties:17"),
+    37, "Fully booked for the match:12; Kitchen closed:4; Price:2; Just checking:2")
+
+# ── Caterer & cake maker ──
+dash("caterer",
+     [["Orders taken", "13", "this week"], ["Cakes this week", "9", "orders"], ["Events catered", "4", "this weekend"], ["Calls answered", "28", "this week · 0 missed"]],
+     "Today\'s orders", "Time|Customer|Order|Guests|Delivery|Notes",
+     ["09:00|@Ballina Rotary|Hot buffet|70|Hotel function room, 6pm|2 vegetarian",
+      "11:30|@Emma (aged 5)|Birthday cake|—|Collect|Unicorn, nut-free",
+      "14:00|@The Gallaghers|Communion menu|45|House, Castlebar, 1pm|Plates & cutlery hire",
+      "16:30|@Joanne & Mike|Wedding cake (3 tiers)|—|Breaffy House, 11am|Lemon, vanilla, chocolate"],
+     [["Ballina Rotary", "Hot buffet for 70 on Thursday", "order", "Menu: Beef and chicken buffet; Guests: 70, 2 vegetarian; Delivery: 6pm"],
+      ["Lorraine (Emma's mum)", "Unicorn birthday cake", "order", "Cake: Unicorn, serves 15; Allergy: Nut-free; Collect: Friday 4pm"],
+      ["The Gallaghers", "Communion lunch at home", "order", "Guests: 45; Extras: Plates & cutlery hire"],
+      ["Jenny Ruane", "Price for a BBQ for 100", "quote", "Event: Company summer party; Date: July"],
+      ["Packaging supplier", "Sales call", "declined", "Why declined: Sales call"]])
+ins("caterer", 13, "53%", "of calls became orders", "€5,420", 5, "were too late to book", "eve",
+    "Birthday cakes:19; Communions:14; Buffets:11; Wedding cakes:7; Allergies:6",
+    [["Communion season starts in April", "Ask ANSR to take deposits for May dates from February."],
+     ["Every allergy is written down", "ANSR asks about allergies on every order."],
+     ["5 callers were too late to book", "Set a minimum notice and ANSR will explain it."]],
+    ("Orders by event", "What you're catering", "Birthdays:31; Communions & christenings:27; Corporate:22; Weddings:20"),
+    48, "Too late to book:5; Price per head:4; Date full:3; Just comparing:2")
+
+# ── Photographer ──
+dash("photo",
+     [["Shoots booked", "8", "this week"], ["Weddings booked", "2", "this month"], ["2027 dates left", "14", "Saturdays"], ["Calls answered", "19", "this week · 0 missed"]],
+     "Today\'s shoots", "Time|Client|Shoot|Where|Package|Notes",
+     ["09:00|@Baby Ava|Newborn shoot|Studio|Newborn|10 days old",
+      "11:30|@Fitzgerald Solicitors|Headshots|Their office, Limerick|Headshots x 8|Website refresh",
+      "14:00|@Ellen & Shane|Wedding photography|Adare Manor|Photo & video|Drone if weather allows",
+      "16:30|@The Kellys|Family shoot|Curragh Chase|Family|3 kids and a dog"],
+     [["Ellen & Shane", "Photo and video for their wedding", "booked", "Booked: Saturday; Package: Photo & video, drone"],
+      ["Laura Ahern", "Newborn shoot for her baby", "booked", "Booked: Tuesday 10am; Baby: Born 3 Dec"],
+      ["Grainne & Paul", "Are you free on 11 June 2027?", "quote", "Venue: Dromoland Castle; Next step: Send brochure, hold date 7 days"],
+      ["Fitzgerald Solicitors", "Headshots for 8 staff", "booked", "Booked: Thursday 9am at their office"],
+      ["Photo lab", "Sales call", "declined", "Why declined: Sales call"]])
+ins("photo", 11, "45%", "of calls became shoots or date holds", "€8,900", 6, "wanted a date you'd booked", "eve",
+    "Wedding dates:17; Family shoots:9; Newborns:7; Headshots:5; Prices:5",
+    [["Couples ring in the evening", "11 calls after hours. ANSR held 3 wedding dates."],
+     ["6 callers wanted dates you'd booked", "Recommend a second shooter you trust."],
+     ["Newborn calls come 2 weeks before the due date", "Ask ANSR to pencil them in for the first 10 days."]],
+    ("Bookings by shoot", "What you're booked for", "Weddings:43; Families:24; Newborns:18; Business:15"),
+    71, "Date already booked:6; Price:4; Too far away:1; Just comparing:3")
+
+# ── Event hire ──
+dash("eventhire",
+     [["Hires booked", "17", "this week"], ["Bouncy castles out", "6", "Saturday"], ["Marquees up", "2", "this weekend"], ["Calls answered", "31", "this week · 0 missed"]],
+     "This weekend's hires", "Time|Customer|Hire|Address|Crew|Notes",
+     ["09:00|@Corbally Pitch & Putt|Marquee + tables & chairs (80)|Corbally|Crew A|Club 50th",
+      "11:30|@Jenny Murtagh|Bouncy castle + face painter|Mullingar|Van 1|Communion, back garden",
+      "14:00|@The Dolans|DJ + photo booth|Kilbeggan|DJ Mark|40th birthday",
+      "16:30|@St Mary's NS|Slide + bouncy castle|Castlepollard|Van 1|Summer fair"],
+     [["Jenny Murtagh", "Bouncy castle for a communion", "booked", "Booked: Saturday 9am drop; Garden: Flat, 6m clear"],
+      ["The Dolans", "DJ and photo booth for a 40th", "booked", "Booked: Saturday 8pm; Venue: Kilbeggan GAA hall"],
+      ["Corbally Pitch & Putt", "Marquee for the club's 50th", "quote", "Guests: 80; Extras: Heaters, lighting"],
+      ["Paula Rock", "What if it rains?", "answered", "Told: Castles can't go up in heavy rain, free move to another day"],
+      ["Inflatables maker", "Sales call", "declined", "Why declined: Sales call"]])
+ins("eventhire", 15, "57%", "of calls became hires", "€4,320", 9, "wanted a Saturday in May", "eve",
+    "Bouncy castles:26; Marquees:12; Communions:11; DJs:8; Tables & chairs:7",
+    [["May Saturdays sell out by March", "Take deposits for communions from January."],
+     ["Parents ring after 8pm", "15 calls this week came after hours."],
+     ["Face painters double the order", "Ask ANSR to offer one on every kids' party."]],
+    ("Hires by event", "What people celebrate", "Kids' parties:39; Communions:24; Weddings:19; Fairs & clubs:18"),
+    52, "Saturday booked:9; Weather:3; Price:3; Just comparing:2")

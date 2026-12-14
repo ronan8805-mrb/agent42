@@ -49,6 +49,7 @@ def check(t):
         assert default in opts and set(opts) <= ok_actions, (t["id"], label)
 
 
+# Hand-written dashboards and statistics live in handmade/ and replace these (python3 design/data/handmade/apply.py).
 def dash_for(t):
     win, diary, noun = t["w"]
     items = [i for _, its in t["c"] for i in its]
