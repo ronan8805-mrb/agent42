@@ -147,3 +147,25 @@ test("the /site/read endpoint checks the owner, reads, saves and rate-limits", a
   assert.equal(reads, 1);
   server.close();
 });
+
+test("transcript keeps only the latest version of a growing sentence", async () => {
+  const { addLine } = await import("../src/state.ts");
+  const s = { transcript: [] as { who: "Caller" | "Agent"; text: string }[] };
+  addLine(s, "Caller", "Hey, can I");
+  addLine(s, "Caller", "Hey, can I order some clothes, please?");
+  addLine(s, "Caller", "Hey, can I order some clothes please?");
+  addLine(s, "Agent", "Absolutely.");
+  addLine(s, "Caller", "Um, I need some linen.");
+  assert.deepEqual(s.transcript.map((t) => t.text), ["Hey, can I order some clothes please?", "Absolutely.", "Um, I need some linen."]);
+});
+
+test("key terms come from the business name and its price list", async () => {
+  const { keyTerms, nextDays } = await import("../src/prompt.ts");
+  const ctx = baseContext({}, {});
+  const withPrices = { ...ctx, business: { ...ctx.business, trade: "laundry" }, kbData: { data: { laundry: [{ title: "Dry cleaning", items: [{ name: "Two-piece suit", price: "14" }, { name: "Shirt (washed & pressed)", price: "3" }] }] } } };
+  const t = keyTerms(withPrices as any);
+  assert.ok(t.includes(ctx.business.name));
+  assert.ok(t.includes("suit") && t.includes("shirt") && t.includes("Two-piece suit"));
+  assert.ok(t.length <= 100 && t.every((x) => x.length <= 50));
+  assert.match(nextDays(3, new Date("2026-12-14T12:00:00Z")), /^Mon 14 Dec, Tue 15 Dec, Wed 16 Dec$/);
+});

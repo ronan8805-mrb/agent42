@@ -2,8 +2,8 @@
 // Audio passes straight through (both speak 8 kHz μ-law), so there is no re-encoding delay.
 import WebSocket from "ws";
 import type { Config } from "./config.ts";
-import { greeting, inboundInstructions, reminderInstructions } from "./prompt.ts";
-import type { CallState } from "./state.ts";
+import { greeting, inboundInstructions, keyTerms, reminderInstructions } from "./prompt.ts";
+import { type CallState, addLine } from "./state.ts";
 import type { Context, Store } from "./store.ts";
 import { runTool, toolDefs } from "./tools.ts";
 import type { Phone } from "./twilio.ts";
@@ -108,7 +108,16 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
         });
         break;
       case "session.updated":
-        if (!ready) { ready = true; start(); }
+        if (!ready) {
+          ready = true;
+          start();
+          // Helps the speech recogniser with this business's words (suit, not silk). Sent on its own:
+          // if xAI ever rejects it, the call carries on with the instructions above.
+          const terms = keyTerms(s.ctx);
+          if (terms.length) {
+            toXai({ type: "session.update", session: { audio: { input: { format: { type: "audio/pcmu" }, transcription: { model: "grok-transcribe", language_hint: "en", keyterms: terms } } } } });
+          }
+        }
         break;
       case "response.output_audio.delta":
       case "response.audio.delta":
@@ -123,11 +132,11 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
       case "response.output_audio_transcript.done": {
         const text = (m.transcript ?? agentLine).trim();
         agentLine = "";
-        if (text) s.transcript.push({ who: "Agent", text });
+        if (text) addLine(s, "Agent", text);
         break;
       }
       case "conversation.item.input_audio_transcription.completed":
-        if (m.transcript?.trim()) s.transcript.push({ who: "Caller", text: m.transcript.trim() });
+        if (m.transcript?.trim()) addLine(s, "Caller", m.transcript);
         break;
       case "response.output_item.done":
         if (m.item?.type === "function_call") await onTool(m.item.name, m.item.call_id, m.item.arguments);

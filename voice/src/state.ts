@@ -31,6 +31,20 @@ export type CallState = {
   finished: boolean;
 };
 
+/** Adds a transcript line. The speech recogniser can send the same sentence again as it grows
+ *  ("Hey, can I" then "Hey, can I order some clothes"), so a longer version replaces the shorter one. */
+export function addLine(s: Pick<CallState, "transcript">, who: "Caller" | "Agent", text: string) {
+  const t = text.trim();
+  if (!t) return;
+  const last = s.transcript[s.transcript.length - 1];
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+  if (last && last.who === who && (norm(t).startsWith(norm(last.text)) || norm(t) === norm(last.text))) {
+    last.text = t;
+    return;
+  }
+  s.transcript.push({ who, text: t });
+}
+
 const live = new Map<string, CallState>();
 export const calls = {
   get: (id: string) => live.get(id),

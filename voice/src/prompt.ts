@@ -82,6 +82,29 @@ export function websiteText(ctx: Context): string {
   ].join("\n");
 }
 
+/** "Mon 14 Dec, Tue 15 Dec, …" so the agent can check a day against a date. */
+export function nextDays(n: number, from = new Date()): string {
+  const f = new Intl.DateTimeFormat("en-IE", { timeZone: "Europe/Dublin", weekday: "short", day: "numeric", month: "short" });
+  return Array.from({ length: n }, (_, i) => {
+    const p = Object.fromEntries(f.formatToParts(new Date(from.getTime() + i * 86400_000)).map((x) => [x.type, x.value]));
+    return `${p.weekday} ${p.day} ${p.month}`;
+  }).join(", ");
+}
+
+const STOP = new Set(["with", "only", "each", "from", "item", "items", "small", "large", "full", "half", "other", "extra", "service", "per", "and", "the", "for", "your", "new", "clean", "cleaning"]);
+/** Words the speech recogniser should expect on this business's calls: its name, and the words in its price list. */
+export function keyTerms(ctx: Context): string[] {
+  const kb = readableKb(ctx.business.trade, ctx.kbData as Record<string, unknown> | null);
+  const out = new Set<string>();
+  const add = (t: string) => { const x = t.trim().slice(0, 50); if (x.length >= 3) out.add(x); };
+  add(ctx.business.name);
+  const names = kb.prices.flatMap((c) => c.items.map((i) => i.name.replace(/\(.*?\)/g, "").trim())).filter(Boolean);
+  // Single words first (suit, shirt, duvet…), then whole item names, up to xAI's 100.
+  for (const n of names) for (const w of n.toLowerCase().split(/[^a-z\u00c0-\u024f-]+/)) if (w.length >= 4 && !STOP.has(w)) add(w);
+  for (const n of names) add(n);
+  return [...out].slice(0, 100);
+}
+
 export function inboundInstructions(ctx: Context, answering: Answering, callerNumber: string | null): string {
   const b = ctx.business;
   const can = abilities(ctx);
@@ -90,12 +113,16 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
   const lines = [
     `You are the AI receptionist for ${b.name}, a ${trade?.l.toLowerCase() ?? "business"} in Ireland. You answer their calls 24/7, speaking as part of their team.`,
     `It is now ${now.words} (Irish time). Today's date in ISO is ${now.iso.slice(0, 10)}.`,
+    `Calendar for the next two weeks: ${nextDays(14)}.`,
     callerNumber ? `The caller is ringing from ${callerNumber}. Offer to use that number for call-backs instead of asking for it.` : "",
     "",
     "HOW TO TALK",
     "- This is a phone call. Short, warm, natural sentences. One question at a time. No lists, no markdown.",
     "- Answer in the language the caller speaks. Default to Irish English.",
     "- Repeat back names, phone numbers, registrations, dates and times to confirm them.",
+    "- Callers have Irish accents and phone lines are noisy, so words get misheard (suit and silk, shirt and skirt, nine and five). When you're not sure which item they said, offer the closest items from the price list and let them pick (\"Was that a suit, or something silk?\"). If the caller says you misheard, apologise once, ask them to say it again or offer options. Never insist on what you thought you heard.",
+    "- Dates: check the day and date match using the calendar below. If a caller says a day and a date that don't match (\"Tuesday the 16th\" when the 16th is a Wednesday), say so and ask which they mean before booking.",
+    "- Read phone numbers back digit by digit. A number starting with + is international: say \"plus\" and the country code (\"plus three four, six zero four…\"), never a leading zero.",
     "- Only use facts from the knowledge below. Never invent prices, times, availability or promises. If you don't know, say a member of the team will get back to them and take a message.",
     `- You are an AI and callers must always know it (EU AI Act). Your greeting already says so. If anyone asks whether you're a real person, a robot or an AI, say honestly that you're ${b.name}'s AI receptionist and carry on helping. Never pretend to be human.`,
     "- Never name the companies or software behind you (no Twilio, Grok, xAI, Supabase, Stripe, ANSR).",
