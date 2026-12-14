@@ -50,6 +50,7 @@ import { Route as IndustriesIndexRouteImport } from './routes/industries/index'
 import { Route as IndustriesSlugRouteImport } from './routes/industries/$slug'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
+import { Route as RecordingsFileRouteImport } from './routes/recordings/$file'
 import { Route as AdminClientsIndexRouteImport } from './routes/admin/clients.index'
 import { Route as AdminClientsIdRouteImport } from './routes/admin/clients.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -262,6 +263,11 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
   path: '/legal/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecordingsFileRoute = RecordingsFileRouteImport.update({
+  id: '/recordings/$file',
+  path: '/recordings/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminClientsIndexRoute = AdminClientsIndexRouteImport.update({
   id: '/clients/',
   path: '/clients/',
@@ -331,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/industries/$slug': typeof IndustriesSlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/recordings/$file': typeof RecordingsFileRoute
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/blog/': typeof BlogIndexRoute
@@ -377,6 +384,7 @@ export interface FileRoutesByTo {
   '/industries/$slug': typeof IndustriesSlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/recordings/$file': typeof RecordingsFileRoute
   '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
   '/blog': typeof BlogIndexRoute
@@ -427,6 +435,7 @@ export interface FileRoutesById {
   '/industries/$slug': typeof IndustriesSlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/recordings/$file': typeof RecordingsFileRoute
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/blog/': typeof BlogIndexRoute
@@ -478,6 +487,7 @@ export interface FileRouteTypes {
     | '/industries/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/recordings/$file'
     | '/admin/'
     | '/app/'
     | '/blog/'
@@ -524,6 +534,7 @@ export interface FileRouteTypes {
     | '/industries/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/recordings/$file'
     | '/admin'
     | '/app'
     | '/blog'
@@ -573,6 +584,7 @@ export interface FileRouteTypes {
     | '/industries/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/recordings/$file'
     | '/admin/'
     | '/app/'
     | '/blog/'
@@ -605,6 +617,7 @@ export interface RootRouteChildren {
   IndustriesSlugRoute: typeof IndustriesSlugRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  RecordingsFileRoute: typeof RecordingsFileRoute
   BlogIndexRoute: typeof BlogIndexRoute
   IndustriesIndexRoute: typeof IndustriesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -900,6 +913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recordings/$file': {
+      id: '/recordings/$file'
+      path: '/recordings/$file'
+      fullPath: '/recordings/$file'
+      preLoaderRoute: typeof RecordingsFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/clients/': {
       id: '/admin/clients/'
       path: '/clients'
@@ -1044,6 +1064,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndustriesSlugRoute: IndustriesSlugRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
+  RecordingsFileRoute: RecordingsFileRoute,
   BlogIndexRoute: BlogIndexRoute,
   IndustriesIndexRoute: IndustriesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

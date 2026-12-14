@@ -1,3 +1,4 @@
+import { recordingSrc } from "@/lib/ansr/recording";
 // Calls, Messages and Calendar pages for real accounts, from Supabase.
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -60,12 +61,10 @@ function CallRow({ c }: { c: RealCall }) {
             <a href={`tel:${c.caller_number}`} className="font-semibold text-[#D4FF3F]">
               Call back
             </a>
-            {c.recording_url ? (
-              <a href={c.recording_url} target="_blank" rel="noreferrer" className="font-semibold text-[#D4FF3F]">
-                Play recording
-              </a>
-            ) : null}
           </div>
+          {c.recording_url ? (
+            <audio controls preload="none" src={recordingSrc(c.recording_url)} aria-label="Call recording" style={{ width: "100%", height: 44, colorScheme: "dark" }} />
+          ) : null}
         </div>
       ) : null}
     </li>

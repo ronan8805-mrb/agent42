@@ -15,6 +15,7 @@ import { AdminView } from "./generated/Admin.view";
 import { MainView } from "./generated/Main.view";
 import { TRADES } from "@/lib/ansr/trade-list";
 import { supabase } from "@/lib/supabase";
+import { toggleRecording } from "@/lib/ansr/recording";
 import { fillBlanks, learnedCards, type FillCounts, type ReadResponse } from "@/lib/ansr/site-fill";
 
 const VOICE_URL = (import.meta.env.VITE_VOICE_URL as string | undefined) || "https://agent42-production.up.railway.app";
@@ -181,13 +182,13 @@ function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
       plain: !(o === "booked" || o === "order" || o === "urgent" || c.urgent),
       time: isToday(c.started_at) ? hhmm(c.started_at) : dayLabel(c.started_at) + " " + hhmm(c.started_at),
       len: mmss(c.duration_sec || 0),
-      playing: false,
-      paused: true,
+      playing: st.playingRec === key,
+      paused: st.playingRec !== key,
       open,
       expanded: open ? "true" : "false",
       sumLabel: open ? "Hide summary" : "Summary",
       play: () => {
-        if (c.recording_url) window.open(c.recording_url, "_blank", "noopener");
+        if (c.recording_url) toggleRecording(key, c.recording_url, (k) => setState({ playingRec: k }));
       },
       toggle: () => setState({ open: { ...(st.open || {}), [key]: !open } }),
       summary: [
