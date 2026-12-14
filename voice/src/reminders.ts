@@ -36,7 +36,7 @@ export function startReminderLoop(deps: Deps, newState: (b: any) => CallState) {
           const s = newState({
             callId, callSid: "", mode: "reminder", businessId: r.business_id, ctx, answering: "full",
             callerNumber: r.customer_phone, callerName: booking.customer_name,
-            reminderId: r.id, reminderBooking: { id: booking.id, customer_name: booking.customer_name, service: booking.service, starts_at: booking.starts_at },
+            reminderId: r.id, reminderBooking: { id: booking.id, customer_name: booking.customer_name, service: booking.service, starts_at: booking.starts_at, notes: bookingNotes(booking) },
           });
           calls.set(s);
           try {
@@ -66,4 +66,21 @@ export function startReminderLoop(deps: Deps, newState: (b: any) => CallState) {
 
   const timer = setInterval(() => void tick(), config.reminderPollMs);
   return { tick, stop: () => clearInterval(timer) };
+}
+
+/** What the customer said when they booked (the call's summary and notes, and the booking's own details), for the reminder call. */
+export function bookingNotes(b: { details?: Record<string, unknown> | null; bookedOnCall?: { summary: string | null; details: Record<string, unknown> | null } }): string {
+  const lines: string[] = [];
+  if (b.bookedOnCall?.summary) lines.push(b.bookedOnCall.summary);
+  const seen = new Set<string>();
+  for (const d of [b.details ?? {}, b.bookedOnCall?.details ?? {}]) {
+    for (const [k, v] of Object.entries(d)) {
+      if (v === null || v === "" || typeof v === "object" || /^(type|phone|booking|service|collection|what ansr did)$/i.test(k)) continue;
+      const line = `${k.replace(/_/g, " ")}: ${String(v)}`;
+      if (seen.has(line.toLowerCase())) continue;
+      seen.add(line.toLowerCase());
+      lines.push(line);
+    }
+  }
+  return lines.join("\n").slice(0, 1500);
 }

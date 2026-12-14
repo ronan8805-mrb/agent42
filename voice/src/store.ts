@@ -73,7 +73,7 @@ export interface Store {
   googleBusy(businessId: string, from: Date, to: Date): Promise<{ start: string; end: string }[]>;
   insertBooking(row: Record<string, unknown>): Promise<string>;
   upcomingBookingsFor(businessId: string, phone: string): Promise<BookingRow[]>;
-  booking(id: string): Promise<(BookingRow & { business_id: string }) | null>;
+  booking(id: string): Promise<(BookingRow & { business_id: string; details?: Record<string, unknown>; bookedOnCall?: { summary: string | null; details: Record<string, unknown> | null } }) | null>;
   updateBooking(id: string, patch: Record<string, unknown>): Promise<void>;
   createCallPayment(args: Record<string, unknown>): Promise<string>;
   claimDueReminders(limit: number): Promise<DueReminder[]>;
@@ -179,8 +179,14 @@ export function supabaseStore(url: string, serviceKey: string): Store {
       return ok(r, "caller bookings") as BookingRow[];
     },
     async booking(id) {
-      const r = await db.from("bookings").select("id, business_id, customer_name, customer_phone, service, starts_at, ends_at, status").eq("id", id).maybeSingle();
-      return ok(r, "booking") as (BookingRow & { business_id: string }) | null;
+      const r = await db.from("bookings").select("id, business_id, customer_name, customer_phone, service, starts_at, ends_at, status, details, call_id").eq("id", id).maybeSingle();
+      const b = ok(r, "booking") as (BookingRow & { business_id: string; details?: Record<string, unknown>; call_id?: string | null; bookedOnCall?: { summary: string | null; details: Record<string, unknown> | null } }) | null;
+      if (b?.call_id) {
+        // What was said on the call that made the booking, for the reminder call.
+        const c = await db.from("calls").select("summary, details").eq("id", b.call_id).maybeSingle();
+        if (!c.error && c.data) b.bookedOnCall = c.data as { summary: string | null; details: Record<string, unknown> | null };
+      }
+      return b;
     },
     async updateBooking(id, patch) {
       ok(await db.from("bookings").update(patch).eq("id", id), "update booking");

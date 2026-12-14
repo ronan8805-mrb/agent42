@@ -23,7 +23,7 @@ export type CallState = {
   notes: string[];
   transcript: { who: "Caller" | "Agent"; text: string }[];
   reminderId: string | null;
-  reminderBooking: { id: string; customer_name: string; service: string | null; starts_at: string } | null;
+  reminderBooking: { id: string; customer_name: string; service: string | null; starts_at: string; notes?: string } | null;
   reminderDone: boolean;
   /** Set while the caller is on the keypad payment step; the call is not finished. */
   paymentPending: boolean;

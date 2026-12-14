@@ -191,11 +191,16 @@ export function greeting(ctx: Context, can: Abilities): string {
   return `The caller has just been connected. Greet them with exactly this: "Hello, this is ${ctx.business.name}, I'm their AI receptionist, how can I help you?"${rec} Keep any recording mention to a few words after it.`;
 }
 
-export function reminderInstructions(ctx: Context, booking: { customer_name: string; service: string | null; starts_at: string }): string {
+export function reminderInstructions(ctx: Context, booking: { customer_name: string; service: string | null; starts_at: string; notes?: string }): string {
   const b = ctx.business;
   return [
     `You are the AI receptionist for ${b.name}, making a short reminder call to a customer. It is now ${nowLocal().words} (Irish time).`,
     `The customer is ${booking.customer_name}. Their booking: ${booking.service || "appointment"} on ${spoken(booking.starts_at)}.`,
+    ...(booking.notes ? [
+      "",
+      "WHAT THEY SAID WHEN THEY BOOKED (use it to sound like you know them: confirm the address if it's there, and reassure them that anything they asked for, like a call on arrival, is noted. Mention only what helps; don't read it all out. Only ever discuss it with the customer.)",
+      booking.notes,
+    ] : []),
     "",
     `- YOU speak first, starting with: "Hello, this is ${b.name}'s AI receptionist, calling about your booking." Then remind them of it and ask if they can still make it.`,
     "- If someone else answers, ask for the customer. Don't share booking details with anyone else.",

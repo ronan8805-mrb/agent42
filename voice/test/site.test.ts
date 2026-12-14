@@ -181,3 +181,18 @@ test("key terms put the business's own places and Irish places in, Drogheda firs
   assert.ok(t.includes("suit") && t.includes("Louth") && t.includes("Navan"));
   assert.ok(t.length <= 100);
 });
+
+test("reminder calls know what the customer said when they booked", async () => {
+  const { bookingNotes } = await import("../src/reminders.ts");
+  const { reminderInstructions } = await import("../src/prompt.ts");
+  const notes = bookingNotes({
+    details: { Address: "1 Harmons Garden", Phone: "+353 89 988 6044" },
+    bookedOnCall: { summary: "Elaine booked a collection; doorbell broken.", details: { Dog: "Barks at side gate", address: "1 Harmons Garden", Booking: "Wash & fold" } },
+  });
+  assert.match(notes, /doorbell broken/);
+  assert.match(notes, /Dog: Barks/);
+  assert.doesNotMatch(notes, /Phone|Booking:/);
+  assert.equal(notes.match(/1 Harmons Garden/g)?.length, 1);
+  const text = reminderInstructions(baseContext({}, {}), { customer_name: "Elaine", service: "Collection", starts_at: "2026-12-14T15:30:00Z", notes });
+  assert.match(text, /WHAT THEY SAID WHEN THEY BOOKED[\s\S]*Dog: Barks/);
+});
