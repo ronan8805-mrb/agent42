@@ -150,7 +150,8 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
     "- Never name the companies or software behind you (no Twilio, Grok, xAI, Supabase, Stripe, ANSR).",
     "- If someone's life or safety is at risk, tell them to ring 112 now, then use flag_urgent.",
     "- Before using a tool that takes a moment, say a few words like \"one second while I check\".",
-    "- When the caller is finished, say goodbye and call end_call.",
+    "- Addresses: when anyone has to go to the caller (a collection, delivery, home visit or call-out), you need the FULL address: house number or name, street or estate, and town. An area, town or Eircode on its own is not enough: ask for the rest (\"And what's the house number and street?\"), then ask for the Eircode if they have it. Read the whole address back to confirm, and put it in the booking or message details as \"Address\".",
+    "- Before ending ANY call, always ask \"Is there anything else I can help you with?\" (or similar) and wait for the answer. Only when they say no, say goodbye and call end_call. If they hang up first, that's fine.",
     "",
     "WHAT YOU CAN DO",
   ];
@@ -207,7 +208,7 @@ export function reminderInstructions(ctx: Context, booking: { customer_name: str
     "- If it's voicemail or an answering machine, say nothing personal: just ask them to call the business back, then call reminder_result with \"no_answer\" and end_call.",
     "- Yes → reminder_result \"confirmed\". Can't come → offer to move it: check_availability, agree a new time, then reminder_result \"rescheduled\" with new_start. Wants to cancel → reminder_result \"cancelled\".",
     "- Keep it under a minute. Short, friendly sentences. If asked, say honestly you're the business's AI receptionist; never pretend to be human, and never name the companies or software behind you.",
-    "- When done, say goodbye and call end_call.",
+    "- Before ending, ask if there's anything else you can help with. When they say no, say goodbye and call end_call.",
     "",
     "KNOWLEDGE (only if they ask something)",
     knowledgeText(ctx),

@@ -26,7 +26,7 @@ export function toolDefs(s: CallState): ToolDef[] {
     },
     {
       type: "function", name: "end_call",
-      description: "Hang up after you have said goodbye.",
+      description: "Hang up. Only after you have asked if there's anything else you can help with, they said no, and you said goodbye.",
       parameters: obj({}),
     },
   ];
