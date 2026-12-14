@@ -115,6 +115,8 @@ test("full call: greets, books from the live calendar, hangs up, saves and bills
     ws.send(JSON.stringify({ event: "media", media: { track: "inbound", payload: "CALLER_AUDIO" } }));
     await until(() => got.some((g) => g.event === "clear"));
     await until(() => srv.mem.bookings.size === 1);
+    // The caller talked before the greeting finished playing: the next reply opens with the short AI intro.
+    assert.ok(srv.xai.seen.some((m) => m.type === "conversation.item.create" && /exactly: "Hi, this is Bright Smile Dental's AI receptionist\."/.test(m.item?.content?.[0]?.text ?? "")));
     const b = [...srv.mem.bookings.values()][0];
     assert.equal(b.customer_name, "Mary Byrne");
     assert.equal(b.customer_phone, "+353871234567"); // the caller's number, made E.164

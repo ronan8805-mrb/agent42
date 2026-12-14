@@ -40,6 +40,16 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
   let closed = false;
   let agentLine = "";
   let responding = false; // Grok is in the middle of a response
+  // Callers must hear that this is an AI (EU AI Act). If they talk first or over the greeting,
+  // the agent's next words are a short version of it.
+  //   pending: greeting not started yet  playing: greeting on its way
+  //   heard: greeting fully played  short: short version asked for
+  let intro: "pending" | "playing" | "heard" | "short" = opts.resumed ? "heard" : "pending";
+  let introTimer: NodeJS.Timeout | null = null;
+  const shortIntro = s.mode === "reminder"
+    ? `Hi, this is ${s.ctx.business.name}'s AI receptionist, calling about your booking.`
+    : `Hi, this is ${s.ctx.business.name}'s AI receptionist.`;
+  const say = (text: string) => toXai({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
 
   const toTwilio = (m: Record<string, unknown>) => twilio.readyState === WebSocket.OPEN && twilio.send(JSON.stringify({ ...m, streamSid }));
   const toXai = (m: Record<string, unknown>) => xai.readyState === WebSocket.OPEN && xai.send(JSON.stringify(m));
@@ -59,8 +69,23 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     } else {
       kickoff = greeting(s.ctx, s.can);
     }
-    toXai({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text: kickoff }] } });
+    if (!opts.resumed) intro = "playing";
+    say(kickoff);
     toXai({ type: "response.create" });
+  }
+
+  /** The person spoke before hearing the full greeting: the next reply opens with the short version. */
+  function introCutShort() {
+    if (intro === "heard" || intro === "short") return;
+    const before = intro;
+    intro = "short";
+    if (introTimer) clearTimeout(introTimer);
+    say(before === "pending"
+      ? `The caller spoke first. Your first words must be exactly: "${shortIntro}" and then carry on as normal.`
+      : `The caller started talking before hearing your greeting. Start your next reply with exactly: "${shortIntro}" and then ${s.mode === "reminder" ? "remind them of the booking and ask if they can still make it" : "answer what they said"}.`);
+    // If the speech detector doesn't start a reply once they stop, start one.
+    introTimer = setTimeout(() => { if (!responding && !closed) toXai({ type: "response.create" }); }, 3000);
+    introTimer.unref();
   }
 
   // The agent asked to hang up or hand over: wait until Twilio has played its last words.
@@ -125,6 +150,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
         break;
       case "input_audio_buffer.speech_started":
         toTwilio({ event: "clear" }); // caller talks over the agent: stop playing
+        introCutShort();
         break;
       case "response.output_audio_transcript.delta":
         agentLine += m.delta ?? "";
@@ -143,9 +169,12 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
         break;
       case "response.created":
         responding = true;
+        if (intro === "short" && introTimer) { clearTimeout(introTimer); introTimer = null; }
         break;
       case "response.done":
         responding = false;
+        // Twilio echoes this mark once the greeting has finished playing to the caller.
+        if (intro === "playing") toTwilio({ event: "mark", mark: { name: "greeting" } });
         if (pendingAfter) afterSpeech();
         break;
       case "error":
@@ -187,6 +216,8 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
       toXai({ type: "input_audio_buffer.append", audio: m.media.payload });
     } else if (m.event === "mark" && m.mark.name === "after") {
       void doAfter();
+    } else if (m.event === "mark" && m.mark.name === "greeting") {
+      if (intro === "playing") intro = "heard";
     } else if (m.event === "stop") {
       finish("stop");
     }
@@ -198,6 +229,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     if (closed) return;
     closed = true;
     if (afterTimer) clearTimeout(afterTimer);
+    if (introTimer) clearTimeout(introTimer);
     twilio.off("message", onTwilio);
     try { xai.close(); } catch { /* already closed */ }
     opts.onEnd(reason);
