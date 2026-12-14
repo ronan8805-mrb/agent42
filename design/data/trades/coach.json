@@ -1,0 +1,113 @@
+{
+ "id": "coach",
+ "g": "Motor & trades",
+ "l": "Coach & minibus hire",
+ "n": "Never confirm a vehicle or driver is free without checking: take details for a quote.",
+ "d": [
+  [
+   "Vehicles",
+   "e.g. 16-seat minibus to 53-seat coach"
+  ],
+  [
+   "Areas covered",
+   "e.g. All Ireland"
+  ],
+  [
+   "Driver included?",
+   "e.g. Always"
+  ],
+  [
+   "Wheelchair access?",
+   "e.g. Yes, on request"
+  ],
+  [
+   "Deposit",
+   "e.g. 25% to book"
+  ],
+  [
+   "Popular trips",
+   "e.g. Weddings, airports, matches, schools"
+  ]
+ ],
+ "c": [
+  [
+   "Minibus",
+   [
+    "16-seat minibus (half day)",
+    "16-seat minibus (full day)"
+   ]
+  ],
+  [
+   "Coach",
+   [
+    "33-seat coach (full day)",
+    "53-seat coach (full day)"
+   ]
+  ],
+  [
+   "Transfers",
+   [
+    "Airport transfer",
+    "Wedding package",
+    "School trip"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much for a bus to the airport?",
+   "e.g. From €180"
+  ],
+  [
+   "Do you do weddings?",
+   "e.g. Yes"
+  ],
+  [
+   "Is there wheelchair access?",
+   "e.g. On request"
+  ],
+  [
+   "How many seats?",
+   "e.g. 16 to 53"
+  ],
+  [
+   "Do I need to pay a deposit?",
+   "e.g. 25%"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a quote",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Booked trip changing",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Driver late or no-show",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

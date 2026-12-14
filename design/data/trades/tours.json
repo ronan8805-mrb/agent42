@@ -1,0 +1,114 @@
+{
+ "id": "tours",
+ "g": "Events & leisure",
+ "l": "Tours & activities",
+ "n": "If the weather cancels a trip, say the team will call. Never confirm a spot without checking.",
+ "d": [
+  [
+   "Activities",
+   "e.g. Boat trips, kayaking, walking tours"
+  ],
+  [
+   "Season",
+   "e.g. April–October"
+  ],
+  [
+   "Group sizes",
+   "e.g. Up to 12"
+  ],
+  [
+   "Age limits",
+   "e.g. 8+ for kayaking"
+  ],
+  [
+   "Weather policy",
+   "e.g. Full refund or move date"
+  ],
+  [
+   "What to bring",
+   "e.g. Warm layers, change of clothes"
+  ]
+ ],
+ "c": [
+  [
+   "Tours",
+   [
+    "Boat trip (adult)",
+    "Boat trip (child)",
+    "Walking tour",
+    "Private tour"
+   ]
+  ],
+  [
+   "Activities",
+   [
+    "Kayaking (2 hours)",
+    "Coasteering",
+    "Stand-up paddle board"
+   ]
+  ],
+  [
+   "Groups",
+   [
+    "Group or school rate (per person)",
+    "Hen or stag package"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is it?",
+   "e.g. €35 adult"
+  ],
+  [
+   "Is there space on Saturday?",
+   "e.g. ANSR checks the diary"
+  ],
+  [
+   "What happens if the weather's bad?",
+   "e.g. Full refund or move"
+  ],
+  [
+   "What age do kids need to be?",
+   "e.g. 8+ for kayaking"
+  ],
+  [
+   "Do you do groups?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to book",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Group or private booking",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Weather or cancellation question",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

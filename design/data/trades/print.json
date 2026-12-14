@@ -1,0 +1,112 @@
+{
+ "id": "print",
+ "g": "Professional & services",
+ "l": "Printing & signage",
+ "n": "Never promise a delivery date before the artwork is approved.",
+ "d": [
+  [
+   "Products",
+   "e.g. Business cards, flyers, banners, signs, vehicle graphics"
+  ],
+  [
+   "Design service?",
+   "e.g. Yes, €40 an hour"
+  ],
+  [
+   "Turnaround",
+   "e.g. 3–5 working days"
+  ],
+  [
+   "Rush jobs?",
+   "e.g. Next day, +25%"
+  ],
+  [
+   "Artwork format",
+   "e.g. Print-ready PDF"
+  ]
+ ],
+ "c": [
+  [
+   "Print",
+   [
+    "Business cards (500)",
+    "Flyers A5 (1",
+    "000)",
+    "Posters A2",
+    "Booklets"
+   ]
+  ],
+  [
+   "Signs",
+   [
+    "Pull-up banner",
+    "PVC banner",
+    "Shop sign",
+    "Vehicle graphics"
+   ]
+  ],
+  [
+   "Design",
+   [
+    "Design (per hour)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much for business cards?",
+   "e.g. €60 for 500"
+  ],
+  [
+   "How long does it take?",
+   "e.g. 3–5 working days"
+  ],
+  [
+   "Can you design it?",
+   "e.g. Yes"
+  ],
+  [
+   "Can you do it by tomorrow?",
+   "e.g. Rush jobs available"
+  ],
+  [
+   "What file do you need?",
+   "e.g. A print-ready PDF"
+  ]
+ ],
+ "r": [
+  [
+   "Quote request",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Rush job",
+   "put",
+   [
+    "put",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Problem with an order",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

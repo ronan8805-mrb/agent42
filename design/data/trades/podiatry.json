@@ -1,0 +1,132 @@
+{
+ "id": "podiatry",
+ "g": "Health",
+ "l": "Podiatrist & chiropodist",
+ "n": "Never diagnose. A diabetic foot that is red, hot, swollen or has a wound that won't heal: flag_urgent and tell them to contact their GP today.",
+ "d": [
+  [
+   "Home visits?",
+   "e.g. Yes, Drogheda area, extra €15"
+  ],
+  [
+   "Diabetic foot care?",
+   "e.g. Yes, HSE-registered"
+  ],
+  [
+   "Medical card accepted?",
+   "e.g. Yes, for eligible treatments"
+  ],
+  [
+   "Appointment length",
+   "e.g. 30 minutes"
+  ],
+  [
+   "Nail surgery?",
+   "e.g. Yes, local anaesthetic"
+  ],
+  [
+   "Orthotics made here?",
+   "e.g. Yes, custom orthotics in 2 weeks"
+  ],
+  [
+   "Payment",
+   "e.g. Card, cash"
+  ]
+ ],
+ "c": [
+  [
+   "Treatments",
+   [
+    "General chiropody",
+    "Nail cutting",
+    "Corn & callus removal",
+    "Verruca treatment",
+    "Ingrown toenail treatment"
+   ]
+  ],
+  [
+   "Diabetic care",
+   [
+    "Diabetic foot check",
+    "Diabetic foot treatment"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Biomechanical assessment",
+    "Custom orthotics",
+    "Home visit (extra)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a chiropody appointment?",
+   "e.g. €50"
+  ],
+  [
+   "Do you do home visits?",
+   "e.g. Yes, in Drogheda"
+  ],
+  [
+   "Do you take the medical card?",
+   "e.g. Yes, for some treatments"
+  ],
+  [
+   "Can you treat an ingrown toenail?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you make orthotics?",
+   "e.g. Yes, custom insoles"
+  ],
+  [
+   "Can I get in this week?",
+   "e.g. ANSR checks the diary"
+  ]
+ ],
+ "r": [
+  [
+   "Wants an appointment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Diabetic foot wound or infection",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a home visit",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Cancelling or moving an appointment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

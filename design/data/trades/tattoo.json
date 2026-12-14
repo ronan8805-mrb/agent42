@@ -1,0 +1,134 @@
+{
+ "id": "tattoo",
+ "g": "Beauty & wellness",
+ "l": "Tattoo & piercing",
+ "n": "Never book anyone under 18 for a tattoo. Piercing under 16 needs a parent there with ID. An infected tattoo or piercing that is very red, hot or spreading: tell them to see their GP.",
+ "d": [
+  [
+   "Artists",
+   "e.g. Mark (realism), Sinéad (fine line)"
+  ],
+  [
+   "Walk-ins?",
+   "e.g. Saturdays for small pieces"
+  ],
+  [
+   "Deposit",
+   "e.g. €50, comes off the price"
+  ],
+  [
+   "Minimum charge",
+   "e.g. €60"
+  ],
+  [
+   "Consultations",
+   "e.g. Free, 15 minutes"
+  ],
+  [
+   "ID needed",
+   "e.g. Photo ID for everyone"
+  ],
+  [
+   "Aftercare",
+   "e.g. Free touch-up within 6 weeks"
+  ]
+ ],
+ "c": [
+  [
+   "Tattoos",
+   [
+    "Minimum charge",
+    "Small tattoo",
+    "Half day session",
+    "Full day session",
+    "Cover-up consultation"
+   ]
+  ],
+  [
+   "Piercings",
+   [
+    "Ear lobe",
+    "Helix",
+    "Nose",
+    "Septum",
+    "Belly button"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Jewellery change",
+    "Laser removal consultation"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much for a small tattoo?",
+   "e.g. From €60"
+  ],
+  [
+   "Do you take walk-ins?",
+   "e.g. Saturdays for small pieces"
+  ],
+  [
+   "How much is the deposit?",
+   "e.g. €50"
+  ],
+  [
+   "What age do I need to be?",
+   "e.g. 18 for tattoos, 16 for piercings with a parent"
+  ],
+  [
+   "Can I see an artist about a design?",
+   "e.g. Yes, free consultation"
+  ],
+  [
+   "Do you do cover-ups?",
+   "e.g. Yes, consultation first"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a tattoo or consultation",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a piercing",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Under 18 for a tattoo",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ],
+  [
+   "Problem with healing",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

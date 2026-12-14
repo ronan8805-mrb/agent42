@@ -1,0 +1,123 @@
+{
+ "id": "security",
+ "g": "Home services",
+ "l": "Alarms, CCTV & security",
+ "n": "If a break-in is happening now: tell them to ring 112. Never give out alarm codes or account details on the phone.",
+ "d": [
+  [
+   "Services",
+   "e.g. Alarms, CCTV, monitoring, security guards"
+  ],
+  [
+   "PSA licensed?",
+   "e.g. Yes"
+  ],
+  [
+   "Monitoring centre?",
+   "e.g. 24/7 monitored"
+  ],
+  [
+   "Free survey?",
+   "e.g. Yes"
+  ],
+  [
+   "Areas covered",
+   "e.g. Leinster"
+  ],
+  [
+   "Call-out for faults",
+   "e.g. 24 hours"
+  ]
+ ],
+ "c": [
+  [
+   "Alarms",
+   [
+    "Alarm system installed",
+    "Alarm service",
+    "Monitoring (per month)"
+   ]
+  ],
+  [
+   "CCTV",
+   [
+    "CCTV (4 cameras) installed",
+    "Video doorbell",
+    "CCTV service"
+   ]
+  ],
+  [
+   "Guarding",
+   [
+    "Security guard (per hour)",
+    "Key holding (per month)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is an alarm?",
+   "e.g. From €650 installed"
+  ],
+  [
+   "Do you do monitoring?",
+   "e.g. Yes, 24/7"
+  ],
+  [
+   "My alarm keeps going off, can you come?",
+   "e.g. ANSR books a call-out"
+  ],
+  [
+   "Are you PSA licensed?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you do security guards?",
+   "e.g. Yes, for sites and events"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a quote or survey",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Alarm fault or going off",
+   "put",
+   [
+    "put",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Break-in happening now",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Guarding enquiry",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

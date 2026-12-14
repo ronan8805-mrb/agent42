@@ -1,0 +1,106 @@
+{
+ "id": "funeral",
+ "g": "Professional & services",
+ "l": "Funeral director",
+ "n": "Speak slowly and gently. Always offer sympathy first. Calls come at all hours: a death at home or in a nursing home is flagged to the on-call director straight away with flag_urgent. Take the name of the person who died, where they are, and the caller's name and number.",
+ "d": [
+  [
+   "On call",
+   "e.g. 24 hours, 365 days"
+  ],
+  [
+   "Areas covered",
+   "e.g. Drogheda and Meath"
+  ],
+  [
+   "Funeral home",
+   "e.g. Yes, reposing room"
+  ],
+  [
+   "Services",
+   "e.g. Full funerals, cremation, repatriation"
+  ],
+  [
+   "RIP.ie notice?",
+   "e.g. We arrange it"
+  ],
+  [
+   "Pre-paid funeral plans?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Funerals",
+   [
+    "Full funeral service",
+    "Cremation service",
+    "Direct cremation"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Reposing at the funeral home",
+    "Repatriation",
+    "Pre-paid funeral plan"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Someone has died, what do I do?",
+   "e.g. The director on call will ring you back now"
+  ],
+  [
+   "How much is a funeral?",
+   "e.g. The director will go through it with you"
+  ],
+  [
+   "Can we repose at the funeral home?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you put the notice on RIP.ie?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you do cremations?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "A death has happened",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Family with a question about a funeral",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Pre-paid plan enquiry",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

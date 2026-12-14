@@ -10,6 +10,7 @@ import { tradeOf } from "@/lib/ansr/account";
 const DIARY: Record<string, string> = {
   takeaway: "Orders", resto: "Bookings", hotel: "Bookings", taxi: "Bookings", garage: "Jobs", lock: "Jobs", plumber: "Jobs",
   electric: "Jobs", clean: "Jobs", courier: "Collections", laundry: "Collections", tyres: "Jobs", property: "Viewings",
+  homecare: "Visits", nursing: "Tours", cardealer: "Test drives", carhire: "Hires", removals: "Moves", skips: "Jobs", coach: "Trips", scaffold: "Hires", eventhire: "Hires", pest: "Jobs", boiler: "Jobs", solar: "Surveys", repair: "Jobs", carpet: "Jobs", chimney: "Jobs", security: "Jobs", landscaper: "Jobs", painter: "Jobs", roofer: "Jobs", builder: "Jobs", valeting: "Jobs", bikes: "Jobs", pub: "Bookings", holiday: "Bookings", tours: "Bookings", parking: "Bookings", kennels: "Bookings", venue: "Show-rounds", golf: "Tee times", florist: "Orders", caterer: "Orders", print: "Orders", agri: "Jobs", farmmach: "Jobs", it: "Jobs", propmgmt: "Jobs", petsitter: "Visits", photo: "Shoots", tutor: "Lessons", counsel: "Sessions", therapy: "Sessions",
 };
 
 type Tab = { label: string; to: string; search?: { view: "usage" | "stats" }; match: (path: string, view?: string) => boolean };

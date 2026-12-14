@@ -1,0 +1,113 @@
+{
+ "id": "architect",
+ "g": "Professional & services",
+ "l": "Architect, engineer & surveyor",
+ "n": "Never give planning or structural advice on the phone. Structural danger now (cracking, collapse): tell them to keep everyone away and ring 112 if anyone's at risk.",
+ "d": [
+  [
+   "Services",
+   "e.g. House design, planning, extensions, surveys, certs"
+  ],
+  [
+   "Registered with",
+   "e.g. RIAI, Engineers Ireland, SCSI"
+  ],
+  [
+   "First meeting",
+   "e.g. Free 30-minute call"
+  ],
+  [
+   "Areas covered",
+   "e.g. Leinster"
+  ],
+  [
+   "Lead time",
+   "e.g. 2–4 weeks"
+  ]
+ ],
+ "c": [
+  [
+   "Design",
+   [
+    "House design",
+    "Extension design",
+    "Planning application"
+   ]
+  ],
+  [
+   "Surveys & certs",
+   [
+    "Pre-purchase survey",
+    "Structural survey",
+    "Certificate of compliance",
+    "BER cert"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Site visit",
+    "Project management"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much for extension plans?",
+   "e.g. From €2,500"
+  ],
+  [
+   "Can you do a survey before I buy?",
+   "e.g. Yes, within a week"
+  ],
+  [
+   "Do I need planning permission?",
+   "e.g. We'll advise at the first meeting"
+  ],
+  [
+   "How soon can you start?",
+   "e.g. 2–4 weeks"
+  ],
+  [
+   "Do you do BER certs?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "New project enquiry",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a survey",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Structural danger now",
+   "put",
+   [
+    "put",
+    "emerg",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

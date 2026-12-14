@@ -1,0 +1,117 @@
+{
+ "id": "roofer",
+ "g": "Construction & industrial",
+ "l": "Roofer",
+ "n": "Never promise a price without a visit. Roof collapse or big leak in a storm: tell them to stay safe and out of the room; flag_urgent.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Louth and Meath"
+  ],
+  [
+   "Emergency repairs?",
+   "e.g. Yes, storm repairs"
+  ],
+  [
+   "Services",
+   "e.g. Slates, tiles, flat roofs, fascia, gutters"
+  ],
+  [
+   "Free quotes?",
+   "e.g. Yes"
+  ],
+  [
+   "Guarantee",
+   "e.g. 10 years on new roofs"
+  ],
+  [
+   "Insured?",
+   "e.g. Fully insured"
+  ]
+ ],
+ "c": [
+  [
+   "Repairs",
+   [
+    "Slate or tile repair",
+    "Leak repair",
+    "Chimney flashing",
+    "Emergency call-out"
+   ]
+  ],
+  [
+   "Roofs",
+   [
+    "New roof",
+    "Flat roof",
+    "Roof inspection"
+   ]
+  ],
+  [
+   "Gutters & fascia",
+   [
+    "Gutter clearing",
+    "New gutters",
+    "Fascia & soffit"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "My roof is leaking, can you come today?",
+   "e.g. ANSR flags it to the team"
+  ],
+  [
+   "How much is a roof repair?",
+   "e.g. We'll quote after looking"
+  ],
+  [
+   "Do you do flat roofs?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you clean gutters?",
+   "e.g. Yes, from €120"
+  ],
+  [
+   "Are you insured?",
+   "e.g. Fully insured"
+  ]
+ ],
+ "r": [
+  [
+   "Leak or storm damage",
+   "put",
+   [
+    "put",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a quote",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Gutter clearing",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

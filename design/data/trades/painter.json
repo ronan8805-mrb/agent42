@@ -1,0 +1,115 @@
+{
+ "id": "painter",
+ "g": "Home services",
+ "l": "Painter & decorator",
+ "n": "Free quotes need a visit.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Drogheda and 30km"
+  ],
+  [
+   "Interior & exterior?",
+   "e.g. Both"
+  ],
+  [
+   "Wallpapering?",
+   "e.g. Yes"
+  ],
+  [
+   "Paint supplied?",
+   "e.g. Yes, or use yours"
+  ],
+  [
+   "Free quotes?",
+   "e.g. Yes"
+  ],
+  [
+   "Lead time",
+   "e.g. 2–3 weeks"
+  ]
+ ],
+ "c": [
+  [
+   "Interior",
+   [
+    "Room (walls & ceiling)",
+    "Hall",
+    "stairs & landing",
+    "Kitchen cabinets",
+    "Wallpapering (per room)"
+   ]
+  ],
+  [
+   "Exterior",
+   [
+    "House exterior",
+    "Fascia & soffit",
+    "Front door"
+   ]
+  ],
+  [
+   "Commercial",
+   [
+    "Office or shop (quote)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to paint a room?",
+   "e.g. From €250"
+  ],
+  [
+   "Do you do outside?",
+   "e.g. Yes"
+  ],
+  [
+   "Can you start next week?",
+   "e.g. Usually 2–3 weeks"
+  ],
+  [
+   "Do you supply the paint?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you do kitchen cabinets?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a quote",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants to book a start date",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Unhappy with a job",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

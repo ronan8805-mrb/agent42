@@ -1,0 +1,136 @@
+{
+ "id": "pharmacy",
+ "g": "Health",
+ "l": "Pharmacy",
+ "n": "Never give dosing or medical advice beyond what the pharmacy has set. Overdose, poisoning or a severe reaction: tell them to ring 112 now, then flag_urgent.",
+ "d": [
+  [
+   "Prescription ready in",
+   "e.g. 2 hours, same day"
+  ],
+  [
+   "Repeat prescriptions by phone?",
+   "e.g. Yes, ANSR takes the request"
+  ],
+  [
+   "Delivery?",
+   "e.g. Free local delivery over 60s"
+  ],
+  [
+   "Vaccinations",
+   "e.g. Flu, Covid, travel"
+  ],
+  [
+   "Services",
+   "e.g. Blood pressure check, ear piercing, emergency contraception"
+  ],
+  [
+   "Medical card & DPS?",
+   "e.g. Yes"
+  ],
+  [
+   "Opening hours & late night",
+   "e.g. Mon–Sat 9–7, Sun 12–5"
+  ]
+ ],
+ "c": [
+  [
+   "Services",
+   [
+    "Flu vaccine",
+    "Blood pressure check",
+    "Ear piercing",
+    "Travel vaccine consultation",
+    "Weight check"
+   ]
+  ],
+  [
+   "Health checks",
+   [
+    "Cholesterol test",
+    "Blood sugar test"
+   ]
+  ],
+  [
+   "Delivery",
+   [
+    "Prescription delivery"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Is my prescription ready?",
+   "e.g. ANSR takes your name and the team rings back"
+  ],
+  [
+   "Can I order a repeat prescription?",
+   "e.g. Yes, give your name and medicines"
+  ],
+  [
+   "Do you deliver?",
+   "e.g. Yes, free locally"
+  ],
+  [
+   "Can I get a flu vaccine?",
+   "e.g. Yes, book or walk in"
+  ],
+  [
+   "Are you open late?",
+   "e.g. Until 9 on Thursdays"
+  ],
+  [
+   "Do you take the medical card?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Repeat prescription request",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Is my prescription ready",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Vaccine appointment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Overdose, poisoning or severe reaction",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Delivery request",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

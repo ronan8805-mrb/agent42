@@ -1,0 +1,121 @@
+{
+ "id": "it",
+ "g": "Professional & services",
+ "l": "IT support",
+ "n": "Business down (no internet, email or systems, or a hack): flag_urgent. Never ask for passwords.",
+ "d": [
+  [
+   "Customers",
+   "e.g. Small businesses, home users"
+  ],
+  [
+   "Support hours",
+   "e.g. Mon–Fri 8–6, contracts 24/7"
+  ],
+  [
+   "Remote or on-site?",
+   "e.g. Both"
+  ],
+  [
+   "Response time",
+   "e.g. 1 hour for contract customers"
+  ],
+  [
+   "Services",
+   "e.g. Microsoft 365, networks, backups, cyber security"
+  ]
+ ],
+ "c": [
+  [
+   "Support",
+   [
+    "Remote support (per hour)",
+    "On-site call-out",
+    "Managed IT (per user",
+    "per month)"
+   ]
+  ],
+  [
+   "Projects",
+   [
+    "Office network set-up",
+    "Microsoft 365 migration",
+    "Backup set-up",
+    "Cyber security check"
+   ]
+  ],
+  [
+   "Hardware",
+   [
+    "New laptop set-up",
+    "Printer set-up"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can someone fix this today?",
+   "e.g. ANSR flags it to the team"
+  ],
+  [
+   "Do you do monthly support?",
+   "e.g. Yes, per user"
+  ],
+  [
+   "Can you set up Microsoft 365?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you come on site?",
+   "e.g. Yes"
+  ],
+  [
+   "We've been hacked, what do we do?",
+   "e.g. ANSR flags it straight away"
+  ]
+ ],
+ "r": [
+  [
+   "Business systems down",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Hack or suspicious email",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Support request",
+   "msg",
+   [
+    "msg",
+    "put",
+    "book"
+   ]
+  ],
+  [
+   "New customer enquiry",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

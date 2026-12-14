@@ -1,0 +1,102 @@
+{
+ "id": "petsitter",
+ "g": "Pets",
+ "l": "Dog walker & pet sitter",
+ "n": "First visits need a meet-and-greet at the owner's home: get the full address.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Drogheda, Bettystown"
+  ],
+  [
+   "Services",
+   "e.g. Dog walks, home visits, overnight sitting"
+  ],
+  [
+   "Group or solo walks?",
+   "e.g. Max 4 dogs"
+  ],
+  [
+   "Insured & Garda vetted?",
+   "e.g. Yes"
+  ],
+  [
+   "Key holding",
+   "e.g. Secure key safe"
+  ]
+ ],
+ "c": [
+  [
+   "Walks",
+   [
+    "Group walk (1 hour)",
+    "Solo walk (1 hour)",
+    "Puppy visit"
+   ]
+  ],
+  [
+   "Sitting",
+   [
+    "Cat visit",
+    "Overnight sitting",
+    "Holiday visits (per day)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much for a walk?",
+   "e.g. €15 group, €20 solo"
+  ],
+  [
+   "Are you insured?",
+   "e.g. Yes and Garda vetted"
+  ],
+  [
+   "Do you do overnights?",
+   "e.g. Yes"
+  ],
+  [
+   "Can you start next week?",
+   "e.g. After a free meet and greet"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Drogheda and Bettystown"
+  ]
+ ],
+ "r": [
+  [
+   "New client",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Booking walks or visits",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Pet lost or injured",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

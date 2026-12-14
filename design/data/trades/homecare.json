@@ -1,0 +1,135 @@
+{
+ "id": "homecare",
+ "g": "Health",
+ "l": "Home care provider",
+ "n": "Be calm and kind. A client fallen, unwell or not answering: if anyone is in danger tell them to ring 112 now, then flag_urgent. Never discuss a client with anyone who isn't their family contact.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Louth, Meath, north Dublin"
+  ],
+  [
+   "Types of care",
+   "e.g. Personal care, companionship, overnight, respite"
+  ],
+  [
+   "HSE home support provider?",
+   "e.g. Yes, approved provider"
+  ],
+  [
+   "Minimum visit",
+   "e.g. 1 hour"
+  ],
+  [
+   "Assessment visit",
+   "e.g. Free home assessment"
+  ],
+  [
+   "Start time for new clients",
+   "e.g. Within a week"
+  ],
+  [
+   "Carers trained in",
+   "e.g. QQI Level 5, manual handling, dementia care"
+  ],
+  [
+   "Out-of-hours number",
+   "e.g. On-call manager 24/7"
+  ]
+ ],
+ "c": [
+  [
+   "Care",
+   [
+    "Home care (per hour)",
+    "Evening & weekend (per hour)",
+    "Overnight care",
+    "Live-in care (per week)"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Companionship (per hour)",
+    "Respite care",
+    "Free home assessment"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is home care per hour?",
+   "e.g. From €32 an hour"
+  ],
+  [
+   "Do you take HSE home support?",
+   "e.g. Yes"
+  ],
+  [
+   "How soon can care start?",
+   "e.g. Within a week"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Louth and Meath"
+  ],
+  [
+   "Do you do overnight care?",
+   "e.g. Yes"
+  ],
+  [
+   "Can I change my carer's visit time?",
+   "e.g. ANSR takes a message for the office"
+  ]
+ ],
+ "r": [
+  [
+   "New family enquiring about care",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Client fallen, unwell or not answering",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Carer late or didn't turn up",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Changing or cancelling a visit",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Wants to work as a carer",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "id": "valeting",
+ "g": "Motor & trades",
+ "l": "Car valeting",
+ "n": "Mobile valets need the full address and somewhere to park.",
+ "d": [
+  [
+   "Mobile or at a unit?",
+   "e.g. Both"
+  ],
+  [
+   "Areas covered",
+   "e.g. Drogheda and 20km"
+  ],
+  [
+   "Water & power needed?",
+   "e.g. No, fully self-contained"
+  ],
+  [
+   "Time taken",
+   "e.g. 2–4 hours for a full valet"
+  ],
+  [
+   "Fleet & dealer work?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Valets",
+   [
+    "Mini valet",
+    "Full valet",
+    "Interior only",
+    "Exterior only"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Ceramic coating",
+    "Machine polish",
+    "Headlight restoration",
+    "Pet hair removal"
+   ]
+  ],
+  [
+   "Business",
+   [
+    "Fleet valet (per car)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a full valet?",
+   "e.g. €120"
+  ],
+  [
+   "Do you come to me?",
+   "e.g. Yes"
+  ],
+  [
+   "How long does it take?",
+   "e.g. 2–4 hours"
+  ],
+  [
+   "Do you do ceramic coating?",
+   "e.g. Yes"
+  ],
+  [
+   "Can you get dog hair out?",
+   "e.g. Yes, €20 extra"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a valet",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Fleet or business enquiry",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Unhappy with a valet",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

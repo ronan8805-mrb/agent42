@@ -1,0 +1,113 @@
+{
+ "id": "kennels",
+ "g": "Pets",
+ "l": "Pet boarding & dog daycare",
+ "n": "Dogs must be vaccinated (including kennel cough) to stay. An injured or very sick animal: tell them to contact their vet now.",
+ "d": [
+  [
+   "Animals taken",
+   "e.g. Dogs and cats"
+  ],
+  [
+   "Vaccinations needed",
+   "e.g. Up to date + kennel cough"
+  ],
+  [
+   "Daycare hours",
+   "e.g. 7:30am–6:30pm"
+  ],
+  [
+   "Drop-off & collection times",
+   "e.g. 8–11, 4–6"
+  ],
+  [
+   "Walks & play",
+   "e.g. Twice daily"
+  ],
+  [
+   "Christmas & summer",
+   "e.g. Book 2 months ahead"
+  ]
+ ],
+ "c": [
+  [
+   "Boarding",
+   [
+    "Dog (per night)",
+    "Cat (per night)",
+    "Second dog sharing (per night)"
+   ]
+  ],
+  [
+   "Daycare",
+   [
+    "Full day",
+    "Half day",
+    "10-day pass"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Bath before going home",
+    "Collection & drop-off"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much per night?",
+   "e.g. €25 for a dog"
+  ],
+  [
+   "What vaccinations does my dog need?",
+   "e.g. Up to date + kennel cough"
+  ],
+  [
+   "Have you space at Christmas?",
+   "e.g. ANSR checks the diary"
+  ],
+  [
+   "Do you do daycare?",
+   "e.g. Yes, 7:30 to 6:30"
+  ],
+  [
+   "Can I visit first?",
+   "e.g. Yes, book a visit"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to book a stay",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Daycare booking",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Owner worried about their pet",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

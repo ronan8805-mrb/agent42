@@ -1,0 +1,124 @@
+{
+ "id": "repair",
+ "g": "Home services",
+ "l": "Appliance & phone repair",
+ "n": "Never promise a fix before the item is checked.",
+ "d": [
+  [
+   "What you repair",
+   "e.g. Washing machines, ovens, phones, laptops"
+  ],
+  [
+   "Call-out or bring in?",
+   "e.g. Call-out for appliances, bring in phones"
+  ],
+  [
+   "Call-out charge",
+   "e.g. €70, comes off the repair"
+  ],
+  [
+   "Repair time",
+   "e.g. Phones same day"
+  ],
+  [
+   "Brands",
+   "e.g. Most brands, Apple and Samsung"
+  ],
+  [
+   "Warranty on repairs",
+   "e.g. 3 months"
+  ],
+  [
+   "Areas covered",
+   "e.g. Drogheda, Navan"
+  ]
+ ],
+ "c": [
+  [
+   "Phones & tablets",
+   [
+    "Phone screen repair",
+    "Phone battery",
+    "Charging port",
+    "Tablet screen"
+   ]
+  ],
+  [
+   "Computers",
+   [
+    "Laptop repair (diagnosis)",
+    "Virus removal",
+    "Data recovery"
+   ]
+  ],
+  [
+   "Appliances",
+   [
+    "Appliance call-out",
+    "Washing machine repair",
+    "Oven repair",
+    "Dishwasher repair"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to fix a phone screen?",
+   "e.g. From €79"
+  ],
+  [
+   "Can you fix it today?",
+   "e.g. Most phones same day"
+  ],
+  [
+   "Do you call out for washing machines?",
+   "e.g. Yes, €70 call-out"
+  ],
+  [
+   "Is it worth fixing?",
+   "e.g. We'll tell you after checking it"
+  ],
+  [
+   "Is there a warranty?",
+   "e.g. 3 months"
+  ],
+  [
+   "Is my repair ready?",
+   "e.g. ANSR takes your name and the shop rings back"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a repair or call-out",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Asks if their repair is ready",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Repair failed again",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

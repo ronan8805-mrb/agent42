@@ -1,0 +1,131 @@
+{
+ "id": "venue",
+ "g": "Events & leisure",
+ "l": "Wedding & event venue",
+ "n": "Never confirm a date is free without checking the diary. Show-rounds are booked; prices for packages come from the list.",
+ "d": [
+  [
+   "Capacity",
+   "e.g. 220 seated, 300 evening"
+  ],
+  [
+   "Rooms",
+   "e.g. Ballroom and garden room"
+  ],
+  [
+   "Packages",
+   "e.g. Wedding, christening, corporate"
+  ],
+  [
+   "Accommodation",
+   "e.g. 40 rooms, guest rate"
+  ],
+  [
+   "Deposit",
+   "e.g. €1,500 to hold a date"
+  ],
+  [
+   "Show-rounds",
+   "e.g. Weekdays and Saturday mornings"
+  ],
+  [
+   "Civil ceremonies?",
+   "e.g. Yes, garden or ballroom"
+  ]
+ ],
+ "c": [
+  [
+   "Weddings",
+   [
+    "Wedding package (per guest)",
+    "Midweek wedding (per guest)",
+    "Winter wedding (per guest)"
+   ]
+  ],
+  [
+   "Events",
+   [
+    "Christening or communion (per guest)",
+    "Corporate day delegate rate",
+    "Room hire"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Evening food (per guest)",
+    "Civil ceremony",
+    "Prosecco reception (per guest)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Is my date free?",
+   "e.g. ANSR checks with the events team"
+  ],
+  [
+   "How much is a wedding?",
+   "e.g. From €75 per guest"
+  ],
+  [
+   "Can I come and see it?",
+   "e.g. Yes, book a show-round"
+  ],
+  [
+   "How many guests can you take?",
+   "e.g. 220 seated"
+  ],
+  [
+   "Do you have rooms?",
+   "e.g. 40 rooms"
+  ],
+  [
+   "Do you do civil ceremonies?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wedding enquiry",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a show-round",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Booked couple with a question",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Corporate event",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

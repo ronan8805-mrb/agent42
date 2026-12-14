@@ -1,0 +1,115 @@
+{
+ "id": "builder",
+ "g": "Construction & industrial",
+ "l": "Builder & home improvements",
+ "n": "Never promise prices or start dates without a site visit.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Meath, Louth, north Dublin"
+  ],
+  [
+   "Work done",
+   "e.g. Extensions, renovations, attic conversions, kitchens"
+  ],
+  [
+   "Free site visit?",
+   "e.g. Yes"
+  ],
+  [
+   "Lead time",
+   "e.g. Booking 3 months ahead"
+  ],
+  [
+   "Insured & registered?",
+   "e.g. CIRI registered, fully insured"
+  ],
+  [
+   "Design help?",
+   "e.g. Work with your architect or ours"
+  ]
+ ],
+ "c": [
+  [
+   "Building",
+   [
+    "Extension (per m²)",
+    "Attic conversion",
+    "Garage conversion",
+    "Renovation"
+   ]
+  ],
+  [
+   "Kitchens & bathrooms",
+   [
+    "Kitchen fit",
+    "Bathroom renovation",
+    "Wet room"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Site visit",
+    "Small works (per day)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is an extension?",
+   "e.g. We'll quote after a site visit"
+  ],
+  [
+   "When could you start?",
+   "e.g. About 3 months"
+  ],
+  [
+   "Do you do attic conversions?",
+   "e.g. Yes"
+  ],
+  [
+   "Are you registered and insured?",
+   "e.g. CIRI registered"
+  ],
+  [
+   "Do you need planning permission?",
+   "e.g. Your architect will advise"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a quote or site visit",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Existing customer with a problem",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Small job enquiry",
+   "msg",
+   [
+    "msg",
+    "quote"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

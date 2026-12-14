@@ -1,0 +1,133 @@
+{
+ "id": "boiler",
+ "g": "Home services",
+ "l": "Heating & boiler service",
+ "n": "If they smell gas: tell them to get everyone out, not to use switches or flames, and ring Gas Networks Ireland on 1800 20 50 50 now. Then flag_urgent.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Drogheda and 30km"
+  ],
+  [
+   "Gas, oil or both?",
+   "e.g. Both"
+  ],
+  [
+   "RGII registered?",
+   "e.g. Yes, gas installer"
+  ],
+  [
+   "OFTEC registered?",
+   "e.g. Yes, oil"
+  ],
+  [
+   "Emergency call-outs?",
+   "e.g. Yes, 7 days"
+  ],
+  [
+   "Service includes",
+   "e.g. Clean, safety check, flue test, cert"
+  ],
+  [
+   "Heat pump work?",
+   "e.g. Servicing only"
+  ]
+ ],
+ "c": [
+  [
+   "Servicing",
+   [
+    "Gas boiler service",
+    "Oil boiler service",
+    "Landlord gas safety cert",
+    "Heat pump service"
+   ]
+  ],
+  [
+   "Repairs",
+   [
+    "Call-out (first hour)",
+    "Emergency call-out",
+    "Boiler repair (per hour)"
+   ]
+  ],
+  [
+   "Installs",
+   [
+    "New gas boiler",
+    "New oil boiler",
+    "Smart thermostat"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a boiler service?",
+   "e.g. €110 gas, €130 oil"
+  ],
+  [
+   "My boiler isn't working, can you come today?",
+   "e.g. ANSR checks for an emergency slot"
+  ],
+  [
+   "Are you gas registered?",
+   "e.g. Yes, RGII"
+  ],
+  [
+   "Do you do landlord certs?",
+   "e.g. Yes"
+  ],
+  [
+   "How much is a new boiler?",
+   "e.g. We'll quote after a visit"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Drogheda and 30km"
+  ]
+ ],
+ "r": [
+  [
+   "Smells gas",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "No heat or hot water",
+   "put",
+   [
+    "put",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a service",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a new boiler",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

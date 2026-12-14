@@ -1,0 +1,115 @@
+{
+ "id": "propmgmt",
+ "g": "Professional & services",
+ "l": "Property management",
+ "n": "Emergencies in a property (flood, fire, no heat, gas smell): fire or gas means ring 112 or Gas Networks Ireland on 1800 20 50 50 now; then flag_urgent. Never give out tenant or owner details.",
+ "d": [
+  [
+   "Properties",
+   "e.g. Residential lettings and apartment blocks"
+  ],
+  [
+   "Areas",
+   "e.g. Louth and Meath"
+  ],
+  [
+   "Management fee",
+   "e.g. 10% of rent"
+  ],
+  [
+   "Repairs line",
+   "e.g. ANSR logs it and the team arranges a contractor"
+  ],
+  [
+   "Owners' management companies?",
+   "e.g. Yes"
+  ],
+  [
+   "RTB registration handled?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Lettings",
+   [
+    "Full management (% of rent)",
+    "Tenant find only",
+    "Inspection report"
+   ]
+  ],
+  [
+   "Blocks",
+   [
+    "OMC management (per unit",
+    "per year)",
+    "Annual accounts"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "I'm a tenant, something's broken",
+   "e.g. ANSR logs the repair"
+  ],
+  [
+   "How much do you charge landlords?",
+   "e.g. 10% of rent"
+  ],
+  [
+   "Have you anything to rent?",
+   "e.g. ANSR takes your details"
+  ],
+  [
+   "Do you manage apartment blocks?",
+   "e.g. Yes"
+  ],
+  [
+   "Who do I pay my rent to?",
+   "e.g. The office will confirm"
+  ]
+ ],
+ "r": [
+  [
+   "Tenant repair",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Emergency in a property",
+   "put",
+   [
+    "put",
+    "emerg",
+    "msg"
+   ]
+  ],
+  [
+   "Landlord wants a manager",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Looking for a place to rent",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

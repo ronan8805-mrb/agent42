@@ -1,0 +1,118 @@
+{
+ "id": "creche",
+ "g": "Professional & services",
+ "l": "Crèche & childcare",
+ "n": "Never give out any child's information. A child hurt or not collected: flag_urgent.",
+ "d": [
+  [
+   "Ages",
+   "e.g. 6 months to 12 years"
+  ],
+  [
+   "Hours",
+   "e.g. 7:30am–6:30pm"
+  ],
+  [
+   "ECCE (free preschool)?",
+   "e.g. Yes"
+  ],
+  [
+   "NCS subsidy?",
+   "e.g. Yes"
+  ],
+  [
+   "Waiting list",
+   "e.g. Yes, register early"
+  ],
+  [
+   "Meals",
+   "e.g. Hot dinner included"
+  ],
+  [
+   "Visits",
+   "e.g. Book a show-around"
+  ]
+ ],
+ "c": [
+  [
+   "Childcare",
+   [
+    "Full day (per week)",
+    "Part time (per week)",
+    "Afterschool (per week)",
+    "Breakfast club"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Registration fee",
+    "Summer camp (per week)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Have you any places?",
+   "e.g. ANSR takes your details for the manager"
+  ],
+  [
+   "Do you do ECCE?",
+   "e.g. Yes"
+  ],
+  [
+   "How much is full time?",
+   "e.g. €250 a week before subsidy"
+  ],
+  [
+   "Can I come and see it?",
+   "e.g. Yes, book a show-around"
+  ],
+  [
+   "Is my child sick, can I keep them home?",
+   "e.g. ANSR takes a message"
+  ]
+ ],
+ "r": [
+  [
+   "Parent looking for a place",
+   "msg",
+   [
+    "msg",
+    "book",
+    "quote"
+   ]
+  ],
+  [
+   "Wants a show-around",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Child absent today",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Child hurt or not collected",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

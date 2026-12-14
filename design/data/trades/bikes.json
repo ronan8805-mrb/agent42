@@ -1,0 +1,108 @@
+{
+ "id": "bikes",
+ "g": "Motor & trades",
+ "l": "Bike & motorbike shop",
+ "n": "Never promise a repair time before the bike is checked.",
+ "d": [
+  [
+   "Bikes or motorbikes?",
+   "e.g. Bicycles and e-bikes"
+  ],
+  [
+   "Brands",
+   "e.g. Trek, Giant"
+  ],
+  [
+   "Repair turnaround",
+   "e.g. 2–3 days"
+  ],
+  [
+   "Bike to Work scheme?",
+   "e.g. Yes"
+  ],
+  [
+   "Test rides?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Servicing",
+   [
+    "Basic service",
+    "Full service",
+    "Puncture repair",
+    "E-bike service"
+   ]
+  ],
+  [
+   "Sales",
+   [
+    "Bike to Work scheme",
+    "Test ride"
+   ]
+  ],
+  [
+   "Parts",
+   [
+    "Tyre fitted",
+    "Brake pads fitted"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a service?",
+   "e.g. €60"
+  ],
+  [
+   "Can you fix a puncture today?",
+   "e.g. Usually yes"
+  ],
+  [
+   "Do you do Bike to Work?",
+   "e.g. Yes"
+  ],
+  [
+   "Is my bike ready?",
+   "e.g. ANSR takes your name and the shop rings back"
+  ],
+  [
+   "Can I test ride an e-bike?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a service or repair",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Asks if their bike is ready",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Wants to buy a bike",
+   "msg",
+   [
+    "msg",
+    "book"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

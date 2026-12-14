@@ -26,13 +26,19 @@ fs.mkdirSync(TMP, { recursive: true });
 
 // ---------- data
 const ORDER = [
-  "salon", "barber", "beauty", "massage", "gym",
+  "salon", "barber", "beauty", "massage", "gym", "tattoo", "lashes",
   "garage", "tyres", "cvrt", "plumber", "electric", "lock", "taxi", "driving",
-  "steel", "carpenter",
-  "dental", "gp", "physio", "vet",
-  "groomer",
-  "resto", "takeaway", "hotel",
+  "cardealer", "valeting", "carhire", "removals", "skips", "coach", "bikes", "parking",
+  "pest", "boiler", "solar", "repair", "carpet", "chimney", "security", "landscaper", "painter",
+  "steel", "carpenter", "roofer", "builder", "scaffold",
+  "dental", "gp", "physio", "vet", "optician", "chiro", "podiatry", "counsel", "aesthetics", "pharmacy",
+  "homecare", "nursing", "hearing", "therapy", "clinic",
+  "groomer", "kennels", "petsitter",
+  "resto", "takeaway", "hotel", "pub", "caterer", "holiday",
+  "venue", "golf", "florist", "photo", "eventhire", "tours",
   "solicitor", "accountant", "property", "clean", "laundry", "courier",
+  "architect", "recruit", "broker", "finance", "it", "storage", "funeral", "creche", "tutor", "print", "propmgmt",
+  "agri", "farmmach",
   "other", // general template for any business not listed
 ];
 const read = (p) => JSON.parse(fs.readFileSync(path.join(D, p), "utf8"));

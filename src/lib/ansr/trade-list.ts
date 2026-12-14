@@ -26,6 +26,16 @@ export const TRADES = [
     "group": "Beauty & wellness"
   },
   {
+    "id": "tattoo",
+    "label": "Tattoo & piercing",
+    "group": "Beauty & wellness"
+  },
+  {
+    "id": "lashes",
+    "label": "Tanning, lashes & brows",
+    "group": "Beauty & wellness"
+  },
+  {
     "id": "garage",
     "label": "Garage & mechanic",
     "group": "Motor & trades"
@@ -66,6 +76,91 @@ export const TRADES = [
     "group": "Motor & trades"
   },
   {
+    "id": "cardealer",
+    "label": "Car dealership",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "valeting",
+    "label": "Car valeting",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "carhire",
+    "label": "Car & van hire",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "removals",
+    "label": "Removals",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "skips",
+    "label": "Skip hire",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "coach",
+    "label": "Coach & minibus hire",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "bikes",
+    "label": "Bike & motorbike shop",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "parking",
+    "label": "Airport parking",
+    "group": "Motor & trades"
+  },
+  {
+    "id": "pest",
+    "label": "Pest control",
+    "group": "Home services"
+  },
+  {
+    "id": "boiler",
+    "label": "Heating & boiler service",
+    "group": "Home services"
+  },
+  {
+    "id": "solar",
+    "label": "Solar & EV charger installer",
+    "group": "Home services"
+  },
+  {
+    "id": "repair",
+    "label": "Appliance & phone repair",
+    "group": "Home services"
+  },
+  {
+    "id": "carpet",
+    "label": "Window, carpet & upholstery cleaning",
+    "group": "Home services"
+  },
+  {
+    "id": "chimney",
+    "label": "Chimney sweep",
+    "group": "Home services"
+  },
+  {
+    "id": "security",
+    "label": "Alarms, CCTV & security",
+    "group": "Home services"
+  },
+  {
+    "id": "landscaper",
+    "label": "Landscaper & gardener",
+    "group": "Home services"
+  },
+  {
+    "id": "painter",
+    "label": "Painter & decorator",
+    "group": "Home services"
+  },
+  {
     "id": "steel",
     "label": "Steel fabrication",
     "group": "Construction & industrial"
@@ -73,6 +168,21 @@ export const TRADES = [
   {
     "id": "carpenter",
     "label": "Carpenter & joiner",
+    "group": "Construction & industrial"
+  },
+  {
+    "id": "roofer",
+    "label": "Roofer",
+    "group": "Construction & industrial"
+  },
+  {
+    "id": "builder",
+    "label": "Builder & home improvements",
+    "group": "Construction & industrial"
+  },
+  {
+    "id": "scaffold",
+    "label": "Scaffolding & plant hire",
     "group": "Construction & industrial"
   },
   {
@@ -96,8 +206,73 @@ export const TRADES = [
     "group": "Health"
   },
   {
+    "id": "optician",
+    "label": "Optician",
+    "group": "Health"
+  },
+  {
+    "id": "chiro",
+    "label": "Chiropractor & osteopath",
+    "group": "Health"
+  },
+  {
+    "id": "podiatry",
+    "label": "Podiatrist & chiropodist",
+    "group": "Health"
+  },
+  {
+    "id": "counsel",
+    "label": "Counsellor & psychotherapist",
+    "group": "Health"
+  },
+  {
+    "id": "aesthetics",
+    "label": "Aesthetics clinic",
+    "group": "Health"
+  },
+  {
+    "id": "pharmacy",
+    "label": "Pharmacy",
+    "group": "Health"
+  },
+  {
+    "id": "homecare",
+    "label": "Home care provider",
+    "group": "Health"
+  },
+  {
+    "id": "nursing",
+    "label": "Nursing home",
+    "group": "Health"
+  },
+  {
+    "id": "hearing",
+    "label": "Hearing aids & audiology",
+    "group": "Health"
+  },
+  {
+    "id": "therapy",
+    "label": "Speech & occupational therapy",
+    "group": "Health"
+  },
+  {
+    "id": "clinic",
+    "label": "Private clinic",
+    "group": "Health"
+  },
+  {
     "id": "groomer",
     "label": "Dog groomer",
+    "group": "Pets"
+  },
+  {
+    "id": "kennels",
+    "label": "Pet boarding & dog daycare",
+    "group": "Pets"
+  },
+  {
+    "id": "petsitter",
+    "label": "Dog walker & pet sitter",
     "group": "Pets"
   },
   {
@@ -114,6 +289,51 @@ export const TRADES = [
     "id": "hotel",
     "label": "Hotel & B&B",
     "group": "Food & hospitality"
+  },
+  {
+    "id": "pub",
+    "label": "Pub & bar",
+    "group": "Food & hospitality"
+  },
+  {
+    "id": "caterer",
+    "label": "Caterer & cake maker",
+    "group": "Food & hospitality"
+  },
+  {
+    "id": "holiday",
+    "label": "Holiday lets & glamping",
+    "group": "Food & hospitality"
+  },
+  {
+    "id": "venue",
+    "label": "Wedding & event venue",
+    "group": "Events & leisure"
+  },
+  {
+    "id": "golf",
+    "label": "Golf club & leisure centre",
+    "group": "Events & leisure"
+  },
+  {
+    "id": "florist",
+    "label": "Florist",
+    "group": "Events & leisure"
+  },
+  {
+    "id": "photo",
+    "label": "Photographer & videographer",
+    "group": "Events & leisure"
+  },
+  {
+    "id": "eventhire",
+    "label": "Event hire",
+    "group": "Events & leisure"
+  },
+  {
+    "id": "tours",
+    "label": "Tours & activities",
+    "group": "Events & leisure"
   },
   {
     "id": "solicitor",
@@ -144,6 +364,71 @@ export const TRADES = [
     "id": "courier",
     "label": "Courier & logistics",
     "group": "Professional & services"
+  },
+  {
+    "id": "architect",
+    "label": "Architect, engineer & surveyor",
+    "group": "Professional & services"
+  },
+  {
+    "id": "recruit",
+    "label": "Recruitment agency",
+    "group": "Professional & services"
+  },
+  {
+    "id": "broker",
+    "label": "Insurance & mortgage broker",
+    "group": "Professional & services"
+  },
+  {
+    "id": "finance",
+    "label": "Financial advisor",
+    "group": "Professional & services"
+  },
+  {
+    "id": "it",
+    "label": "IT support",
+    "group": "Professional & services"
+  },
+  {
+    "id": "storage",
+    "label": "Self storage",
+    "group": "Professional & services"
+  },
+  {
+    "id": "funeral",
+    "label": "Funeral director",
+    "group": "Professional & services"
+  },
+  {
+    "id": "creche",
+    "label": "Crèche & childcare",
+    "group": "Professional & services"
+  },
+  {
+    "id": "tutor",
+    "label": "Tutor, music & dance school",
+    "group": "Professional & services"
+  },
+  {
+    "id": "print",
+    "label": "Printing & signage",
+    "group": "Professional & services"
+  },
+  {
+    "id": "propmgmt",
+    "label": "Property management",
+    "group": "Professional & services"
+  },
+  {
+    "id": "agri",
+    "label": "Agricultural contractor",
+    "group": "Farming"
+  },
+  {
+    "id": "farmmach",
+    "label": "Farm machinery sales & repair",
+    "group": "Farming"
   },
   {
     "id": "other",

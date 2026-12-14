@@ -1,0 +1,124 @@
+{
+ "id": "caterer",
+ "g": "Food & hospitality",
+ "l": "Caterer & cake maker",
+ "n": "Allergies must always be written down in the order. Never promise a date is free without checking.",
+ "d": [
+  [
+   "What you make",
+   "e.g. Party food, BBQ, wedding cakes, celebration cakes"
+  ],
+  [
+   "Areas delivered",
+   "e.g. Louth and Meath"
+  ],
+  [
+   "Minimum order",
+   "e.g. 20 people"
+  ],
+  [
+   "Notice needed",
+   "e.g. 2 weeks, cakes 1 week"
+  ],
+  [
+   "Allergies & dietary",
+   "e.g. Gluten-free and vegan options"
+  ],
+  [
+   "Deposit",
+   "e.g. 30%"
+  ]
+ ],
+ "c": [
+  [
+   "Catering",
+   [
+    "Finger food (per head)",
+    "Hot buffet (per head)",
+    "BBQ (per head)",
+    "Communion or christening menu"
+   ]
+  ],
+  [
+   "Cakes",
+   [
+    "Birthday cake from",
+    "Wedding cake (per tier)",
+    "Cupcakes (dozen)"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Delivery",
+    "Staff (per hour)",
+    "Hire of plates & cutlery"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much for party food?",
+   "e.g. From €12 a head"
+  ],
+  [
+   "How much notice do you need?",
+   "e.g. 2 weeks"
+  ],
+  [
+   "Do you do gluten-free?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you do wedding cakes?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you deliver?",
+   "e.g. Louth and Meath"
+  ]
+ ],
+ "r": [
+  [
+   "Catering enquiry",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Cake order",
+   "msg",
+   [
+    "msg",
+    "book",
+    "quote"
+   ]
+  ],
+  [
+   "Allergy question",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Order problem on the day",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

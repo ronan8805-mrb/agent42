@@ -1,0 +1,135 @@
+{
+ "id": "solar",
+ "g": "Home services",
+ "l": "Solar & EV charger installer",
+ "n": "Never promise grant amounts or savings: say the surveyor confirms them. SEAI grants change, so say \"currently\" when quoting.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Leinster"
+  ],
+  [
+   "SEAI registered?",
+   "e.g. Yes"
+  ],
+  [
+   "Grants handled?",
+   "e.g. We apply for you"
+  ],
+  [
+   "Survey",
+   "e.g. Free home survey"
+  ],
+  [
+   "Install time",
+   "e.g. 1–2 days"
+  ],
+  [
+   "Batteries?",
+   "e.g. Yes, 5kWh and 10kWh"
+  ],
+  [
+   "Finance",
+   "e.g. Green loan options"
+  ],
+  [
+   "Warranty",
+   "e.g. 25 years panels, 10 inverter"
+  ]
+ ],
+ "c": [
+  [
+   "Solar",
+   [
+    "Solar panels (4kWp) from",
+    "Solar panels (6kWp) from",
+    "Battery storage",
+    "Bird mesh"
+   ]
+  ],
+  [
+   "EV chargers",
+   [
+    "Home EV charger installed",
+    "Commercial EV charger"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Free survey",
+    "Solar service",
+    "Heat pump consultation"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much are solar panels?",
+   "e.g. From €6,000 before grant"
+  ],
+  [
+   "Is there a grant?",
+   "e.g. Currently yes, SEAI, we apply for you"
+  ],
+  [
+   "How much is an EV charger?",
+   "e.g. From €899 installed"
+  ],
+  [
+   "Do you do batteries?",
+   "e.g. Yes"
+  ],
+  [
+   "How long does it take?",
+   "e.g. 1–2 days"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Leinster"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a quote or survey",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "System not working",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Grant question",
+   "msg",
+   [
+    "msg",
+    "quote"
+   ]
+  ],
+  [
+   "Commercial project",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

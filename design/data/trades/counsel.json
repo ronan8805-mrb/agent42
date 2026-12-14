@@ -1,0 +1,121 @@
+{
+ "id": "counsel",
+ "g": "Health",
+ "l": "Counsellor & psychotherapist",
+ "n": "Be calm and gentle. Never counsel on the phone. If anyone mentions suicide, self-harm or being in danger, tell them to ring 112, or the Samaritans free on 116 123 any time, and flag_urgent. Never discuss any other client.",
+ "d": [
+  [
+   "Types of therapy",
+   "e.g. Counselling, CBT, couples therapy"
+  ],
+  [
+   "Online sessions?",
+   "e.g. Yes, by video"
+  ],
+  [
+   "Session length",
+   "e.g. 50 minutes"
+  ],
+  [
+   "Reduced rates?",
+   "e.g. Yes, for students and unwaged"
+  ],
+  [
+   "Accredited with",
+   "e.g. IACP"
+  ],
+  [
+   "Waiting list",
+   "e.g. About 2 weeks"
+  ],
+  [
+   "Cancellation policy",
+   "e.g. 48 hours or full fee"
+  ]
+ ],
+ "c": [
+  [
+   "Sessions",
+   [
+    "Individual session",
+    "Couples session",
+    "Online session",
+    "Reduced-rate session"
+   ]
+  ],
+  [
+   "Assessments",
+   [
+    "Initial assessment"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a session?",
+   "e.g. €70, reduced rates available"
+  ],
+  [
+   "Do you do online sessions?",
+   "e.g. Yes, by video"
+  ],
+  [
+   "How soon can I start?",
+   "e.g. About 2 weeks"
+  ],
+  [
+   "Do you see couples?",
+   "e.g. Yes"
+  ],
+  [
+   "Is it confidential?",
+   "e.g. Yes, completely"
+  ],
+  [
+   "Are you accredited?",
+   "e.g. IACP accredited"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to start counselling",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Mentions suicide, self-harm or danger",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Existing client cancelling or moving",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Asks about another client",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

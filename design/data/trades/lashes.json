@@ -1,0 +1,120 @@
+{
+ "id": "lashes",
+ "g": "Beauty & wellness",
+ "l": "Tanning, lashes & brows",
+ "n": "A patch test is needed 48 hours before lash and brow tints. Never book a tint without one.",
+ "d": [
+  [
+   "Patch test needed?",
+   "e.g. Yes, 48 hours before"
+  ],
+  [
+   "Sunbed rules",
+   "e.g. Over 18 only, skin type check"
+  ],
+  [
+   "Spray tan prep",
+   "e.g. Exfoliate, no moisturiser on the day"
+  ],
+  [
+   "Infills within",
+   "e.g. 3 weeks"
+  ],
+  [
+   "Cancellation policy",
+   "e.g. 24 hours or €10 fee"
+  ]
+ ],
+ "c": [
+  [
+   "Lashes",
+   [
+    "Classic lash extensions",
+    "Russian volume",
+    "Lash infill",
+    "Lash lift & tint",
+    "Lash removal"
+   ]
+  ],
+  [
+   "Brows",
+   [
+    "Brow wax & tint",
+    "Brow lamination",
+    "HD brows"
+   ]
+  ],
+  [
+   "Tanning",
+   [
+    "Spray tan",
+    "Sunbed (6 min)",
+    "Sunbed course"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a lash lift?",
+   "e.g. €45"
+  ],
+  [
+   "Do I need a patch test?",
+   "e.g. Yes, 48 hours before"
+  ],
+  [
+   "How long do extensions last?",
+   "e.g. Infill every 3 weeks"
+  ],
+  [
+   "How do I prepare for a spray tan?",
+   "e.g. Exfoliate the day before"
+  ],
+  [
+   "Can I get in today?",
+   "e.g. ANSR checks the diary"
+  ]
+ ],
+ "r": [
+  [
+   "Wants an appointment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Needs a patch test first",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Reaction to a treatment",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Under 18 for sunbeds",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

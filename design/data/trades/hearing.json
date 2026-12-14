@@ -1,0 +1,131 @@
+{
+ "id": "hearing",
+ "g": "Health",
+ "l": "Hearing aids & audiology",
+ "n": "Sudden hearing loss in one ear is urgent: tell them to see their GP or ED today and flag_urgent.",
+ "d": [
+  [
+   "Free hearing test?",
+   "e.g. Yes, 45 minutes"
+  ],
+  [
+   "PRSI hearing aid grant?",
+   "e.g. Yes, we handle the paperwork"
+  ],
+  [
+   "Medical card (HSE) hearing aids?",
+   "e.g. Yes"
+  ],
+  [
+   "Home visits?",
+   "e.g. Yes, for the housebound"
+  ],
+  [
+   "Brands",
+   "e.g. Phonak, Oticon"
+  ],
+  [
+   "Trial period",
+   "e.g. 30-day trial"
+  ],
+  [
+   "Repairs & batteries",
+   "e.g. Batteries posted free"
+  ]
+ ],
+ "c": [
+  [
+   "Tests",
+   [
+    "Hearing test",
+    "Child hearing test",
+    "Tinnitus assessment"
+   ]
+  ],
+  [
+   "Hearing aids",
+   [
+    "Hearing aids (pair) from",
+    "Hearing aid repair",
+    "Batteries (pack)"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Ear wax removal",
+    "Swim plugs",
+    "Home visit"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Is the hearing test free?",
+   "e.g. Yes"
+  ],
+  [
+   "Can I use my PRSI?",
+   "e.g. Yes, up to €1,000 off a pair"
+  ],
+  [
+   "Do you do ear wax removal?",
+   "e.g. Yes, €60"
+  ],
+  [
+   "Can you fix my hearing aid?",
+   "e.g. Yes, bring it in"
+  ],
+  [
+   "Do you do home visits?",
+   "e.g. Yes"
+  ],
+  [
+   "Can I try them first?",
+   "e.g. 30-day trial"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a hearing test",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Ear wax removal",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Hearing aid broken or lost",
+   "book",
+   [
+    "book",
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sudden hearing loss",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

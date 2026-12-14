@@ -1,0 +1,116 @@
+{
+ "id": "scaffold",
+ "g": "Construction & industrial",
+ "l": "Scaffolding & plant hire",
+ "n": "Never confirm a hire is available without checking: take the details for the yard.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Leinster"
+  ],
+  [
+   "Delivery?",
+   "e.g. Yes, delivery & collection"
+  ],
+  [
+   "Operators supplied?",
+   "e.g. Yes, or dry hire"
+  ],
+  [
+   "Minimum hire",
+   "e.g. 1 day"
+  ],
+  [
+   "Deposit",
+   "e.g. For new customers"
+  ],
+  [
+   "Accounts?",
+   "e.g. Credit accounts for trade"
+  ]
+ ],
+ "c": [
+  [
+   "Scaffolding",
+   [
+    "Scaffold (per week)",
+    "Tower scaffold (per week)",
+    "Edge protection"
+   ]
+  ],
+  [
+   "Plant",
+   [
+    "Mini digger (per day)",
+    "Dumper (per day)",
+    "Teleporter (per day)",
+    "Cherry picker (per day)"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Delivery & collection",
+    "Operator (per day)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a mini digger for the day?",
+   "e.g. €180"
+  ],
+  [
+   "Do you deliver?",
+   "e.g. Yes"
+  ],
+  [
+   "Can I get an operator?",
+   "e.g. Yes"
+  ],
+  [
+   "Is it available tomorrow?",
+   "e.g. ANSR takes the details for the yard"
+  ],
+  [
+   "Can I open an account?",
+   "e.g. Yes for trade"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to hire",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Machine broken down on site",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Scaffold quote",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

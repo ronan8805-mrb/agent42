@@ -1,0 +1,107 @@
+{
+ "id": "skips",
+ "g": "Motor & trades",
+ "l": "Skip hire",
+ "n": "Skips on a public road need a council permit: say the team will check.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Drogheda and 25km"
+  ],
+  [
+   "Sizes",
+   "e.g. 4, 8, 12 yard"
+  ],
+  [
+   "Hire period",
+   "e.g. Up to 7 days"
+  ],
+  [
+   "Permits for the road?",
+   "e.g. We arrange them"
+  ],
+  [
+   "What can't go in",
+   "e.g. Tyres, paint, asbestos, gas bottles"
+  ],
+  [
+   "Delivery time",
+   "e.g. Next day"
+  ]
+ ],
+ "c": [
+  [
+   "Skips",
+   [
+    "Mini skip (4 yard)",
+    "Midi skip (8 yard)",
+    "Builders skip (12 yard)",
+    "Wait & load"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Road permit",
+    "Extra days",
+    "Skip bag collection"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a skip?",
+   "e.g. From €180"
+  ],
+  [
+   "Can I get one tomorrow?",
+   "e.g. Usually next day"
+  ],
+  [
+   "Can it go on the road?",
+   "e.g. With a permit, we arrange it"
+  ],
+  [
+   "What can't I put in it?",
+   "e.g. Tyres, paint, asbestos"
+  ],
+  [
+   "How long can I keep it?",
+   "e.g. Up to 7 days"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a skip",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants it collected",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Skip blocking a road or problem",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

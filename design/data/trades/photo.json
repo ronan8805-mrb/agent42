@@ -1,0 +1,116 @@
+{
+ "id": "photo",
+ "g": "Events & leisure",
+ "l": "Photographer & videographer",
+ "n": "Never confirm a date without checking the diary.",
+ "d": [
+  [
+   "Specialities",
+   "e.g. Weddings, family, corporate, products"
+  ],
+  [
+   "Video too?",
+   "e.g. Yes"
+  ],
+  [
+   "Travel",
+   "e.g. All Ireland, travel fee outside Leinster"
+  ],
+  [
+   "Deposit",
+   "e.g. €500 to hold a date"
+  ],
+  [
+   "Photos delivered in",
+   "e.g. 6 weeks"
+  ],
+  [
+   "Studio?",
+   "e.g. Yes, Drogheda"
+  ]
+ ],
+ "c": [
+  [
+   "Weddings",
+   [
+    "Wedding photography",
+    "Wedding video",
+    "Photo & video package"
+   ]
+  ],
+  [
+   "Shoots",
+   [
+    "Family shoot",
+    "Newborn shoot",
+    "Headshots",
+    "Product photography"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Album",
+    "Extra hour",
+    "Drone footage"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Are you free on my date?",
+   "e.g. ANSR checks the diary"
+  ],
+  [
+   "How much is wedding photography?",
+   "e.g. From €1,800"
+  ],
+  [
+   "Do you do video too?",
+   "e.g. Yes"
+  ],
+  [
+   "When will I get my photos?",
+   "e.g. 6 weeks"
+  ],
+  [
+   "Do you travel?",
+   "e.g. All Ireland"
+  ]
+ ],
+ "r": [
+  [
+   "Wedding enquiry",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Family or headshot shoot",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Corporate enquiry",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

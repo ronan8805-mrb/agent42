@@ -1,0 +1,146 @@
+{
+ "id": "chiro",
+ "g": "Health",
+ "l": "Chiropractor & osteopath",
+ "n": "Never diagnose. Chest pain, numbness down both legs, loss of bladder or bowel control, or a bad fall: tell them to ring 112 now, then flag_urgent.",
+ "d": [
+  [
+   "Therapies offered",
+   "e.g. Chiropractic, osteopathy, sports massage"
+  ],
+  [
+   "First visit length",
+   "e.g. 45 minutes, includes assessment"
+  ],
+  [
+   "Follow-up length",
+   "e.g. 20 minutes"
+  ],
+  [
+   "Health insurance cover?",
+   "e.g. Vhi, Laya, Irish Life receipts given"
+  ],
+  [
+   "Need a GP referral?",
+   "e.g. No"
+  ],
+  [
+   "What to wear",
+   "e.g. Loose comfortable clothes"
+  ],
+  [
+   "Cancellation policy",
+   "e.g. 24 hours notice or full fee"
+  ],
+  [
+   "Payment",
+   "e.g. Card, cash"
+  ]
+ ],
+ "c": [
+  [
+   "Treatments",
+   [
+    "First consultation",
+    "Follow-up treatment",
+    "Sports massage (30 min)",
+    "Sports massage (60 min)"
+   ]
+  ],
+  [
+   "Packages",
+   [
+    "Block of 3 treatments",
+    "Block of 6 treatments"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Dry needling",
+    "Posture assessment",
+    "Orthotics assessment"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a first visit?",
+   "e.g. €65 including assessment"
+  ],
+  [
+   "Is it covered by my health insurance?",
+   "e.g. Yes, we give receipts to claim back"
+  ],
+  [
+   "Do I need a referral?",
+   "e.g. No"
+  ],
+  [
+   "How many sessions will I need?",
+   "e.g. The practitioner tells you after the first visit"
+  ],
+  [
+   "Can you see me today?",
+   "e.g. ANSR checks the diary"
+  ],
+  [
+   "What should I wear?",
+   "e.g. Loose clothes"
+  ],
+  [
+   "What's your cancellation policy?",
+   "e.g. 24 hours notice"
+  ]
+ ],
+ "r": [
+  [
+   "Wants an appointment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Severe pain after a fall or accident",
+   "put",
+   [
+    "put",
+    "emerg",
+    "msg"
+   ]
+  ],
+  [
+   "Loss of bladder control or chest pain",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Insurance or receipt question",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Cancelling or moving an appointment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

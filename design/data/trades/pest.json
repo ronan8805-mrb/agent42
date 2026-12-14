@@ -1,0 +1,127 @@
+{
+ "id": "pest",
+ "g": "Home services",
+ "l": "Pest control",
+ "n": "Never recommend chemicals. Wasp or bee stings with breathing trouble: tell them to ring 112 now.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Louth, Meath, Monaghan"
+  ],
+  [
+   "Pests treated",
+   "e.g. Rats, mice, wasps, bed bugs, birds"
+  ],
+  [
+   "Same-day call-outs?",
+   "e.g. Yes, before 2pm"
+  ],
+  [
+   "Call-out charge",
+   "e.g. €95 includes first treatment"
+  ],
+  [
+   "Visits per treatment",
+   "e.g. 3 visits for rodents"
+  ],
+  [
+   "Business contracts?",
+   "e.g. Yes, HACCP-compliant"
+  ],
+  [
+   "Guarantee",
+   "e.g. Free return visit within 30 days"
+  ]
+ ],
+ "c": [
+  [
+   "Domestic",
+   [
+    "Rats or mice (3 visits)",
+    "Wasp nest",
+    "Bed bugs",
+    "Fleas",
+    "Ants",
+    "Bird proofing"
+   ]
+  ],
+  [
+   "Commercial",
+   [
+    "Commercial contract (monthly)",
+    "Food business inspection",
+    "Emergency call-out"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to get rid of mice?",
+   "e.g. €150 for 3 visits"
+  ],
+  [
+   "Can you come today?",
+   "e.g. Yes if booked before 2pm"
+  ],
+  [
+   "Do you do wasp nests?",
+   "e.g. Yes, €80"
+  ],
+  [
+   "Is it safe for kids and pets?",
+   "e.g. The technician will explain on the visit"
+  ],
+  [
+   "Do you do contracts for restaurants?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Louth and Meath"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a call-out",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Food business with pests now",
+   "put",
+   [
+    "put",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Business contract enquiry",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Treatment didn't work",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

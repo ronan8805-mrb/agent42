@@ -1,0 +1,125 @@
+{
+ "id": "florist",
+ "g": "Events & leisure",
+ "l": "Florist",
+ "n": "Deliveries need the full address, the recipient's name and a card message.",
+ "d": [
+  [
+   "Delivery areas",
+   "e.g. Drogheda and 15km"
+  ],
+  [
+   "Same-day delivery cut-off",
+   "e.g. Order by 1pm"
+  ],
+  [
+   "Delivery charge",
+   "e.g. €8"
+  ],
+  [
+   "Weddings & funerals",
+   "e.g. Yes, consultation for weddings"
+  ],
+  [
+   "Busiest days",
+   "e.g. Valentine's and Mother's Day, order early"
+  ]
+ ],
+ "c": [
+  [
+   "Bouquets",
+   [
+    "Hand-tied bouquet from",
+    "Luxury bouquet",
+    "Rose bouquet (dozen)"
+   ]
+  ],
+  [
+   "Funerals",
+   [
+    "Funeral wreath",
+    "Funeral spray",
+    "Sympathy bouquet"
+   ]
+  ],
+  [
+   "Weddings & events",
+   [
+    "Bridal bouquet",
+    "Buttonhole",
+    "Table centrepiece"
+   ]
+  ],
+  [
+   "Delivery",
+   [
+    "Local delivery"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can you deliver today?",
+   "e.g. If ordered by 1pm"
+  ],
+  [
+   "How much is a bouquet?",
+   "e.g. From €40"
+  ],
+  [
+   "Do you do funeral flowers?",
+   "e.g. Yes"
+  ],
+  [
+   "Can I add a card?",
+   "e.g. Yes, free"
+  ],
+  [
+   "Do you do weddings?",
+   "e.g. Yes, book a consultation"
+  ]
+ ],
+ "r": [
+  [
+   "Order for delivery",
+   "msg",
+   [
+    "msg",
+    "put",
+    "book"
+   ]
+  ],
+  [
+   "Funeral flowers needed quickly",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Wedding consultation",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Delivery didn't arrive",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

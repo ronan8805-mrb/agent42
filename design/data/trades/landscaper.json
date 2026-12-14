@@ -1,0 +1,115 @@
+{
+ "id": "landscaper",
+ "g": "Home services",
+ "l": "Landscaper & gardener",
+ "n": "Free quotes need a site visit.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Meath and north Dublin"
+  ],
+  [
+   "Services",
+   "e.g. Garden maintenance, landscaping, patios, fencing, hedges"
+  ],
+  [
+   "Regular maintenance?",
+   "e.g. Weekly or fortnightly"
+  ],
+  [
+   "Free quotes?",
+   "e.g. Yes, site visit"
+  ],
+  [
+   "Waste taken away?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Maintenance",
+   [
+    "Grass cutting",
+    "Hedge cutting",
+    "Garden tidy-up",
+    "Regular maintenance (visit)"
+   ]
+  ],
+  [
+   "Landscaping",
+   [
+    "Patio (per m²)",
+    "Fencing (per metre)",
+    "Artificial grass (per m²)",
+    "Garden design"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Tree surgery",
+    "Power washing",
+    "Waste removal"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to cut the grass?",
+   "e.g. From €40"
+  ],
+  [
+   "Do you do regular maintenance?",
+   "e.g. Weekly or fortnightly"
+  ],
+  [
+   "Can you give a quote for a patio?",
+   "e.g. Free site visit"
+  ],
+  [
+   "Do you take the waste away?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Meath and north Dublin"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a quote",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants regular maintenance",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Fallen tree or storm damage",
+   "put",
+   [
+    "put",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

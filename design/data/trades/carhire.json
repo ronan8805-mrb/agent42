@@ -1,0 +1,115 @@
+{
+ "id": "carhire",
+ "g": "Motor & trades",
+ "l": "Car & van hire",
+ "n": "Never confirm a vehicle is free without checking: book only through the diary. Breakdown on the road: they ring the breakdown number on the key tag.",
+ "d": [
+  [
+   "Vehicles",
+   "e.g. Cars, vans, minibuses"
+  ],
+  [
+   "Minimum age",
+   "e.g. 25, or 23 with extra cover"
+  ],
+  [
+   "Licence & deposit",
+   "e.g. Full licence 2 years, €300 deposit"
+  ],
+  [
+   "Insurance",
+   "e.g. Included, excess €1,000"
+  ],
+  [
+   "Delivery?",
+   "e.g. Yes, locally"
+  ],
+  [
+   "Opening hours for pick-up",
+   "e.g. Mon–Sat 8–6"
+  ]
+ ],
+ "c": [
+  [
+   "Cars",
+   [
+    "Small car (per day)",
+    "Family car (per day)",
+    "7-seater (per day)"
+   ]
+  ],
+  [
+   "Vans",
+   [
+    "Small van (per day)",
+    "Large van (per day)",
+    "Luton van (per day)"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Excess cover (per day)",
+    "Child seat",
+    "Extra driver",
+    "Delivery"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a van for the day?",
+   "e.g. From €70"
+  ],
+  [
+   "What age do I need to be?",
+   "e.g. 25"
+  ],
+  [
+   "What do I need to bring?",
+   "e.g. Licence and a card for the deposit"
+  ],
+  [
+   "Is insurance included?",
+   "e.g. Yes, excess €1,000"
+  ],
+  [
+   "Can you deliver it?",
+   "e.g. Yes, locally"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to hire",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Breakdown or accident in a hire vehicle",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Returning late",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "id": "agri",
+ "g": "Farming",
+ "l": "Agricultural contractor",
+ "n": "Weather decides most jobs: never promise a date, say the contractor will confirm. Get the farm address and Eircode.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Meath and Louth"
+  ],
+  [
+   "Services",
+   "e.g. Silage, slurry, ploughing, hedge cutting, baling"
+  ],
+  [
+   "Pricing by",
+   "e.g. Per acre, per hour or per bale"
+  ],
+  [
+   "Busy season",
+   "e.g. May–August, book early"
+  ],
+  [
+   "Machinery",
+   "e.g. Self-propelled harvester, trailing shoe"
+  ]
+ ],
+ "c": [
+  [
+   "Silage",
+   [
+    "Pit silage (per acre)",
+    "Round bales (per bale)",
+    "Wrapping (per bale)"
+   ]
+  ],
+  [
+   "Slurry & ground",
+   [
+    "Slurry spreading (per hour)",
+    "Ploughing (per acre)",
+    "Reseeding (per acre)"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Hedge cutting (per hour)",
+    "Fencing (per metre)",
+    "Digger work (per hour)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can you do my silage next week?",
+   "e.g. ANSR takes the details, the contractor confirms"
+  ],
+  [
+   "How much per acre?",
+   "e.g. From €90"
+  ],
+  [
+   "Do you do round bales?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you spread slurry with trailing shoe?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you cut hedges?",
+   "e.g. Yes, Sept to Feb"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a job done",
+   "msg",
+   [
+    "msg",
+    "book",
+    "quote"
+   ]
+  ],
+  [
+   "Machine broken down on a farm job",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Price enquiry",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

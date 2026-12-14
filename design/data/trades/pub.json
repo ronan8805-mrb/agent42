@@ -1,0 +1,128 @@
+{
+ "id": "pub",
+ "g": "Food & hospitality",
+ "l": "Pub & bar",
+ "n": "Never take a table booking for anyone under 18 without an adult. Food bookings use the diary.",
+ "d": [
+  [
+   "Food served",
+   "e.g. 12–9 daily"
+  ],
+  [
+   "Table bookings for",
+   "e.g. Food, groups of 6+"
+  ],
+  [
+   "Function room",
+   "e.g. Up to 80, free for parties"
+  ],
+  [
+   "Live music",
+   "e.g. Fri and Sat nights"
+  ],
+  [
+   "Sport shown",
+   "e.g. All big matches"
+  ],
+  [
+   "Kids welcome until",
+   "e.g. 9pm"
+  ],
+  [
+   "Parking",
+   "e.g. Car park behind"
+  ]
+ ],
+ "c": [
+  [
+   "Food",
+   [
+    "Sunday carvery",
+    "Bar food main",
+    "Kids' meal"
+   ]
+  ],
+  [
+   "Functions",
+   [
+    "Function room hire",
+    "Finger food (per head)",
+    "Party package (per head)"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Match day booking"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can I book a table for food?",
+   "e.g. Yes"
+  ],
+  [
+   "What time is food served until?",
+   "e.g. 9pm"
+  ],
+  [
+   "Can I book the function room?",
+   "e.g. Yes, free for parties"
+  ],
+  [
+   "Are you showing the match?",
+   "e.g. All big matches"
+  ],
+  [
+   "Is there live music tonight?",
+   "e.g. Fri and Sat"
+  ],
+  [
+   "Are kids allowed?",
+   "e.g. Until 9pm"
+  ]
+ ],
+ "r": [
+  [
+   "Table booking",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Party or function enquiry",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Lost property",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Complaint",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

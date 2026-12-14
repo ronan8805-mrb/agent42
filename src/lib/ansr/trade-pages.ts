@@ -32,6 +32,7 @@ const IMAGE: Record<string, string> = {
   dental: "clinic", gp: "clinic", physio: "clinic", vet: "clinic",
   resto: "restaurant", takeaway: "restaurant", hotel: "hotel",
   solicitor: "office", accountant: "office", property: "property", clean: "alcove", laundry: "alcove", courier: "warehouse",
+  optician: "clinic", chiro: "clinic", podiatry: "clinic", counsel: "office", aesthetics: "salon", pharmacy: "clinic", homecare: "clinic", nursing: "clinic", hearing: "clinic", therapy: "clinic", clinic: "clinic", tattoo: "salon", lashes: "salon", pest: "trades", boiler: "trades", solar: "trades", repair: "trades", carpet: "alcove", chimney: "trades", security: "trades", landscaper: "trades", painter: "trades", roofer: "trades", builder: "trades", scaffold: "warehouse", architect: "office", cardealer: "city-dusk", valeting: "city-dusk", carhire: "city-dusk", removals: "warehouse", skips: "warehouse", coach: "city-dusk", bikes: "city-dusk", parking: "city-dusk", kennels: "salon", petsitter: "salon", venue: "hotel", golf: "hotel", florist: "alcove", pub: "restaurant", caterer: "restaurant", holiday: "hotel", tours: "city-dusk", photo: "alcove", eventhire: "warehouse", recruit: "office", broker: "office", finance: "office", it: "office", storage: "warehouse", funeral: "office", creche: "alcove", tutor: "alcove", print: "warehouse", propmgmt: "property", agri: "warehouse", farmmach: "warehouse",
 };
 
 export type TradePage = {

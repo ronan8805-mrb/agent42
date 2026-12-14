@@ -1,0 +1,114 @@
+{
+ "id": "therapy",
+ "g": "Health",
+ "l": "Speech & occupational therapy",
+ "n": "Never diagnose or give therapy advice. Parents get a call back from the therapist.",
+ "d": [
+  [
+   "Therapies",
+   "e.g. Speech & language, occupational therapy"
+  ],
+  [
+   "Ages seen",
+   "e.g. Children 2–18"
+  ],
+  [
+   "Assessment length",
+   "e.g. 90 minutes"
+  ],
+  [
+   "Online sessions?",
+   "e.g. Yes"
+  ],
+  [
+   "Waiting list",
+   "e.g. About 4 weeks"
+  ],
+  [
+   "Reports for schools?",
+   "e.g. Yes, written report €150"
+  ],
+  [
+   "Health insurance?",
+   "e.g. Receipts for claims"
+  ]
+ ],
+ "c": [
+  [
+   "Assessments",
+   [
+    "Speech & language assessment",
+    "OT assessment",
+    "Written report"
+   ]
+  ],
+  [
+   "Therapy",
+   [
+    "Therapy session",
+    "Online session",
+    "School visit"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is an assessment?",
+   "e.g. €180"
+  ],
+  [
+   "How long is the waiting list?",
+   "e.g. About 4 weeks"
+  ],
+  [
+   "Do you do online sessions?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you write reports for school?",
+   "e.g. Yes"
+  ],
+  [
+   "What ages do you see?",
+   "e.g. 2 to 18"
+  ],
+  [
+   "Is it covered by insurance?",
+   "e.g. Receipts for claims"
+  ]
+ ],
+ "r": [
+  [
+   "New parent wants an assessment",
+   "book",
+   [
+    "book",
+    "msg",
+    "quote"
+   ]
+  ],
+  [
+   "Existing client moving a session",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Asks for advice about their child",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

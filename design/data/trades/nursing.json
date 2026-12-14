@@ -1,0 +1,126 @@
+{
+ "id": "nursing",
+ "g": "Health",
+ "l": "Nursing home",
+ "n": "Be calm and kind. Never give out any resident's health information on the phone. Emergencies: tell them to ring 112. Families asking about a resident get a call back from the nurse in charge.",
+ "d": [
+  [
+   "Visiting hours",
+   "e.g. 10am–8pm, protected mealtimes"
+  ],
+  [
+   "Fair Deal (NHSS) accepted?",
+   "e.g. Yes"
+  ],
+  [
+   "Types of care",
+   "e.g. Long-term, respite, dementia, convalescent"
+  ],
+  [
+   "Beds available?",
+   "e.g. Waiting list, ring the manager"
+  ],
+  [
+   "Can families book a tour?",
+   "e.g. Yes, weekdays"
+  ],
+  [
+   "HIQA inspected?",
+   "e.g. Yes, report on hiqa.ie"
+  ]
+ ],
+ "c": [
+  [
+   "Care",
+   [
+    "Long-term care (per week)",
+    "Respite care (per week)",
+    "Convalescent care (per week)"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Hairdresser",
+    "Chiropody",
+    "Tour of the home"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "What are your visiting hours?",
+   "e.g. 10am to 8pm"
+  ],
+  [
+   "Do you take Fair Deal?",
+   "e.g. Yes"
+  ],
+  [
+   "Have you any beds?",
+   "e.g. The manager will ring you back"
+  ],
+  [
+   "Can I book a tour?",
+   "e.g. Yes, weekdays"
+  ],
+  [
+   "Can I speak to my mother?",
+   "e.g. ANSR takes a message for the nurse in charge"
+  ],
+  [
+   "Do you do respite?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Family asking about a place",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants to book a tour",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Family asking about a resident",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Complaint or concern about care",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a job",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

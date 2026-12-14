@@ -1,0 +1,123 @@
+{
+ "id": "golf",
+ "g": "Events & leisure",
+ "l": "Golf club & leisure centre",
+ "n": "Members' details are never given out.",
+ "d": [
+  [
+   "Facilities",
+   "e.g. 18 holes, driving range, gym, pool"
+  ],
+  [
+   "Visitor tee times",
+   "e.g. Weekdays, weekends after 2pm"
+  ],
+  [
+   "Membership",
+   "e.g. Waiting list for full; 5-day available"
+  ],
+  [
+   "Lessons",
+   "e.g. PGA pro, book ahead"
+  ],
+  [
+   "Societies & classics",
+   "e.g. Yes, packages"
+  ],
+  [
+   "Dress code",
+   "e.g. Smart casual, no jeans on the course"
+  ]
+ ],
+ "c": [
+  [
+   "Golf",
+   [
+    "Green fee (weekday)",
+    "Green fee (weekend)",
+    "Buggy hire",
+    "Driving range bucket"
+   ]
+  ],
+  [
+   "Lessons",
+   [
+    "Lesson (30 min)",
+    "Junior lesson"
+   ]
+  ],
+  [
+   "Leisure",
+   [
+    "Day pass (gym & pool)",
+    "Swim lessons (block)",
+    "Society package (per person)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can I book a tee time?",
+   "e.g. Yes"
+  ],
+  [
+   "How much is a green fee?",
+   "e.g. €50 weekday"
+  ],
+  [
+   "How do I become a member?",
+   "e.g. The office will ring you"
+  ],
+  [
+   "Do you do lessons?",
+   "e.g. Yes, with the pro"
+  ],
+  [
+   "Is there a dress code?",
+   "e.g. Smart casual"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a tee time",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Membership enquiry",
+   "msg",
+   [
+    "msg",
+    "quote"
+   ]
+  ],
+  [
+   "Society or classic",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Lessons",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

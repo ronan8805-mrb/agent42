@@ -1,0 +1,124 @@
+{
+ "id": "cardealer",
+ "g": "Motor & trades",
+ "l": "Car dealership",
+ "n": "Never agree a price, trade-in value or finance on the phone: take details for the sales team.",
+ "d": [
+  [
+   "New, used or both?",
+   "e.g. Both"
+  ],
+  [
+   "Brands",
+   "e.g. Toyota main dealer"
+  ],
+  [
+   "Trade-ins?",
+   "e.g. Yes"
+  ],
+  [
+   "Finance",
+   "e.g. PCP and hire purchase"
+  ],
+  [
+   "Test drives",
+   "e.g. Book ahead, bring licence"
+  ],
+  [
+   "Warranty on used",
+   "e.g. 1 year"
+  ],
+  [
+   "Service department?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Sales",
+   [
+    "Test drive",
+    "Trade-in valuation",
+    "Finance quote"
+   ]
+  ],
+  [
+   "Service",
+   [
+    "Full service",
+    "NCT prep",
+    "Tyres",
+    "Car wash"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Is the car still for sale?",
+   "e.g. ANSR takes the details for sales"
+  ],
+  [
+   "Can I book a test drive?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you take trade-ins?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you do finance?",
+   "e.g. PCP and HP"
+  ],
+  [
+   "Can I book a service?",
+   "e.g. Yes"
+  ],
+  [
+   "Is there a warranty?",
+   "e.g. 1 year on used"
+  ]
+ ],
+ "r": [
+  [
+   "Interested in a car",
+   "msg",
+   [
+    "msg",
+    "put",
+    "book"
+   ]
+  ],
+  [
+   "Wants a test drive",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a service",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Problem with a car they bought",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

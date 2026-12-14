@@ -1,0 +1,103 @@
+{
+ "id": "chimney",
+ "g": "Home services",
+ "l": "Chimney sweep",
+ "n": "Chimney fire: tell them to ring 112 now and get everyone out. Carbon monoxide alarm going off: get everyone out, ring 112.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Meath and Louth"
+  ],
+  [
+   "Certificate given?",
+   "e.g. Yes, for insurance"
+  ],
+  [
+   "Mess-free?",
+   "e.g. Sheets and vacuum"
+  ],
+  [
+   "Stove installs?",
+   "e.g. Yes"
+  ],
+  [
+   "Busiest months",
+   "e.g. Sept–Nov, book early"
+  ]
+ ],
+ "c": [
+  [
+   "Sweeping",
+   [
+    "Chimney sweep",
+    "Stove sweep",
+    "Two chimneys"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Chimney cowl fitted",
+    "Smoke test",
+    "Bird nest removal",
+    "CO alarm fitted"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to sweep a chimney?",
+   "e.g. €70"
+  ],
+  [
+   "Do you give a certificate?",
+   "e.g. Yes"
+  ],
+  [
+   "Is it messy?",
+   "e.g. No, sheets and vacuum"
+  ],
+  [
+   "Can you remove a bird's nest?",
+   "e.g. Yes"
+  ],
+  [
+   "When's your next slot?",
+   "e.g. ANSR checks the diary"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a sweep",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Chimney fire or CO alarm",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Smoke coming into the room",
+   "put",
+   [
+    "put",
+    "book"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

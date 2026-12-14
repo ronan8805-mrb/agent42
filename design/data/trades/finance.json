@@ -1,0 +1,102 @@
+{
+ "id": "finance",
+ "g": "Professional & services",
+ "l": "Financial advisor",
+ "n": "Never give financial advice on the phone: book a meeting. Regulated by the Central Bank: say so if asked.",
+ "d": [
+  [
+   "Services",
+   "e.g. Pensions, investments, protection, retirement planning"
+  ],
+  [
+   "First meeting",
+   "e.g. Free, 45 minutes"
+  ],
+  [
+   "Fees",
+   "e.g. Fee or commission, explained at the first meeting"
+  ],
+  [
+   "Central Bank regulated?",
+   "e.g. Yes"
+  ],
+  [
+   "Meetings in office or online?",
+   "e.g. Both"
+  ]
+ ],
+ "c": [
+  [
+   "Meetings",
+   [
+    "First meeting",
+    "Review meeting",
+    "Online meeting"
+   ]
+  ],
+  [
+   "Planning",
+   [
+    "Retirement plan",
+    "Pension review",
+    "Investment review"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can I book a meeting?",
+   "e.g. Yes, first one is free"
+  ],
+  [
+   "How do you charge?",
+   "e.g. Explained at the first meeting"
+  ],
+  [
+   "Can you look at my pension?",
+   "e.g. Yes"
+  ],
+  [
+   "Are you regulated?",
+   "e.g. Yes, Central Bank"
+  ],
+  [
+   "Can we meet online?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a meeting",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Existing client question",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Asks for advice on the phone",
+   "msg",
+   [
+    "msg",
+    "book"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

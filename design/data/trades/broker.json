@@ -1,0 +1,110 @@
+{
+ "id": "broker",
+ "g": "Professional & services",
+ "l": "Insurance & mortgage broker",
+ "n": "Never give financial advice or quote a premium or rate on the phone: take details for an adviser. Regulated by the Central Bank: say so if asked.",
+ "d": [
+  [
+   "Products",
+   "e.g. Home, car, business, life, mortgages"
+  ],
+  [
+   "Central Bank regulated?",
+   "e.g. Yes"
+  ],
+  [
+   "Free mortgage meeting?",
+   "e.g. Yes, 30 minutes"
+  ],
+  [
+   "Claims help?",
+   "e.g. Yes"
+  ],
+  [
+   "Office hours",
+   "e.g. Mon–Fri 9–5:30"
+  ]
+ ],
+ "c": [
+  [
+   "Meetings",
+   [
+    "Mortgage meeting",
+    "Insurance review",
+    "Pension review"
+   ]
+  ],
+  [
+   "Quotes",
+   [
+    "Car insurance quote",
+    "Home insurance quote",
+    "Business insurance quote",
+    "Life cover quote"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can you get me a car insurance quote?",
+   "e.g. ANSR takes your details for an adviser"
+  ],
+  [
+   "Can I book a mortgage meeting?",
+   "e.g. Yes, free 30 minutes"
+  ],
+  [
+   "I need to make a claim",
+   "e.g. ANSR flags it to the claims team"
+  ],
+  [
+   "Are you regulated?",
+   "e.g. Yes, by the Central Bank"
+  ],
+  [
+   "When is my renewal?",
+   "e.g. An adviser will ring you"
+  ]
+ ],
+ "r": [
+  [
+   "Quote request",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Mortgage meeting",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Claim or accident",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Policy change or renewal",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

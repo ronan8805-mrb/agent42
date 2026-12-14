@@ -1,0 +1,107 @@
+{
+ "id": "storage",
+ "g": "Professional & services",
+ "l": "Self storage",
+ "n": "Never give out access codes or unit numbers on the phone.",
+ "d": [
+  [
+   "Unit sizes",
+   "e.g. 25 to 200 sq ft"
+  ],
+  [
+   "Access hours",
+   "e.g. 7am–9pm, 7 days"
+  ],
+  [
+   "Minimum term",
+   "e.g. 2 weeks"
+  ],
+  [
+   "Security",
+   "e.g. CCTV, PIN access, alarmed"
+  ],
+  [
+   "Insurance",
+   "e.g. Included up to €2,000"
+  ],
+  [
+   "Business storage?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Units",
+   [
+    "25 sq ft (per week)",
+    "50 sq ft (per week)",
+    "100 sq ft (per week)",
+    "200 sq ft (per week)"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Boxes (pack of 10)",
+    "Padlock",
+    "Van hire"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a unit?",
+   "e.g. From €20 a week"
+  ],
+  [
+   "What sizes do you have?",
+   "e.g. 25 to 200 sq ft"
+  ],
+  [
+   "When can I get in?",
+   "e.g. 7am–9pm every day"
+  ],
+  [
+   "Is it insured?",
+   "e.g. Included up to €2,000"
+  ],
+  [
+   "Is there a minimum?",
+   "e.g. 2 weeks"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a unit",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Can't get access",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Ending a rental",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,117 @@
+{
+ "id": "carpet",
+ "g": "Home services",
+ "l": "Window, carpet & upholstery cleaning",
+ "n": "Never promise a stain will come out: say the team will check it.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. Louth and Meath"
+  ],
+  [
+   "Services",
+   "e.g. Windows, carpets, sofas, gutters, power washing"
+  ],
+  [
+   "Drying time",
+   "e.g. 2–4 hours"
+  ],
+  [
+   "Minimum charge",
+   "e.g. €80"
+  ],
+  [
+   "Regular window cleaning?",
+   "e.g. Every 4 or 8 weeks"
+  ],
+  [
+   "Business contracts?",
+   "e.g. Yes"
+  ]
+ ],
+ "c": [
+  [
+   "Carpets",
+   [
+    "Carpet (per room)",
+    "Stairs & landing",
+    "Rug cleaning",
+    "Stain treatment"
+   ]
+  ],
+  [
+   "Upholstery",
+   [
+    "2-seater sofa",
+    "3-seater sofa",
+    "Armchair",
+    "Mattress"
+   ]
+  ],
+  [
+   "Windows & outside",
+   [
+    "Window cleaning (house)",
+    "Gutter clearing",
+    "Power washing (driveway)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to clean a carpet?",
+   "e.g. €50 a room"
+  ],
+  [
+   "How long does it take to dry?",
+   "e.g. 2–4 hours"
+  ],
+  [
+   "Can you get the stain out?",
+   "e.g. We'll do our best"
+  ],
+  [
+   "Do you do regular window cleaning?",
+   "e.g. Every 4 or 8 weeks"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Louth and Meath"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a booking",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Business contract",
+   "quote",
+   [
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Unhappy with a clean",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

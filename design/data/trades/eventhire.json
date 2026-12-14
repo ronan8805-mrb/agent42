@@ -1,0 +1,115 @@
+{
+ "id": "eventhire",
+ "g": "Events & leisure",
+ "l": "Event hire",
+ "n": "Never confirm stock is free without checking: take the date and address for the team.",
+ "d": [
+  [
+   "What you hire",
+   "e.g. Marquees, bouncy castles, DJs, tables & chairs"
+  ],
+  [
+   "Areas covered",
+   "e.g. Louth, Meath, Dublin"
+  ],
+  [
+   "Delivery & set-up",
+   "e.g. Included"
+  ],
+  [
+   "Insured?",
+   "e.g. Yes, public liability"
+  ],
+  [
+   "Deposit",
+   "e.g. 30%"
+  ],
+  [
+   "Bad weather policy",
+   "e.g. Free move to another date"
+  ]
+ ],
+ "c": [
+  [
+   "Kids",
+   [
+    "Bouncy castle (day)",
+    "Slide",
+    "Face painter"
+   ]
+  ],
+  [
+   "Marquees",
+   [
+    "Marquee (per day)",
+    "Tables & chairs (per 10)",
+    "Heaters",
+    "Lighting"
+   ]
+  ],
+  [
+   "Entertainment",
+   [
+    "DJ (evening)",
+    "Photo booth",
+    "Karaoke"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a bouncy castle?",
+   "e.g. From €100 a day"
+  ],
+  [
+   "Is it free on Saturday?",
+   "e.g. ANSR takes your details"
+  ],
+  [
+   "Do you set it up?",
+   "e.g. Yes"
+  ],
+  [
+   "What if it rains?",
+   "e.g. Free move to another date"
+  ],
+  [
+   "Are you insured?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to book",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Problem on the day",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Cancelling",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

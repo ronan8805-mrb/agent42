@@ -1,0 +1,159 @@
+{
+ "id": "optician",
+ "g": "Health",
+ "l": "Optician",
+ "n": "Never give medical advice. Sudden loss of sight, flashes and floaters, or an eye injury: tell them to go to the eye emergency department or ring 112 now, then flag_urgent.",
+ "d": [
+  [
+   "Eye tests for children?",
+   "e.g. Yes, from age 4"
+  ],
+  [
+   "PRSI / medical card eye tests?",
+   "e.g. Yes, PRSI eye test free if eligible"
+  ],
+  [
+   "Contact lens fittings?",
+   "e.g. Yes, trial lenses included"
+  ],
+  [
+   "How long is an eye test?",
+   "e.g. 30 minutes"
+  ],
+  [
+   "Glasses ready in",
+   "e.g. 7–10 days"
+  ],
+  [
+   "Repairs while you wait?",
+   "e.g. Small repairs free"
+  ],
+  [
+   "Brands stocked",
+   "e.g. Ray-Ban, Oakley, own brand"
+  ],
+  [
+   "Payment & finance",
+   "e.g. Card, cash, pay in 3"
+  ],
+  [
+   "Parking & access",
+   "e.g. Free parking, step-free"
+  ]
+ ],
+ "c": [
+  [
+   "Eye tests",
+   [
+    "Adult eye test",
+    "Child eye test",
+    "PRSI eye test",
+    "Medical card eye test",
+    "Contact lens check"
+   ]
+  ],
+  [
+   "Glasses",
+   [
+    "Single vision lenses",
+    "Varifocal lenses",
+    "Frames from",
+    "Sunglasses",
+    "Glasses repair"
+   ]
+  ],
+  [
+   "Contact lenses",
+   [
+    "Contact lens fitting",
+    "Monthly lenses (per month)",
+    "Daily lenses (per month)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is an eye test?",
+   "e.g. €30, free with PRSI"
+  ],
+  [
+   "Can I use my PRSI?",
+   "e.g. Yes, bring your PPS number"
+  ],
+  [
+   "How long until my glasses are ready?",
+   "e.g. 7–10 days"
+  ],
+  [
+   "Can you fix my glasses?",
+   "e.g. Yes, small repairs free"
+  ],
+  [
+   "Do you do contact lenses?",
+   "e.g. Yes, fittings on Tuesdays"
+  ],
+  [
+   "Do you see children?",
+   "e.g. Yes, from age 4"
+  ],
+  [
+   "Are my glasses ready?",
+   "e.g. ANSR takes your name and the team texts you"
+  ],
+  [
+   "What are your opening hours?",
+   "e.g. Mon–Sat 9–6"
+  ]
+ ],
+ "r": [
+  [
+   "Wants an eye test",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Asks if their glasses are ready",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Broken glasses or lost lens",
+   "book",
+   [
+    "book",
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sudden vision loss, flashes, eye injury",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Complaint about glasses",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

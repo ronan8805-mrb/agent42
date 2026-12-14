@@ -1,0 +1,1306 @@
+## Source for the trades added on 14 Dec 2026. design/data/make-trades.py turns each block into
+## design/data/trades/<id>.json plus its sample dashboard and insights.
+## Format: @id | group | label   n: note for the agent   d: setup detail | hint   q: caller question | hint
+##         c: Category: item, item, ...   r: call rule | default action | allowed actions   w: what a win is | diary word | job noun
+
+@optician | Health | Optician
+n: Never give medical advice. Sudden loss of sight, flashes and floaters, or an eye injury: tell them to go to the eye emergency department or ring 112 now, then flag_urgent.
+d: Eye tests for children? | e.g. Yes, from age 4
+d: PRSI / medical card eye tests? | e.g. Yes, PRSI eye test free if eligible
+d: Contact lens fittings? | e.g. Yes, trial lenses included
+d: How long is an eye test? | e.g. 30 minutes
+d: Glasses ready in | e.g. 7–10 days
+d: Repairs while you wait? | e.g. Small repairs free
+d: Brands stocked | e.g. Ray-Ban, Oakley, own brand
+d: Payment & finance | e.g. Card, cash, pay in 3
+d: Parking & access | e.g. Free parking, step-free
+c: Eye tests: Adult eye test, Child eye test, PRSI eye test, Medical card eye test, Contact lens check
+c: Glasses: Single vision lenses, Varifocal lenses, Frames from, Sunglasses, Glasses repair
+c: Contact lenses: Contact lens fitting, Monthly lenses (per month), Daily lenses (per month)
+q: How much is an eye test? | e.g. €30, free with PRSI
+q: Can I use my PRSI? | e.g. Yes, bring your PPS number
+q: How long until my glasses are ready? | e.g. 7–10 days
+q: Can you fix my glasses? | e.g. Yes, small repairs free
+q: Do you do contact lenses? | e.g. Yes, fittings on Tuesdays
+q: Do you see children? | e.g. Yes, from age 4
+q: Are my glasses ready? | e.g. ANSR takes your name and the team texts you
+q: What are your opening hours? | e.g. Mon–Sat 9–6
+r: Wants an eye test | book | book,msg
+r: Asks if their glasses are ready | msg | msg,put
+r: Broken glasses or lost lens | book | book,msg,put
+r: Sudden vision loss, flashes, eye injury | emerg | emerg,put
+r: Complaint about glasses | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Eye tests booked | Appointments | eye test
+
+@chiro | Health | Chiropractor & osteopath
+n: Never diagnose. Chest pain, numbness down both legs, loss of bladder or bowel control, or a bad fall: tell them to ring 112 now, then flag_urgent.
+d: Therapies offered | e.g. Chiropractic, osteopathy, sports massage
+d: First visit length | e.g. 45 minutes, includes assessment
+d: Follow-up length | e.g. 20 minutes
+d: Health insurance cover? | e.g. Vhi, Laya, Irish Life receipts given
+d: Need a GP referral? | e.g. No
+d: What to wear | e.g. Loose comfortable clothes
+d: Cancellation policy | e.g. 24 hours notice or full fee
+d: Payment | e.g. Card, cash
+c: Treatments: First consultation, Follow-up treatment, Sports massage (30 min), Sports massage (60 min)
+c: Packages: Block of 3 treatments, Block of 6 treatments
+c: Extras: Dry needling, Posture assessment, Orthotics assessment
+q: How much is a first visit? | e.g. €65 including assessment
+q: Is it covered by my health insurance? | e.g. Yes, we give receipts to claim back
+q: Do I need a referral? | e.g. No
+q: How many sessions will I need? | e.g. The practitioner tells you after the first visit
+q: Can you see me today? | e.g. ANSR checks the diary
+q: What should I wear? | e.g. Loose clothes
+q: What's your cancellation policy? | e.g. 24 hours notice
+r: Wants an appointment | book | book,msg
+r: Severe pain after a fall or accident | put | put,emerg,msg
+r: Loss of bladder control or chest pain | emerg | emerg,put
+r: Insurance or receipt question | msg | msg
+r: Cancelling or moving an appointment | book | book,msg
+r: Sales or marketing call | block | block,msg
+w: Appointments booked | Appointments | treatment
+
+@podiatry | Health | Podiatrist & chiropodist
+n: Never diagnose. A diabetic foot that is red, hot, swollen or has a wound that won't heal: flag_urgent and tell them to contact their GP today.
+d: Home visits? | e.g. Yes, Drogheda area, extra €15
+d: Diabetic foot care? | e.g. Yes, HSE-registered
+d: Medical card accepted? | e.g. Yes, for eligible treatments
+d: Appointment length | e.g. 30 minutes
+d: Nail surgery? | e.g. Yes, local anaesthetic
+d: Orthotics made here? | e.g. Yes, custom orthotics in 2 weeks
+d: Payment | e.g. Card, cash
+c: Treatments: General chiropody, Nail cutting, Corn & callus removal, Verruca treatment, Ingrown toenail treatment
+c: Diabetic care: Diabetic foot check, Diabetic foot treatment
+c: Other: Biomechanical assessment, Custom orthotics, Home visit (extra)
+q: How much is a chiropody appointment? | e.g. €50
+q: Do you do home visits? | e.g. Yes, in Drogheda
+q: Do you take the medical card? | e.g. Yes, for some treatments
+q: Can you treat an ingrown toenail? | e.g. Yes
+q: Do you make orthotics? | e.g. Yes, custom insoles
+q: Can I get in this week? | e.g. ANSR checks the diary
+r: Wants an appointment | book | book,msg
+r: Diabetic foot wound or infection | put | put,msg
+r: Wants a home visit | book | book,quote,msg
+r: Cancelling or moving an appointment | book | book,msg
+r: Sales or marketing call | block | block,msg
+w: Appointments booked | Appointments | appointment
+
+@counsel | Health | Counsellor & psychotherapist
+n: Be calm and gentle. Never counsel on the phone. If anyone mentions suicide, self-harm or being in danger, tell them to ring 112, or the Samaritans free on 116 123 any time, and flag_urgent. Never discuss any other client.
+d: Types of therapy | e.g. Counselling, CBT, couples therapy
+d: Online sessions? | e.g. Yes, by video
+d: Session length | e.g. 50 minutes
+d: Reduced rates? | e.g. Yes, for students and unwaged
+d: Accredited with | e.g. IACP
+d: Waiting list | e.g. About 2 weeks
+d: Cancellation policy | e.g. 48 hours or full fee
+c: Sessions: Individual session, Couples session, Online session, Reduced-rate session
+c: Assessments: Initial assessment
+q: How much is a session? | e.g. €70, reduced rates available
+q: Do you do online sessions? | e.g. Yes, by video
+q: How soon can I start? | e.g. About 2 weeks
+q: Do you see couples? | e.g. Yes
+q: Is it confidential? | e.g. Yes, completely
+q: Are you accredited? | e.g. IACP accredited
+r: Wants to start counselling | book | book,msg
+r: Mentions suicide, self-harm or danger | emerg | emerg,put
+r: Existing client cancelling or moving | book | book,msg
+r: Asks about another client | block | block,msg
+r: Sales or marketing call | block | block,msg
+w: Sessions booked | Sessions | session
+
+@aesthetics | Health | Aesthetics clinic
+n: Never give medical advice or promise results. Every injectable needs a consultation first. Swelling, breathing trouble or a bad reaction after a treatment: tell them to ring 112 if severe, and flag_urgent.
+d: Treatments offered | e.g. Anti-wrinkle, fillers, skin boosters, laser
+d: Who does injectables? | e.g. Doctor or registered nurse
+d: Consultation needed? | e.g. Yes, free 15-minute consult
+d: Consultation fee | e.g. Free, or €30 off your treatment
+d: Deposit to book | e.g. €50
+d: Minimum age | e.g. 18
+d: Aftercare included? | e.g. Free 2-week review
+d: Payment & finance | e.g. Card, pay in 3
+c: Injectables: Anti-wrinkle (1 area), Anti-wrinkle (3 areas), Lip filler (0.5ml), Lip filler (1ml), Cheek filler, Skin booster
+c: Skin: Chemical peel, Microneedling, HydraFacial, Laser hair removal (small area)
+c: Consultations: Consultation, Review appointment
+q: How much is anti-wrinkle? | e.g. From €180 for one area
+q: Do I need a consultation first? | e.g. Yes, free 15 minutes
+q: Who does the injections? | e.g. A doctor
+q: How long do results last? | e.g. The practitioner explains at consultation
+q: Do you need a deposit? | e.g. €50 to book
+q: Have you any offers? | e.g. Ask about our monthly offer
+r: Wants a consultation or treatment | book | book,msg
+r: Bad reaction after a treatment | put | put,emerg,msg
+r: Under 18 | block | block,msg
+r: Asks for medical advice | msg | msg
+r: Cancelling or moving | book | book,msg
+r: Sales or marketing call | block | block,msg
+w: Consultations booked | Appointments | treatment
+
+@pharmacy | Health | Pharmacy
+n: Never give dosing or medical advice beyond what the pharmacy has set. Overdose, poisoning or a severe reaction: tell them to ring 112 now, then flag_urgent.
+d: Prescription ready in | e.g. 2 hours, same day
+d: Repeat prescriptions by phone? | e.g. Yes, ANSR takes the request
+d: Delivery? | e.g. Free local delivery over 60s
+d: Vaccinations | e.g. Flu, Covid, travel
+d: Services | e.g. Blood pressure check, ear piercing, emergency contraception
+d: Medical card & DPS? | e.g. Yes
+d: Opening hours & late night | e.g. Mon–Sat 9–7, Sun 12–5
+c: Services: Flu vaccine, Blood pressure check, Ear piercing, Travel vaccine consultation, Weight check
+c: Health checks: Cholesterol test, Blood sugar test
+c: Delivery: Prescription delivery
+q: Is my prescription ready? | e.g. ANSR takes your name and the team rings back
+q: Can I order a repeat prescription? | e.g. Yes, give your name and medicines
+q: Do you deliver? | e.g. Yes, free locally
+q: Can I get a flu vaccine? | e.g. Yes, book or walk in
+q: Are you open late? | e.g. Until 9 on Thursdays
+q: Do you take the medical card? | e.g. Yes
+r: Repeat prescription request | msg | msg,put
+r: Is my prescription ready | msg | msg
+r: Vaccine appointment | book | book,msg
+r: Overdose, poisoning or severe reaction | emerg | emerg,put
+r: Delivery request | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Requests taken | Appointments | request
+
+@homecare | Health | Home care provider
+n: Be calm and kind. A client fallen, unwell or not answering: if anyone is in danger tell them to ring 112 now, then flag_urgent. Never discuss a client with anyone who isn't their family contact.
+d: Areas covered | e.g. Louth, Meath, north Dublin
+d: Types of care | e.g. Personal care, companionship, overnight, respite
+d: HSE home support provider? | e.g. Yes, approved provider
+d: Minimum visit | e.g. 1 hour
+d: Assessment visit | e.g. Free home assessment
+d: Start time for new clients | e.g. Within a week
+d: Carers trained in | e.g. QQI Level 5, manual handling, dementia care
+d: Out-of-hours number | e.g. On-call manager 24/7
+c: Care: Home care (per hour), Evening & weekend (per hour), Overnight care, Live-in care (per week)
+c: Other: Companionship (per hour), Respite care, Free home assessment
+q: How much is home care per hour? | e.g. From €32 an hour
+q: Do you take HSE home support? | e.g. Yes
+q: How soon can care start? | e.g. Within a week
+q: Do you cover my area? | e.g. Louth and Meath
+q: Do you do overnight care? | e.g. Yes
+q: Can I change my carer's visit time? | e.g. ANSR takes a message for the office
+r: New family enquiring about care | quote | quote,book,msg
+r: Client fallen, unwell or not answering | emerg | emerg,put
+r: Carer late or didn't turn up | put | put,msg
+r: Changing or cancelling a visit | msg | msg,put
+r: Wants to work as a carer | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Enquiries taken | Visits | care enquiry
+
+@nursing | Health | Nursing home
+n: Be calm and kind. Never give out any resident's health information on the phone. Emergencies: tell them to ring 112. Families asking about a resident get a call back from the nurse in charge.
+d: Visiting hours | e.g. 10am–8pm, protected mealtimes
+d: Fair Deal (NHSS) accepted? | e.g. Yes
+d: Types of care | e.g. Long-term, respite, dementia, convalescent
+d: Beds available? | e.g. Waiting list, ring the manager
+d: Can families book a tour? | e.g. Yes, weekdays
+d: HIQA inspected? | e.g. Yes, report on hiqa.ie
+c: Care: Long-term care (per week), Respite care (per week), Convalescent care (per week)
+c: Other: Hairdresser, Chiropody, Tour of the home
+q: What are your visiting hours? | e.g. 10am to 8pm
+q: Do you take Fair Deal? | e.g. Yes
+q: Have you any beds? | e.g. The manager will ring you back
+q: Can I book a tour? | e.g. Yes, weekdays
+q: Can I speak to my mother? | e.g. ANSR takes a message for the nurse in charge
+q: Do you do respite? | e.g. Yes
+r: Family asking about a place | quote | quote,book,msg
+r: Wants to book a tour | book | book,msg
+r: Family asking about a resident | msg | msg,put
+r: Complaint or concern about care | put | put,msg
+r: Wants a job | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Enquiries taken | Tours | enquiry
+
+@hearing | Health | Hearing aids & audiology
+n: Sudden hearing loss in one ear is urgent: tell them to see their GP or ED today and flag_urgent.
+d: Free hearing test? | e.g. Yes, 45 minutes
+d: PRSI hearing aid grant? | e.g. Yes, we handle the paperwork
+d: Medical card (HSE) hearing aids? | e.g. Yes
+d: Home visits? | e.g. Yes, for the housebound
+d: Brands | e.g. Phonak, Oticon
+d: Trial period | e.g. 30-day trial
+d: Repairs & batteries | e.g. Batteries posted free
+c: Tests: Hearing test, Child hearing test, Tinnitus assessment
+c: Hearing aids: Hearing aids (pair) from, Hearing aid repair, Batteries (pack)
+c: Other: Ear wax removal, Swim plugs, Home visit
+q: Is the hearing test free? | e.g. Yes
+q: Can I use my PRSI? | e.g. Yes, up to €1,000 off a pair
+q: Do you do ear wax removal? | e.g. Yes, €60
+q: Can you fix my hearing aid? | e.g. Yes, bring it in
+q: Do you do home visits? | e.g. Yes
+q: Can I try them first? | e.g. 30-day trial
+r: Wants a hearing test | book | book,msg
+r: Ear wax removal | book | book,msg
+r: Hearing aid broken or lost | book | book,msg,put
+r: Sudden hearing loss | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Appointments booked | Appointments | appointment
+
+@therapy | Health | Speech & occupational therapy
+n: Never diagnose or give therapy advice. Parents get a call back from the therapist.
+d: Therapies | e.g. Speech & language, occupational therapy
+d: Ages seen | e.g. Children 2–18
+d: Assessment length | e.g. 90 minutes
+d: Online sessions? | e.g. Yes
+d: Waiting list | e.g. About 4 weeks
+d: Reports for schools? | e.g. Yes, written report €150
+d: Health insurance? | e.g. Receipts for claims
+c: Assessments: Speech & language assessment, OT assessment, Written report
+c: Therapy: Therapy session, Online session, School visit
+q: How much is an assessment? | e.g. €180
+q: How long is the waiting list? | e.g. About 4 weeks
+q: Do you do online sessions? | e.g. Yes
+q: Do you write reports for school? | e.g. Yes
+q: What ages do you see? | e.g. 2 to 18
+q: Is it covered by insurance? | e.g. Receipts for claims
+r: New parent wants an assessment | book | book,msg,quote
+r: Existing client moving a session | book | book,msg
+r: Asks for advice about their child | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Assessments booked | Sessions | assessment
+
+@clinic | Health | Private clinic
+n: Never diagnose or give results on the phone. Medical emergencies: tell them to ring 112 now, then flag_urgent. Results are always given by a clinician.
+d: Services | e.g. Dermatology, scans, minor surgery, blood tests
+d: Consultants | e.g. Dr Byrne (dermatology) Tue & Thu
+d: Referral needed? | e.g. No for most, yes for scans
+d: Health insurance | e.g. Vhi, Laya, Irish Life approved
+d: Results by | e.g. Phone call from the clinic in 5 days
+d: Waiting time | e.g. 1–2 weeks
+d: Payment | e.g. Card, insurance direct
+c: Consultations: Consultant consultation, Follow-up consultation, Video consultation
+c: Tests & scans: Blood test, Ultrasound scan, Skin check (mole map), ECG
+c: Procedures: Minor surgery, Mole removal
+q: How much is a consultation? | e.g. €200
+q: Do I need a referral? | e.g. Not for most appointments
+q: Does my insurance cover it? | e.g. Most plans, check your policy
+q: When will I get my results? | e.g. The clinic rings in about 5 days
+q: How soon can I be seen? | e.g. 1–2 weeks
+q: Do you do video consultations? | e.g. Yes
+r: Wants an appointment | book | book,msg
+r: Asking for results | msg | msg,put
+r: Medical emergency | emerg | emerg,put
+r: Insurance or billing question | msg | msg
+r: Cancelling or moving | book | book,msg
+r: Sales or marketing call | block | block,msg
+w: Appointments booked | Appointments | appointment
+
+@tattoo | Beauty & wellness | Tattoo & piercing
+n: Never book anyone under 18 for a tattoo. Piercing under 16 needs a parent there with ID. An infected tattoo or piercing that is very red, hot or spreading: tell them to see their GP.
+d: Artists | e.g. Mark (realism), Sinéad (fine line)
+d: Walk-ins? | e.g. Saturdays for small pieces
+d: Deposit | e.g. €50, comes off the price
+d: Minimum charge | e.g. €60
+d: Consultations | e.g. Free, 15 minutes
+d: ID needed | e.g. Photo ID for everyone
+d: Aftercare | e.g. Free touch-up within 6 weeks
+c: Tattoos: Minimum charge, Small tattoo, Half day session, Full day session, Cover-up consultation
+c: Piercings: Ear lobe, Helix, Nose, Septum, Belly button
+c: Other: Jewellery change, Laser removal consultation
+q: How much for a small tattoo? | e.g. From €60
+q: Do you take walk-ins? | e.g. Saturdays for small pieces
+q: How much is the deposit? | e.g. €50
+q: What age do I need to be? | e.g. 18 for tattoos, 16 for piercings with a parent
+q: Can I see an artist about a design? | e.g. Yes, free consultation
+q: Do you do cover-ups? | e.g. Yes, consultation first
+r: Wants a tattoo or consultation | book | book,quote,msg
+r: Wants a piercing | book | book,msg
+r: Under 18 for a tattoo | block | block,msg
+r: Problem with healing | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Sessions booked | Appointments | session
+
+@lashes | Beauty & wellness | Tanning, lashes & brows
+n: A patch test is needed 48 hours before lash and brow tints. Never book a tint without one.
+d: Patch test needed? | e.g. Yes, 48 hours before
+d: Sunbed rules | e.g. Over 18 only, skin type check
+d: Spray tan prep | e.g. Exfoliate, no moisturiser on the day
+d: Infills within | e.g. 3 weeks
+d: Cancellation policy | e.g. 24 hours or €10 fee
+c: Lashes: Classic lash extensions, Russian volume, Lash infill, Lash lift & tint, Lash removal
+c: Brows: Brow wax & tint, Brow lamination, HD brows
+c: Tanning: Spray tan, Sunbed (6 min), Sunbed course
+q: How much is a lash lift? | e.g. €45
+q: Do I need a patch test? | e.g. Yes, 48 hours before
+q: How long do extensions last? | e.g. Infill every 3 weeks
+q: How do I prepare for a spray tan? | e.g. Exfoliate the day before
+q: Can I get in today? | e.g. ANSR checks the diary
+r: Wants an appointment | book | book,msg
+r: Needs a patch test first | book | book,msg
+r: Reaction to a treatment | put | put,msg
+r: Under 18 for sunbeds | block | block,msg
+r: Sales or marketing call | block | block,msg
+w: Appointments booked | Appointments | appointment
+
+@pest | Home services | Pest control
+n: Never recommend chemicals. Wasp or bee stings with breathing trouble: tell them to ring 112 now.
+d: Areas covered | e.g. Louth, Meath, Monaghan
+d: Pests treated | e.g. Rats, mice, wasps, bed bugs, birds
+d: Same-day call-outs? | e.g. Yes, before 2pm
+d: Call-out charge | e.g. €95 includes first treatment
+d: Visits per treatment | e.g. 3 visits for rodents
+d: Business contracts? | e.g. Yes, HACCP-compliant
+d: Guarantee | e.g. Free return visit within 30 days
+c: Domestic: Rats or mice (3 visits), Wasp nest, Bed bugs, Fleas, Ants, Bird proofing
+c: Commercial: Commercial contract (monthly), Food business inspection, Emergency call-out
+q: How much to get rid of mice? | e.g. €150 for 3 visits
+q: Can you come today? | e.g. Yes if booked before 2pm
+q: Do you do wasp nests? | e.g. Yes, €80
+q: Is it safe for kids and pets? | e.g. The technician will explain on the visit
+q: Do you do contracts for restaurants? | e.g. Yes
+q: Do you cover my area? | e.g. Louth and Meath
+r: Wants a call-out | book | book,quote,msg
+r: Food business with pests now | put | put,book,msg
+r: Business contract enquiry | quote | quote,msg
+r: Treatment didn't work | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Call-outs booked | Jobs | call-out
+
+@boiler | Home services | Heating & boiler service
+n: If they smell gas: tell them to get everyone out, not to use switches or flames, and ring Gas Networks Ireland on 1800 20 50 50 now. Then flag_urgent.
+d: Areas covered | e.g. Drogheda and 30km
+d: Gas, oil or both? | e.g. Both
+d: RGII registered? | e.g. Yes, gas installer
+d: OFTEC registered? | e.g. Yes, oil
+d: Emergency call-outs? | e.g. Yes, 7 days
+d: Service includes | e.g. Clean, safety check, flue test, cert
+d: Heat pump work? | e.g. Servicing only
+c: Servicing: Gas boiler service, Oil boiler service, Landlord gas safety cert, Heat pump service
+c: Repairs: Call-out (first hour), Emergency call-out, Boiler repair (per hour)
+c: Installs: New gas boiler, New oil boiler, Smart thermostat
+q: How much is a boiler service? | e.g. €110 gas, €130 oil
+q: My boiler isn't working, can you come today? | e.g. ANSR checks for an emergency slot
+q: Are you gas registered? | e.g. Yes, RGII
+q: Do you do landlord certs? | e.g. Yes
+q: How much is a new boiler? | e.g. We'll quote after a visit
+q: Do you cover my area? | e.g. Drogheda and 30km
+r: Smells gas | emerg | emerg,put
+r: No heat or hot water | put | put,book,msg
+r: Wants a service | book | book,msg
+r: Wants a new boiler | quote | quote,book,msg
+r: Sales or marketing call | block | block,msg
+w: Jobs booked | Jobs | job
+
+@solar | Home services | Solar & EV charger installer
+n: Never promise grant amounts or savings: say the surveyor confirms them. SEAI grants change, so say "currently" when quoting.
+d: Areas covered | e.g. Leinster
+d: SEAI registered? | e.g. Yes
+d: Grants handled? | e.g. We apply for you
+d: Survey | e.g. Free home survey
+d: Install time | e.g. 1–2 days
+d: Batteries? | e.g. Yes, 5kWh and 10kWh
+d: Finance | e.g. Green loan options
+d: Warranty | e.g. 25 years panels, 10 inverter
+c: Solar: Solar panels (4kWp) from, Solar panels (6kWp) from, Battery storage, Bird mesh
+c: EV chargers: Home EV charger installed, Commercial EV charger
+c: Other: Free survey, Solar service, Heat pump consultation
+q: How much are solar panels? | e.g. From €6,000 before grant
+q: Is there a grant? | e.g. Currently yes, SEAI, we apply for you
+q: How much is an EV charger? | e.g. From €899 installed
+q: Do you do batteries? | e.g. Yes
+q: How long does it take? | e.g. 1–2 days
+q: Do you cover my area? | e.g. Leinster
+r: Wants a quote or survey | book | book,quote,msg
+r: System not working | msg | msg,put
+r: Grant question | msg | msg,quote
+r: Commercial project | quote | quote,msg
+r: Sales or marketing call | block | block,msg
+w: Surveys booked | Surveys | survey
+
+@repair | Home services | Appliance & phone repair
+n: Never promise a fix before the item is checked.
+d: What you repair | e.g. Washing machines, ovens, phones, laptops
+d: Call-out or bring in? | e.g. Call-out for appliances, bring in phones
+d: Call-out charge | e.g. €70, comes off the repair
+d: Repair time | e.g. Phones same day
+d: Brands | e.g. Most brands, Apple and Samsung
+d: Warranty on repairs | e.g. 3 months
+d: Areas covered | e.g. Drogheda, Navan
+c: Phones & tablets: Phone screen repair, Phone battery, Charging port, Tablet screen
+c: Computers: Laptop repair (diagnosis), Virus removal, Data recovery
+c: Appliances: Appliance call-out, Washing machine repair, Oven repair, Dishwasher repair
+q: How much to fix a phone screen? | e.g. From €79
+q: Can you fix it today? | e.g. Most phones same day
+q: Do you call out for washing machines? | e.g. Yes, €70 call-out
+q: Is it worth fixing? | e.g. We'll tell you after checking it
+q: Is there a warranty? | e.g. 3 months
+q: Is my repair ready? | e.g. ANSR takes your name and the shop rings back
+r: Wants a repair or call-out | book | book,quote,msg
+r: Asks if their repair is ready | msg | msg
+r: Repair failed again | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Repairs booked | Jobs | repair
+
+@carpet | Home services | Window, carpet & upholstery cleaning
+n: Never promise a stain will come out: say the team will check it.
+d: Areas covered | e.g. Louth and Meath
+d: Services | e.g. Windows, carpets, sofas, gutters, power washing
+d: Drying time | e.g. 2–4 hours
+d: Minimum charge | e.g. €80
+d: Regular window cleaning? | e.g. Every 4 or 8 weeks
+d: Business contracts? | e.g. Yes
+c: Carpets: Carpet (per room), Stairs & landing, Rug cleaning, Stain treatment
+c: Upholstery: 2-seater sofa, 3-seater sofa, Armchair, Mattress
+c: Windows & outside: Window cleaning (house), Gutter clearing, Power washing (driveway)
+q: How much to clean a carpet? | e.g. €50 a room
+q: How long does it take to dry? | e.g. 2–4 hours
+q: Can you get the stain out? | e.g. We'll do our best
+q: Do you do regular window cleaning? | e.g. Every 4 or 8 weeks
+q: Do you cover my area? | e.g. Louth and Meath
+r: Wants a booking | book | book,quote,msg
+r: Business contract | quote | quote,msg
+r: Unhappy with a clean | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Jobs booked | Jobs | job
+
+@chimney | Home services | Chimney sweep
+n: Chimney fire: tell them to ring 112 now and get everyone out. Carbon monoxide alarm going off: get everyone out, ring 112.
+d: Areas covered | e.g. Meath and Louth
+d: Certificate given? | e.g. Yes, for insurance
+d: Mess-free? | e.g. Sheets and vacuum
+d: Stove installs? | e.g. Yes
+d: Busiest months | e.g. Sept–Nov, book early
+c: Sweeping: Chimney sweep, Stove sweep, Two chimneys
+c: Other: Chimney cowl fitted, Smoke test, Bird nest removal, CO alarm fitted
+q: How much to sweep a chimney? | e.g. €70
+q: Do you give a certificate? | e.g. Yes
+q: Is it messy? | e.g. No, sheets and vacuum
+q: Can you remove a bird's nest? | e.g. Yes
+q: When's your next slot? | e.g. ANSR checks the diary
+r: Wants a sweep | book | book,msg
+r: Chimney fire or CO alarm | emerg | emerg,put
+r: Smoke coming into the room | put | put,book
+r: Sales or marketing call | block | block,msg
+w: Sweeps booked | Jobs | sweep
+
+@security | Home services | Alarms, CCTV & security
+n: If a break-in is happening now: tell them to ring 112. Never give out alarm codes or account details on the phone.
+d: Services | e.g. Alarms, CCTV, monitoring, security guards
+d: PSA licensed? | e.g. Yes
+d: Monitoring centre? | e.g. 24/7 monitored
+d: Free survey? | e.g. Yes
+d: Areas covered | e.g. Leinster
+d: Call-out for faults | e.g. 24 hours
+c: Alarms: Alarm system installed, Alarm service, Monitoring (per month)
+c: CCTV: CCTV (4 cameras) installed, Video doorbell, CCTV service
+c: Guarding: Security guard (per hour), Key holding (per month)
+q: How much is an alarm? | e.g. From €650 installed
+q: Do you do monitoring? | e.g. Yes, 24/7
+q: My alarm keeps going off, can you come? | e.g. ANSR books a call-out
+q: Are you PSA licensed? | e.g. Yes
+q: Do you do security guards? | e.g. Yes, for sites and events
+r: Wants a quote or survey | book | book,quote,msg
+r: Alarm fault or going off | put | put,book,msg
+r: Break-in happening now | emerg | emerg,put
+r: Guarding enquiry | quote | quote,msg
+r: Sales or marketing call | block | block,msg
+w: Surveys booked | Jobs | survey
+
+@landscaper | Home services | Landscaper & gardener
+n: Free quotes need a site visit.
+d: Areas covered | e.g. Meath and north Dublin
+d: Services | e.g. Garden maintenance, landscaping, patios, fencing, hedges
+d: Regular maintenance? | e.g. Weekly or fortnightly
+d: Free quotes? | e.g. Yes, site visit
+d: Waste taken away? | e.g. Yes
+c: Maintenance: Grass cutting, Hedge cutting, Garden tidy-up, Regular maintenance (visit)
+c: Landscaping: Patio (per m²), Fencing (per metre), Artificial grass (per m²), Garden design
+c: Other: Tree surgery, Power washing, Waste removal
+q: How much to cut the grass? | e.g. From €40
+q: Do you do regular maintenance? | e.g. Weekly or fortnightly
+q: Can you give a quote for a patio? | e.g. Free site visit
+q: Do you take the waste away? | e.g. Yes
+q: Do you cover my area? | e.g. Meath and north Dublin
+r: Wants a quote | quote | quote,book,msg
+r: Wants regular maintenance | book | book,quote,msg
+r: Fallen tree or storm damage | put | put,book,msg
+r: Sales or marketing call | block | block,msg
+w: Quotes booked | Jobs | job
+
+@painter | Home services | Painter & decorator
+n: Free quotes need a visit.
+d: Areas covered | e.g. Drogheda and 30km
+d: Interior & exterior? | e.g. Both
+d: Wallpapering? | e.g. Yes
+d: Paint supplied? | e.g. Yes, or use yours
+d: Free quotes? | e.g. Yes
+d: Lead time | e.g. 2–3 weeks
+c: Interior: Room (walls & ceiling), Hall, stairs & landing, Kitchen cabinets, Wallpapering (per room)
+c: Exterior: House exterior, Fascia & soffit, Front door
+c: Commercial: Office or shop (quote)
+q: How much to paint a room? | e.g. From €250
+q: Do you do outside? | e.g. Yes
+q: Can you start next week? | e.g. Usually 2–3 weeks
+q: Do you supply the paint? | e.g. Yes
+q: Do you do kitchen cabinets? | e.g. Yes
+r: Wants a quote | quote | quote,book,msg
+r: Wants to book a start date | book | book,msg
+r: Unhappy with a job | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Quotes booked | Jobs | job
+
+@roofer | Construction & industrial | Roofer
+n: Never promise a price without a visit. Roof collapse or big leak in a storm: tell them to stay safe and out of the room; flag_urgent.
+d: Areas covered | e.g. Louth and Meath
+d: Emergency repairs? | e.g. Yes, storm repairs
+d: Services | e.g. Slates, tiles, flat roofs, fascia, gutters
+d: Free quotes? | e.g. Yes
+d: Guarantee | e.g. 10 years on new roofs
+d: Insured? | e.g. Fully insured
+c: Repairs: Slate or tile repair, Leak repair, Chimney flashing, Emergency call-out
+c: Roofs: New roof, Flat roof, Roof inspection
+c: Gutters & fascia: Gutter clearing, New gutters, Fascia & soffit
+q: My roof is leaking, can you come today? | e.g. ANSR flags it to the team
+q: How much is a roof repair? | e.g. We'll quote after looking
+q: Do you do flat roofs? | e.g. Yes
+q: Do you clean gutters? | e.g. Yes, from €120
+q: Are you insured? | e.g. Fully insured
+r: Leak or storm damage | put | put,book,msg
+r: Wants a quote | quote | quote,book,msg
+r: Gutter clearing | book | book,msg
+r: Sales or marketing call | block | block,msg
+w: Quotes booked | Jobs | job
+
+@builder | Construction & industrial | Builder & home improvements
+n: Never promise prices or start dates without a site visit.
+d: Areas covered | e.g. Meath, Louth, north Dublin
+d: Work done | e.g. Extensions, renovations, attic conversions, kitchens
+d: Free site visit? | e.g. Yes
+d: Lead time | e.g. Booking 3 months ahead
+d: Insured & registered? | e.g. CIRI registered, fully insured
+d: Design help? | e.g. Work with your architect or ours
+c: Building: Extension (per m²), Attic conversion, Garage conversion, Renovation
+c: Kitchens & bathrooms: Kitchen fit, Bathroom renovation, Wet room
+c: Other: Site visit, Small works (per day)
+q: How much is an extension? | e.g. We'll quote after a site visit
+q: When could you start? | e.g. About 3 months
+q: Do you do attic conversions? | e.g. Yes
+q: Are you registered and insured? | e.g. CIRI registered
+q: Do you need planning permission? | e.g. Your architect will advise
+r: Wants a quote or site visit | quote | quote,book,msg
+r: Existing customer with a problem | msg | msg,put
+r: Small job enquiry | msg | msg,quote
+r: Sales or marketing call | block | block,msg
+w: Site visits booked | Jobs | site visit
+
+@scaffold | Construction & industrial | Scaffolding & plant hire
+n: Never confirm a hire is available without checking: take the details for the yard.
+d: Areas covered | e.g. Leinster
+d: Delivery? | e.g. Yes, delivery & collection
+d: Operators supplied? | e.g. Yes, or dry hire
+d: Minimum hire | e.g. 1 day
+d: Deposit | e.g. For new customers
+d: Accounts? | e.g. Credit accounts for trade
+c: Scaffolding: Scaffold (per week), Tower scaffold (per week), Edge protection
+c: Plant: Mini digger (per day), Dumper (per day), Teleporter (per day), Cherry picker (per day)
+c: Other: Delivery & collection, Operator (per day)
+q: How much is a mini digger for the day? | e.g. €180
+q: Do you deliver? | e.g. Yes
+q: Can I get an operator? | e.g. Yes
+q: Is it available tomorrow? | e.g. ANSR takes the details for the yard
+q: Can I open an account? | e.g. Yes for trade
+r: Wants to hire | quote | quote,book,msg
+r: Machine broken down on site | put | put,msg
+r: Scaffold quote | quote | quote,book,msg
+r: Sales or marketing call | block | block,msg
+w: Hires booked | Hires | hire
+
+@architect | Professional & services | Architect, engineer & surveyor
+n: Never give planning or structural advice on the phone. Structural danger now (cracking, collapse): tell them to keep everyone away and ring 112 if anyone's at risk.
+d: Services | e.g. House design, planning, extensions, surveys, certs
+d: Registered with | e.g. RIAI, Engineers Ireland, SCSI
+d: First meeting | e.g. Free 30-minute call
+d: Areas covered | e.g. Leinster
+d: Lead time | e.g. 2–4 weeks
+c: Design: House design, Extension design, Planning application
+c: Surveys & certs: Pre-purchase survey, Structural survey, Certificate of compliance, BER cert
+c: Other: Site visit, Project management
+q: How much for extension plans? | e.g. From €2,500
+q: Can you do a survey before I buy? | e.g. Yes, within a week
+q: Do I need planning permission? | e.g. We'll advise at the first meeting
+q: How soon can you start? | e.g. 2–4 weeks
+q: Do you do BER certs? | e.g. Yes
+r: New project enquiry | quote | quote,book,msg
+r: Wants a survey | book | book,quote,msg
+r: Structural danger now | put | put,emerg,msg
+r: Sales or marketing call | block | block,msg
+w: Meetings booked | Appointments | meeting
+
+@cardealer | Motor & trades | Car dealership
+n: Never agree a price, trade-in value or finance on the phone: take details for the sales team.
+d: New, used or both? | e.g. Both
+d: Brands | e.g. Toyota main dealer
+d: Trade-ins? | e.g. Yes
+d: Finance | e.g. PCP and hire purchase
+d: Test drives | e.g. Book ahead, bring licence
+d: Warranty on used | e.g. 1 year
+d: Service department? | e.g. Yes
+c: Sales: Test drive, Trade-in valuation, Finance quote
+c: Service: Full service, NCT prep, Tyres, Car wash
+q: Is the car still for sale? | e.g. ANSR takes the details for sales
+q: Can I book a test drive? | e.g. Yes
+q: Do you take trade-ins? | e.g. Yes
+q: Do you do finance? | e.g. PCP and HP
+q: Can I book a service? | e.g. Yes
+q: Is there a warranty? | e.g. 1 year on used
+r: Interested in a car | msg | msg,put,book
+r: Wants a test drive | book | book,msg
+r: Wants a service | book | book,msg
+r: Problem with a car they bought | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Test drives booked | Appointments | test drive
+
+@valeting | Motor & trades | Car valeting
+n: Mobile valets need the full address and somewhere to park.
+d: Mobile or at a unit? | e.g. Both
+d: Areas covered | e.g. Drogheda and 20km
+d: Water & power needed? | e.g. No, fully self-contained
+d: Time taken | e.g. 2–4 hours for a full valet
+d: Fleet & dealer work? | e.g. Yes
+c: Valets: Mini valet, Full valet, Interior only, Exterior only
+c: Extras: Ceramic coating, Machine polish, Headlight restoration, Pet hair removal
+c: Business: Fleet valet (per car)
+q: How much is a full valet? | e.g. €120
+q: Do you come to me? | e.g. Yes
+q: How long does it take? | e.g. 2–4 hours
+q: Do you do ceramic coating? | e.g. Yes
+q: Can you get dog hair out? | e.g. Yes, €20 extra
+r: Wants a valet | book | book,msg
+r: Fleet or business enquiry | quote | quote,msg
+r: Unhappy with a valet | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Valets booked | Jobs | valet
+
+@carhire | Motor & trades | Car & van hire
+n: Never confirm a vehicle is free without checking: book only through the diary. Breakdown on the road: they ring the breakdown number on the key tag.
+d: Vehicles | e.g. Cars, vans, minibuses
+d: Minimum age | e.g. 25, or 23 with extra cover
+d: Licence & deposit | e.g. Full licence 2 years, €300 deposit
+d: Insurance | e.g. Included, excess €1,000
+d: Delivery? | e.g. Yes, locally
+d: Opening hours for pick-up | e.g. Mon–Sat 8–6
+c: Cars: Small car (per day), Family car (per day), 7-seater (per day)
+c: Vans: Small van (per day), Large van (per day), Luton van (per day)
+c: Extras: Excess cover (per day), Child seat, Extra driver, Delivery
+q: How much is a van for the day? | e.g. From €70
+q: What age do I need to be? | e.g. 25
+q: What do I need to bring? | e.g. Licence and a card for the deposit
+q: Is insurance included? | e.g. Yes, excess €1,000
+q: Can you deliver it? | e.g. Yes, locally
+r: Wants to hire | book | book,msg
+r: Breakdown or accident in a hire vehicle | put | put,msg
+r: Returning late | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Hires booked | Hires | hire
+
+@removals | Motor & trades | Removals
+n: Big moves need a survey or a video walk-through before a firm price.
+d: Areas covered | e.g. All Ireland, UK and Europe
+d: Packing service? | e.g. Yes, and boxes
+d: Storage? | e.g. Yes, secure units
+d: Insured? | e.g. Goods in transit insured
+d: Free survey? | e.g. Yes, or by video
+d: Deposit | e.g. 20% to book
+c: Moves: Man & van (per hour), 2-bed house move, 3-bed house move, Office move
+c: Extras: Packing service, Boxes (pack of 10), Storage (per week), Piano move
+c: Long distance: UK move, Europe move
+q: How much to move a 3-bed house? | e.g. From €950
+q: Do you do packing? | e.g. Yes
+q: Can you store furniture? | e.g. Yes
+q: Are you insured? | e.g. Yes
+q: Do you move to the UK? | e.g. Yes
+r: Wants a quote | quote | quote,book,msg
+r: Wants to book a move date | book | book,msg
+r: Damage or missing items | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Moves booked | Jobs | move
+
+@skips | Motor & trades | Skip hire
+n: Skips on a public road need a council permit: say the team will check.
+d: Areas covered | e.g. Drogheda and 25km
+d: Sizes | e.g. 4, 8, 12 yard
+d: Hire period | e.g. Up to 7 days
+d: Permits for the road? | e.g. We arrange them
+d: What can't go in | e.g. Tyres, paint, asbestos, gas bottles
+d: Delivery time | e.g. Next day
+c: Skips: Mini skip (4 yard), Midi skip (8 yard), Builders skip (12 yard), Wait & load
+c: Other: Road permit, Extra days, Skip bag collection
+q: How much is a skip? | e.g. From €180
+q: Can I get one tomorrow? | e.g. Usually next day
+q: Can it go on the road? | e.g. With a permit, we arrange it
+q: What can't I put in it? | e.g. Tyres, paint, asbestos
+q: How long can I keep it? | e.g. Up to 7 days
+r: Wants a skip | book | book,msg
+r: Wants it collected | book | book,msg
+r: Skip blocking a road or problem | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Skips booked | Jobs | skip
+
+@coach | Motor & trades | Coach & minibus hire
+n: Never confirm a vehicle or driver is free without checking: take details for a quote.
+d: Vehicles | e.g. 16-seat minibus to 53-seat coach
+d: Areas covered | e.g. All Ireland
+d: Driver included? | e.g. Always
+d: Wheelchair access? | e.g. Yes, on request
+d: Deposit | e.g. 25% to book
+d: Popular trips | e.g. Weddings, airports, matches, schools
+c: Minibus: 16-seat minibus (half day), 16-seat minibus (full day)
+c: Coach: 33-seat coach (full day), 53-seat coach (full day)
+c: Transfers: Airport transfer, Wedding package, School trip
+q: How much for a bus to the airport? | e.g. From €180
+q: Do you do weddings? | e.g. Yes
+q: Is there wheelchair access? | e.g. On request
+q: How many seats? | e.g. 16 to 53
+q: Do I need to pay a deposit? | e.g. 25%
+r: Wants a quote | quote | quote,book,msg
+r: Booked trip changing | msg | msg,put
+r: Driver late or no-show | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Trips booked | Trips | trip
+
+@bikes | Motor & trades | Bike & motorbike shop
+n: Never promise a repair time before the bike is checked.
+d: Bikes or motorbikes? | e.g. Bicycles and e-bikes
+d: Brands | e.g. Trek, Giant
+d: Repair turnaround | e.g. 2–3 days
+d: Bike to Work scheme? | e.g. Yes
+d: Test rides? | e.g. Yes
+c: Servicing: Basic service, Full service, Puncture repair, E-bike service
+c: Sales: Bike to Work scheme, Test ride
+c: Parts: Tyre fitted, Brake pads fitted
+q: How much is a service? | e.g. €60
+q: Can you fix a puncture today? | e.g. Usually yes
+q: Do you do Bike to Work? | e.g. Yes
+q: Is my bike ready? | e.g. ANSR takes your name and the shop rings back
+q: Can I test ride an e-bike? | e.g. Yes
+r: Wants a service or repair | book | book,msg
+r: Asks if their bike is ready | msg | msg
+r: Wants to buy a bike | msg | msg,book
+r: Sales or marketing call | block | block,msg
+w: Services booked | Jobs | service
+
+@parking | Motor & trades | Airport parking
+n: Bookings need the flight dates, times and car reg.
+d: Which airport | e.g. Dublin Airport
+d: Shuttle | e.g. Every 15 minutes, 5 minutes to terminal
+d: Meet & greet? | e.g. Yes
+d: Secure? | e.g. CCTV, fenced, 24/7 staff
+d: Cancellation policy | e.g. Free up to 24 hours
+c: Parking: 1 day, 3 days, 1 week, 2 weeks
+c: Extras: Meet & greet, Car wash while away, EV charging
+q: How much for a week? | e.g. €65
+q: How do I get to the terminal? | e.g. Shuttle every 15 minutes
+q: Do you do meet and greet? | e.g. Yes
+q: Can I cancel? | e.g. Free up to 24 hours
+q: I'm back early, can I get my car? | e.g. ANSR flags it to the team
+r: Wants to book | book | book,msg
+r: Flight delayed or back early | put | put,msg
+r: Cancelling | msg | msg,book
+r: Sales or marketing call | block | block,msg
+w: Bookings | Bookings | booking
+
+@kennels | Pets | Pet boarding & dog daycare
+n: Dogs must be vaccinated (including kennel cough) to stay. An injured or very sick animal: tell them to contact their vet now.
+d: Animals taken | e.g. Dogs and cats
+d: Vaccinations needed | e.g. Up to date + kennel cough
+d: Daycare hours | e.g. 7:30am–6:30pm
+d: Drop-off & collection times | e.g. 8–11, 4–6
+d: Walks & play | e.g. Twice daily
+d: Christmas & summer | e.g. Book 2 months ahead
+c: Boarding: Dog (per night), Cat (per night), Second dog sharing (per night)
+c: Daycare: Full day, Half day, 10-day pass
+c: Extras: Bath before going home, Collection & drop-off
+q: How much per night? | e.g. €25 for a dog
+q: What vaccinations does my dog need? | e.g. Up to date + kennel cough
+q: Have you space at Christmas? | e.g. ANSR checks the diary
+q: Do you do daycare? | e.g. Yes, 7:30 to 6:30
+q: Can I visit first? | e.g. Yes, book a visit
+r: Wants to book a stay | book | book,msg
+r: Daycare booking | book | book,msg
+r: Owner worried about their pet | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Stays booked | Bookings | stay
+
+@petsitter | Pets | Dog walker & pet sitter
+n: First visits need a meet-and-greet at the owner's home: get the full address.
+d: Areas covered | e.g. Drogheda, Bettystown
+d: Services | e.g. Dog walks, home visits, overnight sitting
+d: Group or solo walks? | e.g. Max 4 dogs
+d: Insured & Garda vetted? | e.g. Yes
+d: Key holding | e.g. Secure key safe
+c: Walks: Group walk (1 hour), Solo walk (1 hour), Puppy visit
+c: Sitting: Cat visit, Overnight sitting, Holiday visits (per day)
+q: How much for a walk? | e.g. €15 group, €20 solo
+q: Are you insured? | e.g. Yes and Garda vetted
+q: Do you do overnights? | e.g. Yes
+q: Can you start next week? | e.g. After a free meet and greet
+q: Do you cover my area? | e.g. Drogheda and Bettystown
+r: New client | book | book,msg
+r: Booking walks or visits | book | book,msg
+r: Pet lost or injured | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Visits booked | Visits | visit
+
+@venue | Events & leisure | Wedding & event venue
+n: Never confirm a date is free without checking the diary. Show-rounds are booked; prices for packages come from the list.
+d: Capacity | e.g. 220 seated, 300 evening
+d: Rooms | e.g. Ballroom and garden room
+d: Packages | e.g. Wedding, christening, corporate
+d: Accommodation | e.g. 40 rooms, guest rate
+d: Deposit | e.g. €1,500 to hold a date
+d: Show-rounds | e.g. Weekdays and Saturday mornings
+d: Civil ceremonies? | e.g. Yes, garden or ballroom
+c: Weddings: Wedding package (per guest), Midweek wedding (per guest), Winter wedding (per guest)
+c: Events: Christening or communion (per guest), Corporate day delegate rate, Room hire
+c: Extras: Evening food (per guest), Civil ceremony, Prosecco reception (per guest)
+q: Is my date free? | e.g. ANSR checks with the events team
+q: How much is a wedding? | e.g. From €75 per guest
+q: Can I come and see it? | e.g. Yes, book a show-round
+q: How many guests can you take? | e.g. 220 seated
+q: Do you have rooms? | e.g. 40 rooms
+q: Do you do civil ceremonies? | e.g. Yes
+r: Wedding enquiry | quote | quote,book,msg
+r: Wants a show-round | book | book,msg
+r: Booked couple with a question | msg | msg,put
+r: Corporate event | quote | quote,msg
+r: Sales or marketing call | block | block,msg
+w: Show-rounds booked | Show-rounds | event
+
+@golf | Events & leisure | Golf club & leisure centre
+n: Members' details are never given out.
+d: Facilities | e.g. 18 holes, driving range, gym, pool
+d: Visitor tee times | e.g. Weekdays, weekends after 2pm
+d: Membership | e.g. Waiting list for full; 5-day available
+d: Lessons | e.g. PGA pro, book ahead
+d: Societies & classics | e.g. Yes, packages
+d: Dress code | e.g. Smart casual, no jeans on the course
+c: Golf: Green fee (weekday), Green fee (weekend), Buggy hire, Driving range bucket
+c: Lessons: Lesson (30 min), Junior lesson
+c: Leisure: Day pass (gym & pool), Swim lessons (block), Society package (per person)
+q: Can I book a tee time? | e.g. Yes
+q: How much is a green fee? | e.g. €50 weekday
+q: How do I become a member? | e.g. The office will ring you
+q: Do you do lessons? | e.g. Yes, with the pro
+q: Is there a dress code? | e.g. Smart casual
+r: Wants a tee time | book | book,msg
+r: Membership enquiry | msg | msg,quote
+r: Society or classic | quote | quote,book,msg
+r: Lessons | book | book,msg
+r: Sales or marketing call | block | block,msg
+w: Tee times booked | Tee times | tee time
+
+@florist | Events & leisure | Florist
+n: Deliveries need the full address, the recipient's name and a card message.
+d: Delivery areas | e.g. Drogheda and 15km
+d: Same-day delivery cut-off | e.g. Order by 1pm
+d: Delivery charge | e.g. €8
+d: Weddings & funerals | e.g. Yes, consultation for weddings
+d: Busiest days | e.g. Valentine's and Mother's Day, order early
+c: Bouquets: Hand-tied bouquet from, Luxury bouquet, Rose bouquet (dozen)
+c: Funerals: Funeral wreath, Funeral spray, Sympathy bouquet
+c: Weddings & events: Bridal bouquet, Buttonhole, Table centrepiece
+c: Delivery: Local delivery
+q: Can you deliver today? | e.g. If ordered by 1pm
+q: How much is a bouquet? | e.g. From €40
+q: Do you do funeral flowers? | e.g. Yes
+q: Can I add a card? | e.g. Yes, free
+q: Do you do weddings? | e.g. Yes, book a consultation
+r: Order for delivery | msg | msg,put,book
+r: Funeral flowers needed quickly | put | put,msg
+r: Wedding consultation | book | book,msg
+r: Delivery didn't arrive | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Orders taken | Orders | order
+
+@pub | Food & hospitality | Pub & bar
+n: Never take a table booking for anyone under 18 without an adult. Food bookings use the diary.
+d: Food served | e.g. 12–9 daily
+d: Table bookings for | e.g. Food, groups of 6+
+d: Function room | e.g. Up to 80, free for parties
+d: Live music | e.g. Fri and Sat nights
+d: Sport shown | e.g. All big matches
+d: Kids welcome until | e.g. 9pm
+d: Parking | e.g. Car park behind
+c: Food: Sunday carvery, Bar food main, Kids' meal
+c: Functions: Function room hire, Finger food (per head), Party package (per head)
+c: Other: Match day booking
+q: Can I book a table for food? | e.g. Yes
+q: What time is food served until? | e.g. 9pm
+q: Can I book the function room? | e.g. Yes, free for parties
+q: Are you showing the match? | e.g. All big matches
+q: Is there live music tonight? | e.g. Fri and Sat
+q: Are kids allowed? | e.g. Until 9pm
+r: Table booking | book | book,msg
+r: Party or function enquiry | quote | quote,book,msg
+r: Lost property | msg | msg
+r: Complaint | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Tables booked | Bookings | booking
+
+@caterer | Food & hospitality | Caterer & cake maker
+n: Allergies must always be written down in the order. Never promise a date is free without checking.
+d: What you make | e.g. Party food, BBQ, wedding cakes, celebration cakes
+d: Areas delivered | e.g. Louth and Meath
+d: Minimum order | e.g. 20 people
+d: Notice needed | e.g. 2 weeks, cakes 1 week
+d: Allergies & dietary | e.g. Gluten-free and vegan options
+d: Deposit | e.g. 30%
+c: Catering: Finger food (per head), Hot buffet (per head), BBQ (per head), Communion or christening menu
+c: Cakes: Birthday cake from, Wedding cake (per tier), Cupcakes (dozen)
+c: Extras: Delivery, Staff (per hour), Hire of plates & cutlery
+q: How much for party food? | e.g. From €12 a head
+q: How much notice do you need? | e.g. 2 weeks
+q: Do you do gluten-free? | e.g. Yes
+q: Do you do wedding cakes? | e.g. Yes
+q: Do you deliver? | e.g. Louth and Meath
+r: Catering enquiry | quote | quote,book,msg
+r: Cake order | msg | msg,book,quote
+r: Allergy question | msg | msg
+r: Order problem on the day | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Orders taken | Orders | order
+
+@photo | Events & leisure | Photographer & videographer
+n: Never confirm a date without checking the diary.
+d: Specialities | e.g. Weddings, family, corporate, products
+d: Video too? | e.g. Yes
+d: Travel | e.g. All Ireland, travel fee outside Leinster
+d: Deposit | e.g. €500 to hold a date
+d: Photos delivered in | e.g. 6 weeks
+d: Studio? | e.g. Yes, Drogheda
+c: Weddings: Wedding photography, Wedding video, Photo & video package
+c: Shoots: Family shoot, Newborn shoot, Headshots, Product photography
+c: Extras: Album, Extra hour, Drone footage
+q: Are you free on my date? | e.g. ANSR checks the diary
+q: How much is wedding photography? | e.g. From €1,800
+q: Do you do video too? | e.g. Yes
+q: When will I get my photos? | e.g. 6 weeks
+q: Do you travel? | e.g. All Ireland
+r: Wedding enquiry | quote | quote,book,msg
+r: Family or headshot shoot | book | book,msg
+r: Corporate enquiry | quote | quote,msg
+r: Sales or marketing call | block | block,msg
+w: Shoots booked | Shoots | shoot
+
+@eventhire | Events & leisure | Event hire
+n: Never confirm stock is free without checking: take the date and address for the team.
+d: What you hire | e.g. Marquees, bouncy castles, DJs, tables & chairs
+d: Areas covered | e.g. Louth, Meath, Dublin
+d: Delivery & set-up | e.g. Included
+d: Insured? | e.g. Yes, public liability
+d: Deposit | e.g. 30%
+d: Bad weather policy | e.g. Free move to another date
+c: Kids: Bouncy castle (day), Slide, Face painter
+c: Marquees: Marquee (per day), Tables & chairs (per 10), Heaters, Lighting
+c: Entertainment: DJ (evening), Photo booth, Karaoke
+q: How much is a bouncy castle? | e.g. From €100 a day
+q: Is it free on Saturday? | e.g. ANSR takes your details
+q: Do you set it up? | e.g. Yes
+q: What if it rains? | e.g. Free move to another date
+q: Are you insured? | e.g. Yes
+r: Wants to book | quote | quote,book,msg
+r: Problem on the day | put | put,msg
+r: Cancelling | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Hires booked | Hires | hire
+
+@holiday | Food & hospitality | Holiday lets & glamping
+n: Never confirm a date is free without the diary. Check-in codes are never given out on the phone.
+d: Properties | e.g. 3 cottages and 6 glamping pods
+d: Check-in & check-out | e.g. 4pm and 11am
+d: Minimum stay | e.g. 2 nights, 7 in July and August
+d: Pets allowed? | e.g. In 2 cottages
+d: Deposit & cancellation | e.g. 30%, free cancel 14 days before
+d: Facilities | e.g. Hot tub, Wi-Fi, EV charger
+c: Stays: Cottage (per night), Glamping pod (per night), Week in high season
+c: Extras: Hot tub, Pet fee, Late check-out, Breakfast hamper
+q: Is it free on these dates? | e.g. ANSR checks the diary
+q: How much per night? | e.g. From €95
+q: Can I bring my dog? | e.g. Yes, in 2 cottages
+q: What time is check-in? | e.g. 4pm
+q: Is there a minimum stay? | e.g. 2 nights
+r: Wants to book | book | book,msg
+r: Guest has a problem during their stay | put | put,msg
+r: Cancelling | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Stays booked | Bookings | stay
+
+@tours | Events & leisure | Tours & activities
+n: If the weather cancels a trip, say the team will call. Never confirm a spot without checking.
+d: Activities | e.g. Boat trips, kayaking, walking tours
+d: Season | e.g. April–October
+d: Group sizes | e.g. Up to 12
+d: Age limits | e.g. 8+ for kayaking
+d: Weather policy | e.g. Full refund or move date
+d: What to bring | e.g. Warm layers, change of clothes
+c: Tours: Boat trip (adult), Boat trip (child), Walking tour, Private tour
+c: Activities: Kayaking (2 hours), Coasteering, Stand-up paddle board
+c: Groups: Group or school rate (per person), Hen or stag package
+q: How much is it? | e.g. €35 adult
+q: Is there space on Saturday? | e.g. ANSR checks the diary
+q: What happens if the weather's bad? | e.g. Full refund or move
+q: What age do kids need to be? | e.g. 8+ for kayaking
+q: Do you do groups? | e.g. Yes
+r: Wants to book | book | book,msg
+r: Group or private booking | quote | quote,book,msg
+r: Weather or cancellation question | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Spots booked | Bookings | booking
+
+@recruit | Professional & services | Recruitment agency
+n: Never promise a candidate a job or an employer a candidate.
+d: Sectors | e.g. Construction, hospitality, healthcare
+d: Temp, contract or permanent? | e.g. All three
+d: Fees for employers | e.g. 15% of salary for permanent
+d: Candidates register | e.g. Send CV to jobs@...
+d: Areas | e.g. All Ireland
+c: Employers: Permanent placement fee, Temp staff (per hour), Contract staff (per day)
+c: Candidates: CV review, Registration
+q: Have you any jobs going? | e.g. A consultant will ring you
+q: How do I send my CV? | e.g. Email it to us
+q: Can you supply staff for next week? | e.g. ANSR takes the details
+q: What's your fee? | e.g. 15% for permanent roles
+q: Do you do temp staff? | e.g. Yes
+r: Employer needs staff | quote | quote,put,msg
+r: Candidate looking for work | msg | msg
+r: Temp didn't turn up | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Leads taken | Calls | lead
+
+@broker | Professional & services | Insurance & mortgage broker
+n: Never give financial advice or quote a premium or rate on the phone: take details for an adviser. Regulated by the Central Bank: say so if asked.
+d: Products | e.g. Home, car, business, life, mortgages
+d: Central Bank regulated? | e.g. Yes
+d: Free mortgage meeting? | e.g. Yes, 30 minutes
+d: Claims help? | e.g. Yes
+d: Office hours | e.g. Mon–Fri 9–5:30
+c: Meetings: Mortgage meeting, Insurance review, Pension review
+c: Quotes: Car insurance quote, Home insurance quote, Business insurance quote, Life cover quote
+q: Can you get me a car insurance quote? | e.g. ANSR takes your details for an adviser
+q: Can I book a mortgage meeting? | e.g. Yes, free 30 minutes
+q: I need to make a claim | e.g. ANSR flags it to the claims team
+q: Are you regulated? | e.g. Yes, by the Central Bank
+q: When is my renewal? | e.g. An adviser will ring you
+r: Quote request | quote | quote,msg
+r: Mortgage meeting | book | book,msg
+r: Claim or accident | put | put,msg
+r: Policy change or renewal | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Meetings booked | Appointments | meeting
+
+@finance | Professional & services | Financial advisor
+n: Never give financial advice on the phone: book a meeting. Regulated by the Central Bank: say so if asked.
+d: Services | e.g. Pensions, investments, protection, retirement planning
+d: First meeting | e.g. Free, 45 minutes
+d: Fees | e.g. Fee or commission, explained at the first meeting
+d: Central Bank regulated? | e.g. Yes
+d: Meetings in office or online? | e.g. Both
+c: Meetings: First meeting, Review meeting, Online meeting
+c: Planning: Retirement plan, Pension review, Investment review
+q: Can I book a meeting? | e.g. Yes, first one is free
+q: How do you charge? | e.g. Explained at the first meeting
+q: Can you look at my pension? | e.g. Yes
+q: Are you regulated? | e.g. Yes, Central Bank
+q: Can we meet online? | e.g. Yes
+r: Wants a meeting | book | book,msg
+r: Existing client question | msg | msg,put
+r: Asks for advice on the phone | msg | msg,book
+r: Sales or marketing call | block | block,msg
+w: Meetings booked | Appointments | meeting
+
+@it | Professional & services | IT support
+n: Business down (no internet, email or systems, or a hack): flag_urgent. Never ask for passwords.
+d: Customers | e.g. Small businesses, home users
+d: Support hours | e.g. Mon–Fri 8–6, contracts 24/7
+d: Remote or on-site? | e.g. Both
+d: Response time | e.g. 1 hour for contract customers
+d: Services | e.g. Microsoft 365, networks, backups, cyber security
+c: Support: Remote support (per hour), On-site call-out, Managed IT (per user, per month)
+c: Projects: Office network set-up, Microsoft 365 migration, Backup set-up, Cyber security check
+c: Hardware: New laptop set-up, Printer set-up
+q: Can someone fix this today? | e.g. ANSR flags it to the team
+q: Do you do monthly support? | e.g. Yes, per user
+q: Can you set up Microsoft 365? | e.g. Yes
+q: Do you come on site? | e.g. Yes
+q: We've been hacked, what do we do? | e.g. ANSR flags it straight away
+r: Business systems down | put | put,msg
+r: Hack or suspicious email | put | put,msg
+r: Support request | msg | msg,put,book
+r: New customer enquiry | quote | quote,book,msg
+r: Sales or marketing call | block | block,msg
+w: Tickets logged | Jobs | ticket
+
+@storage | Professional & services | Self storage
+n: Never give out access codes or unit numbers on the phone.
+d: Unit sizes | e.g. 25 to 200 sq ft
+d: Access hours | e.g. 7am–9pm, 7 days
+d: Minimum term | e.g. 2 weeks
+d: Security | e.g. CCTV, PIN access, alarmed
+d: Insurance | e.g. Included up to €2,000
+d: Business storage? | e.g. Yes
+c: Units: 25 sq ft (per week), 50 sq ft (per week), 100 sq ft (per week), 200 sq ft (per week)
+c: Extras: Boxes (pack of 10), Padlock, Van hire
+q: How much is a unit? | e.g. From €20 a week
+q: What sizes do you have? | e.g. 25 to 200 sq ft
+q: When can I get in? | e.g. 7am–9pm every day
+q: Is it insured? | e.g. Included up to €2,000
+q: Is there a minimum? | e.g. 2 weeks
+r: Wants a unit | book | book,quote,msg
+r: Can't get access | put | put,msg
+r: Ending a rental | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Units booked | Bookings | unit
+
+@funeral | Professional & services | Funeral director
+n: Speak slowly and gently. Always offer sympathy first. Calls come at all hours: a death at home or in a nursing home is flagged to the on-call director straight away with flag_urgent. Take the name of the person who died, where they are, and the caller's name and number.
+d: On call | e.g. 24 hours, 365 days
+d: Areas covered | e.g. Drogheda and Meath
+d: Funeral home | e.g. Yes, reposing room
+d: Services | e.g. Full funerals, cremation, repatriation
+d: RIP.ie notice? | e.g. We arrange it
+d: Pre-paid funeral plans? | e.g. Yes
+c: Funerals: Full funeral service, Cremation service, Direct cremation
+c: Other: Reposing at the funeral home, Repatriation, Pre-paid funeral plan
+q: Someone has died, what do I do? | e.g. The director on call will ring you back now
+q: How much is a funeral? | e.g. The director will go through it with you
+q: Can we repose at the funeral home? | e.g. Yes
+q: Do you put the notice on RIP.ie? | e.g. Yes
+q: Do you do cremations? | e.g. Yes
+r: A death has happened | put | put,msg
+r: Family with a question about a funeral | msg | msg,put
+r: Pre-paid plan enquiry | book | book,msg
+r: Sales or marketing call | block | block,msg
+w: Calls handled | Arrangements | call
+
+@creche | Professional & services | Crèche & childcare
+n: Never give out any child's information. A child hurt or not collected: flag_urgent.
+d: Ages | e.g. 6 months to 12 years
+d: Hours | e.g. 7:30am–6:30pm
+d: ECCE (free preschool)? | e.g. Yes
+d: NCS subsidy? | e.g. Yes
+d: Waiting list | e.g. Yes, register early
+d: Meals | e.g. Hot dinner included
+d: Visits | e.g. Book a show-around
+c: Childcare: Full day (per week), Part time (per week), Afterschool (per week), Breakfast club
+c: Other: Registration fee, Summer camp (per week)
+q: Have you any places? | e.g. ANSR takes your details for the manager
+q: Do you do ECCE? | e.g. Yes
+q: How much is full time? | e.g. €250 a week before subsidy
+q: Can I come and see it? | e.g. Yes, book a show-around
+q: Is my child sick, can I keep them home? | e.g. ANSR takes a message
+r: Parent looking for a place | msg | msg,book,quote
+r: Wants a show-around | book | book,msg
+r: Child absent today | msg | msg
+r: Child hurt or not collected | put | put,msg
+r: Sales or marketing call | block | block,msg
+w: Show-arounds booked | Visits | visit
+
+@tutor | Professional & services | Tutor, music & dance school
+n: Never give out any student's details.
+d: Subjects or classes | e.g. Maths, Irish, piano, ballet
+d: Ages | e.g. 5 to adult
+d: Online lessons? | e.g. Yes
+d: Term dates | e.g. Sept–Dec, Jan–May
+d: Trial class? | e.g. First class free
+d: Exams | e.g. RIAM, Leaving Cert grinds
+c: Lessons: Private lesson (30 min), Private lesson (60 min), Group class (term), Online lesson
+c: Other: Trial class, Exam preparation, Summer camp (week)
+q: How much are lessons? | e.g. €30 for 30 minutes
+q: Can I try a class first? | e.g. First class free
+q: Do you do online lessons? | e.g. Yes
+q: When does the term start? | e.g. September
+q: Do you do Leaving Cert grinds? | e.g. Yes
+r: New student | book | book,msg
+r: Missing or moving a lesson | book | book,msg
+r: Parent concern | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Lessons booked | Lessons | lesson
+
+@print | Professional & services | Printing & signage
+n: Never promise a delivery date before the artwork is approved.
+d: Products | e.g. Business cards, flyers, banners, signs, vehicle graphics
+d: Design service? | e.g. Yes, €40 an hour
+d: Turnaround | e.g. 3–5 working days
+d: Rush jobs? | e.g. Next day, +25%
+d: Artwork format | e.g. Print-ready PDF
+c: Print: Business cards (500), Flyers A5 (1,000), Posters A2, Booklets
+c: Signs: Pull-up banner, PVC banner, Shop sign, Vehicle graphics
+c: Design: Design (per hour)
+q: How much for business cards? | e.g. €60 for 500
+q: How long does it take? | e.g. 3–5 working days
+q: Can you design it? | e.g. Yes
+q: Can you do it by tomorrow? | e.g. Rush jobs available
+q: What file do you need? | e.g. A print-ready PDF
+r: Quote request | quote | quote,msg
+r: Rush job | put | put,quote,msg
+r: Problem with an order | msg | msg,put
+r: Sales or marketing call | block | block,msg
+w: Quotes taken | Orders | order
+
+@propmgmt | Professional & services | Property management
+n: Emergencies in a property (flood, fire, no heat, gas smell): fire or gas means ring 112 or Gas Networks Ireland on 1800 20 50 50 now; then flag_urgent. Never give out tenant or owner details.
+d: Properties | e.g. Residential lettings and apartment blocks
+d: Areas | e.g. Louth and Meath
+d: Management fee | e.g. 10% of rent
+d: Repairs line | e.g. ANSR logs it and the team arranges a contractor
+d: Owners' management companies? | e.g. Yes
+d: RTB registration handled? | e.g. Yes
+c: Lettings: Full management (% of rent), Tenant find only, Inspection report
+c: Blocks: OMC management (per unit, per year), Annual accounts
+q: I'm a tenant, something's broken | e.g. ANSR logs the repair
+q: How much do you charge landlords? | e.g. 10% of rent
+q: Have you anything to rent? | e.g. ANSR takes your details
+q: Do you manage apartment blocks? | e.g. Yes
+q: Who do I pay my rent to? | e.g. The office will confirm
+r: Tenant repair | msg | msg,put
+r: Emergency in a property | put | put,emerg,msg
+r: Landlord wants a manager | quote | quote,book,msg
+r: Looking for a place to rent | msg | msg
+r: Sales or marketing call | block | block,msg
+w: Repairs logged | Jobs | repair
+
+@agri | Farming | Agricultural contractor
+n: Weather decides most jobs: never promise a date, say the contractor will confirm. Get the farm address and Eircode.
+d: Areas covered | e.g. Meath and Louth
+d: Services | e.g. Silage, slurry, ploughing, hedge cutting, baling
+d: Pricing by | e.g. Per acre, per hour or per bale
+d: Busy season | e.g. May–August, book early
+d: Machinery | e.g. Self-propelled harvester, trailing shoe
+c: Silage: Pit silage (per acre), Round bales (per bale), Wrapping (per bale)
+c: Slurry & ground: Slurry spreading (per hour), Ploughing (per acre), Reseeding (per acre)
+c: Other: Hedge cutting (per hour), Fencing (per metre), Digger work (per hour)
+q: Can you do my silage next week? | e.g. ANSR takes the details, the contractor confirms
+q: How much per acre? | e.g. From €90
+q: Do you do round bales? | e.g. Yes
+q: Do you spread slurry with trailing shoe? | e.g. Yes
+q: Do you cut hedges? | e.g. Yes, Sept to Feb
+r: Wants a job done | msg | msg,book,quote
+r: Machine broken down on a farm job | put | put,msg
+r: Price enquiry | quote | quote,msg
+r: Sales or marketing call | block | block,msg
+w: Jobs taken | Jobs | job
+
+@farmmach | Farming | Farm machinery sales & repair
+n: A breakdown in busy season is urgent: flag_urgent with the farm address and the machine.
+d: Brands | e.g. Massey Ferguson, Kverneland
+d: Repairs | e.g. Workshop and on-farm
+d: Parts | e.g. Next-day parts
+d: Call-out area | e.g. 40km
+d: Used machinery? | e.g. Yes
+d: Finance | e.g. Hire purchase
+c: Service: Tractor service, On-farm call-out, Workshop (per hour)
+c: Parts: Parts order, Next-day parts
+c: Sales: New machinery enquiry, Used machinery enquiry, Trade-in valuation
+q: Can someone come out to my tractor today? | e.g. ANSR flags it
+q: Do you have this part? | e.g. ANSR takes the part and the stores rings back
+q: How much is a service? | e.g. We'll quote for your machine
+q: Have you any used tractors? | e.g. ANSR takes your details for sales
+q: Do you do finance? | e.g. Yes
+r: Breakdown on the farm | put | put,book,msg
+r: Parts order | msg | msg
+r: Service booking | book | book,msg
+r: Sales enquiry | msg | msg,quote
+r: Sales or marketing call | block | block,msg
+w: Jobs taken | Jobs | job

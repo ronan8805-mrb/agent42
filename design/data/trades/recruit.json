@@ -1,0 +1,101 @@
+{
+ "id": "recruit",
+ "g": "Professional & services",
+ "l": "Recruitment agency",
+ "n": "Never promise a candidate a job or an employer a candidate.",
+ "d": [
+  [
+   "Sectors",
+   "e.g. Construction, hospitality, healthcare"
+  ],
+  [
+   "Temp, contract or permanent?",
+   "e.g. All three"
+  ],
+  [
+   "Fees for employers",
+   "e.g. 15% of salary for permanent"
+  ],
+  [
+   "Candidates register",
+   "e.g. Send CV to jobs@..."
+  ],
+  [
+   "Areas",
+   "e.g. All Ireland"
+  ]
+ ],
+ "c": [
+  [
+   "Employers",
+   [
+    "Permanent placement fee",
+    "Temp staff (per hour)",
+    "Contract staff (per day)"
+   ]
+  ],
+  [
+   "Candidates",
+   [
+    "CV review",
+    "Registration"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Have you any jobs going?",
+   "e.g. A consultant will ring you"
+  ],
+  [
+   "How do I send my CV?",
+   "e.g. Email it to us"
+  ],
+  [
+   "Can you supply staff for next week?",
+   "e.g. ANSR takes the details"
+  ],
+  [
+   "What's your fee?",
+   "e.g. 15% for permanent roles"
+  ],
+  [
+   "Do you do temp staff?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Employer needs staff",
+   "quote",
+   [
+    "quote",
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Candidate looking for work",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Temp didn't turn up",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

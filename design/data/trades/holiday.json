@@ -1,0 +1,106 @@
+{
+ "id": "holiday",
+ "g": "Food & hospitality",
+ "l": "Holiday lets & glamping",
+ "n": "Never confirm a date is free without the diary. Check-in codes are never given out on the phone.",
+ "d": [
+  [
+   "Properties",
+   "e.g. 3 cottages and 6 glamping pods"
+  ],
+  [
+   "Check-in & check-out",
+   "e.g. 4pm and 11am"
+  ],
+  [
+   "Minimum stay",
+   "e.g. 2 nights, 7 in July and August"
+  ],
+  [
+   "Pets allowed?",
+   "e.g. In 2 cottages"
+  ],
+  [
+   "Deposit & cancellation",
+   "e.g. 30%, free cancel 14 days before"
+  ],
+  [
+   "Facilities",
+   "e.g. Hot tub, Wi-Fi, EV charger"
+  ]
+ ],
+ "c": [
+  [
+   "Stays",
+   [
+    "Cottage (per night)",
+    "Glamping pod (per night)",
+    "Week in high season"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Hot tub",
+    "Pet fee",
+    "Late check-out",
+    "Breakfast hamper"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Is it free on these dates?",
+   "e.g. ANSR checks the diary"
+  ],
+  [
+   "How much per night?",
+   "e.g. From €95"
+  ],
+  [
+   "Can I bring my dog?",
+   "e.g. Yes, in 2 cottages"
+  ],
+  [
+   "What time is check-in?",
+   "e.g. 4pm"
+  ],
+  [
+   "Is there a minimum stay?",
+   "e.g. 2 nights"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to book",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Guest has a problem during their stay",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Cancelling",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

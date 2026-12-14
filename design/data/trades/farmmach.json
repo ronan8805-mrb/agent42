@@ -1,0 +1,121 @@
+{
+ "id": "farmmach",
+ "g": "Farming",
+ "l": "Farm machinery sales & repair",
+ "n": "A breakdown in busy season is urgent: flag_urgent with the farm address and the machine.",
+ "d": [
+  [
+   "Brands",
+   "e.g. Massey Ferguson, Kverneland"
+  ],
+  [
+   "Repairs",
+   "e.g. Workshop and on-farm"
+  ],
+  [
+   "Parts",
+   "e.g. Next-day parts"
+  ],
+  [
+   "Call-out area",
+   "e.g. 40km"
+  ],
+  [
+   "Used machinery?",
+   "e.g. Yes"
+  ],
+  [
+   "Finance",
+   "e.g. Hire purchase"
+  ]
+ ],
+ "c": [
+  [
+   "Service",
+   [
+    "Tractor service",
+    "On-farm call-out",
+    "Workshop (per hour)"
+   ]
+  ],
+  [
+   "Parts",
+   [
+    "Parts order",
+    "Next-day parts"
+   ]
+  ],
+  [
+   "Sales",
+   [
+    "New machinery enquiry",
+    "Used machinery enquiry",
+    "Trade-in valuation"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "Can someone come out to my tractor today?",
+   "e.g. ANSR flags it"
+  ],
+  [
+   "Do you have this part?",
+   "e.g. ANSR takes the part and the stores rings back"
+  ],
+  [
+   "How much is a service?",
+   "e.g. We'll quote for your machine"
+  ],
+  [
+   "Have you any used tractors?",
+   "e.g. ANSR takes your details for sales"
+  ],
+  [
+   "Do you do finance?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Breakdown on the farm",
+   "put",
+   [
+    "put",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Parts order",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Service booking",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales enquiry",
+   "msg",
+   [
+    "msg",
+    "quote"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

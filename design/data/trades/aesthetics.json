@@ -1,0 +1,145 @@
+{
+ "id": "aesthetics",
+ "g": "Health",
+ "l": "Aesthetics clinic",
+ "n": "Never give medical advice or promise results. Every injectable needs a consultation first. Swelling, breathing trouble or a bad reaction after a treatment: tell them to ring 112 if severe, and flag_urgent.",
+ "d": [
+  [
+   "Treatments offered",
+   "e.g. Anti-wrinkle, fillers, skin boosters, laser"
+  ],
+  [
+   "Who does injectables?",
+   "e.g. Doctor or registered nurse"
+  ],
+  [
+   "Consultation needed?",
+   "e.g. Yes, free 15-minute consult"
+  ],
+  [
+   "Consultation fee",
+   "e.g. Free, or €30 off your treatment"
+  ],
+  [
+   "Deposit to book",
+   "e.g. €50"
+  ],
+  [
+   "Minimum age",
+   "e.g. 18"
+  ],
+  [
+   "Aftercare included?",
+   "e.g. Free 2-week review"
+  ],
+  [
+   "Payment & finance",
+   "e.g. Card, pay in 3"
+  ]
+ ],
+ "c": [
+  [
+   "Injectables",
+   [
+    "Anti-wrinkle (1 area)",
+    "Anti-wrinkle (3 areas)",
+    "Lip filler (0.5ml)",
+    "Lip filler (1ml)",
+    "Cheek filler",
+    "Skin booster"
+   ]
+  ],
+  [
+   "Skin",
+   [
+    "Chemical peel",
+    "Microneedling",
+    "HydraFacial",
+    "Laser hair removal (small area)"
+   ]
+  ],
+  [
+   "Consultations",
+   [
+    "Consultation",
+    "Review appointment"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is anti-wrinkle?",
+   "e.g. From €180 for one area"
+  ],
+  [
+   "Do I need a consultation first?",
+   "e.g. Yes, free 15 minutes"
+  ],
+  [
+   "Who does the injections?",
+   "e.g. A doctor"
+  ],
+  [
+   "How long do results last?",
+   "e.g. The practitioner explains at consultation"
+  ],
+  [
+   "Do you need a deposit?",
+   "e.g. €50 to book"
+  ],
+  [
+   "Have you any offers?",
+   "e.g. Ask about our monthly offer"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a consultation or treatment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Bad reaction after a treatment",
+   "put",
+   [
+    "put",
+    "emerg",
+    "msg"
+   ]
+  ],
+  [
+   "Under 18",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ],
+  [
+   "Asks for medical advice",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Cancelling or moving",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

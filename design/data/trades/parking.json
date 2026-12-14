@@ -1,0 +1,103 @@
+{
+ "id": "parking",
+ "g": "Motor & trades",
+ "l": "Airport parking",
+ "n": "Bookings need the flight dates, times and car reg.",
+ "d": [
+  [
+   "Which airport",
+   "e.g. Dublin Airport"
+  ],
+  [
+   "Shuttle",
+   "e.g. Every 15 minutes, 5 minutes to terminal"
+  ],
+  [
+   "Meet & greet?",
+   "e.g. Yes"
+  ],
+  [
+   "Secure?",
+   "e.g. CCTV, fenced, 24/7 staff"
+  ],
+  [
+   "Cancellation policy",
+   "e.g. Free up to 24 hours"
+  ]
+ ],
+ "c": [
+  [
+   "Parking",
+   [
+    "1 day",
+    "3 days",
+    "1 week",
+    "2 weeks"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Meet & greet",
+    "Car wash while away",
+    "EV charging"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much for a week?",
+   "e.g. €65"
+  ],
+  [
+   "How do I get to the terminal?",
+   "e.g. Shuttle every 15 minutes"
+  ],
+  [
+   "Do you do meet and greet?",
+   "e.g. Yes"
+  ],
+  [
+   "Can I cancel?",
+   "e.g. Free up to 24 hours"
+  ],
+  [
+   "I'm back early, can I get my car?",
+   "e.g. ANSR flags it to the team"
+  ]
+ ],
+ "r": [
+  [
+   "Wants to book",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Flight delayed or back early",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Cancelling",
+   "msg",
+   [
+    "msg",
+    "book"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

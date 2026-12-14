@@ -1,0 +1,107 @@
+{
+ "id": "tutor",
+ "g": "Professional & services",
+ "l": "Tutor, music & dance school",
+ "n": "Never give out any student's details.",
+ "d": [
+  [
+   "Subjects or classes",
+   "e.g. Maths, Irish, piano, ballet"
+  ],
+  [
+   "Ages",
+   "e.g. 5 to adult"
+  ],
+  [
+   "Online lessons?",
+   "e.g. Yes"
+  ],
+  [
+   "Term dates",
+   "e.g. Sept–Dec, Jan–May"
+  ],
+  [
+   "Trial class?",
+   "e.g. First class free"
+  ],
+  [
+   "Exams",
+   "e.g. RIAM, Leaving Cert grinds"
+  ]
+ ],
+ "c": [
+  [
+   "Lessons",
+   [
+    "Private lesson (30 min)",
+    "Private lesson (60 min)",
+    "Group class (term)",
+    "Online lesson"
+   ]
+  ],
+  [
+   "Other",
+   [
+    "Trial class",
+    "Exam preparation",
+    "Summer camp (week)"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much are lessons?",
+   "e.g. €30 for 30 minutes"
+  ],
+  [
+   "Can I try a class first?",
+   "e.g. First class free"
+  ],
+  [
+   "Do you do online lessons?",
+   "e.g. Yes"
+  ],
+  [
+   "When does the term start?",
+   "e.g. September"
+  ],
+  [
+   "Do you do Leaving Cert grinds?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "New student",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Missing or moving a lesson",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Parent concern",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

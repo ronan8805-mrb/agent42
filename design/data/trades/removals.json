@@ -1,0 +1,116 @@
+{
+ "id": "removals",
+ "g": "Motor & trades",
+ "l": "Removals",
+ "n": "Big moves need a survey or a video walk-through before a firm price.",
+ "d": [
+  [
+   "Areas covered",
+   "e.g. All Ireland, UK and Europe"
+  ],
+  [
+   "Packing service?",
+   "e.g. Yes, and boxes"
+  ],
+  [
+   "Storage?",
+   "e.g. Yes, secure units"
+  ],
+  [
+   "Insured?",
+   "e.g. Goods in transit insured"
+  ],
+  [
+   "Free survey?",
+   "e.g. Yes, or by video"
+  ],
+  [
+   "Deposit",
+   "e.g. 20% to book"
+  ]
+ ],
+ "c": [
+  [
+   "Moves",
+   [
+    "Man & van (per hour)",
+    "2-bed house move",
+    "3-bed house move",
+    "Office move"
+   ]
+  ],
+  [
+   "Extras",
+   [
+    "Packing service",
+    "Boxes (pack of 10)",
+    "Storage (per week)",
+    "Piano move"
+   ]
+  ],
+  [
+   "Long distance",
+   [
+    "UK move",
+    "Europe move"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to move a 3-bed house?",
+   "e.g. From €950"
+  ],
+  [
+   "Do you do packing?",
+   "e.g. Yes"
+  ],
+  [
+   "Can you store furniture?",
+   "e.g. Yes"
+  ],
+  [
+   "Are you insured?",
+   "e.g. Yes"
+  ],
+  [
+   "Do you move to the UK?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a quote",
+   "quote",
+   [
+    "quote",
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants to book a move date",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Damage or missing items",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

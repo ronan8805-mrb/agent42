@@ -1,0 +1,137 @@
+{
+ "id": "clinic",
+ "g": "Health",
+ "l": "Private clinic",
+ "n": "Never diagnose or give results on the phone. Medical emergencies: tell them to ring 112 now, then flag_urgent. Results are always given by a clinician.",
+ "d": [
+  [
+   "Services",
+   "e.g. Dermatology, scans, minor surgery, blood tests"
+  ],
+  [
+   "Consultants",
+   "e.g. Dr Byrne (dermatology) Tue & Thu"
+  ],
+  [
+   "Referral needed?",
+   "e.g. No for most, yes for scans"
+  ],
+  [
+   "Health insurance",
+   "e.g. Vhi, Laya, Irish Life approved"
+  ],
+  [
+   "Results by",
+   "e.g. Phone call from the clinic in 5 days"
+  ],
+  [
+   "Waiting time",
+   "e.g. 1–2 weeks"
+  ],
+  [
+   "Payment",
+   "e.g. Card, insurance direct"
+  ]
+ ],
+ "c": [
+  [
+   "Consultations",
+   [
+    "Consultant consultation",
+    "Follow-up consultation",
+    "Video consultation"
+   ]
+  ],
+  [
+   "Tests & scans",
+   [
+    "Blood test",
+    "Ultrasound scan",
+    "Skin check (mole map)",
+    "ECG"
+   ]
+  ],
+  [
+   "Procedures",
+   [
+    "Minor surgery",
+    "Mole removal"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much is a consultation?",
+   "e.g. €200"
+  ],
+  [
+   "Do I need a referral?",
+   "e.g. Not for most appointments"
+  ],
+  [
+   "Does my insurance cover it?",
+   "e.g. Most plans, check your policy"
+  ],
+  [
+   "When will I get my results?",
+   "e.g. The clinic rings in about 5 days"
+  ],
+  [
+   "How soon can I be seen?",
+   "e.g. 1–2 weeks"
+  ],
+  [
+   "Do you do video consultations?",
+   "e.g. Yes"
+  ]
+ ],
+ "r": [
+  [
+   "Wants an appointment",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Asking for results",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Medical emergency",
+   "emerg",
+   [
+    "emerg",
+    "put"
+   ]
+  ],
+  [
+   "Insurance or billing question",
+   "msg",
+   [
+    "msg"
+   ]
+  ],
+  [
+   "Cancelling or moving",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}
