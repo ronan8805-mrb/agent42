@@ -67,7 +67,7 @@ export function MainView(props: Record<string, unknown>) {
 <span style={{ width: "40px", height: "40px", borderRadius: "12px", background: "#1C1C20", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></span>
 {" "}
 <div><div style={{ fontWeight: "600", fontSize: "15px" }}>{"Inbound call · Dental clinic"}</div>
-<div style={{ fontSize: "13px", color: "#8B8B93" }}>{"02:14 · ANSR answering"}</div></div>
+<div style={{ fontSize: "13px", color: "#8B8B93" }}>{"Sample call · 0:36"}</div></div>
 {" "}</div>
 {" "}
 <div style={{ display: "flex", alignItems: "center", gap: "3px", height: "28px" }} aria-hidden="true">{" "}
@@ -78,6 +78,12 @@ export function MainView(props: Record<string, unknown>) {
 <span className="bar" style={{ height: "28px", animationDelay: ".6s" }} />
 <span className="bar" style={{ height: "28px", animationDelay: ".75s" }} />
 {" "}</div>
+{" "}</div>
+{" "}
+<div style={{ padding: "18px 0 0" }}>{" "}
+<p style={{ margin: "0 0 8px", fontSize: "13px", color: "#A1A1AA" }}>{"Press play to hear ANSR answer a dental clinic's call"}</p>
+{" "}
+<audio controls="controls" preload="none" src="/audio/dentist-demo.mp3" aria-label="Sample call: ANSR answering a dental clinic" style={{ width: "100%", height: "44px", colorScheme: "dark", borderRadius: "12px" }} />
 {" "}</div>
 {" "}
 <div style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "20px 0" }}>{" "}
