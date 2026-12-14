@@ -24,6 +24,7 @@ export async function saveAccountPatch(user: User, patch: Partial<User>): Promis
     if (patch.company !== undefined) business.name = patch.company;
     if (patch.phone !== undefined) business.business_phone = patch.phone;
     if (patch.website !== undefined) business.website = patch.website;
+    if (patch.trade !== undefined) business.trade = patch.trade;
     if (Object.keys(business).length) await run(supabase.from("businesses").update(business).eq("id", user.businessId));
 
     if (patch.shareForTraining !== undefined) {
