@@ -48,9 +48,12 @@ export function startReminderLoop(deps: Deps, newState: (b: any) => CallState) {
             log(callId, "reminder call placed", r.id);
           } catch (e) {
             calls.drop(callId);
-            log(callId, "reminder call failed to start", e);
+            const why = e instanceof Error ? e.message : String(e);
+            log(callId, "reminder call failed to start", why);
             await store.updateCall(callId, { outcome: "missed", summary: "Reminder call couldn't be placed." });
             await settleUnansweredReminder(r.id, r.business_id, store, "failed", callId, r.attempts);
+            // Keep the phone company's reason for ANSR staff (not shown to the business).
+            await store.updateReminder(r.id, { error: why.slice(0, 500) }).catch(() => null);
           }
         } catch (e) {
           log("reminders", r.id, e);
