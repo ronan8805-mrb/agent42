@@ -35,6 +35,7 @@ export function createServer(deps: Deps) {
     const from = toE164(p.get("From"));
     const callSid = p.get("CallSid") ?? "";
     const num = to ? await store.numberByE164(to) : null;
+    log("incoming call to", to ?? p.get("To"), num ? "" : "(number not attached to any business)");
     if (!num) return twiml(say("Sorry, this number is not in service.") + "<Hangup/>");
     const [ctx, answering] = await Promise.all([store.context(num.business_id), store.canAnswer(num.business_id)]);
     if (!ctx) return twiml(say("Sorry, this number is not in service.") + "<Hangup/>");
@@ -171,6 +172,8 @@ export function createServer(deps: Deps) {
       const params = new URLSearchParams(body);
       const signedUrl = config.publicUrl + u.pathname + u.search;
       if (!validTwilio(config.twilioToken, signedUrl, params, req.headers["x-twilio-signature"] as string | undefined)) {
+        // Usually PUBLIC_URL doesn't match the webhook address set on the number in Twilio.
+        log("twilio webhook refused: bad signature", u.pathname, "signed for", signedUrl, "host", req.headers.host ?? "");
         res.writeHead(403).end("Forbidden");
         return;
       }
