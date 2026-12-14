@@ -31,7 +31,7 @@ const IMAGE: Record<string, string> = {
   taxi: "city-dusk", driving: "city-dusk", steel: "warehouse", carpenter: "trades",
   dental: "clinic", gp: "clinic", physio: "clinic", vet: "clinic",
   resto: "restaurant", takeaway: "restaurant", hotel: "hotel",
-  solicitor: "office", accountant: "office", property: "property", clean: "alcove", courier: "warehouse",
+  solicitor: "office", accountant: "office", property: "property", clean: "alcove", laundry: "alcove", courier: "warehouse",
 };
 
 export type TradePage = {

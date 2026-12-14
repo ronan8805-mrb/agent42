@@ -83,8 +83,8 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </sc-for>
 </div>
 <div style="margin:0 0 18px;max-width:420px"><div style="position:relative;width:100%">
-<button aria-haspopup="listbox" aria-expanded="{{menuOpenAria}}" aria-label="Trade template: {{tradeNow}}" onClick="{{toggleMenu}}" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px 6px 16px;border-radius:14px;border:1px solid #3F3F46;background:#121214;color:#FAFAF9;cursor:pointer;font-family:Inter,sans-serif;text-align:left;box-sizing:border-box">
-<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8B8B93;font-weight:600">Trade template · {{tradeCount}}</span><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{tradeNow}}</span></span>
+<button aria-haspopup="listbox" aria-expanded="{{menuOpenAria}}" aria-label="{{tradeMenuLabel}}: {{tradeNow}}" onClick="{{toggleMenu}}" style="width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px 6px 16px;border-radius:14px;border:1px solid #3F3F46;background:#121214;color:#FAFAF9;cursor:pointer;font-family:Inter,sans-serif;text-align:left;box-sizing:border-box">
+<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8B8B93;font-weight:600">{{tradeMenuLabel}}</span><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{tradeNow}}</span></span>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;transform:{{chevron}};transition:transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
@@ -537,7 +537,7 @@ const learned = [
 ['Anything else on your site', 'News, offers, reviews, about us']
 ].map(([title, where]) => ({ title, where, ok: true, no: false }));
 const cal = this.state.cal;
-const STAFF = { dental: 'Dentists & hygienists', gp: 'Doctors & nurses', physio: 'Therapists', vet: 'Vets', salon: 'Stylists', barber: 'Barbers', beauty: 'Therapists', gym: 'Trainers & classes', garage: 'Mechanics / bays', tyres: 'Fitting bays', resto: 'Tables / areas', hotel: 'Rooms', taxi: 'Cars & drivers', driving: 'Instructors', solicitor: 'Solicitors', property: 'Agents', lock: 'Vans / locksmiths', plumber: 'Engineers', electric: 'Electricians', clean: 'Teams', courier: 'Drivers', takeaway: 'Collection slots' };
+const STAFF = { dental: 'Dentists & hygienists', gp: 'Doctors & nurses', physio: 'Therapists', vet: 'Vets', salon: 'Stylists', barber: 'Barbers', beauty: 'Therapists', gym: 'Trainers & classes', garage: 'Mechanics / bays', tyres: 'Fitting bays', resto: 'Tables / areas', hotel: 'Rooms', taxi: 'Cars & drivers', driving: 'Instructors', solicitor: 'Solicitors', property: 'Agents', lock: 'Vans / locksmiths', plumber: 'Engineers', electric: 'Electricians', clean: 'Teams', laundry: 'Drivers & vans', courier: 'Drivers', takeaway: 'Collection slots' };
 const staff = STAFF[ind.id] || 'Staff';
 return {
 isPro: this.state.plan === 'pro', isStarter: this.state.plan !== 'pro',
@@ -575,6 +575,7 @@ addQ: () => this.setState({ myq: { ...this.state.myq, [ind.id]: [...(this.state.
 
 tradeGroups: (() => { const gs = []; IND.forEach((x) => { let g = gs.find((y) => y.name === x.g); if (!g) { g = { name: x.g, items: [] }; gs.push(g); } const on = x.id === ind.id; g.items.push({ label: x.l, active: on, inactive: !on, pick: () => this.setState({ ind: x.id, sel: null, menu: false }) }); }); return gs; })(),
 tradeNow: (IND.find((x) => x.id === ind.id) || IND[0]).l,
+tradeMenuLabel: 'Trade template · ' + IND.length,
 menuOpen: !!this.state.menu, menuOpenAria: this.state.menu ? 'true' : 'false', chevron: this.state.menu ? 'rotate(180deg)' : 'none',
 toggleMenu: () => this.setState({ menu: !this.state.menu }), closeMenu: () => this.setState({ menu: false }),
 

@@ -89,8 +89,8 @@ export function PricePageView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div style={{ margin: "0 0 18px", maxWidth: "420px" }}><div style={{ position: "relative", width: "100%" }}>{" "}
-<button aria-haspopup="listbox" aria-expanded={V.menuOpenAria} aria-label={`Trade template: ${V.tradeNow}`} onClick={V.toggleMenu} style={{ width: "100%", minHeight: "46px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "6px 14px 6px 16px", borderRadius: "14px", border: "1px solid #3F3F46", background: "#121214", color: "#FAFAF9", cursor: "pointer", fontFamily: "Inter,sans-serif", textAlign: "left", boxSizing: "border-box" }}>{" "}
-<span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "11px", letterSpacing: ".08em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{"Trade template · "}{V.tradeCount}</span>
+<button aria-haspopup="listbox" aria-expanded={V.menuOpenAria} aria-label={`${V.tradeMenuLabel}: ${V.tradeNow}`} onClick={V.toggleMenu} style={{ width: "100%", minHeight: "46px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "6px 14px 6px 16px", borderRadius: "14px", border: "1px solid #3F3F46", background: "#121214", color: "#FAFAF9", cursor: "pointer", fontFamily: "Inter,sans-serif", textAlign: "left", boxSizing: "border-box" }}>{" "}
+<span style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }}><span style={{ fontSize: "11px", letterSpacing: ".08em", textTransform: "uppercase", color: "#8B8B93", fontWeight: "600" }}>{V.tradeMenuLabel}</span>
 <span style={{ fontSize: "15px", fontWeight: "600", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{V.tradeNow}</span></span>
 {" "}
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", transform: V.chevron, transition: "transform .15s" }}><path d="M6 9l6 6 6-6" /></svg>

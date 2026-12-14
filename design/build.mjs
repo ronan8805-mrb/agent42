@@ -32,7 +32,7 @@ const ORDER = [
   "dental", "gp", "physio", "vet",
   "groomer",
   "resto", "takeaway", "hotel",
-  "solicitor", "accountant", "property", "clean", "courier",
+  "solicitor", "accountant", "property", "clean", "laundry", "courier",
   "other", // general template for any business not listed
 ];
 const read = (p) => JSON.parse(fs.readFileSync(path.join(D, p), "utf8"));

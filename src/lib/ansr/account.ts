@@ -17,6 +17,7 @@ const ALIASES: Record<string, string> = {
   restaurant: "resto", restaurants: "resto", coffee: "resto", cafe: "resto", hospitality: "resto",
   trades: "plumber", garages: "garage", hotels: "hotel", gyms: "gym", "professional-services": "solicitor",
   legal: "solicitor", property: "property", logistics: "courier", retail: "clean",
+  laundry: "laundry", laundrette: "laundry", launderette: "laundry", "dry-cleaning": "laundry", "dry cleaning": "laundry", linen: "laundry",
 };
 
 /** The trade template a customer's dashboard and knowledge base use. */

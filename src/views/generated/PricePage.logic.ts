@@ -89,7 +89,7 @@ const learned = [
 ['Anything else on your site', 'News, offers, reviews, about us']
 ].map(([title, where]) => ({ title, where, ok: true, no: false }));
 const cal = this.state.cal;
-const STAFF = { dental: 'Dentists & hygienists', gp: 'Doctors & nurses', physio: 'Therapists', vet: 'Vets', salon: 'Stylists', barber: 'Barbers', beauty: 'Therapists', gym: 'Trainers & classes', garage: 'Mechanics / bays', tyres: 'Fitting bays', resto: 'Tables / areas', hotel: 'Rooms', taxi: 'Cars & drivers', driving: 'Instructors', solicitor: 'Solicitors', property: 'Agents', lock: 'Vans / locksmiths', plumber: 'Engineers', electric: 'Electricians', clean: 'Teams', courier: 'Drivers', takeaway: 'Collection slots' };
+const STAFF = { dental: 'Dentists & hygienists', gp: 'Doctors & nurses', physio: 'Therapists', vet: 'Vets', salon: 'Stylists', barber: 'Barbers', beauty: 'Therapists', gym: 'Trainers & classes', garage: 'Mechanics / bays', tyres: 'Fitting bays', resto: 'Tables / areas', hotel: 'Rooms', taxi: 'Cars & drivers', driving: 'Instructors', solicitor: 'Solicitors', property: 'Agents', lock: 'Vans / locksmiths', plumber: 'Engineers', electric: 'Electricians', clean: 'Teams', laundry: 'Drivers & vans', courier: 'Drivers', takeaway: 'Collection slots' };
 const staff = STAFF[ind.id] || 'Staff';
 return {
 isPro: this.state.plan === 'pro', isStarter: this.state.plan !== 'pro',
@@ -127,6 +127,7 @@ addQ: () => this.setState({ myq: { ...this.state.myq, [ind.id]: [...(this.state.
 
 tradeGroups: (() => { const gs = []; IND.forEach((x) => { let g = gs.find((y) => y.name === x.g); if (!g) { g = { name: x.g, items: [] }; gs.push(g); } const on = x.id === ind.id; g.items.push({ label: x.l, active: on, inactive: !on, pick: () => this.setState({ ind: x.id, sel: null, menu: false }) }); }); return gs; })(),
 tradeNow: (IND.find((x) => x.id === ind.id) || IND[0]).l,
+tradeMenuLabel: 'Trade template · ' + IND.length,
 menuOpen: !!this.state.menu, menuOpenAria: this.state.menu ? 'true' : 'false', chevron: this.state.menu ? 'rotate(180deg)' : 'none',
 toggleMenu: () => this.setState({ menu: !this.state.menu }), closeMenu: () => this.setState({ menu: false }),
 

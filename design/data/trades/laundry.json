@@ -1,0 +1,346 @@
+{
+ "id": "laundry",
+ "g": "Professional & services",
+ "l": "Laundry & dry cleaning",
+ "n": "For a collection ANSR takes the name, Eircode or address, what's going (bags, duvets, suits, linen) and a collection time. Never promise a stain will come out or a turnaround on delicate or specialist items: say the team will check the item first.",
+ "d": [
+  [
+   "Areas you collect & deliver to",
+   "e.g. Drogheda, Laytown, Bettystown, Termonfeckin"
+  ],
+  [
+   "Collection & delivery charge",
+   "e.g. Free over €30, otherwise €5"
+  ],
+  [
+   "Collection days & times",
+   "e.g. Mon–Sat, 9am–1pm or 5–8pm"
+  ],
+  [
+   "Minimum order for collection",
+   "e.g. €25"
+  ],
+  [
+   "Standard turnaround",
+   "e.g. 48 hours"
+  ],
+  [
+   "Same-day or express service?",
+   "e.g. Yes, in by 10am, ready by 5pm, +€5"
+  ],
+  [
+   "How wash & fold is priced",
+   "e.g. By the kilo, 5kg minimum"
+  ],
+  [
+   "Detergents",
+   "e.g. Non-bio and hypoallergenic on request"
+  ],
+  [
+   "Delicates & hand-wash items",
+   "e.g. Yes, hand-finished"
+  ],
+  [
+   "Stain removal",
+   "e.g. We treat every stain, but can't promise it comes out"
+  ],
+  [
+   "Leather, suede & wedding dresses",
+   "e.g. Wedding dresses yes, leather sent to a specialist"
+  ],
+  [
+   "Alterations & repairs",
+   "e.g. Hems, zips, take in/let out, 3–5 days"
+  ],
+  [
+   "Business & commercial accounts",
+   "e.g. Yes, weekly invoice"
+  ],
+  [
+   "Businesses you look after",
+   "e.g. Hotels, B&Bs, Airbnbs, restaurants, salons, gyms"
+  ],
+  [
+   "Linen hire or customers' own linen?",
+   "e.g. Customers' own linen only"
+  ],
+  [
+   "Uncollected items",
+   "e.g. Kept for 90 days, then donated"
+  ],
+  [
+   "Damaged or lost items",
+   "e.g. We'll look into it the same day and make it right"
+  ],
+  [
+   "Parking",
+   "e.g. Free parking outside the shop"
+  ],
+  [
+   "Payment methods",
+   "e.g. Card, cash, Apple Pay, account"
+  ]
+ ],
+ "c": [
+  [
+   "Wash & fold",
+   [
+    "Wash, dry & fold (per kg)",
+    "Service wash (per load)",
+    "Large bag (up to 8kg)",
+    "Wash & iron (per kg)",
+    "Ironing only (per item)"
+   ]
+  ],
+  [
+   "Bedding",
+   [
+    "Single duvet",
+    "Double duvet",
+    "King duvet",
+    "Super king duvet",
+    "Feather duvet",
+    "Pillow (each)",
+    "Duvet cover set",
+    "Mattress protector",
+    "Blanket or throw"
+   ]
+  ],
+  [
+   "Shirts & dry cleaning",
+   [
+    "Shirt (washed & pressed)",
+    "Shirt (dry cleaned)",
+    "Two-piece suit",
+    "Three-piece suit",
+    "Jacket or blazer",
+    "Trousers",
+    "Skirt",
+    "Dress",
+    "Evening dress",
+    "Coat",
+    "Winter coat or parka",
+    "Jumper",
+    "Silk blouse",
+    "Tie"
+   ]
+  ],
+  [
+   "Specialist items",
+   [
+    "Wedding dress clean",
+    "Wedding dress clean & preserve",
+    "Curtains (per panel)",
+    "Rug (small)",
+    "Leather or suede jacket",
+    "Sleeping bag",
+    "Communion or christening outfit",
+    "School uniform"
+   ]
+  ],
+  [
+   "Alterations",
+   [
+    "Trouser hem",
+    "Jeans hem",
+    "Zip replacement",
+    "Take in or let out",
+    "Sleeve shortening",
+    "Button replacement"
+   ]
+  ],
+  [
+   "Business & commercial",
+   [
+    "Commercial linen (per kg)",
+    "Hotel or B&B sheet set",
+    "Airbnb changeover pack",
+    "Restaurant tablecloth",
+    "Napkins (per 10)",
+    "Chef whites or tunic",
+    "Salon & spa towels (per kg)",
+    "Gym towels (per kg)",
+    "Workwear or overalls"
+   ]
+  ],
+  [
+   "Collection & extras",
+   [
+    "Collection & delivery",
+    "Same-day express",
+    "Next-day service",
+    "Minimum order"
+   ]
+  ]
+ ],
+ "q": [
+  [
+   "How much to wash a duvet?",
+   "e.g. Double €18, king €22"
+  ],
+  [
+   "How long will it take?",
+   "e.g. 48 hours, or same day if in by 10am"
+  ],
+  [
+   "Do you collect and deliver?",
+   "e.g. Yes, free over €30 in Drogheda"
+  ],
+  [
+   "Do you cover my area?",
+   "e.g. Drogheda and 15km around"
+  ],
+  [
+   "How much is a shirt?",
+   "e.g. €3.50 washed and pressed"
+  ],
+  [
+   "Do you do dry cleaning?",
+   "e.g. Yes, suits from €14"
+  ],
+  [
+   "Can you get this stain out?",
+   "e.g. We'll do our best, can't promise till we see it"
+  ],
+  [
+   "Do you do alterations?",
+   "e.g. Yes, hems from €10"
+  ],
+  [
+   "Can you clean a wedding dress?",
+   "e.g. Yes, from €120, about 2 weeks"
+  ],
+  [
+   "Do you clean curtains?",
+   "e.g. Yes, priced per panel"
+  ],
+  [
+   "Do you charge by the kilo?",
+   "e.g. Yes, €2.50 a kilo, 5kg minimum"
+  ],
+  [
+   "Do you do hotel or restaurant linen?",
+   "e.g. Yes, weekly collections and invoicing"
+  ],
+  [
+   "Is my order ready?",
+   "e.g. ANSR takes your name and the team texts you"
+  ],
+  [
+   "Do you use non-bio powder?",
+   "e.g. Yes, on request"
+  ],
+  [
+   "What are your opening hours?",
+   "e.g. Mon–Sat 8am–6pm"
+  ],
+  [
+   "Where can I park?",
+   "e.g. Free parking outside"
+  ]
+ ],
+ "r": [
+  [
+   "Wants a collection booked",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Wants a weekly or regular collection",
+   "book",
+   [
+    "book",
+    "quote",
+    "msg"
+   ]
+  ],
+  [
+   "Changing or cancelling a collection",
+   "book",
+   [
+    "book",
+    "msg"
+   ]
+  ],
+  [
+   "Same-day or express request",
+   "book",
+   [
+    "book",
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Asks if their order is ready",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Stain, damage or shrinkage complaint",
+   "msg",
+   [
+    "msg",
+    "put"
+   ]
+  ],
+  [
+   "Lost or missing item",
+   "put",
+   [
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Wedding dress or specialist item",
+   "quote",
+   [
+    "quote",
+    "msg",
+    "book"
+   ]
+  ],
+  [
+   "Alterations or repairs",
+   "book",
+   [
+    "book",
+    "msg",
+    "quote"
+   ]
+  ],
+  [
+   "Hotel, restaurant or business linen enquiry",
+   "quote",
+   [
+    "quote",
+    "put",
+    "msg"
+   ]
+  ],
+  [
+   "Business customer short of linen today",
+   "put",
+   [
+    "put",
+    "msg",
+    "book"
+   ]
+  ],
+  [
+   "Sales or marketing call",
+   "block",
+   [
+    "block",
+    "msg"
+   ]
+  ]
+ ]
+}

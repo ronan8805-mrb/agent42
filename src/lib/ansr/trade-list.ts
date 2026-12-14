@@ -136,6 +136,11 @@ export const TRADES = [
     "group": "Professional & services"
   },
   {
+    "id": "laundry",
+    "label": "Laundry & dry cleaning",
+    "group": "Professional & services"
+  },
+  {
     "id": "courier",
     "label": "Courier & logistics",
     "group": "Professional & services"
