@@ -92,17 +92,38 @@ export function nextDays(n: number, from = new Date()): string {
 }
 
 const STOP = new Set(["with", "only", "each", "from", "item", "items", "small", "large", "full", "half", "other", "extra", "service", "per", "and", "the", "for", "your", "new", "clean", "cleaning"]);
-/** Words the speech recogniser should expect on this business's calls: its name, and the words in its price list. */
+const COUNTIES = ["Carlow", "Cavan", "Clare", "Cork", "Donegal", "Dublin", "Galway", "Kerry", "Kildare", "Kilkenny", "Laois", "Leitrim", "Limerick", "Longford", "Louth", "Mayo", "Meath", "Monaghan", "Offaly", "Roscommon", "Sligo", "Tipperary", "Waterford", "Westmeath", "Wexford", "Wicklow"];
+const TOWNS = ["Drogheda", "Dundalk", "Navan", "Swords", "Balbriggan", "Bray", "Naas", "Newbridge", "Athlone", "Mullingar", "Portlaoise", "Tullamore", "Ennis", "Tralee", "Killarney", "Letterkenny", "Clonmel", "Maynooth", "Celbridge", "Leixlip", "Malahide", "Greystones", "Ashbourne", "Arklow", "Cobh", "Ardee", "Slane", "Laytown", "Bettystown", "Termonfeckin"];
+const PLACE_STOP = new Set(["Unit", "Units", "Road", "Street", "Lane", "Avenue", "Park", "Court", "Green", "Village", "County", "Ireland", "The", "And", "Business", "Industrial", "Estate", "Centre", "Floor", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Yes", "Both", "All", "Around", "Plus"]);
+
+/** Place names in the business's own details (address, areas covered), e.g. Drogheda, Laytown. */
+export function ownPlaces(ctx: Context): string[] {
+  const kb = readableKb(ctx.business.trade, ctx.kbData as Record<string, unknown> | null);
+  const text = [
+    kb.business["Address & Eircode"] ?? "",
+    ...Object.entries(kb.trade_details).filter(([k]) => /area|cover|collect|deliver|location|where/i.test(k)).map(([, v]) => v),
+  ].join(" , ");
+  const words = text.match(/\b[A-Z][a-z\u00e0-\u00ff'-]{3,}\b/g) ?? [];
+  return [...new Set(words.filter((w) => !PLACE_STOP.has(w)))].slice(0, 15);
+}
+
+/** Words the speech recogniser should expect on this business's calls: its name, its places,
+ *  the words in its price list, then Irish counties and towns (so "Drogheda" isn't heard as "Florida"). */
 export function keyTerms(ctx: Context): string[] {
   const kb = readableKb(ctx.business.trade, ctx.kbData as Record<string, unknown> | null);
   const out = new Set<string>();
-  const add = (t: string) => { const x = t.trim().slice(0, 50); if (x.length >= 3) out.add(x); };
+  const add = (t: string) => { const x = t.trim().slice(0, 50); if (x.length >= 3 && out.size < 100) out.add(x); };
   add(ctx.business.name);
+  ownPlaces(ctx).forEach(add);
   const names = kb.prices.flatMap((c) => c.items.map((i) => i.name.replace(/\(.*?\)/g, "").trim())).filter(Boolean);
-  // Single words first (suit, shirt, duvet…), then whole item names, up to xAI's 100.
-  for (const n of names) for (const w of n.toLowerCase().split(/[^a-z\u00c0-\u024f-]+/)) if (w.length >= 4 && !STOP.has(w)) add(w);
+  let words = 0;
+  for (const n of names) for (const w of n.toLowerCase().split(/[^a-z\u00c0-\u024f-]+/)) {
+    if (w.length >= 4 && !STOP.has(w) && !out.has(w) && words < 30) { add(w); words++; }
+  }
+  COUNTIES.forEach(add);
+  TOWNS.forEach(add);
   for (const n of names) add(n);
-  return [...out].slice(0, 100);
+  return [...out];
 }
 
 export function inboundInstructions(ctx: Context, answering: Answering, callerNumber: string | null): string {
@@ -121,6 +142,7 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
     "- Answer in the language the caller speaks. Default to Irish English.",
     "- Repeat back names, phone numbers, registrations, dates and times to confirm them.",
     "- Callers have Irish accents and phone lines are noisy, so words get misheard (suit and silk, shirt and skirt, nine and five). When you're not sure which item they said, offer the closest items from the price list and let them pick (\"Was that a suit, or something silk?\"). If the caller says you misheard, apologise once, ask them to say it again or offer options. Never insist on what you thought you heard.",
+    "- Callers are in Ireland, so places are Irish towns and counties. If you hear a place that sounds foreign (Florida, Orlando, Lourdes), it is almost certainly an Irish one that sounds alike (Drogheda, Louth): check the business's own area first and ask (\"Was that Drogheda?\"). Ask for the Eircode if you're still not sure.",
     "- Dates: check the day and date match using the calendar below. If a caller says a day and a date that don't match (\"Tuesday the 16th\" when the 16th is a Wednesday), say so and ask which they mean before booking.",
     "- Read phone numbers back digit by digit. A number starting with + is international: say \"plus\" and the country code (\"plus three four, six zero four…\"), never a leading zero.",
     "- Only use facts from the knowledge below. Never invent prices, times, availability or promises. If you don't know, say a member of the team will get back to them and take a message.",

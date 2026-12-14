@@ -169,3 +169,15 @@ test("key terms come from the business name and its price list", async () => {
   assert.ok(t.length <= 100 && t.every((x) => x.length <= 50));
   assert.match(nextDays(3, new Date("2026-12-14T12:00:00Z")), /^Mon 14 Dec, Tue 15 Dec, Wed 16 Dec$/);
 });
+
+test("key terms put the business's own places and Irish places in, Drogheda first", async () => {
+  const { keyTerms, ownPlaces } = await import("../src/prompt.ts");
+  const ctx = baseContext({}, {});
+  const c = { ...ctx, business: { ...ctx.business, trade: "laundry" }, kbData: { biz: { address: "Unit 5A Aston Green, Aston Village, Drogheda" }, trade: { laundry: { 0: "Drogheda, Laytown, Bettystown and Termonfeckin" } }, data: { laundry: [{ title: "Dry cleaning", items: [{ name: "Two-piece suit", price: "14" }] }] } } };
+  assert.ok(ownPlaces(c as any).includes("Drogheda"));
+  assert.ok(!ownPlaces(c as any).includes("Unit"));
+  const t = keyTerms(c as any);
+  assert.ok(t.indexOf("Drogheda") < 5);
+  assert.ok(t.includes("suit") && t.includes("Louth") && t.includes("Navan"));
+  assert.ok(t.length <= 100);
+});
