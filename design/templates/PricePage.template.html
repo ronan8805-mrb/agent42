@@ -284,17 +284,11 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 <h2 style="font-size:18px;font-weight:600;margin:0">4 · What your callers ask</h2>
 <span style="font-size:13px;color:#8B8B93">{{qCount}}</span>
 </div>
-<p style="font-size:14px;color:#8B8B93;margin:0 0 16px">The questions {{indLower}} callers ask most. Answer in your own words and ANSR says it for you.</p>
-<div style="display:flex;flex-direction:column;gap:12px">
-<sc-for list="{{questions}}" as="q" hint-placeholder-count="6">
-<label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#FAFAF9;font-weight:500">“{{q.label}}”
-<input value="{{q.value}}" onChange="{{q.set}}" placeholder="{{q.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;font-weight:400;min-width:0;box-sizing:border-box">
-</label>
-</sc-for>
-</div>
-<div style="border-top:1px solid #1F1F23;margin-top:16px;padding-top:14px">
-<p style="margin:0 0 4px;font-size:15px;font-weight:600">Your own questions</p>
-<p style="margin:0 0 10px;font-size:13px;color:#8B8B93">Anything else callers ask. Add, change or remove these any time.</p>
+<p style="font-size:14px;color:#8B8B93;margin:0 0 16px">{{qIntro}}</p>
+<sc-if value="{{ownTop}}" hint-placeholder-val="{{ false }}">
+<div style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #1F1F23">
+<p style="margin:0 0 4px;font-size:15px;font-weight:600">{{ownTitle}}</p>
+<p style="margin:0 0 10px;font-size:13px;color:#8B8B93">{{ownNote}}</p>
 <div style="display:flex;flex-direction:column;gap:10px">
 <sc-for list="{{myQs}}" as="m" hint-placeholder-count="1">
 <div style="display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;align-items:start;background:#0A0A0B;border:1px solid #232328;border-radius:12px;padding:8px">
@@ -308,6 +302,48 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #D4FF3F;outlin
 </div>
 <button onClick="{{addQ}}" style="margin-top:8px;min-height:40px;padding:0 2px;background:transparent;border:none;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">+ Add a question</button>
 </div>
+</sc-if>
+<sc-if value="{{stdOn}}" hint-placeholder-val="{{ true }}">
+<p style="margin:0 0 10px;font-size:15px;font-weight:600">{{stdTitle}}</p>
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{questions}}" as="q" hint-placeholder-count="6">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#FAFAF9;font-weight:500">“{{q.label}}”
+<input value="{{q.value}}" onChange="{{q.set}}" placeholder="{{q.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;font-weight:400;min-width:0;box-sizing:border-box">
+</label>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{moreQsOn}}" hint-placeholder-val="{{ false }}">
+<details style="margin-top:16px;border:1px solid #232328;border-radius:12px;padding:12px 14px;background:#0A0A0B">
+<summary style="cursor:pointer;font-size:15px;font-weight:600;color:#FAFAF9">{{moreQsTitle}}</summary>
+<p style="margin:8px 0 12px;font-size:13px;color:#8B8B93">Your website doesn't answer these. Add an answer to any you'd like ANSR to give. Leave the rest blank and ANSR takes a message instead.</p>
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{moreQs}}" as="q" hint-placeholder-count="3">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#FAFAF9;font-weight:500">“{{q.label}}”
+<input value="{{q.value}}" onChange="{{q.set}}" placeholder="{{q.hint}}" style="min-height:44px;background:#0A0A0B;border:1px solid #2A2A2F;border-radius:10px;padding:0 12px;color:#FAFAF9;font-size:15px;font-weight:400;min-width:0;box-sizing:border-box">
+</label>
+</sc-for>
+</div>
+</details>
+</sc-if>
+<sc-if value="{{ownBottom}}" hint-placeholder-val="{{ true }}">
+<div style="border-top:1px solid #1F1F23;margin-top:16px;padding-top:14px">
+<p style="margin:0 0 4px;font-size:15px;font-weight:600">{{ownTitle}}</p>
+<p style="margin:0 0 10px;font-size:13px;color:#8B8B93">{{ownNote}}</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{myQs}}" as="m" hint-placeholder-count="1">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;align-items:start;background:#0A0A0B;border:1px solid #232328;border-radius:12px;padding:8px">
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<input value="{{m.q}}" onChange="{{m.setQ}}" placeholder="The question, e.g. Do you open on bank holidays?" aria-label="Question" style="min-height:40px;background:#121214;border:1px solid #2A2A2F;border-radius:9px;padding:0 10px;color:#FAFAF9;font-size:15px;font-weight:600;min-width:0;box-sizing:border-box">
+<input value="{{m.a}}" onChange="{{m.setA}}" placeholder="Your answer, e.g. Yes, 10am to 2pm" aria-label="Answer" style="min-height:40px;background:#121214;border:1px solid #2A2A2F;border-radius:9px;padding:0 10px;color:#FAFAF9;font-size:15px;min-width:0;box-sizing:border-box">
+</div>
+<button onClick="{{m.remove}}" aria-label="Remove this question" class="kbdel" style="width:34px;height:42px;border-radius:10px;border:none;background:transparent;color:#6B6B73;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<button onClick="{{addQ}}" style="margin-top:8px;min-height:40px;padding:0 2px;background:transparent;border:none;color:#D4FF3F;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">+ Add a question</button>
+</div>
+</sc-if>
 </section>
 
 <sc-if value="{{isPro}}" hint-placeholder-val="{{ true }}">
@@ -516,6 +552,8 @@ toggleWeekly: () => this.setState({ weekly: !this.state.weekly }),
 voices: [{ id: 'female', name: 'Female voice', blurb: 'Bright and friendly, with an English accent' }, { id: 'male', name: 'Male voice', blurb: 'Calm and assured, with an English accent' }].map(v => { const on = (this.state.voice || 'female') === v.id; return { ...v, border: on ? '#D4FF3F' : '#232328', label: on ? 'Chosen' : 'Use this voice', btnBg: on ? '#D4FF3F' : 'transparent', btnColor: on ? '#0A0A0B' : '#FAFAF9', btnBorder: on ? 'none' : '1px solid #3F3F46', pick: () => this.setState({ voice: v.id }) }; }),
 voiceStatus: (this.state.voice === 'male' ? 'Male voice' : 'Female voice') + ' answers your calls',
 groups, cats, fields, tradeFields, questions, rules, trades, tradeCount: IND.length,
+moreQs: [], moreQsOn: false, moreQsTitle: '', stdOn: true, ownTop: false, ownBottom: true, ownTitle: 'Your own questions', ownNote: 'Anything else callers ask. Add, change or remove these any time.',
+stdTitle: 'Questions ' + ind.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())) + ' callers ask most', qIntro: 'The questions ' + ind.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase())) + ' callers ask most. Answer in your own words and ANSR says it for you.',
 myQs: (this.state.myq[ind.id] || []).map((m, i) => ({ q: m.q, a: m.a,
 setQ: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], q: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },
 setA: (e) => { const v = e.target.value; const l = [...(this.state.myq[ind.id] || [])]; l[i] = { ...l[i], a: v }; this.setState({ myq: { ...this.state.myq, [ind.id]: l } }); },

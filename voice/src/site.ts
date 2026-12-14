@@ -113,6 +113,8 @@ export type Extracted = {
   answers: Record<string, string>;
   prices: { category: string; name: string; price: string; match: string | null }[];
   faqs: { q: string; a: string }[];
+  /** Questions callers are likely to ask this business, answered only from its site. */
+  likely: { q: string; a: string }[];
   staff: string[];
   facts: string;
   found: { services_prices: boolean; hours: boolean; faqs: boolean; staff: boolean; location: boolean; policies: boolean; other: boolean };
@@ -140,6 +142,8 @@ export function cleanExtracted(raw: unknown, trade: Trade): Extracted {
   })).filter((p: { name: string }) => p.name);
   const faqs = (Array.isArray(r.faqs) ? r.faqs : []).slice(0, 25)
     .map((f: any) => ({ q: str(f?.q, 200), a: str(f?.a, 800) })).filter((f: { q: string; a: string }) => f.q && f.a);
+  const likely = (Array.isArray(r.likely_questions) ? r.likely_questions : []).slice(0, 12)
+    .map((f: any) => ({ q: str(f?.q, 200), a: str(f?.a, 600) })).filter((f: { q: string; a: string }) => f.q && f.a);
   const f = (r.found && typeof r.found === "object" ? r.found : {}) as Record<string, unknown>;
   const facts = typeof r.facts === "string" ? r.facts.trim().slice(0, 8000) : "";
   const business = { phone: str(b.phone, 60), address: str(b.address, 200), hours: str(b.hours, 300), languages: str(b.languages, 120) };
@@ -149,6 +153,7 @@ export function cleanExtracted(raw: unknown, trade: Trade): Extracted {
     answers: idx(r.answers, trade.q.length),
     prices,
     faqs,
+    likely,
     staff: (Array.isArray(r.staff) ? r.staff : []).map((s: unknown) => str(s, 80)).filter(Boolean).slice(0, 40),
     facts,
     found: {
@@ -169,7 +174,7 @@ export function extractionPrompt(trade: Trade, itemNames: string[]): string {
     `{"business": {"phone": "", "address": "address with Eircode if shown", "hours": "opening hours, one line, e.g. Mon–Fri 9–6, Sat 10–2, Sun closed", "languages": ""},`,
     ` "trade_details": {"<number>": "answer"}, "answers": {"<number>": "answer"},`,
     ` "prices": [{"category": "", "name": "service or product", "price": "as written, e.g. 18 or from 25", "match": "exact name from EXISTING ITEMS if it is the same thing, else null"}],`,
-    ` "faqs": [{"q": "", "a": ""}], "staff": ["names, with role if shown"],`,
+    ` "faqs": [{"q": "", "a": ""}], "likely_questions": [{"q": "", "a": ""}], "staff": ["names, with role if shown"],`,
     ` "facts": "a clear fact sheet for the receptionist, up to 6000 characters",`,
     ` "found": {"services_prices": bool, "hours": bool, "faqs": bool, "staff": bool, "location": bool, "policies": bool, "other": bool}}`,
     "",
@@ -178,6 +183,7 @@ export function extractionPrompt(trade: Trade, itemNames: string[]): string {
     "- prices: EVERY product or service the site offers for sale, grouped under the site's own headings (category). This list will replace their price list, so be complete and don't add anything the site doesn't sell. Price in euro without the € sign when it's a plain amount (\"18\", \"25.50\"); keep words like \"from\" or \"per hour\"; \"\" when the site lists the item but gives no price.",
     "- trade_details and answers: the keys are the numbers in the lists below. Only include a number when the site clearly answers it. Keep each answer short and phone-friendly.",
     "- faqs: questions and answers the site gives (FAQ pages, policies, delivery, parking) that are NOT already one of the numbered questions.",
+    "- likely_questions: up to 10 questions a caller would realistically ask THIS business about what it actually sells or does (e.g. \"Do you clean curtains?\", \"Do you collect from Laytown?\", \"Can I get it back the same day?\"), each answered in one or two phone-friendly sentences using ONLY facts on the site. Skip any you can't answer from the site, and skip ones already covered by the numbered questions or faqs.",
     "- facts: everything else a receptionist could use on a call: what they do, areas served, parking and directions, booking, deposit and cancellation policies, offers, guarantees, payment methods, staff, anything notable. Plain sentences, no marketing fluff, no prices that aren't on the site.",
     "",
     "TRADE DETAILS (key: label — hint)",

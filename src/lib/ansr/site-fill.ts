@@ -7,6 +7,7 @@ export type Extracted = {
   answers: Record<string, string>;
   prices: { category: string; name: string; price: string; match: string | null }[];
   faqs: { q: string; a: string }[];
+  likely?: { q: string; a: string }[];
   staff: string[];
   found: { services_prices: boolean; hours: boolean; faqs: boolean; staff: boolean; location: boolean; policies: boolean; other: boolean };
 };
@@ -115,7 +116,7 @@ export function fillBlanks(state: KbState, trade: TradeDef, cats: Cat[], x: Extr
   // The website's own FAQs, added as extra questions (skipping ones already there).
   const own = [...(state.myq?.[trade.id] ?? [])];
   const known = new Set([...trade.q.map(([q]) => norm(q)), ...own.map((m) => norm(m.q))]);
-  for (const f of x.faqs) {
+  for (const f of [...x.faqs, ...(x.likely ?? [])]) {
     if (own.length >= 20) break;
     if (!f.q || !f.a || known.has(norm(f.q))) continue;
     own.push({ q: f.q, a: f.a });
@@ -130,7 +131,9 @@ export function fillBlanks(state: KbState, trade: TradeDef, cats: Cat[], x: Extr
     myq: { ...(state.myq ?? {}), [trade.id]: own },
     data: counts.rebuilt ? { ...(state.data ?? {}), [trade.id]: list } : state.data ?? {},
   };
-  return { patch, counts };
+  // Standard questions the site didn't answer get folded away (decided now, so typing an answer doesn't move them).
+  const foldQs = trade.q.map((_, i) => i).filter((i) => blank(av[i]));
+  return { patch, counts, foldQs };
 }
 
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
@@ -145,8 +148,8 @@ export function learnedCards(r: { pages: number; pdfs: number; extracted: Extrac
         ? `Price list now matches your website: ${plural(r.counts.prices + r.counts.noPrice + r.counts.kept, "item")}${r.counts.kept ? `, ${plural(r.counts.kept, "price")} you typed kept` : ""}${r.counts.removed ? `, ${plural(r.counts.removed, "sample item")} removed` : ""}`
         : priced ? `${plural(priced, "price")} found` : "No prices found on your site, so your list is unchanged"],
     ["Opening hours", !!x.business.hours, x.business.hours ? `${x.business.hours}${r.counts.hours ? " · filled in" : " · you'd already typed your hours, so yours are kept"}` : "Not found on your site"],
-    ["FAQs", x.faqs.length > 0 || r.counts.answers > 0,
-      x.faqs.length || r.counts.answers ? `${r.counts.answers} of your questions answered · ${plural(r.counts.faqs, "extra question")} added` : "No FAQs found"],
+    ["Questions callers ask", r.counts.faqs > 0 || r.counts.answers > 0,
+      r.counts.faqs || r.counts.answers ? `${plural(r.counts.faqs, "question")} from your website added · ${r.counts.answers} common ${r.counts.answers === 1 ? "question" : "questions"} answered` : "No answers found on your site"],
     ["Staff & team names", x.staff.length > 0, x.staff.length ? `${x.staff.slice(0, 3).join(", ")}${x.staff.length > 3 ? ` and ${x.staff.length - 3} more` : ""} · callers can ask by name` : "No names found"],
     ["Location, parking & directions", x.found.location, x.business.address ? `${x.business.address}${r.counts.address ? " · filled in" : ""}` : x.found.location ? "Found · used for calls" : "Not found on your site"],
     ["Booking, deposit & cancellation policies", x.found.policies, x.found.policies ? "Found · used for calls" : "Not found on your site"],

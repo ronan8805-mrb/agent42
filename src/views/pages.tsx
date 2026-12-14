@@ -360,8 +360,35 @@ LiveKb.prototype.siteVals = function (this: any, v: Record<string, any>) {
     webErrorOn: !!st.__siteError && !busy,
     readSummary: r ? `What ANSR found on ${host} (${r.pages} ${r.pages === 1 ? "page" : "pages"}${r.pdfs ? `, ${r.pdfs} PDF${r.pdfs === 1 ? "" : "s"}` : ""}):` : v.readSummary,
     learned: r ? learnedCards(r) : [],
+    ...questionVals(st, r, v),
   };
 };
+/** After a read: website-based questions first, unanswered sample questions folded away. */
+function questionVals(st: any, r: any, v: Record<string, any>) {
+  const ind = st.ind;
+  const fold: number[] | undefined = r?.trade === ind ? r.foldQs : undefined;
+  if (!fold) return {};
+  const set = new Set(fold);
+  const all = (v.questions ?? []) as { value: string }[];
+  const shown = all.filter((_, i) => !set.has(i));
+  const more = all.filter((_, i) => set.has(i));
+  const own = ((st.myq ?? {})[ind] ?? []) as { q: string; a: string }[];
+  const answered = all.filter((q) => String(q.value || "").trim()).length + own.filter((m) => m.q?.trim() && m.a?.trim()).length;
+  return {
+    ownTop: true,
+    ownBottom: false,
+    ownTitle: "Based on your website",
+    ownNote: "Questions your callers are likely to ask, answered from your site. Change, remove or add any.",
+    qIntro: "What ANSR tells callers. Change anything into your own words.",
+    stdOn: shown.length > 0,
+    stdTitle: "Common questions your website answers",
+    questions: shown,
+    moreQs: more,
+    moreQsOn: more.length > 0,
+    moreQsTitle: `Other things callers often ask (optional, ${more.length})`,
+    qCount: `${answered} answered`,
+  };
+}
 LiveKb.prototype.readWebsite = async function (this: any) {
   const url = String(this.state.web || "").trim();
   if (!url) { this.setState({ __siteError: "Type your website address first.", __saved: this.state.__saved }); return; }
@@ -380,8 +407,8 @@ LiveKb.prototype.readWebsite = async function (this: any) {
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(j.error || "Couldn't read your website. Please try again.");
-    const { patch, counts } = fillBlanks(this.state, ind, cats, j.extracted, j.url);
-    const siteRead = { url: j.url, pages: j.pages, pdfs: j.pdfs, extracted: j.extracted, counts, at: new Date().toISOString() };
+    const { patch, counts, foldQs } = fillBlanks(this.state, ind, cats, j.extracted, j.url);
+    const siteRead = { url: j.url, pages: j.pages, pdfs: j.pdfs, extracted: j.extracted, counts, foldQs, trade: ind.id, at: new Date().toISOString() };
     const next = { ...this.state, ...patch, web: this.state.web, scanned: true, siteRead, __reading: false };
     const { __saved, __dirty, __reading, __siteError, ...save } = next;
     this.setState({ ...patch, scanned: true, siteRead, __reading: false, __saved: false });
