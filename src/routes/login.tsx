@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { useAppStore } from "@/lib/store";
 import { RequireHydrated } from "@/components/require-hydrated";
@@ -64,9 +65,12 @@ function Login() {
           <a href="/" style={{ display: "flex", alignItems: "center" }}>
             <img src="/brand/ansr-logo-white.png" alt="ANSR home" style={{ height: 30, width: "auto", display: "block" }} />
           </a>
-          <a href="/signup" style={{ fontSize: 15, fontWeight: 600, textDecoration: "none" }}>
-            Start free trial
-          </a>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <LanguageSwitcher />
+            <a href="/signup" style={{ fontSize: 15, fontWeight: 600, textDecoration: "none", letterSpacing: ".02em", whiteSpace: "nowrap" }}>
+              FREE TRIAL
+            </a>
+          </div>
         </div>
       </header>
       <main id="content" style={{ flex: 1, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "64px 20px" }}>

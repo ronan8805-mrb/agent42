@@ -41,6 +41,13 @@ a{color:#D4FF3F}a:hover{color:#E6FF85}
 .apps>div{gap:10px!important;flex-wrap:nowrap!important}
 .app-badge{height:auto!important;width:calc(50vw - 30px)!important;max-width:170px}
 }
+@media (max-width:400px){
+.hdr{gap:8px!important}
+.hdr-actions{gap:9px!important}
+.hdr-logo{height:20px!important}
+.hdr-login{font-size:13px!important}
+.hdr-cta{padding:0 11px!important;font-size:13px!important}
+}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
@@ -54,8 +61,9 @@ a{color:#D4FF3F}a:hover{color:#E6FF85}
 <a href="#product">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#industries">Industries</a>
 </nav>
 <div class="hdr-actions" style="display:flex;align-items:center;gap:20px">
+<span data-lang-slot style="display:flex"></span>
 <a href="Login.dc.html" class="hdr-login" style="display:flex;font-size:15px;color:#FAFAF9;text-decoration:none;font-weight:600;white-space:nowrap">Log in</a>
-<a href="Signup.dc.html" class="btn hdr-cta" style="background:#D4FF3F;color:#0A0A0B;min-height:44px;white-space:nowrap">Start free trial</a>
+<a href="Signup.dc.html" class="btn hdr-cta" style="background:#D4FF3F;color:#0A0A0B;min-height:44px;white-space:nowrap;letter-spacing:.02em">FREE TRIAL</a>
 </div>
 </div>
 </header>

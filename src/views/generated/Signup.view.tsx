@@ -21,7 +21,8 @@ export function SignupView(props: Record<string, unknown>) {
 <img src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "30px", width: "auto", display: "block" }} />
 {" "}</div>
 {" "}
-<span style={{ fontSize: "14px", color: "#A1A1AA" }}>{"Step "}{V.stepNum}{" of 5"}</span>
+<div style={{ display: "flex", alignItems: "center", gap: "14px" }}><span style={{ fontSize: "14px", color: "#A1A1AA" }}>{"Step "}{V.stepNum}{" of 5"}</span>
+<span data-lang-slot style={{ display: "flex" }} /></div>
 {" "}</div>
 {" "}</header>
 {" "}
