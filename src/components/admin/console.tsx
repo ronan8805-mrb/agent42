@@ -1097,7 +1097,9 @@ function AdminEnquiries() {
       .limit(300)
       .then(({ data }) => setRows((data ?? []) as Enquiry[]));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function mark(id: string, handled: boolean) {
     const { error } = await supabase.from("contact_messages").update({ handled }).eq("id", id);

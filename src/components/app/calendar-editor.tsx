@@ -194,7 +194,9 @@ function BookingForm(props: {
   const [notes, setNotes] = useState(b ? notesOf(b) : "");
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLElement>(null);
-  useEffect(() => box.current?.scrollIntoView({ behavior: "smooth", block: "start" }), []);
+  useEffect(() => {
+    box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const startsAt = dublinToUtc(date, block && allDay ? "00:00" : time);
   const endsAt = block

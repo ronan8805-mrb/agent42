@@ -46,8 +46,14 @@ export function SupportThread({
       .then(setMsgs)
       .catch(() => setMsgs((m) => m ?? []));
   }, [ticket.id]);
-  useEffect(load, [load, refreshKey]);
-  useEffect(() => end.current?.scrollIntoView({ block: "nearest" }), [msgs?.length]);
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
+  // Braces matter: newer Chrome returns a Promise from scrollIntoView, and an effect
+  // that returns anything but a function crashes the page when React cleans it up.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "nearest" });
+  }, [msgs?.length]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
