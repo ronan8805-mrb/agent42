@@ -4,6 +4,7 @@ import { TrialStrip } from "@/components/app/trial-banner";
 import { AppHeader } from "@/components/app/app-header";
 import { TrialLocked, useTrialOver } from "@/components/app/trial-lock";
 import { useAppStore, useSessionUser } from "@/lib/store";
+import { setStaffView } from "@/lib/ansr/supabase-account";
 
 export function AppShell() {
   const user = useSessionUser();
@@ -23,8 +24,8 @@ export function AppShell() {
   if (!user) return <Navigate to="/login" />;
   if (user.role === "admin") return <Navigate to="/admin" />;
 
-  // Trial over: everything is locked until a paid plan is picked.
-  if (trialOver) return <TrialLocked user={user} />;
+  // Trial over: everything is locked until a paid plan is picked (staff can still look in).
+  if (trialOver && !user.staffView) return <TrialLocked user={user} />;
 
   const paused = user.paused;
   // The dashboard and knowledge base bring their own page layout under the shared header.
@@ -33,6 +34,12 @@ export function AppShell() {
   // Every page: the same dark dashboard frame and the same header and tabs.
   return (
     <div className="dark" style={{ background: "#0A0A0B", color: "#FAFAF9", minHeight: "100vh" }}>
+      {user.staffView ? (
+        <div style={{ background: "#D4FF3F", color: "#0A0A0B" }} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm font-semibold">
+          <span>ANSR staff view: {user.company || "this business"} · you're seeing exactly what they see. Changes you make here may not save.</span>
+          <button onClick={() => void setStaffView(null)} className="rounded-full bg-[#0A0A0B] px-3 py-1 text-[#FAFAF9]">Exit to admin</button>
+        </div>
+      ) : null}
       {user.plan === "trial" ? <TrialStrip trialEndsAt={user.trialEndsAt} /> : null}
       <AppHeader />
       {paused ? (

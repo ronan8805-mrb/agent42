@@ -7,6 +7,8 @@ export type TicketStatus = "open" | "pending" | "resolved";
 export type AgentStatus = "live" | "paused" | "setup";
 
 export type User = {
+  /** ANSR staff looking at a customer's account (admin → Open dashboard). */
+  staffView?: boolean;
   id: string;
   name: string;
   email: string;

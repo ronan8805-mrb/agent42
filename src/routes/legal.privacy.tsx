@@ -102,7 +102,7 @@ function Privacy() {
 
           <S title="Keeping it safe">
             <p>
-              Data is encrypted in transit and at rest. Each business can only see its own calls. ANSR staff access recordings only to fix a fault or when the business asks in writing. Card details are handled only by Stripe.
+              Data is encrypted in transit and at rest. Each business can only see its own calls. A small number of ANSR staff can view a business's dashboard, calls and recordings to support it, fix faults and check the quality of the service; every time they open an account is logged. Card details are handled only by Stripe.
             </p>
           </S>
 

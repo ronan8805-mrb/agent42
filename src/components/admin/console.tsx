@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { pushState, turnOffPush, turnOnPush, type PushState } from "@/lib/ansr/push";
+import { setStaffView } from "@/lib/ansr/supabase-account";
 import { TRADES } from "@/lib/ansr/trade-list";
 import { listTickets, watchSupport, type SupportTicket } from "@/lib/ansr/support";
 import { StatusPill, SupportThread } from "@/components/support/thread";
@@ -258,6 +259,8 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
         </div>
       </div>
 
+      <LiveCalls />
+
       <div className="grid grid-cols-3 gap-2 sm:gap-3 xl:grid-cols-6">
         {kpis.map(([label, value, sub]) => (
           <div key={label} className={`${card} min-w-0 p-3 sm:p-4`}>
@@ -509,6 +512,9 @@ function AccountRow({
             {b.plan === "trial" ? <Info k="Trial ends" v={when(b.trial_ends_at)} /> : null}
             <Info k="Minutes this period" v={String(ov?.minutes_used ?? 0)} />
             <Info k="Urgent open" v={String(ov?.open_urgent ?? 0)} />
+            <button className={`${btnLime} mt-2`} onClick={() => void setStaffView(b.id)}>
+              Open their dashboard
+            </button>
             {owner ? (
               <button
                 className={`${btnLine} mt-2`}
@@ -1173,5 +1179,66 @@ function PhoneAlerts() {
       <span aria-hidden="true">🔔</span>
       {state === "busy" ? "…" : on ? "Alerts on" : "Phone alerts"}
     </button>
+  );
+}
+
+type LiveCall = { id: string; business_id: string; caller_number: string | null; caller_name: string | null; started_at: string; direction: string | null; live_transcript: string | null; businesses: { name: string } | null };
+
+/** Every call happening right now, across all businesses, with the conversation as it happens. */
+function LiveCalls() {
+  const [rows, setRows] = useState<LiveCall[]>([]);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    let stop = false;
+    const load = async () => {
+      const since = new Date(Date.now() - 2 * 3600_000).toISOString();
+      const { data } = await supabase.from("calls")
+        .select("id, business_id, caller_number, caller_name, started_at, direction, live_transcript, businesses(name)")
+        .is("duration_sec", null).gt("started_at", since).order("started_at", { ascending: false }).limit(20);
+      if (!stop) setRows((data ?? []) as unknown as LiveCall[]);
+    };
+    void load();
+    const a = setInterval(load, 4000);
+    const b = setInterval(() => setNow(Date.now()), 1000);
+    return () => { stop = true; clearInterval(a); clearInterval(b); };
+  }, []);
+  const mmss = (from: string) => {
+    const s = Math.max(0, Math.round((now - new Date(from).getTime()) / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+  return (
+    <section className={`${card} p-4`}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">
+          <span className={`mr-2 inline-block h-2.5 w-2.5 rounded-full ${rows.length ? "animate-pulse bg-[#FF5A5A]" : "bg-[#3F3F46]"}`} aria-hidden="true" />
+          Live calls
+        </h2>
+        <span className="text-sm text-[#8B8B93]">{rows.length ? `${rows.length} on the phone now` : "No calls right now"}</span>
+      </div>
+      {rows.length ? (
+        <ul className="mt-3 grid gap-3 lg:grid-cols-2">
+          {rows.map((c) => {
+            const lines = (c.live_transcript ?? "").split("\n").filter(Boolean).slice(-6);
+            return (
+              <li key={c.id} className="rounded-2xl border border-[#232328] bg-[#0A0A0B] p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">{c.businesses?.name ?? "Business"}</span>
+                  <span className="font-mono text-sm text-[#D4FF3F]">{mmss(c.started_at)}</span>
+                </div>
+                <p className="text-sm text-[#A1A1AA]">
+                  {c.direction === "outbound" ? "Reminder call to " : "From "}{c.caller_name || (c.caller_number ? prettyPhone(c.caller_number) : "unknown number")}
+                </p>
+                <div className="mt-2 space-y-1 text-sm">
+                  {lines.length ? lines.map((l, i) => (
+                    <p key={i} className={l.startsWith("Agent:") ? "text-[#D4D4D8]" : "text-[#FAFAF9]"}>{l}</p>
+                  )) : <p className="text-[#8B8B93]">Connecting…</p>}
+                </div>
+                <button className={`${btnLine} mt-3`} onClick={() => void setStaffView(c.business_id)}>Open their dashboard</button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </section>
   );
 }

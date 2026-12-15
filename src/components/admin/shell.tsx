@@ -15,6 +15,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/notification-bell";
 import { UserMenu } from "@/components/user-menu";
 import { useAppStore, useSessionUser } from "@/lib/store";
+import { setStaffView } from "@/lib/ansr/supabase-account";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -41,6 +42,11 @@ export function AdminShell() {
     );
   }
   if (!user) return <Navigate to="/login" />;
+  // Staff who were viewing a customer's dashboard and came back to /admin: end the staff view.
+  if (user.staffView) {
+    void setStaffView(null);
+    return null;
+  }
   if (user.role !== "admin") return <Navigate to="/app" />;
 
   // The ANSR admin, trade templates and dashboard previews bring their own full-page layout.

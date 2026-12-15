@@ -64,6 +64,7 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
       caller_name: callerName,
       details,
       transcript: transcriptText(s) || null,
+      live_transcript: null,
       language: sum.language ?? null,
     });
     const billed = await store.billCall(s.callId);

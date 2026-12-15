@@ -6,7 +6,7 @@ import { abilities } from "./prompt.ts";
 import { checkSigned, sign, validTwilio, xmlEscape } from "./security.ts";
 import { readSite } from "./site.ts";
 import { bridge, type Deps } from "./session.ts";
-import { type CallState, calls } from "./state.ts";
+import { type CallState, calls, transcriptText } from "./state.ts";
 import { toE164 } from "./time.ts";
 
 const PAYMENT_WAIT_MS = 8 * 60_000;
@@ -219,9 +219,19 @@ export function createServer(deps: Deps) {
         phone.startRecording(s.callSid, `${config.publicUrl}/twilio/recording?call=${callId}&t=${sign(config.secret, `rec:${callId}`)}`)
           .catch((e) => log(callId, "recording not started", e.message));
       }
+      // Staff can watch the conversation live in admin: the transcript so far, every 4 seconds.
+      let shown = -1;
+      const live = setInterval(() => {
+        const n = s.transcript.reduce((a, t) => a + t.text.length, 0);
+        if (n === shown) return;
+        shown = n;
+        store.updateCall(callId, { live_transcript: transcriptText(s).slice(-4000) }).catch(() => {});
+      }, 4000);
+      live.unref();
       bridge(ws, m.start.streamSid, s, deps, {
         resumed,
         onEnd: (reason) => {
+          clearInterval(live);
           log(callId, "stream ended:", reason, s.paymentPending ? "(on payment step)" : "");
           if (s.paymentPending) {
             // Back soon from the keypad step; if not, save the call as it stands.

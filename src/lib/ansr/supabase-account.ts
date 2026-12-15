@@ -101,7 +101,9 @@ export async function loadSupabaseAccount(): Promise<User | null> {
   const uid = session.user.id;
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
   const { data: memberships } = await supabase.from("business_members").select("business_id, role").eq("user_id", uid);
-  const businessId = memberships?.[0]?.business_id as string | undefined;
+  // Staff opening a customer's dashboard from admin: load that business instead of their own.
+  const viewAs = profile?.role === "admin" ? staffViewing() : null;
+  const businessId = (viewAs ?? memberships?.[0]?.business_id) as string | undefined;
 
   let business: Record<string, any> | null = null;
   let kb: Record<string, any> | null = null;
@@ -125,7 +127,8 @@ export async function loadSupabaseAccount(): Promise<User | null> {
     name: profile?.full_name ?? session.user.user_metadata?.full_name ?? "",
     email: session.user.email ?? profile?.email ?? "",
     password: "",
-    role: profile?.role === "admin" ? "admin" : "customer",
+    role: profile?.role === "admin" && !viewAs ? "admin" : "customer",
+    staffView: !!viewAs,
     company: business?.name ?? session.user.user_metadata?.business_name ?? "",
     plan: ((business?.plan as Plan) ?? "trial") as Plan,
     trialEndsAt: business?.plan === "trial" ? business?.trial_ends_at ?? null : null,
@@ -173,6 +176,21 @@ export async function loadSupabaseAccount(): Promise<User | null> {
   }));
   if (user.role === "admin") await loadAllBusinessesForAdmin();
   return user;
+}
+
+const VIEW_KEY = "ansr.viewAs";
+/** The business a staff member is looking at, if any. */
+export function staffViewing(): string | null {
+  try { return typeof window !== "undefined" ? window.localStorage.getItem(VIEW_KEY) : null; } catch { return null; }
+}
+/** Staff: open a customer's dashboard (logged), or pass null to go back to admin. */
+export async function setStaffView(businessId: string | null) {
+  try {
+    if (businessId) window.localStorage.setItem(VIEW_KEY, businessId);
+    else window.localStorage.removeItem(VIEW_KEY);
+  } catch { /* storage blocked */ }
+  if (businessId) await supabase.rpc("admin_view_account", { p_business: businessId });
+  window.location.assign(businessId ? "/app" : "/admin");
 }
 
 /** Staff only: every business as a client row for the admin pages. */
