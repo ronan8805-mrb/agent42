@@ -24,6 +24,8 @@ export type Deps = {
   config: Config; store: Store; phone: Phone; log: (...a: unknown[]) => void;
   /** Swappable website reader (tests). Defaults to the real one. */
   readSite?: (tradeId: string, url: string, items: string[]) => Promise<import("./site.ts").ReadResult>;
+  /** Swappable email sender (tests). Defaults to Resend. */
+  mailer?: import("./email.ts").Mailer;
 };
 
 type TwilioMsg =

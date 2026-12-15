@@ -201,6 +201,40 @@ export function createServer(deps: Deps) {
   // ------------------------------------------------------------------ HTTP
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url ?? "/", config.publicUrl);
+    if (u.pathname === "/support/enquiry-reply") {
+      // Staff answer a website enquiry from master control: emailed to the person, kept on file.
+      const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+      if (req.method === "OPTIONS") { res.writeHead(204, cors).end(); return; }
+      const send = (status: number, out: unknown) => res.writeHead(status, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify(out));
+      try {
+        const staff = await store.staffUser(String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, ""));
+        if (!staff) return void send(403, { error: "ANSR staff only" });
+        const body = JSON.parse((await readBody(req)) || "{}") as { message_id?: string; body?: string };
+        const text = String(body.body ?? "").trim().slice(0, 5000);
+        const enq = await store.enquiry(String(body.message_id ?? ""));
+        if (!enq || !text) return void send(400, { error: "Write a reply first." });
+        const mail = deps.mailer ?? resendMailer(config);
+        if (!mail) return void send(503, { error: "Email isn't set up on the server." });
+        const first = enq.name.split(/\s+/)[0] || "there";
+        const quoted = enq.message.split("\n").map((l) => `> ${l}`).join("\n");
+        const esc = (x: string) => x.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+        await mail({
+          to: [enq.email],
+          subject: "Re: your message to ANSR",
+          text: `Hi ${first},\n\n${text}\n\nANSR support\nansrmycall.com\n\n---\nYou wrote:\n${quoted}`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#18181b">${esc(`Hi ${first},`)}<br><br>${esc(text).replace(/\n/g, "<br>")}<br><br>ANSR support<br><a href="https://ansrmycall.com">ansrmycall.com</a><hr style="border:none;border-top:1px solid #e4e4e7;margin:18px 0"><div style="color:#71717a;font-size:13px">You wrote:<br>${esc(enq.message).replace(/\n/g, "<br>")}</div></div>`,
+          replyTo: config.supportEmail,
+          fromName: "ANSR Support",
+        });
+        // The email has gone: a failure to file it mustn't look like a failed send.
+        const saved = await store.saveEnquiryReply(enq.id, text, staff).then(() => true, (e) => { log("enquiry reply not saved", e); return false; });
+        send(200, { ok: true, saved });
+      } catch (e) {
+        log("enquiry reply", e);
+        if (!res.headersSent) send(500, { error: "Couldn't send. Try again." });
+      }
+      return;
+    }
     if (u.pathname === "/recordings/link") {
       // The dashboard asks for a playback link with the signed-in person's session token.
       const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };

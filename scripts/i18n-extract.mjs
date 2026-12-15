@@ -22,6 +22,8 @@ const FILES = [
   "src/lib/ansr/trade-list.ts",
   "src/lib/ansr/trade-pages.ts",
   "src/components/language-switcher.tsx",
+  "src/components/help-widget.tsx",
+  "src/components/app/trial-lock.tsx",
 ];
 const DIRS = ["src/components/marketing", "src/routes/industries", "src/routes/blog", "src/routes/checkout"];
 const TOP_ROUTES = fs

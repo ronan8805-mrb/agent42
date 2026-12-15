@@ -8,6 +8,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
   const calls = new Map<string, Record<string, any>>();
   const bookings = new Map<string, BookingRow & { business_id: string; [k: string]: any }>();
   const payments: Record<string, any>[] = [];
+  const enquiryReplies: { id: string; body: string }[] = [];
   const reminders = new Map<string, Record<string, any>>();
   const billed: string[] = [];
   const memberSubs: { endpoint: string; p256dh: string; auth: string }[] = [];
@@ -39,6 +40,9 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     },
     async updateReminder(i, patch) { Object.assign(reminders.get(i)!, patch); },
     async canEditBusiness(token, businessId) { return token === "owner-token" && businessId === ctx.business.id; },
+    async staffUser(token) { return token === "staff-token" ? "staff-1" : null; },
+    async enquiry(i) { return i === "11111111-0000-4000-8000-000000000001" ? { id: i, name: "Aoife", email: "aoife@example.ie", message: "Can't sign up" } : null; },
+    async saveEnquiryReply(i, body) { enquiryReplies.push({ id: i, body }); },
     async callRecording(i) { const c = calls.get(i); return c ? { business_id: ctx.business.id, recording_url: c.recording_url ?? null } : null; },
     async website(b) { return websites.get(b) ?? null; },
     async saveWebsite(row) { websites.set(row.business_id, { ...websites.get(row.business_id), ...row }); },
@@ -54,7 +58,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async queueNotification(kind: string, business_id: string | null, details: Record<string, unknown>) { queued.push({ kind, business_id, details }); },
     async pushKeys() { return null; },
   };
-  return { store, calls, bookings, payments, reminders, billed, websites, memberSubs, queued };
+  return { store, calls, bookings, payments, reminders, billed, websites, memberSubs, queued, enquiryReplies };
 }
 
 export function fakePhone() {
@@ -91,7 +95,7 @@ export function testConfig(port: number, xaiUrl: string): Config {
     twilioSid: "AC123", twilioToken: "twilio-token",
     xaiKey: "xai-test", xaiRealtimeUrl: xaiUrl, xaiVoiceModel: "grok-voice-latest", xaiVoice: "eve", xaiVoiceFemale: "voice-dublin-f", xaiVoiceMale: "voice-dublin-m", xaiTextModel: "grok-4.7", xaiSiteModel: "grok-4.3",
     cartesiaKey: "", cartesiaUrl: "ws://127.0.0.1:1", cartesiaVersion: "2026-08-14", cartesiaModel: "sonic-3.6", cartesiaVoiceFemale: "siobhan-id", cartesiaVoiceMale: "",
-    resendKey: "", emailFrom: "no-reply@ansrmycall.com", adminEmails: ["admin@example.com"],
+    resendKey: "", emailFrom: "no-reply@ansrmycall.com", adminEmails: ["admin@example.com"], supportEmail: "support@example.com",
     timezone: "Europe/Dublin", reminders: false, reminderPollMs: 60_000,
     maxCallMinutes: 30, maxReminderMinutes: 8, silenceHangupSec: 120, aiReadyTimeoutMs: 8000,
   };

@@ -99,6 +99,11 @@ export interface Store {
   updateReminder(id: string, patch: Record<string, unknown>): Promise<void>;
   /** Who is signed in with this Supabase session token, and whether they may edit this business. */
   canEditBusiness(token: string, businessId: string): Promise<boolean>;
+  /** Whether this Supabase session token belongs to ANSR staff; their user id if so. */
+  staffUser(token: string): Promise<string | null>;
+  /** A website enquiry, and saving a staff reply to it (then marked answered). */
+  enquiry(id: string): Promise<{ id: string; name: string; email: string; message: string } | null>;
+  saveEnquiryReply(id: string, body: string, staffId: string): Promise<void>;
   /** A call's business and recording link (for minting a short-lived playback link). */
   callRecording(callId: string): Promise<{ business_id: string; recording_url: string | null } | null>;
   website(businessId: string): Promise<WebsiteRow | null>;
@@ -316,6 +321,22 @@ export function supabaseStore(url: string, serviceKey: string): Store {
         db.from("profiles").select("role").eq("id", uid).maybeSingle(),
       ]);
       return !!m.data || (p.data as { role?: string } | null)?.role === "admin";
+    },
+    async staffUser(token) {
+      if (!token) return null;
+      const { data, error } = await db.auth.getUser(token);
+      if (error || !data.user) return null;
+      const p = await db.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+      return (p.data as { role?: string } | null)?.role === "admin" ? data.user.id : null;
+    },
+    async enquiry(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+      const r = await db.from("contact_messages").select("id, name, email, message").eq("id", id).maybeSingle();
+      return ok(r, "enquiry") as { id: string; name: string; email: string; message: string } | null;
+    },
+    async saveEnquiryReply(id, body, staffId) {
+      ok(await db.from("contact_replies").insert({ message_id: id, body, sent_by: staffId }), "save enquiry reply");
+      ok(await db.from("contact_messages").update({ handled: true }).eq("id", id), "mark enquiry answered");
     },
     async callRecording(callId) {
       if (!/^[0-9a-f-]{36}$/i.test(callId)) return null;

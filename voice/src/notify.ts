@@ -13,7 +13,7 @@ export type Brief = {
   name: string; trade: string; plan: string; ownerName: string | null; ownerEmail: string | null; ownerMobile: string | null; number: string | null;
 };
 export type Push = { title: string; body: string; url: string; tag?: string };
-export type Alert = { push?: Push; email?: { subject: string; text: string }; owner?: { subject: string; text: string }; ownerPush?: Push };
+export type Alert = { push?: Push; email?: { subject: string; text: string; replyTo?: string }; owner?: { subject: string; text: string }; ownerPush?: Push };
 export type PushSub = { endpoint: string; p256dh: string; auth: string };
 export type Pusher = (sub: PushSub, p: Push) => Promise<void>;
 
@@ -63,9 +63,9 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       return { push: { title, body, url: "/admin" }, email: { subject: title, text: lines(title, "", body, "", "Admin → Twilio numbers to attach one by hand.", "https://ansrmycall.com/admin") } };
     }
     case "trial_held": {
-      const title = `🛑 Trial held: ${biz}`;
-      const body = `${n.details.reason ?? "Possible repeat free trial"}. No number bought.${who ? ` · ${who}` : ""}`;
-      return { push: { title, body, url: "/admin" }, email: { subject: title, text: lines(title, "", body, "", "If it's genuine, press Buy & attach under Waiting for a number.", "https://ansrmycall.com/admin") } };
+      const title = `🛑 Repeat free trial blocked: ${biz}`;
+      const body = `${n.details.reason ?? "Same email or mobile as an earlier account"}. Their trial was ended and no number was bought.${who ? ` · ${who}` : ""}`;
+      return { push: { title, body, url: "/admin" }, email: { subject: title, text: lines(title, "", body, "", "If it's genuine, open the account (or Waiting for a number) and press Give free trial.", "https://ansrmycall.com/admin") } };
     }
     case "number_ready": {
       const num = pretty(n.details.e164 ?? b?.number ?? null);
@@ -222,7 +222,12 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       const from = [n.details.name, n.details.company].filter(Boolean).join(", ");
       return {
         push: { title: `✉️ New enquiry: ${from || "website"}`, body: String(n.details.message ?? "").slice(0, 160), url: "/admin" },
-        email: { subject: `New enquiry: ${from}`, text: lines(`New enquiry from the website`, "", `${from} · ${n.details.email ?? ""}`, n.details.plan ? `Plan: ${n.details.plan}` : null, "", n.details.message, "", "https://ansrmycall.com/admin") },
+        // Reply-to is the person who wrote, so pressing Reply in the inbox answers them directly.
+        email: {
+          subject: `New enquiry: ${from}`,
+          text: lines(`New enquiry from the website`, "", `${from} · ${n.details.email ?? ""}`, n.details.plan ? `About: ${n.details.plan}` : null, "", n.details.message, "", "Reply to this email to answer them, or reply from master control → Enquiries:", "https://ansrmycall.com/admin"),
+          replyTo: typeof n.details.email === "string" && /^[^@\s]+@[^@\s]+$/.test(n.details.email) ? n.details.email : undefined,
+        },
       };
     }
     case "minutes_low":
@@ -306,7 +311,7 @@ export async function sendNotifications(deps: {
           await pushToAll(await store.memberPushSubs(n.business_id).catch(() => []), a.ownerPush, push, store, log, dead);
         }
         if (mail && a.email && config.adminEmails.length) {
-          await mail({ to: config.adminEmails, subject: a.email.subject, text: a.email.text, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:14px;white-space:pre-wrap">${a.email.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });
+          await mail({ to: config.adminEmails, subject: a.email.subject, text: a.email.text, replyTo: a.email.replyTo, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:14px;white-space:pre-wrap">${a.email.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });
         }
         if (mail && a.owner && brief?.ownerEmail) {
           await mail({ to: [brief.ownerEmail], subject: a.owner.subject, text: a.owner.text, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:15px;white-space:pre-wrap">${a.owner.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });

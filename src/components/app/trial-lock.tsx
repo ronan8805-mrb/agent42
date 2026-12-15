@@ -74,8 +74,20 @@ export function TrialLocked({ user }: { user: User }) {
         </button>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-        <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Your free trial has ended</p>
+        <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">
+          {user.trialBlocked ? "You've already had your free trial" : "Your free trial has ended"}
+        </p>
         <h1 className="mt-3 text-3xl font-medium tracking-tight">Pick a plan to unlock {user.company || "your account"}</h1>
+        {user.trialBlocked ? (
+          <p className="mt-2 max-w-2xl text-sm text-muted">
+            Each business gets one free trial, and this email or mobile number has had one already. Pick a plan below and ANSR
+            switches on straight away. If you think this is a mistake,{" "}
+            <a className="text-accent" href="/contact">
+              contact us
+            </a>{" "}
+            and we'll sort it out.
+          </p>
+        ) : null}
         <p className="mt-2 max-w-2xl text-sm text-muted">
           Your number is switched off until you pick a plan. Your knowledge base, calls and bookings are all saved, and everything
           switches straight back on when you choose. Your plan starts with its full minutes: unused trial minutes don't carry over.

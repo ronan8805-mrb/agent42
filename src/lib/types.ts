@@ -17,6 +17,8 @@ export type User = {
   company: string;
   plan: Plan;
   trialEndsAt: string | null;
+  /** Repeat sign-up: the free trial was ended straight away (staff can give one). */
+  trialBlocked?: boolean;
   agentOn: boolean;
   numbers: string[];
   createdAt: string;

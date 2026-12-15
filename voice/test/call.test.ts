@@ -526,3 +526,29 @@ test("recordings play only through short-lived links the business asks for", asy
     assert.equal((await realFetch(`${srv.base}/recordings/${sid}.mp3?e=${old}&t=${sign(srv.deps.config.secret, `play:${sid}:${old}`)}`)).status, 404);
   } finally { srv.close(); }
 });
+
+test("staff answer a website enquiry by email from master control", async () => {
+  const sent: any[] = [];
+  const xai = fakeXai(() => {});
+  const mem = memoryStore(baseContext({}), {});
+  const tel = fakePhone();
+  const probe = (await import("node:net")).createServer();
+  await new Promise<void>((r) => probe.listen(0, r));
+  const port = (probe.address() as { port: number }).port;
+  await new Promise<void>((r) => probe.close(() => r()));
+  const config = testConfig(port, xai.url);
+  const { server } = createServer({ config, store: mem.store, phone: tel.phone, log: () => {}, mailer: async (m) => { sent.push(m); } });
+  await new Promise<void>((r) => server.listen(port, r));
+  try {
+    const reply = (token: string, body: object) =>
+      realFetch(`${config.publicUrl}/support/enquiry-reply`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+    assert.equal((await reply("owner-token", { message_id: "11111111-0000-4000-8000-000000000001", body: "Hi" })).status, 403); // staff only
+    const r = await reply("staff-token", { message_id: "11111111-0000-4000-8000-000000000001", body: "Try signing up again now, it's fixed." });
+    assert.equal(r.status, 200);
+    assert.deepEqual(sent[0].to, ["aoife@example.ie"]);
+    assert.equal(sent[0].replyTo, "support@example.com"); // their reply lands in our inbox
+    assert.match(sent[0].text, /^Hi Aoife,\n\nTry signing up again now/);
+    assert.match(sent[0].text, /You wrote:\n> Can't sign up/);
+    assert.deepEqual(mem.enquiryReplies, [{ id: "11111111-0000-4000-8000-000000000001", body: "Try signing up again now, it's fixed." }]);
+  } finally { server.close(); xai.close(); }
+});

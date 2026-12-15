@@ -26,6 +26,7 @@ export function MainView(props: Record<string, unknown>) {
 <a href="#how">{"How it works"}</a>
 <a href="#pricing">{"Pricing"}</a>
 <a href="#industries">{"Industries"}</a>
+<a href="/contact">{"Contact"}</a>
 {" "}</nav>
 {" "}
 <div className="hdr-actions" style={{ display: "flex", alignItems: "center", gap: "20px" }}>{" "}

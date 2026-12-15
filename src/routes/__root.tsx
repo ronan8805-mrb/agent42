@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { AppProviders } from "@/components/providers";
 import { SiteLanguage } from "@/components/language-switcher";
+import { HelpWidget } from "@/components/help-widget";
 import { AppErrorComponent } from "@/lib/error-component";
 import { NotFoundPage } from "@/components/not-found";
 import appCss from "../styles.css?url";
@@ -66,6 +67,7 @@ function RootDocument() {
         <AppProviders>
           <Outlet />
           <SiteLanguage />
+          <HelpWidget />
         </AppProviders>
         <Scripts />
       </body>

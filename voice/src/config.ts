@@ -49,6 +49,8 @@ export function loadConfig() {
     emailFrom: opt("EMAIL_FROM", "no-reply@ansrmycall.com"),
     // ANSR staff alerts (new trials, payments, number problems).
     adminEmails: opt("ADMIN_EMAILS", "ronan.ansr@gmail.com").split(",").map((x) => x.trim()).filter(Boolean),
+    // Where customers' replies to support emails land (the shared ANSR inbox).
+    supportEmail: opt("SUPPORT_EMAIL", "ronanansr@gmail.com"),
 
     timezone: "Europe/Dublin",
     // Reminder calls: how often to look for due ones, and set false to switch them off.

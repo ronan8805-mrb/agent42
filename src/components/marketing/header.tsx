@@ -8,6 +8,7 @@ const NAV = [
   ["/#how", "How it works"],
   ["/#pricing", "Pricing"],
   ["/industries", "Industries"],
+  ["/contact", "Contact"],
 ] as const;
 
 /** The same header as the homepage: logo, links, language, Log in, FREE TRIAL. */

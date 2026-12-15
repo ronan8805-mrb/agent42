@@ -372,7 +372,11 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
                     r.status,
                     when(r.created_at),
                     r.error ?? "",
-                    <button key="buy" className={btnLine} disabled={busy} onClick={() => numbersFn({ action: "buy", business_id: r.business_id }, "Number attached")}>Buy & attach</button>,
+                    r.status === "held" ? (
+                      <button key="grant" className={btnLine} disabled={busy} onClick={() => confirm(`Give ${b?.name ?? "this account"} a free trial anyway?`) && rpc("admin_grant_trial", { p_business: r.business_id, p_hours: 24 }, "Free trial given: 24 hours")}>Give free trial</button>
+                    ) : (
+                      <button key="buy" className={btnLine} disabled={busy} onClick={() => numbersFn({ action: "buy", business_id: r.business_id }, "Number attached")}>Buy & attach</button>
+                    ),
                   ];
                 })}
               empty="Nobody is waiting."
@@ -550,6 +554,23 @@ function AccountRow({
             <Info k="Website" v={b.website ?? "—"} />
             <Info k="Signed up" v={when(b.created_at)} />
             {b.plan === "trial" ? <Info k="Trial ends" v={when(b.trial_ends_at)} /> : null}
+            {b.plan === "trial" && b.trial_blocked ? (
+              <p className="mt-1 rounded-lg border border-[#FF8A3D]/40 bg-[#FF8A3D]/10 px-2.5 py-1.5 text-xs text-[#FFC49B]">
+                🛑 Repeat free trial blocked{b.trial_blocked_reason ? `: ${b.trial_blocked_reason}` : ""}
+              </p>
+            ) : null}
+            {b.plan === "trial" ? (
+              <button
+                className={`${btnLine} mt-2`}
+                disabled={busy}
+                onClick={() =>
+                  confirm(`Give ${b.name} a fresh 24-hour free trial? Their number is set up too.`) &&
+                  rpc("admin_grant_trial", { p_business: b.id, p_hours: 24 }, "Free trial given: 24 hours")
+                }
+              >
+                Give free trial (24 h)
+              </button>
+            ) : null}
             <Info k="Minutes this period" v={String(ov?.minutes_used ?? 0)} />
             <Info k="Urgent open" v={String(ov?.open_urgent ?? 0)} />
             <button className={`${btnLime} mt-2`} onClick={() => void setStaffView(b.id)}>
@@ -1138,9 +1159,15 @@ function AdminSupport({ nameOf, ownerOf }: { nameOf: (bid: string) => string; ow
 /* ---------------- Website contact form ---------------- */
 type Enquiry = { id: string; name: string; email: string; company: string | null; plan: string | null; message: string; handled: boolean; created_at: string };
 
+type EnquiryReply = { id: string; message_id: string; body: string; created_at: string };
+const VOICE_API = (import.meta.env.VITE_VOICE_URL as string | undefined) || "https://agent42-production.up.railway.app";
+
 function AdminEnquiries() {
   const [rows, setRows] = useState<Enquiry[] | null>(null);
+  const [replies, setReplies] = useState<EnquiryReply[]>([]);
   const [showDone, setShowDone] = useState(false);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [sending, setSending] = useState<string | null>(null);
   const load = useCallback(() => {
     supabase
       .from("contact_messages")
@@ -1148,7 +1175,38 @@ function AdminEnquiries() {
       .order("created_at", { ascending: false })
       .limit(300)
       .then(({ data }) => setRows((data ?? []) as Enquiry[]));
+    supabase
+      .from("contact_replies")
+      .select("id, message_id, body, created_at")
+      .order("created_at", { ascending: true })
+      .limit(1000)
+      .then(({ data }) => setReplies((data ?? []) as EnquiryReply[]));
   }, []);
+
+  /** Emails the reply from ANSR Support; their answer comes back to the shared inbox. */
+  async function sendReply(r: Enquiry) {
+    const text = (draft[r.id] ?? "").trim();
+    if (!text) return;
+    setSending(r.id);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch(`${VOICE_API}/support/enquiry-reply`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ message_id: r.id, body: text }),
+      });
+      const out = (await res.json().catch(() => ({}))) as { error?: string; saved?: boolean };
+      if (!res.ok) throw new Error(out.error ?? "Couldn't send");
+      toast.success(`Reply emailed to ${r.email}`);
+      setDraft((d) => ({ ...d, [r.id]: "" }));
+      if (out.saved === false) await supabase.from("contact_messages").update({ handled: true }).eq("id", r.id);
+      load();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSending(null);
+    }
+  }
   useEffect(() => {
     load();
   }, [load]);
@@ -1188,9 +1246,34 @@ function AdminEnquiries() {
                 <span className="text-xs text-[#6B6B73]">{when(r.created_at)}</span>
               </div>
               <p className="text-sm whitespace-pre-wrap text-[#D4D4D8]">{r.message}</p>
+              <p className="text-xs text-[#8B8B93]">{r.email}</p>
+              {replies
+                .filter((x) => x.message_id === r.id)
+                .map((x) => (
+                  <div key={x.id} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#D4FF3F] px-3.5 py-2 text-[14px] whitespace-pre-wrap text-[#0A0A0B]">
+                    {x.body}
+                    <span className="mt-0.5 block text-[11px] text-[#3F4A12]">Emailed by ANSR support · {when(x.created_at)}</span>
+                  </div>
+                ))}
+              <div className="flex items-end gap-2">
+                <textarea
+                  value={draft[r.id] ?? ""}
+                  onChange={(e) => setDraft((d) => ({ ...d, [r.id]: e.target.value }))}
+                  rows={2}
+                  placeholder={`Reply to ${r.name.split(" ")[0] || "them"}: it's emailed from ANSR Support, and their answer comes to our inbox`}
+                  className="min-h-[44px] flex-1 resize-y rounded-xl border border-[#2A2A2F] bg-[#0A0A0B] px-3 py-2.5 text-[14px] text-[#FAFAF9] placeholder:text-[#6B6B73]"
+                />
+                <button
+                  onClick={() => void sendReply(r)}
+                  disabled={sending === r.id || !(draft[r.id] ?? "").trim()}
+                  className="min-h-[44px] rounded-full bg-[#D4FF3F] px-4 text-sm font-semibold text-[#0A0A0B] disabled:opacity-40"
+                >
+                  {sending === r.id ? "Sending…" : "Send email"}
+                </button>
+              </div>
               <div className="flex flex-wrap items-center gap-3 text-[13px]">
                 <a href={`mailto:${r.email}?subject=${encodeURIComponent("Re: your message to ANSR")}`} className="font-semibold text-[#D4FF3F] no-underline">
-                  Reply to {r.email}
+                  Or reply from your email
                 </a>
                 <button onClick={() => void mark(r.id, !r.handled)} className="rounded-full border border-[#3F3F46] px-3 py-1 text-xs font-semibold">
                   {r.handled ? "Mark as new" : "Mark answered"}

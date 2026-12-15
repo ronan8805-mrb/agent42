@@ -132,6 +132,7 @@ export async function loadSupabaseAccount(): Promise<User | null> {
     company: business?.name ?? session.user.user_metadata?.business_name ?? "",
     plan: ((business?.plan as Plan) ?? "trial") as Plan,
     trialEndsAt: business?.plan === "trial" ? business?.trial_ends_at ?? null : null,
+    trialBlocked: business?.plan === "trial" && !!business?.trial_blocked,
     agentOn: business?.status !== "paused",
     paused: business?.status === "paused",
     numbers: numbers.map((x) => x.id),
