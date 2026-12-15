@@ -1,7 +1,7 @@
-import { recordingSrc } from "@/lib/ansr/recording";
+import { recordingLink } from "@/lib/ansr/recording";
 // Calls, Messages and Calendar pages for real accounts, from Supabase.
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSessionUser } from "@/lib/store";
 import { CalendarEditor } from "@/components/app/calendar-editor";
 import {
@@ -63,7 +63,7 @@ function CallRow({ c }: { c: RealCall }) {
             </a>
           </div>
           {c.recording_url ? (
-            <audio controls preload="none" src={recordingSrc(c.recording_url)} aria-label="Call recording" style={{ width: "100%", height: 44, colorScheme: "dark" }} />
+            <RecordingPlayer callId={c.id} />
           ) : null}
         </div>
       ) : null}
@@ -110,4 +110,24 @@ export function RealCalls({ only }: { only?: "messages" }) {
 /** Calendar for real accounts: view, add, edit, cancel, and block time off. */
 export function RealCalendar() {
   return <CalendarEditor />;
+}
+
+/** A call's recording, with a playback link fetched when the call is opened (links last an hour). */
+function RecordingPlayer({ callId }: { callId: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void recordingLink(callId).then((l) => {
+      if (!live) return;
+      if (l) setSrc(l);
+      else setFailed(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [callId]);
+  if (failed) return <p className="text-sm text-[#8B8B93]">Recording not available right now.</p>;
+  if (!src) return <p className="text-sm text-[#8B8B93]">Loading recording…</p>;
+  return <audio controls preload="none" src={src} aria-label="Call recording" style={{ width: "100%", height: 44, colorScheme: "dark" }} />;
 }

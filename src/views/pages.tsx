@@ -203,7 +203,7 @@ function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
       expanded: open ? "true" : "false",
       sumLabel: open ? "Hide summary" : "Summary",
       play: () => {
-        if (c.recording_url) toggleRecording(key, c.recording_url, (k) => setState({ playingRec: k }));
+        if (c.recording_url) void toggleRecording(key, c.id, (k) => setState({ playingRec: k }));
       },
       toggle: () => setState({ open: { ...(st.open || {}), [key]: !open } }),
       summary: [

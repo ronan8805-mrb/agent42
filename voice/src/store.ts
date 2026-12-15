@@ -99,6 +99,8 @@ export interface Store {
   updateReminder(id: string, patch: Record<string, unknown>): Promise<void>;
   /** Who is signed in with this Supabase session token, and whether they may edit this business. */
   canEditBusiness(token: string, businessId: string): Promise<boolean>;
+  /** A call's business and recording link (for minting a short-lived playback link). */
+  callRecording(callId: string): Promise<{ business_id: string; recording_url: string | null } | null>;
   website(businessId: string): Promise<WebsiteRow | null>;
   saveWebsite(row: WebsiteRow): Promise<void>;
   /** Websites due their weekly re-read (Pro, Elite and trial accounts with weekly on). */
@@ -314,6 +316,11 @@ export function supabaseStore(url: string, serviceKey: string): Store {
         db.from("profiles").select("role").eq("id", uid).maybeSingle(),
       ]);
       return !!m.data || (p.data as { role?: string } | null)?.role === "admin";
+    },
+    async callRecording(callId) {
+      if (!/^[0-9a-f-]{36}$/i.test(callId)) return null;
+      const r = await db.from("calls").select("business_id, recording_url").eq("id", callId).maybeSingle();
+      return ok(r, "call recording") as { business_id: string; recording_url: string | null } | null;
     },
     async website(businessId) {
       const r = await db.from("business_websites").select("*").eq("business_id", businessId).maybeSingle();

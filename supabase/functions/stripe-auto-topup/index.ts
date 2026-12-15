@@ -1,5 +1,5 @@
 // ANSR: automatic credit top-ups.
-// pg_cron calls this every 5 minutes. It claims accounts whose credit is low
+// pg_cron calls this every 5 minutes (with the x-ansr-cron token; anyone else gets 403). It claims accounts whose credit is low
 // (the database decides, inside each customer's monthly limit), charges the card
 // they already saved with Stripe, and records the result.
 //
@@ -119,7 +119,16 @@ async function savedCard(key: string, customer: string): Promise<string | null> 
   return pms.data?.data?.[0]?.id ?? null;
 }
 
-Deno.serve(async () => {
+/** Only the every-5-minutes job may run this: it proves itself with the token kept in Vault. */
+async function isCron(req: Request) {
+  const t = req.headers.get("x-ansr-cron") ?? "";
+  if (t.length < 20) return false;
+  const { data } = await db.rpc("cron_token_ok", { p_token: t });
+  return data === true;
+}
+
+Deno.serve(async (req) => {
+  if (!(await isCron(req))) return Response.json({ error: "Not allowed" }, { status: 403 });
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   if (!key) return Response.json({ skipped: "STRIPE_SECRET_KEY not set" });
 

@@ -39,6 +39,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     },
     async updateReminder(i, patch) { Object.assign(reminders.get(i)!, patch); },
     async canEditBusiness(token, businessId) { return token === "owner-token" && businessId === ctx.business.id; },
+    async callRecording(i) { const c = calls.get(i); return c ? { business_id: ctx.business.id, recording_url: c.recording_url ?? null } : null; },
     async website(b) { return websites.get(b) ?? null; },
     async saveWebsite(row) { websites.set(row.business_id, { ...websites.get(row.business_id), ...row }); },
     async websitesDue() { return []; },

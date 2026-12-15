@@ -125,7 +125,7 @@ export function createServer(deps: Deps) {
     if (!sid || !checkSigned(config.secret, `vm:${callId}`, q.get("t"))) return;
     const secs = Number(p.get("RecordingDuration") ?? "0") || 0;
     const s = voicemails.get(callId) ?? calls.get(callId);
-    const url = `${config.publicUrl}/recordings/${sid}.mp3?t=${sign(config.secret, `play:${sid}`)}`;
+    const url = `${config.publicUrl}/recordings/${sid}.mp3`; // played through short-lived links (see /recordings/link)
     if (secs < 2) return; // they hung up without speaking
     await store.updateCall(callId, { recording_url: url, outcome: "message", summary: `Voicemail (${secs} seconds) left while ANSR's receptionist was unavailable. Play the recording to hear it.` });
     log(callId, "voicemail saved", secs, "s");
@@ -152,7 +152,7 @@ export function createServer(deps: Deps) {
     const callId = q.get("call") ?? "";
     const sid = p.get("RecordingSid");
     if (!sid || !checkSigned(config.secret, `rec:${callId}`, q.get("t"))) return;
-    const url = `${config.publicUrl}/recordings/${sid}.mp3?t=${sign(config.secret, `play:${sid}`)}`;
+    const url = `${config.publicUrl}/recordings/${sid}.mp3`; // played through short-lived links (see /recordings/link)
     await store.updateCall(callId, { recording_url: url });
   }
 
@@ -201,6 +201,28 @@ export function createServer(deps: Deps) {
   // ------------------------------------------------------------------ HTTP
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url ?? "/", config.publicUrl);
+    if (u.pathname === "/recordings/link") {
+      // The dashboard asks for a playback link with the signed-in person's session token.
+      const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+      if (req.method === "OPTIONS") { res.writeHead(204, cors).end(); return; }
+      try {
+        const token = String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
+        const body = JSON.parse((await readBody(req)) || "{}") as { call_id?: string };
+        const row = await store.callRecording(String(body.call_id ?? ""));
+        const sid = row?.recording_url?.match(/\/recordings\/(RE[0-9a-f]{32})\.mp3/i)?.[1];
+        if (!row || !sid || !(await store.canEditBusiness(token, row.business_id))) {
+          res.writeHead(404, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify({ error: "Recording not found" }));
+          return;
+        }
+        const e = Math.floor(Date.now() / 1000) + 3600;
+        const path = `/recordings/${sid}.mp3?e=${e}&t=${sign(config.secret, `play:${sid}:${e}`)}`;
+        res.writeHead(200, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify({ path }));
+      } catch (e) {
+        log("recording link", e);
+        if (!res.headersSent) res.writeHead(500, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify({ error: "Try again" }));
+      }
+      return;
+    }
     if (u.pathname === "/site/read") {
       // Called from the browser with the customer's own session token (no cookies), so any origin is fine.
       const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -222,7 +244,10 @@ export function createServer(deps: Deps) {
       }
       if (req.method === "GET" && u.pathname.startsWith("/recordings/")) {
         const sid = u.pathname.slice("/recordings/".length).replace(/\.mp3$/, "");
-        if (!/^RE[0-9a-f]{32}$/i.test(sid) || !checkSigned(config.secret, `play:${sid}`, u.searchParams.get("t"))) {
+        // Playback links last an hour (audit #17): t signs the recording and the expiry time e.
+        const e = Number(u.searchParams.get("e") ?? "0");
+        const fresh = Number.isFinite(e) && e * 1000 > Date.now() && e * 1000 < Date.now() + 2 * 3600_000;
+        if (!/^RE[0-9a-f]{32}$/i.test(sid) || !fresh || !checkSigned(config.secret, `play:${sid}:${e}`, u.searchParams.get("t"))) {
           res.writeHead(404).end();
           return;
         }

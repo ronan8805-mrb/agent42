@@ -254,8 +254,23 @@ Deno.serve(async (req) => {
   }
   const event = JSON.parse(raw);
 
-  const { data: seen } = await db.from("stripe_events").select("id").eq("id", event.id).maybeSingle();
-  if (seen) return Response.json({ received: true, duplicate: true });
+  // Claim the event before doing anything, so two deliveries arriving at the same
+  // moment can't both add credit. A claim left by a crashed run is retaken after 5 minutes.
+  const claim = await db.from("stripe_events").insert({ id: event.id, type: event.type, status: "processing" });
+  if (claim.error) {
+    if (claim.error.code !== "23505") return new Response("Failed, will retry", { status: 500 });
+    const { data: prev } = await db.from("stripe_events").select("status, created_at").eq("id", event.id).maybeSingle();
+    const stale = prev?.status === "processing" && Date.now() - new Date(prev.created_at).getTime() > 5 * 60_000;
+    if (!stale) return Response.json({ received: true, duplicate: true });
+    const retake = await db
+      .from("stripe_events")
+      .update({ created_at: new Date().toISOString() })
+      .eq("id", event.id)
+      .eq("status", "processing")
+      .eq("created_at", prev!.created_at)
+      .select("id");
+    if (!retake.data?.length) return Response.json({ received: true, duplicate: true });
+  }
 
   let result: Result;
   try {
@@ -289,16 +304,14 @@ Deno.serve(async (req) => {
     }
   } catch (e) {
     console.error(event.type, event.id, e);
-    // 500 makes Stripe retry later.
+    // Let go of the claim, and 500 makes Stripe retry later.
+    await db.from("stripe_events").delete().eq("id", event.id).eq("status", "processing");
     return new Response("Failed, will retry", { status: 500 });
   }
 
-  await db.from("stripe_events").insert({
-    id: event.id,
-    type: event.type,
-    business_id: result.business ?? null,
-    status: result.status ?? "done",
-    note: result.note ?? null,
-  });
+  await db
+    .from("stripe_events")
+    .update({ business_id: result.business ?? null, status: result.status ?? "done", note: result.note ?? null })
+    .eq("id", event.id);
   return Response.json({ received: true });
 });

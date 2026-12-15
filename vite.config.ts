@@ -26,6 +26,20 @@ export default defineConfig(({ command, isPreview }) => ({
       ? [
           nitro({
             preset: "vercel",
+            // Security headers on every page (audit #14): no showing ANSR inside another
+            // site (clickjacking), HTTPS only, no MIME sniffing, tidy referrers.
+            routeRules: {
+              "/**": {
+                headers: {
+                  "X-Frame-Options": "DENY",
+                  "Content-Security-Policy": "frame-ancestors 'none'",
+                  "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+                  "X-Content-Type-Options": "nosniff",
+                  "Referrer-Policy": "strict-origin-when-cross-origin",
+                  "Permissions-Policy": "camera=(), geolocation=(), payment=(self)",
+                },
+              },
+            },
           }),
         ]
       : []),

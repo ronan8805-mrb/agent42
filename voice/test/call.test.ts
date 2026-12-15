@@ -459,7 +459,7 @@ test("Grok not ready: the caller is sent to leave a voicemail, which is saved on
     await post(srv.base, saved.pathname + saved.search, { RecordingSid: "RE123", RecordingDuration: "14" });
     const row = srv.mem.calls.get(call)!;
     assert.equal(row.outcome, "message");
-    assert.match(row.recording_url, /\/recordings\/RE123\.mp3\?t=/);
+    assert.match(row.recording_url, /\/recordings\/RE123\.mp3$/); // no lasting token in the saved link
     // A forged voicemail callback is ignored.
     await post(srv.base, `/twilio/voicemail-saved?call=${call}&t=nope`, { RecordingSid: "RE999", RecordingDuration: "9" });
     assert.match(srv.mem.calls.get(call)!.recording_url, /RE123/);
@@ -504,5 +504,25 @@ test("reminder call that reaches voicemail leaves a short message and isn't retr
     const call = rem.call_id as string;
     assert.equal(srv.mem.calls.get(call)!.duration_sec, 21);
     assert.ok(srv.mem.billed.includes(call));
+  } finally { srv.close(); }
+});
+
+test("recordings play only through short-lived links the business asks for", async () => {
+  const srv = await startServer({}, () => {});
+  try {
+    const sid = "RE" + "a".repeat(32);
+    srv.mem.calls.set("11111111-2222-4333-8444-555555555555", { recording_url: `${srv.base}/recordings/${sid}.mp3` } as never);
+    const ask = (token: string) =>
+      realFetch(`${srv.base}/recordings/link`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ call_id: "11111111-2222-4333-8444-555555555555" }) });
+    assert.equal((await ask("someone-else")).status, 404); // not their business
+    const r = await ask("owner-token");
+    assert.equal(r.status, 200);
+    const { path } = (await r.json()) as { path: string };
+    assert.match(path, new RegExp(`^/recordings/${sid}\\.mp3\\?e=\\d+&t=`));
+    assert.equal((await realFetch(srv.base + path)).status, 200);
+    // The old never-expiring form, and an expired link, no longer play.
+    assert.equal((await realFetch(`${srv.base}/recordings/${sid}.mp3?t=${sign("x", `play:${sid}`)}`)).status, 404);
+    const old = Math.floor(Date.now() / 1000) - 10;
+    assert.equal((await realFetch(`${srv.base}/recordings/${sid}.mp3?e=${old}&t=${sign(srv.deps.config.secret, `play:${sid}:${old}`)}`)).status, 404);
   } finally { srv.close(); }
 });

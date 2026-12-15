@@ -125,6 +125,12 @@ function useSetup() {
     divert: hidden.includes("done:divert"),
   };
   const pending = TASKS.filter((t) => !done[t.id] && !hidden.includes(`hide:${t.id}`));
+  // Auto top-up: suggested once a business is on a paid plan. "Not now" quiets it for 30 days.
+  const snoozed = hidden.find((h) => h.startsWith("snooze:topup:"));
+  const snoozedTill = snoozed ? Number(snoozed.split(":")[2]) : 0;
+  const credit = user?.credit;
+  const suggestTopup =
+    !!user && user.source === "supabase" && !user.staffView && user.plan !== "trial" && !!credit && !credit.auto && Date.now() > snoozedTill;
   const unseenNews = NEWS.filter((n) => !seen.includes(n.id));
   return {
     user,
@@ -137,6 +143,10 @@ function useSetup() {
     pending,
     unseenNews,
     refresh,
+    suggestTopup,
+    topupPack: credit?.pack || 25,
+    snoozeTopup: () =>
+      save(hiddenKey, [...hidden.filter((h) => !h.startsWith("snooze:topup:")), `snooze:topup:${Date.now() + 30 * 86400_000}`]),
     mark: (entry: string) => save(hiddenKey, Array.from(new Set([...hidden, entry]))),
     unhideAll: () => save(hiddenKey, hidden.filter((h) => !h.startsWith("hide:"))),
     readNews: () => save(seenKey, Array.from(new Set([...seen, ...NEWS.map((n) => n.id)]))),
@@ -163,7 +173,7 @@ export function UpdatesBell() {
   const replies = useSupportUnread(realBiz);
   if (!st.user) return null;
   const { pending, unseenNews, done, device, push } = st;
-  const count = pending.length + unseenNews.length + replies;
+  const count = pending.length + unseenNews.length + replies + (st.suggestTopup ? 1 : 0);
 
   function close() {
     setOpen(false);
@@ -259,6 +269,33 @@ export function UpdatesBell() {
                 </span>
                 <span className="rounded-full bg-[#D4FF3F] px-2 py-0.5 text-[10px] font-bold text-[#0A0A0B]">NEW</span>
               </Link>
+            ) : null}
+
+            {st.suggestTopup ? (
+              <div className="relative mt-3 overflow-hidden rounded-xl border border-[#D4FF3F]/60 bg-[radial-gradient(120%_140%_at_0%_0%,#2A3510_0%,#14170C_45%,#0F0F11_100%)] p-3.5">
+                <div className="flex items-start gap-3">
+                  <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-[#D4FF3F] text-[18px] text-[#0A0A0B] shadow-[0_0_18px_rgba(212,255,63,.45)]">⚡</span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold">Never run out of minutes</p>
+                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#C4C4CC]">
+                      Switch on auto top-up and ANSR quietly adds €{st.topupPack} of credit when yours runs low, so your line never goes quiet and you never have to top up by hand. Change it or turn it off any time.
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <Link
+                        to="/app"
+                        search={{ view: "usage" }}
+                        onClick={close}
+                        className="inline-flex min-h-9 items-center rounded-full bg-[#D4FF3F] px-3.5 text-[13px] font-semibold text-[#0A0A0B] no-underline"
+                      >
+                        Switch it on
+                      </Link>
+                      <button type="button" onClick={st.snoozeTopup} className="min-h-9 rounded-full px-3 text-[13px] text-[#A1A1AA] hover:text-[#FAFAF9]">
+                        Not now
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             ) : null}
 
             <section className="mt-3">
