@@ -180,6 +180,23 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
         ownerPush: { title: `⚠️ Payment disputed: ${amt}`, body: `${n.details.caller ?? "A caller"} disputed a card payment. Check Payments.`, url: "/app/payments" },
       };
     }
+    case "fallback_voicemail": {
+      // Left on the backup line (Supabase) while this server was down; its phone alert went out then.
+      const from = String(n.details.from ?? "a caller");
+      return {
+        owner: {
+          subject: `Voicemail from ${from}`,
+          text: lines(
+            `${biz} has a new voicemail from ${from} (${n.details.secs ?? "?"} seconds).`,
+            "",
+            "ANSR's receptionist was briefly offline, so the caller left a message on the backup line. Listen to it on your dashboard:",
+            "https://ansrmycall.com/app/calls",
+            "",
+            "ANSR",
+          ),
+        },
+      };
+    }
     case "support_reply":
       return {
         ownerPush: { title: "💬 ANSR support replied", body: n.details.subject ?? n.details.body ?? "You have a reply.", url: "/app/support" },

@@ -292,6 +292,9 @@ function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
 }
 
 /* ---------------- Knowledge base ---------------- */
+// LiveKb's website-reader methods are added on its prototype further down; the interface
+// below declares them for TypeScript. That merge is deliberate.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class LiveKb extends KbLogic {
   constructor(props) {
     super(props);
@@ -367,6 +370,7 @@ class LiveKb extends KbLogic {
   }
 }
 // Website reader: reads the real site on the voice server, fills the blanks, saves.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 interface LiveKb {
   siteVals(v: Record<string, any>): Record<string, unknown>;
   readWebsite(): Promise<void>;

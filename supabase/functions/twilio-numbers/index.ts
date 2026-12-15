@@ -128,12 +128,29 @@ async function record(businessId: string, e164: string, sid: string, action: str
   await db.from("admin_actions").insert({ business_id: businessId, action, details: { e164, twilio_sid: sid } });
 }
 
+// If the voice server doesn't answer, Twilio uses the backup line on Supabase (ansr-fallback).
+const FALLBACK_URL = `${(Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "")}/functions/v1/ansr-fallback`;
+
 function routeCalls(params: URLSearchParams, name: string) {
   params.set("FriendlyName", `ANSR – ${name}`.slice(0, 64));
   if (VOICE_URL) {
     params.set("VoiceUrl", VOICE_URL);
     params.set("VoiceMethod", "POST");
   }
+  params.set("VoiceFallbackUrl", FALLBACK_URL);
+  params.set("VoiceFallbackMethod", "POST");
+}
+
+/** Puts the backup line on every active number (numbers bought before it existed). */
+async function setFallbacks() {
+  const { data } = await db.from("phone_numbers").select("e164, twilio_sid").eq("active", true).not("twilio_sid", "is", null);
+  const done: string[] = [];
+  for (const n of data ?? []) {
+    const p = new URLSearchParams({ VoiceFallbackUrl: FALLBACK_URL, VoiceFallbackMethod: "POST" });
+    await twilio(`/IncomingPhoneNumbers/${n.twilio_sid}.json`, { method: "POST", body: p });
+    done.push(n.e164);
+  }
+  return { updated: done };
 }
 
 async function attachExisting(businessId: string, raw: string) {
@@ -194,7 +211,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   const body = await req.json().catch(() => ({}));
-  const cron = body.action === "process_pending" && (await isCron(req));
+  const cron = (body.action === "process_pending" || body.action === "set_fallbacks") && (await isCron(req));
   if (!cron && !(await isStaff(req))) return json({ error: "ANSR staff only" }, 403);
   if (!SID || !TOKEN) {
     return json({ error: "Twilio isn't connected yet: add TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN to the edge function secrets." }, 400);
@@ -202,6 +219,7 @@ Deno.serve(async (req) => {
   try {
     if (body.action === "attach") return json(await attachExisting(body.business_id, body.number));
     if (body.action === "buy") return json(await buyNew(body.business_id));
+    if (body.action === "set_fallbacks") return json(await setFallbacks());
     if (body.action === "process_pending") {
       const { data: pending, error: claimErr } = await db.rpc("claim_number_requests");
       if (claimErr) throw new Error(claimErr.message);
