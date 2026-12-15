@@ -449,7 +449,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 </sc-if>
 <p role="status" style="margin:0;font-size:13px;line-height:1.4;color:{{runColor}};font-weight:600">{{runNote}}</p>
 </div>
-<p style="margin:0;font-size:12px;color:#8B8B93;line-height:1.4">Extra minutes come from prepaid credit, so no surprise bills. If credit runs out, ANSR takes messages only until you top up.</p>
+<div role="note" style="background:#2A1608;border:1px solid #7A3A12;border-radius:14px;padding:12px 14px">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#FFB27A;font-weight:600">If your credit runs out, ANSR is completely suspended (not taking messages) and you may lose access to your number.</p>
+<p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#FAFAF9">We highly recommend switching on auto top-up to avoid any unnecessary problems. Extra minutes come from prepaid credit, so there are no surprise bills.</p>
+</div>
 <sc-if value="{{uUpgrade}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#1A1D0E;border:1px solid #3A4410;border-radius:14px;padding:14px 16px">
 <p style="margin:0;font-size:14px;line-height:1.5;flex:1 1 260px">{{uUpText}}</p>
@@ -775,10 +778,10 @@ buyOpts: [10, 25, 50, 100].map((k) => ({ label: '€' + k + (BONUS[k] ? ' (+€'
 justPaid: this.state.paid > 0,
 paidNote: 'Paid €' + this.state.paid + ' by card. ' + fmtE(this.state.paid + (BONUS[this.state.paid] || 0)) + ' added to your credit.',
 autoOn: auto, autoOff: !auto, toggleAuto: () => this.setState({ auto: !auto }),
-autoNote: auto ? 'When your credit drops below €5, we charge your card €' + pack + (BONUS[pack] ? ' and add €' + (pack + BONUS[pack]) : '') + (limit ? ', up to €' + limit + ' a month.' : ', with no monthly limit.') : 'Off. You top up yourself. If your credit runs out, ANSR takes messages only until you do.',
+autoNote: auto ? 'When your credit drops below €5, we charge your card €' + pack + (BONUS[pack] ? ' and add €' + (pack + BONUS[pack]) : '') + (limit ? ', up to €' + limit + ' a month.' : ', with no monthly limit.') : 'Off. You top up yourself. If your credit runs out, ANSR is completely suspended (not taking messages) and you may lose access to your number.',
 packOpts: [10, 25, 50, 100].map((k) => ({ label: '€' + k, on: pack === k, off: pack !== k, pick: () => this.setState({ pack: k }) })),
 limitOpts: [[50, '€50'], [100, '€100'], [200, '€200'], [0, 'No limit']].map(([k, label]) => ({ label, on: limit === k, off: limit !== k, pick: () => this.setState({ limit: k }) })),
-runNote: runsOut ? 'At this pace your credit runs out around ' + runDay + ' December. After that, ANSR takes messages only. ' + (auto ? 'Raise your monthly limit or top up to keep every call answered.' : 'Turn on auto top-up or top up now to keep every call answered.') : (needLeft === 0 ? 'Your included minutes should cover this month. Your credit is there if you need it.' : auto && topupsNeeded ? 'Covered. About ' + topupsNeeded + ' automatic top-up' + (topupsNeeded > 1 ? 's' : '') + ' of €' + pack + ' this month at your current pace.' : 'Covered. Your credit should last the month at your current pace.'),
+runNote: runsOut ? 'At this pace your credit runs out around ' + runDay + ' December. After that, ANSR is completely suspended and stops answering your calls. ' + (auto ? 'Raise your monthly limit or top up to keep every call answered.' : 'Turn on auto top-up or top up now to keep every call answered.') : (needLeft === 0 ? 'Your included minutes should cover this month. Your credit is there if you need it.' : auto && topupsNeeded ? 'Covered. About ' + topupsNeeded + ' automatic top-up' + (topupsNeeded > 1 ? 's' : '') + ' of €' + pack + ' this month at your current pace.' : 'Covered. Your credit should last the month at your current pace.'),
 runColor: runsOut ? '#FFB27A' : '#D4FF3F',
 uUpgrade: !isPro && proCost < starterCost,
 uUpText: 'At this pace, Pro would cost you ' + fmtE(starterCost - proCost) + ' less this month (' + fmtE(proCost) + ' instead of ' + fmtE(starterCost) + '), with recordings, statistics and calendar booking included.',

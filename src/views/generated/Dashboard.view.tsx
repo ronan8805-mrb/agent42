@@ -626,7 +626,11 @@ export function DashboardView(props: Record<string, unknown>) {
 <p role="status" style={{ margin: "0", fontSize: "13px", lineHeight: "1.4", color: V.runColor, fontWeight: "600" }}>{V.runNote}</p>
 {" "}</div>
 {" "}
-<p style={{ margin: "0", fontSize: "12px", color: "#8B8B93", lineHeight: "1.4" }}>{"Extra minutes come from prepaid credit, so no surprise bills. If credit runs out, ANSR takes messages only until you top up."}</p>
+<div role="note" style={{ background: "#2A1608", border: "1px solid #7A3A12", borderRadius: "14px", padding: "12px 14px" }}>{" "}
+<p style={{ margin: "0", fontSize: "14px", lineHeight: "1.5", color: "#FFB27A", fontWeight: "600" }}>{"If your credit runs out, ANSR is completely suspended (not taking messages) and you may lose access to your number."}</p>
+{" "}
+<p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: "1.5", color: "#FAFAF9" }}>{"We highly recommend switching on auto top-up to avoid any unnecessary problems. Extra minutes come from prepaid credit, so there are no surprise bills."}</p>
+{" "}</div>
 {" "}
 {V.uUpgrade ? (<>{" "}
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", background: "#1A1D0E", border: "1px solid #3A4410", borderRadius: "14px", padding: "14px 16px" }}>{" "}
