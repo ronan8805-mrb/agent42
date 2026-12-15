@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useSessionUser } from "@/lib/store";
-import { listTickets, openTicket, watchSupport, type SupportTicket } from "@/lib/ansr/support";
+import { listTickets, openTicket, seenSince, unreadForCustomer, watchSupport, type SupportTicket } from "@/lib/ansr/support";
 import { StatusPill, SupportThread } from "@/components/support/thread";
 
 export const Route = createFileRoute("/app/support")({ component: Support });
@@ -86,20 +86,32 @@ function Support() {
               ) : tickets.length === 0 ? (
                 <li className="px-4 py-8 text-center text-sm text-[#8B8B93]">No messages yet. Tap “New message” to contact us.</li>
               ) : (
-                tickets.map((t) => (
-                  <li key={t.id}>
-                    <button onClick={() => setOpenId(t.id)} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-[#17171A]">
-                      <span className="min-w-0">
-                        <span className="block truncate text-[15px] font-semibold">{t.subject}</span>
-                        <span className="block truncate text-sm text-[#8B8B93]">
-                          {t.last_from_staff ? "ANSR: " : "You: "}
-                          {t.last_message}
+                tickets.map((t) => {
+                  const fresh = unreadForCustomer(t);
+                  return (
+                    <li key={t.id} className={fresh ? "bg-[#14170C]" : ""}>
+                      <button onClick={() => setOpenId(t.id)} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-[#17171A]">
+                        <span className="flex min-w-0 items-start gap-2.5">
+                          {fresh ? <span className="mt-2 size-2 flex-none rounded-full bg-[#D4FF3F]" aria-hidden="true" /> : null}
+                          <span className="min-w-0">
+                            <span className={`block truncate text-[15px] ${fresh ? "font-bold" : "font-semibold"}`}>{t.subject}</span>
+                            <span className={`block truncate text-sm ${fresh ? "text-[#E4E4E7]" : "text-[#8B8B93]"}`}>
+                              {t.last_from_staff ? "ANSR: " : "You: "}
+                              {t.last_message}
+                            </span>
+                            {!t.last_from_staff && t.last_customer_at && seenSince(t.staff_seen_at, t.last_customer_at) ? (
+                              <span className="block text-xs font-semibold text-[#D4FF3F]">✓✓ Seen by ANSR</span>
+                            ) : null}
+                          </span>
                         </span>
-                      </span>
-                      <StatusPill status={t.status} />
-                    </button>
-                  </li>
-                ))
+                        <span className="flex flex-none flex-col items-end gap-1">
+                          {fresh ? <span className="rounded-full bg-[#D4FF3F] px-2 py-0.5 text-[10px] font-bold text-[#0A0A0B]">NEW REPLY</span> : null}
+                          <StatusPill status={t.status} />
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })
               )}
             </ul>
           )}

@@ -4,9 +4,10 @@ import { PhoneAlerts } from "@/components/phone-alerts";
 import { supabase } from "@/lib/supabase";
 import { setStaffView } from "@/lib/ansr/supabase-account";
 import { TRADES } from "@/lib/ansr/trade-list";
-import { listTickets, watchSupport, type SupportTicket } from "@/lib/ansr/support";
+import { listTickets, seenSince, unreadForStaff, watchSupport, type SupportTicket } from "@/lib/ansr/support";
 import { StatusPill, SupportThread } from "@/components/support/thread";
 import { prettyPhone } from "@/lib/ansr/activity";
+import { isOnline, lastSeen, usePresence } from "@/lib/ansr/presence";
 import { download, kbToRows, readableKb, slug, toCsv } from "@/lib/ansr/kb-export";
 import {
   LEDGER_COLUMNS, actorLabel, adminLedgerCsv, eventLine, eventsCsv, isPaid, keeps, lastMonths, monthRange, saveCsv, stamp, thisMonth,
@@ -73,6 +74,9 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
   const [q, setQ] = useState("");
   const [planF, setPlanF] = useState("all");
   const [busy, setBusy] = useState(false);
+  // Who's online: refreshed every 30 seconds, separately from the rest of the data.
+  const [presence, setPresence] = useState<Record<string, { at: string | null; page: string | null }>>({});
+  const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,6 +118,26 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  usePresence(isStaff === true);
+  useEffect(() => {
+    if (!isStaff) return;
+    const poll = () => {
+      void supabase
+        .from("profiles")
+        .select("id, last_seen_at, last_seen_page")
+        .then(({ data: rows }) => {
+          const m: Record<string, { at: string | null; page: string | null }> = {};
+          for (const r of rows ?? []) m[r.id] = { at: r.last_seen_at, page: r.last_seen_page };
+          setPresence(m);
+          setNow(Date.now());
+        });
+    };
+    poll();
+    const t = setInterval(poll, 30_000);
+    return () => clearInterval(t);
+  }, [isStaff]);
+  const seenOf = (uid: string | undefined) => (uid ? presence[uid] : undefined);
 
   const ownerOf = useCallback(
     (bid: string) => {
@@ -261,6 +285,8 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
 
       <LiveCalls />
 
+      <OnlineNow data={data} presence={presence} now={now} />
+
       <div className="grid grid-cols-3 gap-2 sm:gap-3 xl:grid-cols-6">
         {kpis.map(([label, value, sub]) => (
           <div key={label} className={`${card} min-w-0 p-3 sm:p-4`}>
@@ -295,6 +321,8 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
                   key={b.id}
                   b={b}
                   owner={ownerOf(b.id)}
+                  seen={seenOf(ownerOf(b.id)?.id)}
+                  now={now}
                   data={data}
                   open={open === b.id}
                   busy={busy}
@@ -461,10 +489,12 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
 }
 
 function AccountRow({
-  b, owner, data, open, busy, onToggle, rpc, numbersFn, downloadKb, kb,
+  b, owner, seen, now, data, open, busy, onToggle, rpc, numbersFn, downloadKb, kb,
 }: {
   b: Row;
   owner: Row | null;
+  seen?: { at: string | null; page: string | null };
+  now: number;
   data: Data;
   open: boolean;
   busy: boolean;
@@ -492,6 +522,16 @@ function AccountRow({
           <span className="block text-sm text-[#8B8B93]">
             {tradeLabel(b.trade)} · {owner?.email ?? "no owner"}
           </span>
+          {owner ? (
+            isOnline(seen?.at, now) ? (
+              <span className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-[#D4FF3F]">
+                <span className="size-2 rounded-full bg-[#4ADE80] shadow-[0_0_0_3px_rgba(74,222,128,.2)]" aria-hidden="true" />
+                Online now{seen?.page ? ` · ${seen.page}` : ""}
+              </span>
+            ) : (
+              <span className="mt-0.5 block text-xs text-[#6B6B73]">Last seen: {lastSeen(seen?.at, now)}</span>
+            )
+          ) : null}
         </span>
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${planPill}`}>{b.plan === "trial" ? "Trial" : b.plan === "elite" ? "Elite" : b.plan === "pro" ? "Pro" : "Starter"}</span>
         <span className={`text-sm ${statusColor}`}>{b.status.replace("_", " ")}</span>
@@ -1070,9 +1110,21 @@ function AdminSupport({ nameOf, ownerOf }: { nameOf: (bid: string) => string; ow
                       {t.last_from_staff ? "You: " : "Customer: "}
                       {t.last_message}
                     </span>
-                    <span className="block text-xs text-[#6B6B73]">{when(t.updated_at)}</span>
+                    <span className="block text-xs text-[#6B6B73]">
+                      {when(t.updated_at)}
+                      {t.last_from_staff && t.last_staff_at ? (
+                        seenSince(t.customer_seen_at, t.last_staff_at) ? (
+                          <b className="ml-2 font-semibold text-[#D4FF3F]">✓✓ SEEN</b>
+                        ) : (
+                          <span className="ml-2">✓ Sent, not opened yet</span>
+                        )
+                      ) : null}
+                    </span>
                   </span>
-                  <StatusPill status={t.status} />
+                  <span className="flex flex-none flex-col items-end gap-1">
+                    <StatusPill status={t.status} />
+                    {unreadForStaff(t) ? <span className="rounded-full bg-[#D4FF3F] px-1.5 py-0.5 text-[10px] font-bold text-[#0A0A0B]">NEW</span> : null}
+                  </span>
                 </button>
               </li>
             ))
@@ -1155,6 +1207,48 @@ function AdminEnquiries() {
 type LiveCall = { id: string; business_id: string; caller_number: string | null; caller_name: string | null; started_at: string; direction: string | null; live_transcript: string | null; businesses: { name: string } | null };
 
 /** Every call happening right now, across all businesses, with the conversation as it happens. */
+/** Customers with ANSR open right now (seen in the last 2 minutes), and staff online. */
+function OnlineNow({ data, presence, now }: { data: Data; presence: Record<string, { at: string | null; page: string | null }>; now: number }) {
+  const online = data.profiles.filter((p) => isOnline(presence[p.id]?.at, now));
+  const customers = online.filter((p) => p.role !== "admin");
+  const staff = online.filter((p) => p.role === "admin");
+  const bizOf = (uid: string) => {
+    const m = data.members.find((x) => x.user_id === uid);
+    return data.businesses.find((b) => b.id === m?.business_id)?.name ?? null;
+  };
+  return (
+    <section className={`${card} p-4`} aria-label="Online now">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+          <span className={`size-2.5 rounded-full ${customers.length ? "bg-[#4ADE80] shadow-[0_0_0_4px_rgba(74,222,128,.18)]" : "bg-[#3F3F46]"}`} aria-hidden="true" />
+          Online now
+          <span className="text-sm font-normal text-[#8B8B93]">
+            {customers.length} customer{customers.length === 1 ? "" : "s"}
+            {staff.length ? ` · ${staff.length} staff` : ""}
+          </span>
+        </h2>
+        <span className="text-xs text-[#6B6B73]">Updates every 30 seconds</span>
+      </div>
+      {customers.length ? (
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {customers.map((p) => (
+            <li key={p.id} className="flex items-center gap-2 rounded-full border border-[#2A3A1A] bg-[#12180D] px-3 py-1.5 text-sm">
+              <span className="size-2 rounded-full bg-[#4ADE80]" aria-hidden="true" />
+              <span className="font-semibold">{bizOf(p.id) ?? p.full_name ?? p.email}</span>
+              <span className="text-[#8B8B93]">
+                {p.full_name && bizOf(p.id) ? `${p.full_name} · ` : ""}
+                {presence[p.id]?.page ?? "Dashboard"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-[#8B8B93]">No customers on ANSR right now.</p>
+      )}
+    </section>
+  );
+}
+
 function LiveCalls() {
   const [rows, setRows] = useState<LiveCall[]>([]);
   const [now, setNow] = useState(Date.now());

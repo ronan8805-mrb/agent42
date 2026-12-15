@@ -2,7 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   listMessages,
+  markSeen,
+  seenSince,
   sendMessage,
+  unreadForCustomer,
+  unreadForStaff,
   setTicketStatus,
   STATUS_LABEL,
   type SupportMessage,
@@ -49,6 +53,11 @@ export function SupportThread({
   useEffect(() => {
     load();
   }, [load, refreshKey]);
+  // Opening the conversation marks it read (only when there's something new, so it doesn't loop).
+  const needsSeen = staff ? unreadForStaff(ticket) : unreadForCustomer(ticket);
+  useEffect(() => {
+    if (needsSeen) void markSeen(ticket.id).then(onChanged);
+  }, [needsSeen, ticket.id, onChanged]);
   // Braces matter: newer Chrome returns a Promise from scrollIntoView, and an effect
   // that returns anything but a function crashes the page when React cleans it up.
   useEffect(() => {
@@ -106,8 +115,12 @@ export function SupportThread({
         {msgs === null ? (
           <p className="py-6 text-center text-sm text-[#8B8B93]">Loading…</p>
         ) : (
-          msgs.map((m) => {
+          msgs.map((m, i) => {
             const mine = m.from_staff === staff;
+            // Under your latest message: has the other side opened it yet?
+            const latestMine = mine && !msgs.slice(i + 1).some((x) => x.from_staff === staff);
+            const otherSeen = staff ? ticket.customer_seen_at : ticket.staff_seen_at;
+            const seen = latestMine && seenSince(otherSeen, m.created_at);
             return (
               <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
                 <div
@@ -119,6 +132,13 @@ export function SupportThread({
                 </div>
                 <span className="mt-0.5 px-1 text-[11px] text-[#6B6B73]">
                   {m.from_staff ? "ANSR support" : staff ? "Customer" : "You"} · {when(m.created_at)}
+                  {latestMine ? (
+                    seen ? (
+                      <b className="ml-1.5 font-semibold text-[#D4FF3F]">✓✓ SEEN{otherSeen ? ` ${when(otherSeen)}` : ""}</b>
+                    ) : (
+                      <span className="ml-1.5">✓ Sent{staff ? ", not opened yet" : ""}</span>
+                    )
+                  ) : null}
                 </span>
               </div>
             );

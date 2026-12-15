@@ -6,6 +6,8 @@ import { SetupBanner, UpdatesBell } from "@/components/app/updates-bell";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { tradeOf } from "@/lib/ansr/account";
+import { usePresence } from "@/lib/ansr/presence";
+import { useSupportUnread } from "@/components/support/use-unread";
 
 // What each trade calls its diary (same words as the dashboard design).
 const DIARY: Record<string, string> = {
@@ -22,6 +24,12 @@ const CSS = `
 .ahtab{background:none;border:none;padding:8px 0;color:#A1A1AA;font-size:15px;cursor:pointer;font-family:Inter,sans-serif;text-decoration:none;border-bottom:2px solid transparent}
 .ahtab:hover{color:#FAFAF9}
 .ahtab.ahon{color:#FAFAF9;font-weight:600;border-bottom-color:#D4FF3F}
+.ahnew{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#D4FF3F;color:#0A0A0B;font-size:10px;font-weight:800;letter-spacing:.04em;vertical-align:2px;animation:ahpulse 1.8s ease-in-out infinite}
+.ahtab.ahhas{color:#D4FF3F;border-color:#D4FF3F}
+.ahnav>.ahtab.ahhas:not(.ahon){border-color:#D4FF3F!important;color:#D4FF3F!important}
+.ahtab.ahon .ahnew{background:#0A0A0B;color:#D4FF3F}
+@keyframes ahpulse{0%,100%{box-shadow:0 0 0 0 rgba(212,255,63,.5)}50%{box-shadow:0 0 0 5px rgba(212,255,63,0)}}
+@media (prefers-reduced-motion:reduce){.ahnew{animation:none}}
 main#content{font-family:Inter,system-ui,sans-serif}
 main#content h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600}
 @media (max-width:760px){main#content h1{font-size:32px}}
@@ -35,6 +43,9 @@ export function AppHeader() {
   const { pathname, view } = useRouterState({
     select: (s) => ({ pathname: s.location.pathname.replace(/\/$/, "") || "/", view: (s.location.search as { view?: string }).view }),
   });
+  const real = !!user && user.source === "supabase" && !!user.businessId && !user.staffView;
+  const unread = useSupportUnread(real ? user?.businessId : null);
+  usePresence(real);
   if (!user) return null;
   const diary = DIARY[tradeOf(user)] ?? "Calendar";
   const home = (p: string) => p === "/app";
@@ -78,9 +89,11 @@ export function AppHeader() {
                 search={t.search ?? {}}
                 // Our own matching decides the highlighted tab (Calendar also covers Bookings, and so on).
                 activeOptions={{ exact: true, includeSearch: true }}
-                className={on ? "ahtab ahon" : "ahtab"}
+                className={`ahtab${on ? " ahon" : ""}${t.to === "/app/support" && unread ? " ahhas" : ""}`}
+                aria-label={t.to === "/app/support" && unread ? `Support: ${unread} new repl${unread === 1 ? "y" : "ies"}` : undefined}
               >
                 {t.label}
+                {t.to === "/app/support" && unread ? <span className="ahnew">NEW{unread > 1 ? ` ${unread}` : ""}</span> : null}
               </Link>
             );
           })}

@@ -8,6 +8,8 @@ import { supabase } from "@/lib/supabase";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { pushState, type PushState } from "@/lib/ansr/push";
 import { PhoneAlerts } from "@/components/phone-alerts";
+import { useSupportUnread } from "@/components/support/use-unread";
+import { Link } from "@tanstack/react-router";
 
 /* ---------------- News: add new items at the top ---------------- */
 const NEWS: { id: string; date: string; title: string; body: string }[] = [
@@ -157,9 +159,11 @@ export function UpdatesBell() {
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, [refresh]);
 
+  const realBiz = st.user?.source === "supabase" && !st.user?.staffView ? st.user?.businessId : null;
+  const replies = useSupportUnread(realBiz);
   if (!st.user) return null;
   const { pending, unseenNews, done, device, push } = st;
-  const count = pending.length + unseenNews.length;
+  const count = pending.length + unseenNews.length + replies;
 
   function close() {
     setOpen(false);
@@ -239,6 +243,23 @@ export function UpdatesBell() {
                 <X className="size-4" />
               </button>
             </div>
+
+            {replies ? (
+              <Link
+                to="/app/support"
+                onClick={close}
+                className="mt-3 flex items-center gap-3 rounded-xl border border-[#D4FF3F] bg-[#14170C] px-3.5 py-3 text-[#FAFAF9] no-underline"
+              >
+                <span aria-hidden="true" className="text-[18px]">💬</span>
+                <span className="flex-1">
+                  <span className="block text-[14px] font-semibold">
+                    {replies === 1 ? "New reply from ANSR support" : `${replies} new replies from ANSR support`}
+                  </span>
+                  <span className="block text-[12px] text-[#A1A1AA]">Tap to read it</span>
+                </span>
+                <span className="rounded-full bg-[#D4FF3F] px-2 py-0.5 text-[10px] font-bold text-[#0A0A0B]">NEW</span>
+              </Link>
+            ) : null}
 
             <section className="mt-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D4FF3F]">
