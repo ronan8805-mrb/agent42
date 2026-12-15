@@ -2,7 +2,7 @@
 // styled exactly like the designed dashboard (dark, lime underline on the current tab).
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { UpdatesBell } from "@/components/app/updates-bell";
+import { SetupBanner, UpdatesBell } from "@/components/app/updates-bell";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { tradeOf } from "@/lib/ansr/account";
@@ -96,6 +96,7 @@ export function AppHeader() {
           </button>
         </nav>
       </div>
+      <SetupBanner />
     </header>
   );
 }

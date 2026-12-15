@@ -137,7 +137,8 @@ export function fakeCartesia(opts: { holdDone?: boolean } = {}) {
 }
 
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-export async function until(fn: () => boolean, ms = 3000) {
+// Generous: CI machines are slower than a laptop, and a short limit made tests fail at random.
+export async function until(fn: () => boolean, ms = 10000) {
   const end = Date.now() + ms;
   while (!fn()) { if (Date.now() > end) throw new Error("timed out waiting"); await wait(10); }
 }

@@ -67,70 +67,141 @@ const pretty = (e164: string) => {
   return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : d;
 };
 
-export function UpdatesBell() {
+const OPEN_EVENT = "ansr:open-guide";
+const CHANGED_EVENT = "ansr:setup-changed";
+/** Opens the bell's panel with one guide unfolded (used by the banner and anywhere else). */
+export const openGuide = (id: TaskId) => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: id }));
+
+const TASKS: { id: TaskId; title: string; sub: string }[] = [
+  { id: "install", title: "Install ANSR on your phone", sub: "One tap to open your dashboard, like any other app" },
+  { id: "alerts", title: "Turn on phone alerts", sub: "Never miss a call, even if you don't check your email" },
+  { id: "divert", title: "Send your calls to ANSR", sub: "Ring you first, or go straight to ANSR: your choice" },
+];
+
+/** What's done, hidden and read, shared by the bell and the banner. */
+function useSetup() {
   const user = useSessionUser();
   const numbers = useAppStore((s) => s.numbers);
   const uid = user?.id ?? "";
   const ansrNumber = useMemo(() => numbers.find((n) => n.clientId === uid)?.e164 ?? null, [numbers, uid]);
-
-  const [open, setOpen] = useState(false);
-  const [expanded, setExpanded] = useState<string | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [push, setPush] = useState<PushState | null>(null);
   const [alertsAnywhere, setAlertsAnywhere] = useState(false);
   const [device, setDevice] = useState<Device>("computer");
   const [standalone, setStandalone] = useState(false);
-
   const seenKey = `ansr-updates-seen:${uid}`;
   const hiddenKey = `ansr-updates-hidden:${uid}`;
 
   const refresh = useCallback(() => {
+    setSeen(readList(seenKey));
+    setHidden(readList(hiddenKey));
     void pushState().then(setPush).catch(() => setPush("unsupported"));
     // Alerts count as on if this person turned them on on any phone or computer.
     void supabase
       .from("push_subscriptions")
       .select("endpoint", { count: "exact", head: true })
       .then(({ count }) => setAlertsAnywhere((count ?? 0) > 0));
-  }, []);
+  }, [seenKey, hiddenKey]);
 
   useEffect(() => {
     if (!uid) return;
-    setSeen(readList(seenKey));
-    setHidden(readList(hiddenKey));
     setDevice(deviceOf());
     setStandalone(isStandalone());
     refresh();
-  }, [uid, seenKey, hiddenKey, refresh]);
+    window.addEventListener(CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(CHANGED_EVENT, refresh);
+  }, [uid, refresh]);
 
-  if (!user || user.staffView) return null;
-
+  const save = (key: string, v: string[]) => {
+    writeList(key, v);
+    window.dispatchEvent(new Event(CHANGED_EVENT));
+  };
   const done: Record<TaskId, boolean> = {
     install: standalone || hidden.includes("done:install"),
     alerts: push === "on" || alertsAnywhere,
     divert: hidden.includes("done:divert"),
   };
-  const tasks = (["install", "alerts", "divert"] as TaskId[]).filter((t) => !done[t] && !hidden.includes(`hide:${t}`));
+  const pending = TASKS.filter((t) => !done[t.id] && !hidden.includes(`hide:${t.id}`));
   const unseenNews = NEWS.filter((n) => !seen.includes(n.id));
-  const count = tasks.length + unseenNews.length;
+  return {
+    user,
+    ansrNumber,
+    seen,
+    hidden,
+    push,
+    device,
+    done,
+    pending,
+    unseenNews,
+    refresh,
+    mark: (entry: string) => save(hiddenKey, Array.from(new Set([...hidden, entry]))),
+    unhideAll: () => save(hiddenKey, hidden.filter((h) => !h.startsWith("hide:"))),
+    readNews: () => save(seenKey, Array.from(new Set([...seen, ...NEWS.map((n) => n.id)]))),
+  };
+}
 
-  function toggleOpen() {
-    const next = !open;
-    setOpen(next);
-    if (next) refresh();
+export function UpdatesBell() {
+  const st = useSetup();
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const { refresh } = st;
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      setExpanded(String((e as CustomEvent).detail ?? ""));
+      setOpen(true);
+      refresh();
+    };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, [refresh]);
+
+  if (!st.user) return null;
+  const { pending, unseenNews, done, device, push } = st;
+  const count = pending.length + unseenNews.length;
+
+  function close() {
+    setOpen(false);
     // Opening the panel counts as reading the news; setup steps stay until done or hidden.
-    if (!next && unseenNews.length) {
-      const all = Array.from(new Set([...seen, ...NEWS.map((n) => n.id)]));
-      setSeen(all);
-      writeList(seenKey, all);
-    }
+    if (unseenNews.length) st.readNews();
   }
-  function mark(entry: string) {
-    const all = Array.from(new Set([...hidden, entry]));
-    setHidden(all);
-    writeList(hiddenKey, all);
+  function toggleOpen() {
+    if (open) return close();
+    setOpen(true);
+    refresh();
+  }
+  const finish = (entry: string) => {
+    st.mark(entry);
     setExpanded(null);
-  }
+  };
+
+  const body = (id: TaskId) =>
+    id === "install" ? (
+      <>
+        <InstallGuide device={device} />
+        {done.install ? null : <TaskButtons onDone={() => finish("done:install")} onHide={() => finish("hide:install")} doneLabel="I've installed it" />}
+      </>
+    ) : id === "alerts" ? (
+      <>
+        <AlertsGuide device={device} push={push} />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {push !== "needs-install" && !st.user?.staffView ? (
+            <PhoneAlerts onMessage="Phone alerts on. You'll get a buzz for every call, booking, message and voicemail, plus credit and account warnings." />
+          ) : null}
+          {done.alerts ? null : (
+            <button type="button" onClick={() => finish("hide:alerts")} className="min-h-9 rounded-full px-3 text-[13px] text-[#A1A1AA] hover:text-[#FAFAF9]">
+              Not now
+            </button>
+          )}
+        </div>
+      </>
+    ) : (
+      <>
+        <DivertGuide number={st.ansrNumber} device={device} />
+        {done.divert ? null : <TaskButtons onDone={() => finish("done:divert")} onHide={() => finish("hide:divert")} doneLabel="My calls are set up" />}
+      </>
+    );
 
   return (
     <div className="relative">
@@ -156,7 +227,7 @@ export function UpdatesBell() {
 
       {open ? (
         <>
-          <button type="button" aria-label="Close updates" onClick={toggleOpen} className="fixed inset-0 z-40 cursor-default bg-black/40 sm:bg-transparent" />
+          <button type="button" aria-label="Close updates" onClick={close} className="fixed inset-0 z-40 cursor-default bg-black/40 sm:bg-transparent" />
           <div
             role="dialog"
             aria-label="Updates and setup"
@@ -164,61 +235,31 @@ export function UpdatesBell() {
           >
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-semibold">Updates and setup</p>
-              <button type="button" onClick={toggleOpen} aria-label="Close" className="grid size-8 place-items-center rounded-full text-[#A1A1AA] hover:text-[#FAFAF9]">
+              <button type="button" onClick={close} aria-label="Close" className="grid size-8 place-items-center rounded-full text-[#A1A1AA] hover:text-[#FAFAF9]">
                 <X className="size-4" />
               </button>
             </div>
 
-            {tasks.length ? (
-              <section className="mt-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D4FF3F]">Finish setting up</p>
-                <ul className="mt-2 space-y-2">
-                  {tasks.includes("install") ? (
-                    <Item
-                      id="install"
-                      title="Install ANSR on your phone"
-                      sub="One tap to open your dashboard, like any other app"
-                      expanded={expanded}
-                      setExpanded={setExpanded}
-                    >
-                      <InstallGuide device={device} />
-                      <TaskButtons onDone={() => mark("done:install")} onHide={() => mark("hide:install")} doneLabel="I've installed it" />
-                    </Item>
-                  ) : null}
-                  {tasks.includes("alerts") ? (
-                    <Item
-                      id="alerts"
-                      title="Turn on phone alerts"
-                      sub="Never miss a call, even if you don't check your email"
-                      expanded={expanded}
-                      setExpanded={setExpanded}
-                    >
-                      <AlertsGuide device={device} push={push} />
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        {push !== "needs-install" ? (
-                          <PhoneAlerts onMessage="Phone alerts on. You'll get a buzz for every call, booking, message and voicemail, plus credit and account warnings." />
-                        ) : null}
-                        <button type="button" onClick={() => mark("hide:alerts")} className="min-h-9 rounded-full px-3 text-[13px] text-[#A1A1AA] hover:text-[#FAFAF9]">
-                          Not now
-                        </button>
-                      </div>
-                    </Item>
-                  ) : null}
-                  {tasks.includes("divert") ? (
-                    <Item
-                      id="divert"
-                      title="Send your calls to ANSR"
-                      sub="Ring you first, or go straight to ANSR: your choice"
-                      expanded={expanded}
-                      setExpanded={setExpanded}
-                    >
-                      <DivertGuide number={ansrNumber} device={device} />
-                      <TaskButtons onDone={() => mark("done:divert")} onHide={() => mark("hide:divert")} doneLabel="My calls are set up" />
-                    </Item>
-                  ) : null}
-                </ul>
-              </section>
-            ) : null}
+            <section className="mt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D4FF3F]">
+                {pending.length ? "Finish setting up" : "How-to guides"}
+              </p>
+              <ul className="mt-2 space-y-2">
+                {TASKS.map((t) => (
+                  <Item
+                    key={t.id}
+                    id={t.id}
+                    title={t.title}
+                    sub={done[t.id] ? "Done ✓  Tap to see the steps again" : t.sub}
+                    todo={pending.some((p) => p.id === t.id)}
+                    expanded={expanded}
+                    setExpanded={setExpanded}
+                  >
+                    {body(t.id)}
+                  </Item>
+                ))}
+              </ul>
+            </section>
 
             <section className="mt-4">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">What's new</p>
@@ -227,7 +268,7 @@ export function UpdatesBell() {
                   <li key={n.id} className="rounded-xl border border-[#232328] bg-[#0F0F11] px-3.5 py-3">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-[14px] font-semibold">{n.title}</p>
-                      {!seen.includes(n.id) ? <span className="mt-0.5 flex-none rounded-full bg-[#D4FF3F] px-1.5 py-0.5 text-[10px] font-bold text-[#0A0A0B]">NEW</span> : null}
+                      {!st.seen.includes(n.id) ? <span className="mt-0.5 flex-none rounded-full bg-[#D4FF3F] px-1.5 py-0.5 text-[10px] font-bold text-[#0A0A0B]">NEW</span> : null}
                     </div>
                     <p className="mt-1 text-[13px] leading-relaxed text-[#C4C4CC]">{n.body}</p>
                     <p className="mt-1 text-[11px] text-[#6B6B73]">{n.date}</p>
@@ -235,23 +276,34 @@ export function UpdatesBell() {
                 ))}
               </ul>
             </section>
-
-            {hidden.some((h) => h.startsWith("hide:")) ? (
-              <button
-                type="button"
-                onClick={() => {
-                  const keep = hidden.filter((h) => !h.startsWith("hide:"));
-                  setHidden(keep);
-                  writeList(hiddenKey, keep);
-                }}
-                className="mt-3 text-[12px] text-[#A1A1AA] underline underline-offset-2"
-              >
-                Show hidden setup steps
-              </button>
-            ) : null}
           </div>
         </>
       ) : null}
+    </div>
+  );
+}
+
+/** A tappable strip under the header for the next setup step; tapping opens its guide. */
+export function SetupBanner() {
+  const st = useSetup();
+  const next = st.pending[0];
+  if (!st.user || !next) return null;
+  const icon = next.id === "install" ? "📲" : next.id === "alerts" ? "🔔" : "📞";
+  return (
+    <div className="border-b border-[#262E12] bg-[#14170C] text-[#FAFAF9]">
+      <div className="mx-auto flex max-w-[1400px] items-center gap-2 px-4 py-2 sm:px-7">
+        <button type="button" onClick={() => openGuide(next.id)} className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 text-left">
+          <span aria-hidden="true" className="text-[18px]">{icon}</span>
+          <span className="min-w-0">
+            <span className="block text-[14px] font-semibold">{next.title}</span>
+            <span className="block truncate text-[12px] text-[#A1A1AA]">{next.sub}</span>
+          </span>
+          <span className="ml-auto flex-none rounded-full bg-[#D4FF3F] px-3 py-1 text-[12px] font-semibold text-[#0A0A0B]">Show me how</span>
+        </button>
+        <button type="button" onClick={() => st.mark(`hide:${next.id}`)} aria-label={`Hide: ${next.title}`} className="grid size-8 flex-none place-items-center rounded-full text-[#A1A1AA] hover:text-[#FAFAF9]">
+          <X className="size-4" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -261,6 +313,7 @@ function Item({
   id,
   title,
   sub,
+  todo = true,
   expanded,
   setExpanded,
   children,
@@ -268,13 +321,14 @@ function Item({
   id: string;
   title: string;
   sub: string;
+  todo?: boolean;
   expanded: string | null;
   setExpanded: (v: string | null) => void;
   children: ReactNode;
 }) {
   const on = expanded === id;
   return (
-    <li className="rounded-xl border border-[#3A4A14] bg-[#14170C]">
+    <li className={todo ? "rounded-xl border border-[#3A4A14] bg-[#14170C]" : "rounded-xl border border-[#232328] bg-[#0F0F11]"}>
       <button type="button" onClick={() => setExpanded(on ? null : id)} aria-expanded={on} className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left">
         <span>
           <span className="block text-[14px] font-semibold">{title}</span>
