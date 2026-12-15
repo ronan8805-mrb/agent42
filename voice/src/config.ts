@@ -49,8 +49,6 @@ export function loadConfig() {
     emailFrom: opt("EMAIL_FROM", "no-reply@ansrmycall.com"),
     // ANSR staff alerts (new trials, payments, number problems).
     adminEmails: opt("ADMIN_EMAILS", "ronan.ansr@gmail.com").split(",").map((x) => x.trim()).filter(Boolean),
-    // Public half of the phone-alert keys; the private half is in Supabase Vault (push_vapid_private).
-    vapidPublicKey: opt("VAPID_PUBLIC_KEY", "BOXttMCwqbzRD2CzpL5FNA1ONnc0zehHLXxh0mC9n-MaDjDDDiMbFyjbO1IIhFGM8ov7X8enG6Eo0qwIYgpVLHs"),
 
     timezone: "Europe/Dublin",
     // Reminder calls: how often to look for due ones, and set false to switch them off.

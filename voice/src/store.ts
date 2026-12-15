@@ -77,7 +77,8 @@ export interface Store {
   /** ANSR staff's phones signed up for alerts. */
   staffContacts(): Promise<{ subs: { endpoint: string; p256dh: string; auth: string }[] }>;
   deletePushSubscription(endpoint: string): Promise<void>;
-  vapidPrivateKey(): Promise<string | null>;
+  /** The phone-alert key pair, made and saved on first use (the private key lives only in Vault). */
+  pushKeys(make: () => { publicKey: string; privateKey: string }): Promise<{ publicKey: string; privateKey: string } | null>;
   /** Where to email the business: the account owners' addresses. */
   ownerEmails(businessId: string): Promise<string[]>;
   /** The call a Twilio recording belongs to, with its business's retention period (null if none). */
@@ -190,9 +191,16 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     async deletePushSubscription(endpoint) {
       await db.from("push_subscriptions").delete().eq("endpoint", endpoint);
     },
-    async vapidPrivateKey() {
-      const r = await db.rpc("push_vapid_private");
-      return (r.data as string | null) ?? null;
+    async pushKeys(make) {
+      const priv = (await db.rpc("push_vapid_private")).data as string | null;
+      const pub = (await db.rpc("push_vapid_public")).data as string | null;
+      if (priv && pub) return { publicKey: pub, privateKey: priv };
+      const k = make();
+      const saved = await db.rpc("push_keys_save", { p_public: k.publicKey, p_private: k.privateKey });
+      if (saved.error) return null;
+      // Another server may have saved first: read back what's stored.
+      const p2 = (await db.rpc("push_vapid_private")).data as string | null;
+      return p2 ? { publicKey: saved.data as string, privateKey: p2 } : null;
     },
     async ownerEmails(businessId) {
       const m = await db.from("business_members").select("user_id, role").eq("business_id", businessId);

@@ -93,8 +93,8 @@ export async function sendNotifications(deps: {
   const mail = deps.mail === undefined ? resendMailer(config) : deps.mail;
   let push = deps.push;
   if (push === undefined) {
-    const priv = await store.vapidPrivateKey().catch(() => null);
-    push = priv ? webPusher(config.vapidPublicKey, priv) : null;
+    const keys = await store.pushKeys(() => webpush.generateVAPIDKeys()).catch(() => null);
+    push = keys ? webPusher(keys.publicKey, keys.privateKey) : null;
   }
   if (!mail && !push) return 0; // nothing set up yet: keep them queued
   const queue = await store.pendingNotifications(20);

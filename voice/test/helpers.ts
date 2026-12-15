@@ -47,7 +47,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async businessBrief() { return null; },
     async staffContacts() { return { subs: [] }; },
     async deletePushSubscription() {},
-    async vapidPrivateKey() { return null; },
+    async pushKeys() { return null; },
   };
   return { store, calls, bookings, payments, reminders, billed, websites };
 }
@@ -86,7 +86,7 @@ export function testConfig(port: number, xaiUrl: string): Config {
     twilioSid: "AC123", twilioToken: "twilio-token",
     xaiKey: "xai-test", xaiRealtimeUrl: xaiUrl, xaiVoiceModel: "grok-voice-latest", xaiVoice: "eve", xaiVoiceFemale: "voice-dublin-f", xaiVoiceMale: "voice-dublin-m", xaiTextModel: "grok-4.7", xaiSiteModel: "grok-4.3",
     cartesiaKey: "", cartesiaUrl: "ws://127.0.0.1:1", cartesiaVersion: "2026-08-14", cartesiaModel: "sonic-3.6", cartesiaVoiceFemale: "siobhan-id", cartesiaVoiceMale: "",
-    resendKey: "", emailFrom: "no-reply@ansrmycall.com", adminEmails: ["admin@example.com"], vapidPublicKey: "test-public",
+    resendKey: "", emailFrom: "no-reply@ansrmycall.com", adminEmails: ["admin@example.com"],
     timezone: "Europe/Dublin", reminders: false, reminderPollMs: 60_000,
   };
 }

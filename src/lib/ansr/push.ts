@@ -2,8 +2,6 @@
 // On iPhone the site must be added to the Home Screen first (iOS 16.4+); Android Chrome works directly.
 import { supabase } from "@/lib/supabase";
 
-/** Public half of ANSR's push keys (the private half is in Supabase Vault). */
-export const VAPID_PUBLIC_KEY = "BOXttMCwqbzRD2CzpL5FNA1ONnc0zehHLXxh0mC9n-MaDjDDDiMbFyjbO1IIhFGM8ov7X8enG6Eo0qwIYgpVLHs";
 
 export type PushState = "unsupported" | "needs-install" | "blocked" | "off" | "on";
 
@@ -36,10 +34,13 @@ export async function turnOnPush(): Promise<{ ok: boolean; error?: string }> {
   if (state === "blocked") return { ok: false, error: "Alerts are blocked for ANSR. Allow notifications for this site in your phone's settings, then try again." };
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return { ok: false, error: "Alerts weren't allowed." };
+  // Public half of ANSR's alert keys (made by the voice server; the private half is in Vault).
+  const { data: publicKey } = await supabase.rpc("push_vapid_public");
+  if (!publicKey) return { ok: false, error: "Alerts are still being set up on the server. Try again in a minute." };
   const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
   await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) }));
+    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(String(publicKey)) }));
   const j = sub.toJSON() as { endpoint: string; keys?: { p256dh?: string; auth?: string } };
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return { ok: false, error: "Log in first." };
