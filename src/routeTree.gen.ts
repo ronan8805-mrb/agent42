@@ -53,7 +53,6 @@ import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as RecordingsFileRouteImport } from './routes/recordings/$file'
 import { Route as AdminClientsIndexRouteImport } from './routes/admin/clients.index'
 import { Route as AdminClientsIdRouteImport } from './routes/admin/clients.$id'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AppCallsIndexRouteImport } from './routes/app/calls/index'
 import { Route as AppCallsIdRouteImport } from './routes/app/calls/$id'
 import { Route as ApiCalendarGoogleCallbackRouteImport } from './routes/api/calendar/google.callback'
@@ -278,11 +277,6 @@ const AdminClientsIdRoute = AdminClientsIdRouteImport.update({
   path: '/clients/$id',
   getParentRoute: () => AdminRouteRoute,
 } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppCallsIndexRoute = AppCallsIndexRouteImport.update({
   id: '/calls/',
   path: '/calls/',
@@ -344,7 +338,6 @@ export interface FileRoutesByFullPath {
   '/checkout/': typeof CheckoutIndexRoute
   '/industries/': typeof IndustriesIndexRoute
   '/admin/clients/$id': typeof AdminClientsIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/calls/$id': typeof AppCallsIdRoute
   '/admin/clients/': typeof AdminClientsIndexRoute
   '/app/calls/': typeof AppCallsIndexRoute
@@ -391,7 +384,6 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutIndexRoute
   '/industries': typeof IndustriesIndexRoute
   '/admin/clients/$id': typeof AdminClientsIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/calls/$id': typeof AppCallsIdRoute
   '/admin/clients': typeof AdminClientsIndexRoute
   '/app/calls': typeof AppCallsIndexRoute
@@ -442,7 +434,6 @@ export interface FileRoutesById {
   '/checkout/': typeof CheckoutIndexRoute
   '/industries/': typeof IndustriesIndexRoute
   '/admin/clients/$id': typeof AdminClientsIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/calls/$id': typeof AppCallsIdRoute
   '/admin/clients/': typeof AdminClientsIndexRoute
   '/app/calls/': typeof AppCallsIndexRoute
@@ -494,7 +485,6 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/industries/'
     | '/admin/clients/$id'
-    | '/api/auth/$'
     | '/app/calls/$id'
     | '/admin/clients/'
     | '/app/calls/'
@@ -541,7 +531,6 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/industries'
     | '/admin/clients/$id'
-    | '/api/auth/$'
     | '/app/calls/$id'
     | '/admin/clients'
     | '/app/calls'
@@ -591,7 +580,6 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/industries/'
     | '/admin/clients/$id'
-    | '/api/auth/$'
     | '/app/calls/$id'
     | '/admin/clients/'
     | '/app/calls/'
@@ -620,7 +608,6 @@ export interface RootRouteChildren {
   RecordingsFileRoute: typeof RecordingsFileRoute
   BlogIndexRoute: typeof BlogIndexRoute
   IndustriesIndexRoute: typeof IndustriesIndexRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCalendarGoogleCallbackRoute: typeof ApiCalendarGoogleCallbackRoute
 }
 
@@ -934,13 +921,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminClientsIdRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/app/calls/': {
       id: '/app/calls/'
       path: '/calls'
@@ -1067,7 +1047,6 @@ const rootRouteChildren: RootRouteChildren = {
   RecordingsFileRoute: RecordingsFileRoute,
   BlogIndexRoute: BlogIndexRoute,
   IndustriesIndexRoute: IndustriesIndexRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCalendarGoogleCallbackRoute: ApiCalendarGoogleCallbackRoute,
 }
 export const routeTree = rootRouteImport
