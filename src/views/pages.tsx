@@ -16,6 +16,7 @@ import { MainView } from "./generated/Main.view";
 import { TRADES } from "@/lib/ansr/trade-list";
 import { supabase } from "@/lib/supabase";
 import { toggleRecording } from "@/lib/ansr/recording";
+import { realStats } from "@/lib/ansr/real-stats";
 import { fillBlanks, learnedCards, type FillCounts, type ReadResponse } from "@/lib/ansr/site-fill";
 
 const VOICE_URL = (import.meta.env.VITE_VOICE_URL as string | undefined) || "https://agent42-production.up.railway.app";
@@ -52,6 +53,20 @@ class LiveDashboard extends DashboardLogic {
     const base = super.renderVals();
     // Real accounts: their own calls and bookings replace the sample data.
     const v = this.props.real ? { ...base, ...realVals(base, this.props.real, this.state, (p) => this.setState(p)) } : base;
+    // Statistics: the business's own figures. On a trial they can flip to the example to see a busy month.
+    if (this.props.real) {
+      const R = this.props.real;
+      const ex = !!R.trial && !!this.state.showExample;
+      Object.assign(v, ex ? {} : realStats(R.calls, R.bookings), {
+        statsSample: ex ? "Example figures, not yours" : R.calls.length ? "Your own calls, updated live" : "Your own calls: none yet",
+        exToggle: !!R.trial,
+        exLabel: ex ? "Show my figures" : "Show an example",
+        exPressed: ex ? "true" : "false",
+        exBg: ex ? "#D4FF3F" : "transparent",
+        exFg: ex ? "#0A0A0B" : "#D4FF3F",
+        toggleEx: () => this.setState({ showExample: !ex }),
+      });
+    }
     return {
       ...v,
       showPreview: !!this.props.preview,
@@ -83,7 +98,7 @@ export function DashboardPage(props: {
 
 
 /* ---------------- Real data for real accounts ---------------- */
-type RealData = { calls: RealCall[]; bookings: RealBooking[]; usage?: RealUsage | null; onUrgentDone: (id: string) => void };
+type RealData = { calls: RealCall[]; bookings: RealBooking[]; usage?: RealUsage | null; onUrgentDone: (id: string) => void; trial?: boolean };
 
 /** The account's real minutes this period: answering (inbound) and, on Elite, reminder calls (outbound). */
 function usageVals(u: RealUsage, bal: number) {
@@ -252,7 +267,6 @@ function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
     // The ANSR/Google switch is for the design preview; real accounts connect on the Calendar page.
     calSources: [],
     fCalSum: "Bookings ANSR makes · tap to see",
-    statsSample: "Example: yours fill in after your first calls",
     urgent,
     noUrgent: urgent.length === 0,
     urgentCount: urgent.length ? n(urgent.length, "needs you", "need you") : "All clear",
@@ -273,7 +287,6 @@ function realVals(v: any, R: RealData, st: any, setState: (p: any) => void) {
     hasAsked: false,
     gaps: [],
     hasGaps: false,
-    teaser: weekCalls.length ? `${weekCalls.length} calls this week · ${booked} turned into work` : "Your statistics build up as ANSR answers calls",
     ...(R.usage ? usageVals(R.usage, R.usage.balance_cents != null ? R.usage.balance_cents / 100 : Number(st.bal) || 0) : {}),
   };
 }

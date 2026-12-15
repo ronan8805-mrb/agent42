@@ -468,7 +468,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #D4FF3F;outline-offset:2p
 <p style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F;font-weight:600;margin:0 0 8px">{{tradeLabel}} statistics</p>
 <h1 style="font-family:'Space Grotesk',sans-serif;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0">What your calls are telling you.</h1>
 </div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
 <span style="font-size:12px;color:#8B8B93;border:1px dashed #3F3F46;border-radius:999px;padding:7px 12px">{{statsSample}}</span>
+<sc-if value="{{exToggle}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleEx}}" aria-pressed="{{exPressed}}" style="min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #D4FF3F;background:{{exBg}};color:{{exFg}};font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">{{exLabel}}</button></sc-if>
+</div>
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
@@ -816,7 +819,7 @@ bizLabel: '[' + t.l + ' name]',
 diaryTab: 'Calendar',
 urgent, noUrgent: urgent.length === 0,
 ...(() => { const F = { Urg: true, Cal: false, Day: false, Calls: false, Stats: false, Use: false, ...(this.state.fold || {}) }; const o = {}; Object.keys(F).forEach((k) => { o['f' + k + 'Open'] = !!F[k]; o['f' + k + 'Aria'] = F[k] ? 'true' : 'false'; o['f' + k + 'Rot'] = F[k] ? 'rotate(180deg)' : 'none'; o['f' + k + 'Toggle'] = () => this.setState({ fold: { ...F, [k]: !F[k] } }); }); return o; })(),
-showSample: true, statsSample: 'Sample data', noCalls: false, noToday: false, hasToday: true, hasAsked: true, hasGaps: true,
+showSample: true, statsSample: 'Sample data', exToggle: false, exLabel: '', exPressed: 'false', exBg: 'transparent', exFg: '#D4FF3F', toggleEx: () => {}, noCalls: false, noToday: false, hasToday: true, hasAsked: true, hasGaps: true,
 fUrgSum: urgent.length ? urgent.length + ' need' + (urgent.length === 1 ? 's' : '') + ' you now' : 'Nothing urgent right now',
 fCalSum: src === 'google' ? 'Synced with Google Calendar' : 'ANSR books straight into it',
 fDaySum: D.t[2].length + ' booked in today',

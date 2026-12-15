@@ -18,6 +18,8 @@ export type RealCall = {
   transcript: string | null;
   recording_url: string | null;
   billed_from: string | null;
+  /** "outbound" for Elite reminder calls. */
+  direction?: string | null;
 };
 
 export type RealBooking = {
@@ -45,7 +47,7 @@ export type RealUsage = {
 };
 
 const CALL_COLS =
-  "id, caller_number, caller_name, started_at, duration_sec, outcome, urgent, urgent_done_at, summary, details, transcript, recording_url, billed_from";
+  "id, caller_number, caller_name, started_at, duration_sec, outcome, urgent, urgent_done_at, summary, details, transcript, recording_url, billed_from, direction";
 
 export function useRealActivity(businessId: string | undefined, enabled: boolean) {
   const [calls, setCalls] = useState<RealCall[] | null>(null);
@@ -54,12 +56,13 @@ export function useRealActivity(businessId: string | undefined, enabled: boolean
 
   const load = useCallback(async () => {
     if (!enabled || !businessId) return;
-    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    // 8 weeks, for the statistics' weekly trend and repeat callers.
+    const since = new Date(Date.now() - 56 * 864e5).toISOString();
     const from = new Date();
     from.setHours(0, 0, 0, 0);
     const to = new Date(from.getTime() + 14 * 864e5);
     const [c, b, u] = await Promise.all([
-      supabase.from("calls").select(CALL_COLS).eq("business_id", businessId).gte("started_at", since).order("started_at", { ascending: false }).limit(300),
+      supabase.from("calls").select(CALL_COLS).eq("business_id", businessId).gte("started_at", since).order("started_at", { ascending: false }).limit(1500),
       supabase
         .from("bookings")
         .select("id, customer_name, customer_phone, service, starts_at, ends_at, status, details, payment_status")

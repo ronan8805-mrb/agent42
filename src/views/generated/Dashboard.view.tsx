@@ -650,7 +650,11 @@ export function DashboardView(props: Record<string, unknown>) {
 <h1 style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "40px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0" }}>{"What your calls are telling you."}</h1>
 {" "}</div>
 {" "}
+<div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>{" "}
 <span style={{ fontSize: "12px", color: "#8B8B93", border: "1px dashed #3F3F46", borderRadius: "999px", padding: "7px 12px" }}>{V.statsSample}</span>
+{" "}
+{V.exToggle ? (<><button onClick={V.toggleEx} aria-pressed={V.exPressed} style={{ minHeight: "34px", padding: "0 14px", borderRadius: "999px", border: "1px solid #D4FF3F", background: V.exBg, color: V.exFg, fontSize: "13px", fontWeight: "600", cursor: "pointer", fontFamily: "Inter,sans-serif" }}>{V.exLabel}</button></>) : null}
+{" "}</div>
 {" "}</div>
 {" "}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "14px" }}>{" "}
