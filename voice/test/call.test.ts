@@ -448,6 +448,7 @@ test("Grok not ready: the caller is sent to leave a voicemail, which is saved on
     await until(() => srv.tel.done.some((d) => d.what === "redirect"));
     const vmUrl = new URL(srv.tel.done.find((d) => d.what === "redirect")!.args[1] as string);
     assert.equal(vmUrl.pathname, "/twilio/voicemail");
+    await until(() => srv.mem.queued.some((q) => q.kind === "ai_down")); // staff are alerted
     const vm = await (await post(srv.base, vmUrl.pathname + vmUrl.search, { CallSid: "CA1" })).text();
     assert.match(vm, /can&apos;t take your call right now/);
     assert.match(vm, /<Record /);

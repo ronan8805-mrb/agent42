@@ -77,6 +77,10 @@ export interface Store {
   /** ANSR staff's phones signed up for alerts. */
   staffContacts(): Promise<{ subs: { endpoint: string; p256dh: string; auth: string }[] }>;
   deletePushSubscription(endpoint: string): Promise<void>;
+  /** Phones of the business's own people (owner and staff) that turned on alerts. */
+  memberPushSubs(businessId: string): Promise<{ endpoint: string; p256dh: string; auth: string }[]>;
+  /** Queues a staff alert (sent by the notify loop). */
+  queueNotification(kind: string, businessId: string | null, details: Record<string, unknown>): Promise<void>;
   /** The phone-alert key pair, made and saved on first use (the private key lives only in Vault). */
   pushKeys(make: () => { publicKey: string; privateKey: string }): Promise<{ publicKey: string; privateKey: string } | null>;
   /** Where to email the business: the account owners' addresses. */
@@ -187,6 +191,16 @@ export function supabaseStore(url: string, serviceKey: string): Store {
       if (!ids.length) return { subs: [] };
       const s = await db.from("push_subscriptions").select("endpoint, p256dh, auth").in("user_id", ids);
       return { subs: (ok(s, "push subscriptions") as { endpoint: string; p256dh: string; auth: string }[] | null) ?? [] };
+    },
+    async memberPushSubs(businessId) {
+      const m = await db.from("business_members").select("user_id").eq("business_id", businessId);
+      const ids = ((ok(m, "members") as { user_id: string }[] | null) ?? []).map((x) => x.user_id);
+      if (!ids.length) return [];
+      const s = await db.from("push_subscriptions").select("endpoint, p256dh, auth").in("user_id", ids);
+      return (ok(s, "push subscriptions") as { endpoint: string; p256dh: string; auth: string }[] | null) ?? [];
+    },
+    async queueNotification(kind, businessId, details) {
+      ok(await db.from("admin_notifications").insert({ kind, business_id: businessId, details }), "queue notification");
     },
     async deletePushSubscription(endpoint) {
       await db.from("push_subscriptions").delete().eq("endpoint", endpoint);

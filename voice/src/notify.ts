@@ -1,6 +1,7 @@
 // ANSR staff alerts: new trials, paid plans, cancellations and number problems, by email and as
-// phone alerts (web push), plus "your number is ready" to the business owner. The database
-// queues them in admin_notifications; this loop sends them every 30 seconds.
+// phone alerts (web push), plus account news for the business owner ("your number is ready",
+// out of credit) by email and on the business's own phones. The database queues them in
+// admin_notifications; this loop sends them every 30 seconds.
 import webpush from "web-push";
 import type { Config } from "./config.ts";
 import { type Mailer, resendMailer } from "./email.ts";
@@ -12,7 +13,9 @@ export type Brief = {
   name: string; trade: string; plan: string; ownerName: string | null; ownerEmail: string | null; ownerMobile: string | null; number: string | null;
 };
 export type Push = { title: string; body: string; url: string; tag?: string };
-export type Alert = { push: Push; email?: { subject: string; text: string }; owner?: { subject: string; text: string } };
+export type Alert = { push?: Push; email?: { subject: string; text: string }; owner?: { subject: string; text: string }; ownerPush?: Push };
+export type PushSub = { endpoint: string; p256dh: string; auth: string };
+export type Pusher = (sub: PushSub, p: Push) => Promise<void>;
 
 const PRICE: Record<string, string> = { starter: "€99", pro: "€149", elite: "€249" };
 const PLAN: Record<string, string> = { trial: "Trial", starter: "Starter", pro: "Pro", elite: "Elite" };
@@ -70,6 +73,7 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       const dial = num.replace(/\s/g, "");
       return {
         push: { title: `📞 Number ready: ${biz}`, body: num, url: "/admin" },
+        ownerPush: { title: "Your ANSR number is ready", body: `${num}. Forward your calls to it to start.`, url: "/app" },
         owner: {
           subject: `Your ANSR number is ready: ${num}`,
           text: lines(
@@ -94,6 +98,7 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
         const title = `⛔ ${biz} suspended: out of credit`;
         return {
           push: { title, body: `Number released in 72 hours unless they top up${who ? ` · ${who}` : ""}`, url: "/admin" },
+          ownerPush: { title: "⛔ ANSR has stopped answering", body: "Your credit has run out. Top up now, or your number is released in 72 hours.", url: "/app/billing" },
           owner: {
             subject: `ANSR has stopped answering for ${biz}`,
             text: lines(hi, "",
@@ -107,6 +112,7 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       if (n.kind === "suspension_warning") {
         return {
           push: { title: `⏳ ${biz}: 24 hours until their number is released`, body: who || "Still suspended, no top-up", url: "/admin" },
+          ownerPush: { title: "⏳ 24 hours to keep your ANSR number", body: "ANSR is still suspended. Top up to keep your number.", url: "/app/billing" },
           owner: {
             subject: `24 hours left to keep your ANSR number${num ? ` ${num}` : ""}`,
             text: lines(hi, "",
@@ -118,6 +124,7 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       }
       return {
         push: { title: `📴 Number released: ${biz}`, body: `${num || "Their number"} · 72 hours suspended`, url: "/admin" },
+        ownerPush: { title: "📴 Your ANSR number was released", body: "Top up to get a number again.", url: "/app/billing" },
         owner: {
           subject: `Your ANSR number${num ? ` ${num}` : ""} has been released`,
           text: lines(hi, "",
@@ -126,23 +133,130 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
         },
       };
     }
+    // ------------------------------------------------ money, minutes, trials and support
+    case "low_credit": {
+      const left = eur(n.details.balance_cents);
+      return {
+        ownerPush: { title: `⚠️ Credit low: ${left} left`, body: "Top up soon or ANSR will be suspended when it runs out. Or switch on auto top-up.", url: "/app/billing" },
+        owner: {
+          subject: `Your ANSR credit is low: ${left} left`,
+          text: lines(hi(b), "", `${biz} has ${left} of ANSR credit left, and your included minutes for this month are used up.`, "",
+            "When the credit runs out, ANSR is suspended: it stops answering and doesn't take messages.", "",
+            "Top up now, or switch on auto top-up so it never runs out: https://ansrmycall.com/app/billing", "", "ANSR"),
+        },
+      };
+    }
+    case "credit_added": {
+      const amt = eur(n.details.amount_cents);
+      return {
+        push: { title: `💰 ${biz} topped up ${amt}${n.details.auto ? " (auto)" : ""}`, body: who || "Credit added", url: "/admin" },
+        ownerPush: { title: `💳 ${amt} credit added`, body: n.details.auto ? "Auto top-up went through." : "Thanks, your top-up went through.", url: "/app/billing" },
+      };
+    }
+    case "topup_failed": {
+      const amt = eur(n.details.amount_cents);
+      return {
+        push: { title: `❌ Auto top-up failed: ${biz}`, body: `${amt}${n.details.note ? ` · ${n.details.note}` : ""}${who ? ` · ${who}` : ""}`, url: "/admin" },
+        ownerPush: { title: "❌ Auto top-up failed", body: "Your card was declined. Update it and top up to avoid suspension.", url: "/app/billing" },
+        owner: {
+          subject: "Your ANSR auto top-up didn't go through",
+          text: lines(hi(b), "", `We tried to add ${amt} of credit for ${biz}, but your card was declined.`, "",
+            "If your credit runs out, ANSR is suspended and stops answering. Update your card and top up here: https://ansrmycall.com/app/billing", "", "ANSR"),
+        },
+      };
+    }
+    case "payment_received": {
+      const amt = eur(n.details.amount_cents);
+      const caller = n.details.caller ?? "a caller";
+      return {
+        push: { title: `💶 Card payment: ${biz} ${amt}`, body: `${caller}${n.details.description ? ` · ${n.details.description}` : ""}`, url: "/admin" },
+        ownerPush: { title: `💶 Payment received: ${amt}`, body: `From ${caller}${n.details.description ? ` · ${n.details.description}` : ""}`, url: "/app/payments" },
+      };
+    }
+    case "payment_disputed": {
+      const amt = eur(n.details.amount_cents);
+      return {
+        push: { title: `⚠️ Payment disputed: ${biz} ${amt}`, body: `${n.details.caller ?? "A caller"} disputed a card payment`, url: "/admin" },
+        ownerPush: { title: `⚠️ Payment disputed: ${amt}`, body: `${n.details.caller ?? "A caller"} disputed a card payment. Check Payments.`, url: "/app/payments" },
+      };
+    }
+    case "support_reply":
+      return { ownerPush: { title: "💬 ANSR support replied", body: n.details.subject ?? n.details.body ?? "You have a reply.", url: "/app/support" } };
+    case "support_opened":
+      return {
+        push: { title: `🎫 Support: ${biz}`, body: [n.details.subject, n.details.body].filter(Boolean).join(" · ").slice(0, 160), url: "/admin" },
+        email: { subject: `Support message from ${biz}`, text: lines(`Support message from ${biz}`, who, "", n.details.subject, n.details.body, "", "https://ansrmycall.com/admin") },
+      };
+    case "enquiry": {
+      const from = [n.details.name, n.details.company].filter(Boolean).join(", ");
+      return {
+        push: { title: `✉️ New enquiry: ${from || "website"}`, body: String(n.details.message ?? "").slice(0, 160), url: "/admin" },
+        email: { subject: `New enquiry: ${from}`, text: lines(`New enquiry from the website`, "", `${from} · ${n.details.email ?? ""}`, n.details.plan ? `Plan: ${n.details.plan}` : null, "", n.details.message, "", "https://ansrmycall.com/admin") },
+      };
+    }
+    case "minutes_low":
+      return {
+        ownerPush: { title: "⏳ 80% of your minutes used", body: `${n.details.used} of ${n.details.included} minutes used this month. After that, calls use your credit (${eur(n.details.balance_cents)}).`, url: "/app/billing" },
+      };
+    case "minutes_used_up": {
+      const covered = n.details.auto_topup || Number(n.details.balance_cents ?? 0) >= 500;
+      return {
+        push: { title: `📈 ${biz} used all ${n.details.included} minutes`, body: `${covered ? "Now on credit" : "No credit: will be suspended"}${who ? ` · ${who}` : ""}`, url: "/admin" },
+        ownerPush: covered
+          ? { title: "Your included minutes are used up", body: `Calls now use your credit (${eur(n.details.balance_cents)}${n.details.auto_topup ? ", auto top-up on" : ""}).`, url: "/app/billing" }
+          : { title: "⚠️ Minutes used up: top up now", body: "You have no credit left, so ANSR will stop answering. Top up to keep it on.", url: "/app/billing" },
+      };
+    }
+    case "trial_ending":
+      return {
+        push: { title: `⏳ Trial ending: ${biz}`, body: `${n.details.minutes_left ?? "?"} minutes left${who ? ` · ${who}` : ""}`, url: "/admin" },
+        ownerPush: { title: "⏳ Your free trial ends soon", body: "Pick a plan to keep ANSR answering your calls.", url: "/app" },
+      };
+    case "trial_expired":
+      return {
+        push: { title: `⌛ Trial ended unpaid: ${biz}`, body: `Used ${n.details.used ?? 0} minutes${who ? ` · ${who}` : ""}. Worth a follow-up call.`, url: "/admin" },
+      };
+    case "ai_down":
+      return {
+        push: { title: `🚨 AI failed on a live call: ${biz}`, body: `${n.details.reason ?? "Grok unavailable"}. Caller sent to voicemail.`, url: "/admin" },
+      };
     default:
       return null;
+  }
+}
+
+const eur = (cents: unknown) => `€${(Number(cents ?? 0) / 100).toFixed(2)}`;
+const hi = (b: Brief | null) => `Hi${b?.ownerName ? ` ${b.ownerName.split(" ")[0]}` : ""},`;
+
+/** The phone-alert sender, made once from the keys in the database (null until they exist). */
+let cachedPusher: Pusher | null = null;
+export async function defaultPusher(store: Store): Promise<Pusher | null> {
+  if (cachedPusher) return cachedPusher;
+  const keys = await store.pushKeys(() => webpush.generateVAPIDKeys()).catch(() => null);
+  cachedPusher = keys ? webPusher(keys.publicKey, keys.privateKey) : null;
+  return cachedPusher;
+}
+
+/** Sends one alert to each phone. Phones that have unsubscribed are forgotten. Never throws. */
+export async function pushToAll(subs: PushSub[], p: Push, push: Pusher, store: Store, log: (...a: unknown[]) => void, dead = new Set<string>()) {
+  for (const s of subs) {
+    if (dead.has(s.endpoint)) continue;
+    try { await push(s, p); }
+    catch (e: any) {
+      if (e?.statusCode === 404 || e?.statusCode === 410) { dead.add(s.endpoint); await store.deletePushSubscription(s.endpoint).catch(() => null); }
+      else log("push failed", e?.statusCode ?? e?.message);
+    }
   }
 }
 
 /** Sends everything queued. Never throws. */
 export async function sendNotifications(deps: {
   store: Store; config: Config; log: (...a: unknown[]) => void; mail?: Mailer | null;
-  push?: ((sub: { endpoint: string; p256dh: string; auth: string }, p: Push) => Promise<void>) | null;
+  push?: Pusher | null;
 }) {
   const { store, config, log } = deps;
   const mail = deps.mail === undefined ? resendMailer(config) : deps.mail;
-  let push = deps.push;
-  if (push === undefined) {
-    const keys = await store.pushKeys(() => webpush.generateVAPIDKeys()).catch(() => null);
-    push = keys ? webPusher(keys.publicKey, keys.privateKey) : null;
-  }
+  const push = deps.push === undefined ? await defaultPusher(store) : deps.push;
   if (!mail && !push) return 0; // nothing set up yet: keep them queued
   const queue = await store.pendingNotifications(20);
   if (!queue.length) return 0;
@@ -156,15 +270,9 @@ export async function sendNotifications(deps: {
       const brief = n.business_id ? await store.businessBrief(n.business_id) : null;
       const a = alertFor(n, brief);
       if (a) {
-        if (push) {
-          for (const s of staff.subs) {
-            if (dead.has(s.endpoint)) continue;
-            try { await push(s, a.push); }
-            catch (e: any) {
-              if (e?.statusCode === 404 || e?.statusCode === 410) { dead.add(s.endpoint); await store.deletePushSubscription(s.endpoint); } // phone unsubscribed
-              else log("push failed", e?.statusCode ?? e?.message);
-            }
-          }
+        if (push && a.push) await pushToAll(staff.subs, a.push, push, store, log, dead);
+        if (push && a.ownerPush && n.business_id) {
+          await pushToAll(await store.memberPushSubs(n.business_id).catch(() => []), a.ownerPush, push, store, log, dead);
         }
         if (mail && a.email && config.adminEmails.length) {
           await mail({ to: config.adminEmails, subject: a.email.subject, text: a.email.text, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:14px;white-space:pre-wrap">${a.email.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });

@@ -1,4 +1,4 @@
-// Phone alerts (web push) for ANSR staff: new trials, paid plans, number problems.
+// Phone alerts (web push) for ANSR staff and for businesses (every call, booking, credit warnings).
 // On iPhone the site must be added to the Home Screen first (iOS 16.4+); Android Chrome works directly.
 import { supabase } from "@/lib/supabase";
 
@@ -26,7 +26,7 @@ export async function pushState(): Promise<PushState> {
   return sub && Notification.permission === "granted" ? "on" : "off";
 }
 
-/** Asks for permission, subscribes this phone and saves it for the signed-in staff member. */
+/** Asks for permission, subscribes this phone and saves it for the signed-in person. */
 export async function turnOnPush(): Promise<{ ok: boolean; error?: string }> {
   const state = await pushState();
   if (state === "needs-install") return { ok: false, error: "On iPhone, first add ANSR to your Home Screen (Share → Add to Home Screen), then open it from there." };

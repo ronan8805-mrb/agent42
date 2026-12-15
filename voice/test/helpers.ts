@@ -10,6 +10,8 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
   const payments: Record<string, any>[] = [];
   const reminders = new Map<string, Record<string, any>>();
   const billed: string[] = [];
+  const memberSubs: { endpoint: string; p256dh: string; auth: string }[] = [];
+  const queued: { kind: string; business_id: string | null; details: Record<string, unknown> }[] = [];
   const websites = new Map<string, WebsiteRow>();
   const id = () => crypto.randomUUID(); // unique across tests, like real database ids
   const store: Store = {
@@ -47,9 +49,11 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async businessBrief() { return null; },
     async staffContacts() { return { subs: [] }; },
     async deletePushSubscription() {},
+    async memberPushSubs() { return memberSubs; },
+    async queueNotification(kind: string, business_id: string | null, details: Record<string, unknown>) { queued.push({ kind, business_id, details }); },
     async pushKeys() { return null; },
   };
-  return { store, calls, bookings, payments, reminders, billed, websites };
+  return { store, calls, bookings, payments, reminders, billed, websites, memberSubs, queued };
 }
 
 export function fakePhone() {

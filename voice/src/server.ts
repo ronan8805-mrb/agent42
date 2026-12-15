@@ -8,6 +8,7 @@ import { readSite } from "./site.ts";
 import { bridge, type Deps } from "./session.ts";
 import { type CallState, calls, transcriptText } from "./state.ts";
 import { resendMailer } from "./email.ts";
+import { defaultPusher, pushToAll } from "./notify.ts";
 import { spoken, toE164 } from "./time.ts";
 
 const PAYMENT_WAIT_MS = 8 * 60_000;
@@ -128,12 +129,17 @@ export function createServer(deps: Deps) {
     if (secs < 2) return; // they hung up without speaking
     await store.updateCall(callId, { recording_url: url, outcome: "message", summary: `Voicemail (${secs} seconds) left while ANSR's receptionist was unavailable. Play the recording to hear it.` });
     log(callId, "voicemail saved", secs, "s");
+    const from = s?.callerNumber ?? "an unknown number";
+    if (s) {
+      const push = await defaultPusher(store).catch(() => null);
+      const subs = push ? await store.memberPushSubs(s.businessId).catch(() => []) : [];
+      if (push && subs.length) await pushToAll(subs, { title: `🎙️ Voicemail from ${from}`, body: `${secs} seconds. Tap to listen.`, url: "/app/calls", tag: `call-${callId}` }, push, store, log);
+    }
     const mail = resendMailer(config);
     if (!s || !mail) return;
     try {
       const owners = await store.ownerEmails(s.businessId);
       if (!owners.length) return;
-      const from = s.callerNumber ?? "an unknown number";
       const text = `${s.ctx.business.name} has a new voicemail from ${from} (${secs} seconds).\n\nANSR's receptionist couldn't answer this call, so the caller left a message. Listen to it on your dashboard: https://ansrmycall.com/app/calls\n\nANSR`;
       await mail({ to: owners, subject: `Voicemail from ${from}`, text, html: text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>"), fromName: "ANSR" });
     } catch (e) {

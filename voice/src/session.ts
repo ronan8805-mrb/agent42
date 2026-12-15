@@ -90,6 +90,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     if (fellBack || closed || s.paymentPending) return;
     fellBack = true;
     log(s.callId, "AI unavailable:", why);
+    deps.store.queueNotification("ai_down", s.businessId, { reason: why, mode: s.mode }).catch(() => {});
     if (s.mode === "reminder") {
       deps.phone.hangup(s.callSid).catch((e) => log(s.callId, "hangup failed", e));
       return;

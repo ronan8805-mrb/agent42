@@ -2,6 +2,7 @@
 import type { Config } from "./config.ts";
 import { type Mailer, businessEmail, callerConfirmation, resendMailer, wantsBusinessEmail } from "./email.ts";
 import { type CallState, transcriptText } from "./state.ts";
+import { type Push, type Pusher, defaultPusher, pushToAll } from "./notify.ts";
 import type { Store } from "./store.ts";
 
 type Summary = { summary: string; caller_name?: string | null; details?: Record<string, string>; language?: string | null };
@@ -45,7 +46,7 @@ export async function summarise(s: CallState, config: Config): Promise<Summary> 
   }
 }
 
-export async function finishCall(s: CallState, deps: { store: Store; config: Config; log: (...a: unknown[]) => void; mail?: Mailer | null }) {
+export async function finishCall(s: CallState, deps: { store: Store; config: Config; log: (...a: unknown[]) => void; mail?: Mailer | null; push?: Pusher | null }) {
   if (s.finished) return;
   s.finished = true;
   const { store, config, log } = deps;
@@ -75,7 +76,10 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
     log(s.callId, "saving the call failed", e);
   }
   // A voicemail is emailed when its recording arrives, not now.
-  if (!s.voicemail) await sendCallEmails(s, { summary, outcome, callerName, details }, { ...deps, mail: deps.mail === undefined ? resendMailer(config) : deps.mail });
+  if (!s.voicemail) {
+    await sendCallEmails(s, { summary, outcome, callerName, details }, { ...deps, mail: deps.mail === undefined ? resendMailer(config) : deps.mail });
+    await sendCallPush(s, { summary, outcome, callerName }, deps);
+  }
   if (s.mode === "reminder" && s.reminderId && !s.reminderDone) {
     await settleUnansweredReminder(s.reminderId, s.ctx.business.id, store, callerSpoke ? "failed" : "no_answer", s.callId);
   }
@@ -109,5 +113,45 @@ export async function sendCallEmails(
       await mail({ to: [s.callerEmail], replyTo: owners[0], ...callerConfirmation(s, { service: s.booked.service, start: new Date(s.booked.start), pending: s.booked.pending }) });
       log(s.callId, "booking confirmation sent");
     } catch (e) { log(s.callId, "booking confirmation failed", (e as Error).message); }
+  }
+}
+
+const prettyNumber = (e164: string | null) => {
+  if (!e164) return "";
+  const d = e164.replace(/^\+353/, "0");
+  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : d;
+};
+
+/** The phone alert for a finished call, or null when there's nothing to act on (a hang-up). */
+export function callPush(s: CallState, saved: { summary: string; outcome: string; callerName: string | null }): Push | null {
+  const callerSpoke = s.transcript.some((t) => t.who === "Caller");
+  if (s.mode === "reminder" ? !wantsBusinessEmail(s, saved.outcome) : !callerSpoke) return null;
+  const who = saved.callerName || prettyNumber(s.callerNumber) || "Unknown caller";
+  const body = saved.summary.length > 160 ? saved.summary.slice(0, 157) + "…" : saved.summary;
+  const title = s.mode === "reminder" ? `🔔 Reminder call: ${who}`
+    : s.urgent || saved.outcome === "urgent" ? `🚨 Urgent: ${who} needs you now`
+    : saved.outcome === "booked" ? `📅 New booking: ${who}`
+    : saved.outcome === "order" ? `🛒 New order: ${who}`
+    : saved.outcome === "quote" ? `💬 Quote request: ${who}`
+    : saved.outcome === "message" ? `📝 New message: ${who}`
+    : `📞 Call answered: ${who}`;
+  return { title, body, url: "/app/calls", tag: `call-${s.callId}` };
+}
+
+/** Buzzes the phones of the business's own people. Never throws. */
+export async function sendCallPush(
+  s: CallState,
+  saved: { summary: string; outcome: string; callerName: string | null },
+  deps: { store: Store; log: (...a: unknown[]) => void; push?: Pusher | null },
+) {
+  try {
+    const p = callPush(s, saved);
+    if (!p) return;
+    const push = deps.push === undefined ? await defaultPusher(deps.store) : deps.push;
+    if (!push) return;
+    const subs = await deps.store.memberPushSubs(s.businessId);
+    if (subs.length) await pushToAll(subs, p, push, deps.store, deps.log);
+  } catch (e) {
+    deps.log(s.callId, "call alert failed", (e as Error).message);
   }
 }
