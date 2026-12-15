@@ -79,6 +79,48 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
         },
       };
     }
+    case "suspended":
+    case "suspension_warning":
+    case "number_released": {
+      const num = pretty(n.details.e164 ?? b?.number ?? null);
+      const hi = `Hi${b?.ownerName ? ` ${b.ownerName.split(" ")[0]}` : ""},`;
+      const topUp = "Top up here: https://ansrmycall.com/app/billing";
+      if (n.kind === "suspended") {
+        const title = `⛔ ${biz} suspended: out of credit`;
+        return {
+          push: { title, body: `Number released in 72 hours unless they top up${who ? ` · ${who}` : ""}`, url: "/admin" },
+          owner: {
+            subject: `ANSR has stopped answering for ${biz}`,
+            text: lines(hi, "",
+              `Your included minutes are used up and your credit has run out, so ANSR is suspended. It isn't answering your calls or taking messages.`, "",
+              topUp, "It switches back on the moment you top up.", "",
+              `If you don't top up within 72 hours, your number${num ? ` ${num}` : ""} will be released and may go to another business.`, "",
+              "Switch on auto top-up on the same page so this doesn't happen again.", "", "ANSR"),
+          },
+        };
+      }
+      if (n.kind === "suspension_warning") {
+        return {
+          push: { title: `⏳ ${biz}: 24 hours until their number is released`, body: who || "Still suspended, no top-up", url: "/admin" },
+          owner: {
+            subject: `24 hours left to keep your ANSR number${num ? ` ${num}` : ""}`,
+            text: lines(hi, "",
+              `ANSR is still suspended for ${biz} because your credit has run out, so your calls aren't being answered.`, "",
+              `In 24 hours your number${num ? ` ${num}` : ""} will be released and may go to another business.`, "",
+              topUp, "", "ANSR"),
+          },
+        };
+      }
+      return {
+        push: { title: `📴 Number released: ${biz}`, body: `${num || "Their number"} · 72 hours suspended`, url: "/admin" },
+        owner: {
+          subject: `Your ANSR number${num ? ` ${num}` : ""} has been released`,
+          text: lines(hi, "",
+            `ANSR was suspended for 72 hours with no top-up, so your number${num ? ` ${num}` : ""} has been released. If your calls still forward to it, turn that forwarding off on your phone (dial ##002#).`, "",
+            `To start again, top up: https://ansrmycall.com/app/billing`, "We'll give you a number straight away. If your old one is still free, you'll get it back.", "", "ANSR"),
+        },
+      };
+    }
     default:
       return null;
   }

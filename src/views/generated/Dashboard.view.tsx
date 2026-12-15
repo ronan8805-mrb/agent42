@@ -627,7 +627,7 @@ export function DashboardView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div role="note" style={{ background: "#2A1608", border: "1px solid #7A3A12", borderRadius: "14px", padding: "12px 14px" }}>{" "}
-<p style={{ margin: "0", fontSize: "14px", lineHeight: "1.5", color: "#FFB27A", fontWeight: "600" }}>{"If your credit runs out, ANSR is completely suspended (not taking messages) and you may lose access to your number."}</p>
+<p style={{ margin: "0", fontSize: "14px", lineHeight: "1.5", color: "#FFB27A", fontWeight: "600" }}>{"If your credit runs out, ANSR is completely suspended (not taking messages), and after 72 hours you lose access to your number."}</p>
 {" "}
 <p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: "1.5", color: "#FAFAF9" }}>{"We highly recommend switching on auto top-up to avoid any unnecessary problems. Extra minutes come from prepaid credit, so there are no surprise bills."}</p>
 {" "}</div>

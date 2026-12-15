@@ -202,3 +202,21 @@ test("staff alerts: new trial and number problems push to staff phones and email
   assert.match(owner.text, /\*\*61\*0412140673#/);
   assert.equal(alertFor({ id: "x", kind: "unknown", business_id: null, details: {}, created_at: now, attempts: 0 }, null), null);
 });
+
+test("suspension alerts: owner is told at the start, with 24 hours left, and when the number goes", async () => {
+  const { alertFor } = await import("../src/notify.ts");
+  const now = new Date().toISOString();
+  const brief = { name: "Fr workz", trade: "garage", plan: "pro", ownerName: "Frankie Byrne", ownerEmail: "f@example.com", ownerMobile: null, number: "+353412140673" };
+  const n = (kind: string, details: Record<string, unknown> = {}) => ({ id: kind, kind, business_id: "b1", details, created_at: now, attempts: 0 });
+  const s = alertFor(n("suspended"), brief)!;
+  assert.equal(s.owner!.subject, "ANSR has stopped answering for Fr workz");
+  assert.match(s.owner!.text, /^Hi Frankie,/);
+  assert.match(s.owner!.text, /within 72 hours, your number 041 214 0673 will be released/);
+  assert.match(s.push.title, /suspended/);
+  const w = alertFor(n("suspension_warning"), brief)!;
+  assert.equal(w.owner!.subject, "24 hours left to keep your ANSR number 041 214 0673");
+  // Once released the brief has no active number: the number comes from the alert itself.
+  const r = alertFor(n("number_released", { e164: "+353412140673" }), { ...brief, number: null })!;
+  assert.equal(r.owner!.subject, "Your ANSR number 041 214 0673 has been released");
+  assert.match(r.owner!.text, /##002#/);
+});
