@@ -181,7 +181,21 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       };
     }
     case "support_reply":
-      return { ownerPush: { title: "💬 ANSR support replied", body: n.details.subject ?? n.details.body ?? "You have a reply.", url: "/app/support" } };
+      return {
+        ownerPush: { title: "💬 ANSR support replied", body: n.details.subject ?? n.details.body ?? "You have a reply.", url: "/app/support" },
+        // Email too: most owners haven't turned on phone alerts.
+        owner: {
+          subject: `ANSR support replied${n.details.subject ? `: ${n.details.subject}` : ""}`,
+          text: lines(
+            "ANSR support has replied to your message.",
+            "",
+            "Read it and reply here:",
+            "https://ansrmycall.com/app/support",
+            "",
+            "ANSR",
+          ),
+        },
+      };
     case "support_opened":
       return {
         push: { title: `🎫 Support: ${biz}`, body: [n.details.subject, n.details.body].filter(Boolean).join(" · ").slice(0, 160), url: "/admin" },
