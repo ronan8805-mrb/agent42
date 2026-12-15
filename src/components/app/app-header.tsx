@@ -2,7 +2,7 @@
 // styled exactly like the designed dashboard (dark, lime underline on the current tab).
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { NotificationBell } from "@/components/notification-bell";
+import { UpdatesBell } from "@/components/app/updates-bell";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { useAppStore, useSessionUser } from "@/lib/store";
 import { tradeOf } from "@/lib/ansr/account";
@@ -63,7 +63,7 @@ export function AppHeader() {
           </Link>
           <span style={{ color: "#3F3F46" }}>/</span>
           <span style={{ fontSize: 15, color: "#A1A1AA" }}>{user.company}</span>
-          <NotificationBell />
+          <UpdatesBell />
           {user.staffView ? null : (
             <PhoneAlerts compact onMessage="Phone alerts on. You'll get a buzz for every call, booking, message and voicemail, plus credit and account warnings." />
           )}
