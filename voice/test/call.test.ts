@@ -125,7 +125,7 @@ test("full call: greets, books from the live calendar, hangs up, saves and bills
     assert.equal(b.call_id, call);
 
     // Hang-up waits for Twilio to finish playing (mark), then ends the call.
-    await until(() => got.some((g) => g.event === "mark"));
+    await until(() => got.some((g) => g.event === "mark" && g.mark?.name === "after")); // not the greeting's mark
     ws.send(JSON.stringify({ event: "mark", mark: { name: "after" } }));
     await until(() => srv.tel.done.some((d) => d.what === "hangup"));
     ws.send(JSON.stringify({ event: "stop" }));
@@ -248,7 +248,7 @@ test("Elite payment: hands the call to the keypad step, then picks it back up", 
   try {
     const xml = await (await post(srv.base, "/twilio/incoming", { To: "+353419000001", From: "+353861111111", CallSid: "CA6" })).text();
     const first = await connectStream(srv.ws, xml);
-    await until(() => first.got.some((g) => g.event === "mark"));
+    await until(() => first.got.some((g) => g.event === "mark" && g.mark?.name === "after"));
     assert.equal(srv.mem.payments[0].p_amount_cents, 2000); // amount from settings, not from the call
     assert.equal(srv.mem.payments[0].p_caller_email, "mary.ryan@gmail.com"); // receipt email, cleaned up
     first.ws.send(JSON.stringify({ event: "mark", mark: { name: "after" } }));
