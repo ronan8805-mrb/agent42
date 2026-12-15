@@ -10,26 +10,28 @@ jobs:
   voice:
     name: Voice server tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: voice
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: voice/package-lock.json
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - run: node --import tsx --test --test-timeout=30000 --test-reporter=spec test/*.test.ts
 
   website:
     name: Website type check and build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
