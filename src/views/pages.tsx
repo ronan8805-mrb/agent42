@@ -500,12 +500,47 @@ class LiveSignup extends SignupLogic {
       needsConfirm: false,
     };
   }
+  componentWillUnmount() {
+    this.numberStop = true;
+  }
+  /** The number is bought or reused within a minute of sign-up: show it as soon as it's there. */
+  async waitForNumber() {
+    for (let i = 0; i < 60 && !this.numberStop; i++) {
+      const { data: u } = await supabase.auth.getUser();
+      if (u.user) {
+        const { data: m } = await supabase.from("business_members").select("business_id").eq("user_id", u.user.id).limit(1).maybeSingle();
+        if (m?.business_id) {
+          const { data: n } = await supabase.from("phone_numbers").select("e164").eq("business_id", m.business_id).eq("active", true).maybeSingle();
+          if (n?.e164) return this.setState({ realNumber: n.e164 });
+        }
+      }
+      await new Promise((r) => setTimeout(r, 4000));
+    }
+    if (!this.numberStop) this.setState({ numberSlow: true });
+  }
   renderVals() {
     const v = super.renderVals();
     const s = this.state;
     const field = (k) => (e) => this.setState({ [k]: e.target.value, err1: "" });
+    const local = s.realNumber ? s.realNumber.replace(/^\+353/, "0") : "";
+    const numberVals = s.realNumber
+      ? {
+          numberShow: local.length === 10 ? `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}` : local,
+          numberDial: local,
+          numNote: "Your ANSR number is live. Ring it to hear how it answers.",
+        }
+      : s.needsConfirm
+        ? { numberShow: "On its way", numberDial: "your ANSR number", numNote: "Confirm your email, and we'll email you your number within a few minutes." }
+        : s.step === 5
+          ? {
+              numberShow: s.numberSlow ? "Nearly there" : "Getting your number…",
+              numberDial: "your ANSR number",
+              numNote: s.numberSlow ? "It's taking longer than usual. We'll email it to you the moment it's ready." : "This takes under a minute. We'll also email it to you.",
+            }
+          : {};
     return {
       ...v,
+      ...numberVals,
       fName: s.fName,
       fEmail: s.fEmail,
       fMobile: s.fMobile,
@@ -553,6 +588,7 @@ class LiveSignup extends SignupLogic {
           : { ok: true };
         if (!res.ok) return this.setState({ busy: false, err4: res.error || "Something went wrong. Try again." });
         this.setState({ busy: false, err4: "", step: 5, needsConfirm: !!res.needsConfirm });
+        if (!res.needsConfirm) this.waitForNumber();
       },
       payLabel: s.busy ? "Creating your account…" : v.payLabel,
       // Card payments are not live yet: every new account starts on the free trial.

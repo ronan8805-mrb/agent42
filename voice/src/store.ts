@@ -70,6 +70,14 @@ export interface Store {
   context(businessId: string): Promise<Context | null>;
   createCall(row: Record<string, unknown>): Promise<string>;
   updateCall(id: string, patch: Record<string, unknown>): Promise<void>;
+  /** Staff alerts queued by the database. */
+  pendingNotifications(limit: number): Promise<import("./notify.ts").Notification[]>;
+  markNotification(id: string, r: { sent: boolean; error?: string }): Promise<void>;
+  businessBrief(businessId: string): Promise<import("./notify.ts").Brief | null>;
+  /** ANSR staff's phones signed up for alerts. */
+  staffContacts(): Promise<{ subs: { endpoint: string; p256dh: string; auth: string }[] }>;
+  deletePushSubscription(endpoint: string): Promise<void>;
+  vapidPrivateKey(): Promise<string | null>;
   /** Where to email the business: the account owners' addresses. */
   ownerEmails(businessId: string): Promise<string[]>;
   /** The call a Twilio recording belongs to, with its business's retention period (null if none). */
@@ -142,6 +150,49 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     async createCall(row) {
       const r = await db.from("calls").insert(row).select("id").single();
       return (ok(r, "create call") as { id: string }).id;
+    },
+    async pendingNotifications(limit) {
+      const r = await db.from("admin_notifications").select("id, kind, business_id, details, created_at, attempts")
+        .is("sent_at", null).lt("attempts", 5).order("created_at").limit(limit);
+      return (ok(r, "notifications") ?? []) as import("./notify.ts").Notification[];
+    },
+    async markNotification(id, res) {
+      if (res.sent) {
+        await db.from("admin_notifications").update({ sent_at: new Date().toISOString(), error: null }).eq("id", id);
+      } else {
+        const cur = await db.from("admin_notifications").select("attempts").eq("id", id).maybeSingle();
+        await db.from("admin_notifications").update({ attempts: ((cur.data as { attempts?: number } | null)?.attempts ?? 0) + 1, error: res.error?.slice(0, 300) ?? null }).eq("id", id);
+      }
+    },
+    async businessBrief(businessId) {
+      const [b, m, n] = await Promise.all([
+        db.from("businesses").select("name, trade, plan").eq("id", businessId).maybeSingle(),
+        db.from("business_members").select("user_id, role").eq("business_id", businessId),
+        db.from("phone_numbers").select("e164").eq("business_id", businessId).eq("active", true).maybeSingle(),
+      ]);
+      const biz = ok(b, "business") as { name: string; trade: string; plan: string } | null;
+      if (!biz) return null;
+      const members = (ok(m, "members") as { user_id: string; role: string }[] | null) ?? [];
+      const owner = members.find((x) => x.role === "owner") ?? members[0];
+      type Prof = { full_name: string | null; email: string | null; mobile: string | null };
+      const p: Prof | null = owner
+        ? (ok(await db.from("profiles").select("full_name, email, mobile").eq("id", owner.user_id).maybeSingle(), "profile") as Prof | null)
+        : null;
+      return { name: biz.name, trade: biz.trade, plan: biz.plan, ownerName: p?.full_name ?? null, ownerEmail: p?.email ?? null, ownerMobile: p?.mobile ?? null, number: (n.data as { e164?: string } | null)?.e164 ?? null };
+    },
+    async staffContacts() {
+      const a = await db.from("profiles").select("id").eq("role", "admin");
+      const ids = ((ok(a, "staff") as { id: string }[] | null) ?? []).map((x) => x.id);
+      if (!ids.length) return { subs: [] };
+      const s = await db.from("push_subscriptions").select("endpoint, p256dh, auth").in("user_id", ids);
+      return { subs: (ok(s, "push subscriptions") as { endpoint: string; p256dh: string; auth: string }[] | null) ?? [] };
+    },
+    async deletePushSubscription(endpoint) {
+      await db.from("push_subscriptions").delete().eq("endpoint", endpoint);
+    },
+    async vapidPrivateKey() {
+      const r = await db.rpc("push_vapid_private");
+      return (r.data as string | null) ?? null;
     },
     async ownerEmails(businessId) {
       const m = await db.from("business_members").select("user_id, role").eq("business_id", businessId);

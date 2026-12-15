@@ -9,7 +9,11 @@
 // or the service role key for scheduled runs:
 //   { "action": "attach", "business_id": "…", "number": "041 123 4567" }  attach a number already in the Twilio account
 //   { "action": "buy", "business_id": "…" }                              buy a new local number and attach it
-//   { "action": "process_pending" }                                      buy for every paid account waiting for a number
+//   { "action": "process_pending" }                                      give every waiting account a number:
+//                                                                          its own old one, else a spare, else a new one
+//
+// pg_cron runs process_pending every minute (ansr-assign-numbers) with the x-ansr-cron token
+// from Vault, when admin_settings.auto_assign_numbers is on. Trials are queued too.
 //
 // Secrets (Supabase → Edge Functions → Secrets):
 //   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN   required
@@ -78,6 +82,14 @@ async function numberSettings() {
   };
 }
 
+/** The every-minute job: proves itself with the token kept in Vault. Only for process_pending. */
+async function isCron(req: Request) {
+  const t = req.headers.get("x-ansr-cron") ?? "";
+  if (t.length < 20) return false;
+  const { data } = await db.rpc("cron_token_ok", { p_token: t });
+  return data === true;
+}
+
 async function isStaff(req: Request) {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token) return false;
@@ -137,6 +149,31 @@ async function attachExisting(businessId: string, raw: string) {
   return { e164, sid: num.sid };
 }
 
+/** Puts a number already in the Twilio account back to work for this business. */
+async function reuse(businessId: string, row: { e164: string; twilio_sid: string }) {
+  const b = await business(businessId);
+  const p = new URLSearchParams();
+  routeCalls(p, b.name);
+  await twilio(`/IncomingPhoneNumbers/${row.twilio_sid}.json`, { method: "POST", body: p });
+  await record(businessId, row.e164, row.twilio_sid, "reuse_number");
+  return { e164: row.e164, sid: row.twilio_sid, reused: true };
+}
+
+/** Its own released number first (callers may still have it), then the longest-idle spare
+ *  (released 2+ days ago, so its old callers have moved on), then a new one from Twilio. */
+async function assignNumber(businessId: string) {
+  const { data: own } = await db.from("phone_numbers").select("e164, twilio_sid")
+    .eq("business_id", businessId).eq("active", false).not("twilio_sid", "is", null)
+    .order("released_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+  if (own) return await reuse(businessId, own);
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400_000).toISOString();
+  const { data: spare } = await db.from("phone_numbers").select("e164, twilio_sid")
+    .eq("active", false).not("twilio_sid", "is", null).lt("released_at", twoDaysAgo)
+    .order("released_at", { ascending: true }).limit(1).maybeSingle();
+  if (spare) return await reuse(businessId, spare);
+  return await buyNew(businessId);
+}
+
 async function buyNew(businessId: string) {
   const b = await business(businessId);
   const { area, bundle, address } = await numberSettings();
@@ -156,20 +193,27 @@ async function buyNew(businessId: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  if (!(await isStaff(req))) return json({ error: "ANSR staff only" }, 403);
+  const body = await req.json().catch(() => ({}));
+  const cron = body.action === "process_pending" && (await isCron(req));
+  if (!cron && !(await isStaff(req))) return json({ error: "ANSR staff only" }, 403);
   if (!SID || !TOKEN) {
     return json({ error: "Twilio isn't connected yet: add TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN to the edge function secrets." }, 400);
   }
-  const body = await req.json().catch(() => ({}));
   try {
     if (body.action === "attach") return json(await attachExisting(body.business_id, body.number));
     if (body.action === "buy") return json(await buyNew(body.business_id));
     if (body.action === "process_pending") {
-      const { data: pending } = await db.from("number_requests").select("business_id, attempts").eq("status", "pending").limit(20);
+      const { data: pending, error: claimErr } = await db.rpc("claim_number_requests");
+      if (claimErr) throw new Error(claimErr.message);
       const results = [];
-      for (const r of pending ?? []) {
+      for (const r of (pending ?? []) as { business_id: string; attempts: number | null }[]) {
         try {
-          results.push({ business_id: r.business_id, ...(await buyNew(r.business_id)) });
+          const { data: has } = await db.from("phone_numbers").select("e164").eq("business_id", r.business_id).eq("active", true).maybeSingle();
+          if (has) {
+            await db.from("number_requests").update({ status: "assigned", error: null, updated_at: new Date().toISOString() }).eq("business_id", r.business_id);
+            continue;
+          }
+          results.push({ business_id: r.business_id, ...(await assignNumber(r.business_id)) });
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           await db.from("number_requests").update({ status: "failed", error: msg, attempts: (r.attempts ?? 0) + 1, updated_at: new Date().toISOString() }).eq("business_id", r.business_id);

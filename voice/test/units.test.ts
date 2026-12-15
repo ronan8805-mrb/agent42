@@ -166,3 +166,39 @@ test("call emails: summary to the owner, URGENT subject, caller confirmation, re
   // A failing mailer never throws.
   await sendCallEmails(base({}), saved, { store, log: () => {}, mail: async () => { throw new Error("down"); } });
 });
+
+test("staff alerts: new trial and number problems push to staff phones and email; number ready emails the owner", async () => {
+  const { sendNotifications, alertFor } = await import("../src/notify.ts");
+  const { testConfig } = await import("./helpers.ts");
+  const now = new Date().toISOString();
+  const queue = [
+    { id: "n1", kind: "trial_started", business_id: "b1", details: { plan: "trial", chosen_plan: "pro" }, created_at: now, attempts: 0 },
+    { id: "n2", kind: "number_failed", business_id: "b1", details: { error: "Twilio has no 041 numbers", attempts: 1 }, created_at: now, attempts: 0 },
+    { id: "n3", kind: "number_ready", business_id: "b1", details: { e164: "+353412140673" }, created_at: now, attempts: 0 },
+    { id: "old", kind: "trial_started", business_id: "b1", details: {}, created_at: new Date(Date.now() - 2 * 86400_000).toISOString(), attempts: 0 },
+  ];
+  const marked: string[] = [];
+  const store = {
+    async pendingNotifications() { return queue; },
+    async markNotification(id: string, r: any) { if (r.sent) marked.push(id); },
+    async businessBrief() { return { name: "Mr Bubbles Express", trade: "laundry", plan: "trial", ownerName: "Ronan Buckley", ownerEmail: "ronan@example.com", ownerMobile: "087 123 4567", number: null }; },
+    async staffContacts() { return { subs: [{ endpoint: "https://push/1", p256dh: "k", auth: "a" }, { endpoint: "https://push/gone", p256dh: "k", auth: "a" }] }; },
+    async deletePushSubscription(e: string) { deleted.push(e); },
+  } as any;
+  const deleted: string[] = [];
+  const pushed: any[] = [];
+  const mails: any[] = [];
+  const push = async (s: any, p: any) => { if (s.endpoint.endsWith("gone")) throw Object.assign(new Error("gone"), { statusCode: 410 }); pushed.push(p); };
+  const n = await sendNotifications({ store, config: testConfig(0, "ws://x"), log: () => {}, mail: async (m: any) => { mails.push(m); }, push });
+  assert.equal(n, 3);
+  assert.deepEqual(marked.sort(), ["n1", "n2", "n3", "old"]);
+  assert.equal(pushed[0].title, "🆕 New trial: Mr Bubbles Express");
+  assert.match(pushed[0].body, /Laundry/);
+  assert.match(pushed[1].title, /^⚠️ Number problem/);
+  assert.deepEqual(deleted, ["https://push/gone"]); // unsubscribed phones are removed
+  assert.deepEqual(mails[0].to, ["admin@example.com"]);
+  const owner = mails.find((m) => m.to[0] === "ronan@example.com");
+  assert.equal(owner.subject, "Your ANSR number is ready: 041 214 0673");
+  assert.match(owner.text, /\*\*61\*0412140673#/);
+  assert.equal(alertFor({ id: "x", kind: "unknown", business_id: null, details: {}, created_at: now, attempts: 0 }, null), null);
+});

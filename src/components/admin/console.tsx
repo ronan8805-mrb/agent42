@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { pushState, turnOffPush, turnOnPush, type PushState } from "@/lib/ansr/push";
 import { TRADES } from "@/lib/ansr/trade-list";
 import { listTickets, watchSupport, type SupportTicket } from "@/lib/ansr/support";
 import { StatusPill, SupportThread } from "@/components/support/thread";
@@ -245,13 +246,16 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
           <h1 className="text-2xl leading-tight font-semibold tracking-[-0.03em] sm:text-[34px]">Master control</h1>
           <p className="mt-0.5 text-xs text-[#8B8B93] sm:text-sm">Live from the database{loading ? " · loading…" : ""} · every change is logged</p>
         </div>
-        <button
-          className="inline-flex min-h-9 flex-none items-center rounded-full border border-[#3F3F46] px-3.5 text-[13px] font-semibold disabled:opacity-50"
-          onClick={() => void load()}
-          disabled={loading}
-        >
-          {loading ? "Loading…" : "Refresh"}
-        </button>
+        <div className="flex flex-none items-center gap-2">
+          <PhoneAlerts />
+          <button
+            className="inline-flex min-h-9 flex-none items-center rounded-full border border-[#3F3F46] px-3.5 text-[13px] font-semibold disabled:opacity-50"
+            onClick={() => void load()}
+            disabled={loading}
+          >
+            {loading ? "Loading…" : "Refresh"}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2 sm:gap-3 xl:grid-cols-6">
@@ -1137,5 +1141,37 @@ function AdminEnquiries() {
         )}
       </ul>
     </section>
+  );
+}
+
+/** "Phone alerts" switch: new trials, paid plans and number problems pop up on this phone. */
+function PhoneAlerts() {
+  const [state, setState] = useState<PushState | "busy">("busy");
+  useEffect(() => { void pushState().then(setState).catch(() => setState("unsupported")); }, []);
+  const on = state === "on";
+  async function toggle() {
+    if (on) {
+      setState("busy");
+      await turnOffPush().catch(() => null);
+      setState(await pushState());
+      toast.success("Phone alerts off on this device.");
+      return;
+    }
+    setState("busy");
+    const r = await turnOnPush().catch((e) => ({ ok: false, error: String(e?.message ?? e) }));
+    setState(await pushState().catch(() => "unsupported" as PushState));
+    if (r.ok) toast.success("Phone alerts on. You'll get new trials, payments and number problems here.");
+    else toast.error(r.error ?? "Couldn't turn on alerts.");
+  }
+  return (
+    <button
+      className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold disabled:opacity-50 ${on ? "bg-[#D4FF3F] text-[#0A0A0B]" : "border border-[#3F3F46]"}`}
+      onClick={() => void toggle()}
+      disabled={state === "busy"}
+      title={state === "needs-install" ? "On iPhone: Share → Add to Home Screen, then open ANSR from there" : undefined}
+    >
+      <span aria-hidden="true">🔔</span>
+      {state === "busy" ? "…" : on ? "Alerts on" : "Phone alerts"}
+    </button>
   );
 }
