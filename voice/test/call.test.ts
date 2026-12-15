@@ -439,3 +439,69 @@ test("businesses not switched to Cartesia keep Grok's voice even with a key set"
     ws.close();
   } finally { srv.close(); cart.close(); }
 });
+
+test("Grok not ready: the caller is sent to leave a voicemail, which is saved on the call", async () => {
+  const srv = await startServer({}, () => {}, {}, {}, { aiReadyTimeoutMs: 150 });
+  try {
+    const xml = await (await post(srv.base, "/twilio/incoming", { To: "+353419000001", From: "+353871234567", CallSid: "CA1" })).text();
+    const { ws, call } = await connectStream(srv.ws, xml);
+    await until(() => srv.tel.done.some((d) => d.what === "redirect"));
+    const vmUrl = new URL(srv.tel.done.find((d) => d.what === "redirect")!.args[1] as string);
+    assert.equal(vmUrl.pathname, "/twilio/voicemail");
+    const vm = await (await post(srv.base, vmUrl.pathname + vmUrl.search, { CallSid: "CA1" })).text();
+    assert.match(vm, /can&apos;t take your call right now/);
+    assert.match(vm, /<Record /);
+    ws.send(JSON.stringify({ event: "stop" }));
+    await until(() => srv.mem.billed.includes(call));
+    assert.match(srv.mem.calls.get(call)!.summary, /voicemail/);
+    const saved = new URL(/recordingStatusCallback="([^"]+)"/.exec(vm)![1].replace(/&amp;/g, "&"));
+    await post(srv.base, saved.pathname + saved.search, { RecordingSid: "RE123", RecordingDuration: "14" });
+    const row = srv.mem.calls.get(call)!;
+    assert.equal(row.outcome, "message");
+    assert.match(row.recording_url, /\/recordings\/RE123\.mp3\?t=/);
+    // A forged voicemail callback is ignored.
+    await post(srv.base, `/twilio/voicemail-saved?call=${call}&t=nope`, { RecordingSid: "RE999", RecordingDuration: "9" });
+    assert.match(srv.mem.calls.get(call)!.recording_url, /RE123/);
+    ws.close();
+  } finally { srv.close(); }
+});
+
+test("Grok drops mid-call: the caller is sent to voicemail", async () => {
+  const srv = await startServer({}, (m, send, ws) => {
+    if (m.type === "session.update") send({ type: "session.updated" });
+    if (m.type === "response.create") ws.close();
+  });
+  try {
+    const xml = await (await post(srv.base, "/twilio/incoming", { To: "+353419000001", From: "+353871234567", CallSid: "CA1" })).text();
+    const { ws } = await connectStream(srv.ws, xml);
+    await until(() => srv.tel.done.some((d) => d.what === "redirect" && /\/twilio\/voicemail/.test(String(d.args[1]))));
+    ws.close();
+  } finally { srv.close(); }
+});
+
+test("reminder call that reaches voicemail leaves a short message and isn't retried", async () => {
+  const srv = await startServer({ plan: "elite", chosen_plan: "elite" }, () => {});
+  try {
+    const start = new Date(Date.now() + 26 * 3600_000).toISOString();
+    const bid = await srv.mem.store.insertBooking({ business_id: "biz-1", customer_name: "Mary", customer_phone: "+353871234567", service: "Check-up", starts_at: start, status: "confirmed" });
+    srv.mem.reminders.set("rem-vm", { id: "rem-vm", business_id: "biz-1", booking_id: bid, customer_phone: "+353871234567", status: "queued", attempts: 0 });
+    const loop = startReminderLoop(srv.deps, srv.newState);
+    await loop.tick();
+    loop.stop();
+    const dial = srv.tel.done.find((d) => d.what === "dial")!.args[0] as any;
+    const u = new URL(dial.url);
+    const xml = await (await post(srv.base, u.pathname + u.search, { CallSid: "CA-reminder", CallStatus: "in-progress", AnsweredBy: "machine_end_beep" })).text();
+    assert.match(xml, /reminder about your booking/);
+    assert.match(xml, /<Hangup\/>/);
+    assert.doesNotMatch(xml, /<Stream/);
+    assert.doesNotMatch(xml, /Mary/); // nothing personal on a voicemail
+    const s = new URL(dial.statusCallback);
+    await post(srv.base, s.pathname + s.search, { CallSid: "CA-reminder", CallStatus: "completed", CallDuration: "21" });
+    const rem = srv.mem.reminders.get("rem-vm")!;
+    assert.equal(rem.status, "no_answer");
+    assert.match(rem.outcome_note, /voicemail/);
+    const call = rem.call_id as string;
+    assert.equal(srv.mem.calls.get(call)!.duration_sec, 21);
+    assert.ok(srv.mem.billed.includes(call));
+  } finally { srv.close(); }
+});

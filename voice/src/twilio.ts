@@ -42,6 +42,9 @@ export function twilioPhone(sid: string, token: string): Phone {
         StatusCallback: statusCallback, StatusCallbackMethod: "POST",
         StatusCallbackEvent: ["completed"],
         Timeout: "25",
+        // Answering machines get a short message after the beep instead of a conversation.
+        MachineDetection: "DetectMessageEnd",
+        MachineDetectionTimeout: "8",
       });
       return String(d.sid);
     },

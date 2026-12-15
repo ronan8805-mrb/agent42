@@ -33,6 +33,10 @@ export type CallState = {
   callerEmail?: string | null;
   /** The last booking made on this call, for the confirmation email. */
   booked?: { service: string; start: string; pending: boolean } | null;
+  /** Grok failed, so the caller was sent to leave a voicemail. */
+  voicemail?: boolean;
+  /** A reminder call reached an answering machine. */
+  machine?: boolean;
 };
 
 /** Adds a transcript line. The speech recogniser can send the same sentence again as it grows

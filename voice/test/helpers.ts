@@ -88,6 +88,7 @@ export function testConfig(port: number, xaiUrl: string): Config {
     cartesiaKey: "", cartesiaUrl: "ws://127.0.0.1:1", cartesiaVersion: "2026-08-14", cartesiaModel: "sonic-3.6", cartesiaVoiceFemale: "siobhan-id", cartesiaVoiceMale: "",
     resendKey: "", emailFrom: "no-reply@ansrmycall.com", adminEmails: ["admin@example.com"],
     timezone: "Europe/Dublin", reminders: false, reminderPollMs: 60_000,
+    maxCallMinutes: 30, maxReminderMinutes: 8, silenceHangupSec: 120, aiReadyTimeoutMs: 8000,
   };
 }
 

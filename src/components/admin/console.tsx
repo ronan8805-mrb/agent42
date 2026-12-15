@@ -166,7 +166,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       ["Paying", String(paying.length), `${paying.filter((b) => b.plan === "elite").length} Elite · ${paying.filter((b) => b.plan === "pro").length} Pro · ${paying.filter((b) => b.plan === "starter").length} Starter`],
       ["Monthly plans", eur(paying.reduce((n, b) => n + (PLAN_PRICE[b.plan] ?? 0) * 100, 0)), "incl. VAT"],
       ["Credit held", eur(data.credit.reduce((n, c) => n + (c.balance_cents ?? 0), 0)), "unused prepaid credit"],
-      ["Waiting for a number", String(data.requests.filter((r) => r.status === "pending" || r.status === "failed").length), "paid accounts"],
+      ["Waiting for a number", String(data.requests.filter((r) => r.status === "pending" || r.status === "failed" || r.status === "held").length), "accounts"],
     ] as const;
   }, [data]);
 

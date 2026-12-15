@@ -50,7 +50,9 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   s.finished = true;
   const { store, config, log } = deps;
   const callerSpoke = s.transcript.some((t) => t.who === "Caller");
-  const sum = await summarise(s, config);
+  const sum: Summary = s.voicemail
+    ? { summary: "ANSR's receptionist was unavailable, so the caller was asked to leave a voicemail. If they did, it appears here." }
+    : await summarise(s, config);
   const details: Record<string, string> = { ...(sum.details ?? {}), ...s.details };
   const outcome = s.outcome ?? (s.mode === "reminder" ? (s.reminderDone ? "answered" : "missed") : callerSpoke ? "answered" : "missed");
   const summary = (s.urgent && s.notes[0] ? `${s.notes[0]} ` : "") + sum.summary;
@@ -72,7 +74,8 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   } catch (e) {
     log(s.callId, "saving the call failed", e);
   }
-  await sendCallEmails(s, { summary, outcome, callerName, details }, { ...deps, mail: deps.mail === undefined ? resendMailer(config) : deps.mail });
+  // A voicemail is emailed when its recording arrives, not now.
+  if (!s.voicemail) await sendCallEmails(s, { summary, outcome, callerName, details }, { ...deps, mail: deps.mail === undefined ? resendMailer(config) : deps.mail });
   if (s.mode === "reminder" && s.reminderId && !s.reminderDone) {
     await settleUnansweredReminder(s.reminderId, s.ctx.business.id, store, callerSpoke ? "failed" : "no_answer", s.callId);
   }

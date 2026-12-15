@@ -6,6 +6,7 @@ import { type Speaker, cartesiaSpeaker } from "./cartesia.ts";
 import { greeting, inboundInstructions, keyTerms, reminderInstructions } from "./prompt.ts";
 import { type CallState, addLine } from "./state.ts";
 import type { Context, Store } from "./store.ts";
+import { sign } from "./security.ts";
 import { runTool, toolDefs } from "./tools.ts";
 import type { Phone } from "./twilio.ts";
 
@@ -53,6 +54,12 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
   //   heard: greeting fully played  short: short version asked for
   let intro: "pending" | "playing" | "heard" | "short" = opts.resumed ? "heard" : "pending";
   let introTimer: NodeJS.Timeout | null = null;
+  // Call limits and the fallback when Grok fails.
+  let lastCaller = Date.now();
+  let askedStillThere = false;
+  let warnedLong = false;
+  let fellBack = false;
+  const limitMs = (s.mode === "reminder" ? config.maxReminderMinutes : config.maxCallMinutes) * 60_000;
   const shortIntro = s.mode === "reminder"
     ? `Hi, this is ${s.ctx.business.name}'s AI receptionist, calling about your booking.`
     : `Hi, this is ${s.ctx.business.name}'s AI receptionist.`;
@@ -77,6 +84,51 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
   /** Runs once the caller's audio for everything said so far has been sent. */
   const afterAudio = (fn: () => void) => (speaker ? speaker.whenQuiet(fn) : fn());
   const toXai = (m: Record<string, unknown>) => xai.readyState === WebSocket.OPEN && xai.send(JSON.stringify(m));
+
+  /** Grok is down: inbound callers are sent to leave a voicemail; a reminder call just ends. */
+  function aiDown(why: string) {
+    if (fellBack || closed || s.paymentPending) return;
+    fellBack = true;
+    log(s.callId, "AI unavailable:", why);
+    if (s.mode === "reminder") {
+      deps.phone.hangup(s.callSid).catch((e) => log(s.callId, "hangup failed", e));
+      return;
+    }
+    s.voicemail = true;
+    const url = `${config.publicUrl}/twilio/voicemail?call=${s.callId}&t=${sign(config.secret, `vm:${s.callId}`)}`;
+    deps.phone.redirect(s.callSid, url).catch((e) => log(s.callId, "voicemail redirect failed", e));
+  }
+  const readyTimer = setTimeout(() => { if (!ready) aiDown("not ready in time"); }, config.aiReadyTimeoutMs);
+  readyTimer.unref();
+
+  // Every 10 seconds: end calls that run too long, and lines where nobody is talking.
+  const watchdog = setInterval(() => {
+    if (closed || !ready || s.paymentPending || pendingAfter) return;
+    const now = Date.now();
+    const elapsed = now - s.startedAt;
+    if (elapsed >= limitMs) {
+      log(s.callId, "call limit reached, hanging up");
+      deps.phone.hangup(s.callSid).catch((e) => log(s.callId, "hangup failed", e));
+      return;
+    }
+    if (!warnedLong && elapsed >= limitMs - 60_000) {
+      warnedLong = true;
+      say("This call has gone on a long time. Politely wrap up within the next minute: confirm what you've noted, say goodbye and end the call.");
+      if (!responding) toXai({ type: "response.create" });
+      return;
+    }
+    if (responding) return;
+    const quiet = now - lastCaller;
+    if (quiet >= config.silenceHangupSec * 1000) {
+      log(s.callId, "caller silent, hanging up");
+      deps.phone.hangup(s.callSid).catch((e) => log(s.callId, "hangup failed", e));
+    } else if (!askedStillThere && quiet >= 60_000) {
+      askedStillThere = true;
+      say("The caller has gone quiet for a minute. Ask if they're still there.");
+      toXai({ type: "response.create" });
+    }
+  }, 10_000);
+  watchdog.unref();
 
   const instructions = s.mode === "reminder" && s.reminderBooking
     ? reminderInstructions(s.ctx, s.reminderBooking)
@@ -176,6 +228,8 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
         if (m.delta && !speaker) toTwilio({ event: "media", media: { payload: m.delta } });
         break;
       case "input_audio_buffer.speech_started":
+        lastCaller = Date.now();
+        askedStillThere = false;
         toTwilio({ event: "clear" }); // caller talks over the agent: stop playing
         speaker?.cancel();
         spokeLine = false;
@@ -197,7 +251,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
         break;
       }
       case "conversation.item.input_audio_transcription.completed":
-        if (m.transcript?.trim()) addLine(s, "Caller", m.transcript);
+        if (m.transcript?.trim()) { addLine(s, "Caller", m.transcript); lastCaller = Date.now(); }
         break;
       case "response.output_item.done":
         if (m.item?.type === "function_call") await onTool(m.item.name, m.item.call_id, m.item.arguments);
@@ -242,8 +296,8 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     toXai({ type: "response.create" });
   }
 
-  xai.on("close", () => { if (!closed) log(s.callId, "xai closed"); });
-  xai.on("error", (e) => log(s.callId, "xai socket error", e.message));
+  xai.on("close", () => { if (!closed) { log(s.callId, "xai closed"); aiDown("connection closed"); } });
+  xai.on("error", (e) => { log(s.callId, "xai socket error", e.message); aiDown("connection error"); });
 
   // Audio and marks from Twilio.
   const onTwilio = (raw: WebSocket.RawData) => {
@@ -267,6 +321,8 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     closed = true;
     if (afterTimer) clearTimeout(afterTimer);
     if (introTimer) clearTimeout(introTimer);
+    clearTimeout(readyTimer);
+    clearInterval(watchdog);
     twilio.off("message", onTwilio);
     speaker?.close();
     try { xai.close(); } catch { /* already closed */ }

@@ -4,6 +4,7 @@ import { startNotifyLoop } from "./notify.ts";
 import { startRecordingCleanup } from "./recordings-cleanup.ts";
 import { startReminderLoop } from "./reminders.ts";
 import { createServer } from "./server.ts";
+import { calls } from "./state.ts";
 import { startWeeklySiteLoop } from "./site-weekly.ts";
 import { supabaseStore } from "./store.ts";
 import { twilioPhone } from "./twilio.ts";
@@ -19,15 +20,30 @@ const deps = {
 
 const { server, newState } = createServer(deps);
 server.listen(config.port, () => log(`ANSR voice listening on :${config.port} as ${config.publicUrl}`));
-if (config.reminders) startReminderLoop(deps, newState);
+const reminders = config.reminders ? startReminderLoop(deps, newState) : null;
 if (process.env.SITE_WEEKLY !== "off") startWeeklySiteLoop(deps);
 if (process.env.RECORDING_CLEANUP !== "off") startRecordingCleanup(deps);
-if (process.env.NOTIFY !== "off") startNotifyLoop(deps);
+const notify = process.env.NOTIFY !== "off" ? startNotifyLoop(deps) : null;
 
+// On a new deploy Railway sends SIGTERM and routes new calls to the new server. Calls already
+// in progress here carry on until they end (up to 15 minutes; see drainingSeconds in railway.json).
+const DRAIN_MS = 15 * 60_000;
+let draining = false;
 for (const sig of ["SIGTERM", "SIGINT"] as const) {
   process.on(sig, () => {
-    log(`${sig}: closing`);
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 10_000).unref();
+    if (draining) return;
+    draining = true;
+    reminders?.stop();
+    notify?.stop();
+    log(`${sig}: finishing ${calls.size()} live call(s) before closing`);
+    server.close();
+    const started = Date.now();
+    const check = setInterval(() => {
+      if (calls.size() === 0 || Date.now() - started > DRAIN_MS) {
+        log("closing");
+        clearInterval(check);
+        setTimeout(() => process.exit(0), 3_000); // let the last call's save finish
+      }
+    }, 1_000);
   });
 }

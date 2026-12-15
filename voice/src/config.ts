@@ -54,5 +54,11 @@ export function loadConfig() {
     // Reminder calls: how often to look for due ones, and set false to switch them off.
     reminders: opt("REMINDERS", "on") !== "off",
     reminderPollMs: Number(opt("REMINDER_POLL_MS", "60000")),
+    // Call limits, so a line left open or a bot on the other end can't run up the bill.
+    maxCallMinutes: Number(opt("MAX_CALL_MINUTES", "30")),
+    maxReminderMinutes: Number(opt("MAX_REMINDER_MINUTES", "8")),
+    silenceHangupSec: Number(opt("SILENCE_HANGUP_SECONDS", "120")),
+    // How long to wait for Grok to be ready before sending the caller to voicemail.
+    aiReadyTimeoutMs: Number(opt("AI_READY_TIMEOUT_MS", "8000")),
   };
 }

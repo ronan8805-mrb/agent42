@@ -59,6 +59,11 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       const body = `${n.details.error ?? "Couldn't get a number"}${n.details.attempts >= 5 ? " · gave up after 5 tries, attach one by hand" : " · trying again in 5 minutes"}`;
       return { push: { title, body, url: "/admin" }, email: { subject: title, text: lines(title, "", body, "", "Admin → Twilio numbers to attach one by hand.", "https://ansrmycall.com/admin") } };
     }
+    case "trial_held": {
+      const title = `🛑 Trial held: ${biz}`;
+      const body = `${n.details.reason ?? "Possible repeat free trial"}. No number bought.${who ? ` · ${who}` : ""}`;
+      return { push: { title, body, url: "/admin" }, email: { subject: title, text: lines(title, "", body, "", "If it's genuine, press Buy & attach under Waiting for a number.", "https://ansrmycall.com/admin") } };
+    }
     case "number_ready": {
       const num = pretty(n.details.e164 ?? b?.number ?? null);
       if (!num) return null;
@@ -195,6 +200,9 @@ export function startNotifyLoop(deps: { store: Store; config: Config; log: (...a
     busy = true;
     try { await sendNotifications(deps); } catch (e) { deps.log("notify loop", (e as Error).message); } finally { busy = false; }
   };
-  setTimeout(run, 15_000).unref();
-  setInterval(run, 30_000).unref();
+  const first = setTimeout(run, 15_000);
+  first.unref();
+  const timer = setInterval(run, 30_000);
+  timer.unref();
+  return { stop: () => { clearTimeout(first); clearInterval(timer); } };
 }
