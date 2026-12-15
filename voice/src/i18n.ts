@@ -90,7 +90,12 @@ export async function fillTranslations({ config, log }: Deps, fetcher: Fetcher =
   const { strings } = (await r.json()) as { strings: string[] };
   const db = createClient(config.supabaseUrl, config.supabaseServiceKey, { auth: { persistSession: false } });
   let added = 0;
-  for (const lang of SITE_LANGS) {
+  // Three languages at a time (each sends three requests at a time).
+  const queue = [...SITE_LANGS];
+  const worker = async () => {
+    for (let lang = queue.shift(); lang; lang = queue.shift()) await fillLang(lang);
+  };
+  const fillLang = async (lang: { tag: string; english: string }) => {
     const have = new Set<string>();
     for (let from = 0; ; from += 1000) {
       const { data, error } = await db.from("site_translations").select("src_hash").eq("lang", lang.tag).range(from, from + 999);
@@ -99,7 +104,7 @@ export async function fillTranslations({ config, log }: Deps, fetcher: Fetcher =
       if (!data || data.length < 1000) break;
     }
     const missing = strings.filter((s) => !have.has(md5(s)));
-    if (!missing.length) continue;
+    if (!missing.length) return;
     const batches: string[][] = [];
     for (let i = 0; i < missing.length; i += 40) batches.push(missing.slice(i, i + 40));
     // Three requests at a time per language.
@@ -121,7 +126,8 @@ export async function fillTranslations({ config, log }: Deps, fetcher: Fetcher =
       );
     }
     log(`i18n ${lang.tag}: ${missing.length} new string(s) translated`);
-  }
+  };
+  await Promise.all([worker(), worker(), worker()]);
   return added;
 }
 
