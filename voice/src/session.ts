@@ -4,6 +4,7 @@ import WebSocket from "ws";
 import type { Config } from "./config.ts";
 import { type Speaker, cartesiaSpeaker } from "./cartesia.ts";
 import { greeting, inboundInstructions, keyTerms, reminderInstructions } from "./prompt.ts";
+import { DEMO_MAX_MINUTES, demoGreeting, demoInstructions, isDemo } from "./demo.ts";
 import { type CallState, addLine } from "./state.ts";
 import type { Context, Store } from "./store.ts";
 import { sign } from "./security.ts";
@@ -61,7 +62,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
   let askedStillThere = false;
   let warnedLong = false;
   let fellBack = false;
-  const limitMs = (s.mode === "reminder" ? config.maxReminderMinutes : config.maxCallMinutes) * 60_000;
+  const limitMs = (s.mode === "reminder" ? config.maxReminderMinutes : isDemo(s.ctx) ? Math.min(DEMO_MAX_MINUTES, config.maxCallMinutes) : config.maxCallMinutes) * 60_000;
   const shortIntro = s.mode === "reminder"
     ? `Hi, this is ${s.ctx.business.name}'s AI receptionist, calling about your booking.`
     : `Hi, this is ${s.ctx.business.name}'s AI receptionist.`;
@@ -135,7 +136,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
 
   const instructions = s.mode === "reminder" && s.reminderBooking
     ? reminderInstructions(s.ctx, s.reminderBooking)
-    : inboundInstructions(s.ctx, s.answering, s.callerNumber);
+    : isDemo(s.ctx) ? demoInstructions(s.ctx, s.callerNumber) : inboundInstructions(s.ctx, s.answering, s.callerNumber);
 
   function start() {
     let kickoff: string;
@@ -146,7 +147,7 @@ export function bridge(twilio: WebSocket, streamSid: string, s: CallState, deps:
     } else if (s.mode === "reminder") {
       kickoff = "The customer has answered. Start the reminder call now.";
     } else {
-      kickoff = greeting(s.ctx, s.can);
+      kickoff = isDemo(s.ctx) ? demoGreeting(s.can.recorded) : greeting(s.ctx, s.can);
     }
     if (!opts.resumed) intro = "playing";
     say(kickoff);

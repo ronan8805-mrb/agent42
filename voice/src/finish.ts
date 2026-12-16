@@ -1,4 +1,5 @@
 // When a call ends: write a summary, save the call, bill it, and settle any reminder.
+import { isDemo } from "./demo.ts";
 import type { Config } from "./config.ts";
 import { type Mailer, businessEmail, callerConfirmation, resendMailer, wantsBusinessEmail } from "./email.ts";
 import { type CallState, transcriptText } from "./state.ts";
@@ -67,6 +68,7 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   s.finished = true;
   const { store, config, log } = deps;
   const callerSpoke = s.transcript.some((t) => t.who === "Caller");
+  const demo = s.mode === "inbound" && isDemo(s.ctx);
   const sum: Summary = s.voicemail
     ? { summary: "ANSR's receptionist was unavailable, so the caller was asked to leave a voicemail. If they did, it appears here." }
     : await summarise(s, config);
@@ -86,14 +88,20 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
       live_transcript: null,
       language: sum.language ?? null,
     });
-    const billed = await store.billCall(s.callId);
+    // ANSR's own demo line is never billed.
+    const billed = demo ? "not billed (demo line)" : await store.billCall(s.callId);
     log(s.callId, "call saved", outcome, "billed:", billed);
   } catch (e) {
     log(s.callId, "saving the call failed", e);
   }
   if (s.booked?.id) await copyDetailsToBooking(s.booked.id, details, store, (...a) => log(s.callId, ...a));
+  // Every demo-line call is a lead: tell ANSR staff who rang and what they wanted.
+  if (demo && callerSpoke) {
+    await store.queueNotification("demo_call", s.businessId, { caller: callerName, number: s.callerNumber, summary, details, minutes: Math.round((Date.now() - s.startedAt) / 60_000) })
+      .catch((e) => log(s.callId, "demo lead", (e as Error).message));
+  }
   // The business's first real call: one "here's what ANSR did" email (a trial's best moment to pick a plan).
-  if (s.mode === "inbound" && callerSpoke && !s.voicemail) {
+  if (!demo && s.mode === "inbound" && callerSpoke && !s.voicemail) {
     try {
       const first = await store.claimFirstCall(s.businessId);
       if (first) {

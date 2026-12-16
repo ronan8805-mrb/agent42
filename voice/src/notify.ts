@@ -334,6 +334,44 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
           ),
         },
       };
+    case "setup_call": {
+      const who = [n.details.name, n.details.Business ?? n.details.business].filter(Boolean).join(", ");
+      const title = `📞 Setup call wanted: ${who || "someone"}`;
+      const phone = pretty(n.details.phone ?? null) || String(n.details.phone ?? "?");
+      return {
+        push: { title, body: [phone, n.details.when, n.details.source].filter(Boolean).join(" · "), url: "/admin" },
+        email: {
+          subject: title,
+          text: lines(
+            title, "",
+            `Ring: ${phone}`,
+            `When: ${n.details.when ?? "As soon as possible"}`,
+            n.details.Trade && `Trade: ${n.details.Trade}`,
+            n.details.email && `Email: ${n.details.email}`,
+            n.details.Notes && `Notes: ${n.details.Notes}`,
+            `From: ${n.details.source ?? "ANSR"}`, "",
+            "It's the free 10-minute setup call: set up their call forwarding with them, check ANSR knows their business, and ring their number together.",
+          ),
+        },
+      };
+    }
+    case "demo_call": {
+      const who = [n.details.caller, pretty(n.details.number ?? null)].filter(Boolean).join(" · ") || "Unknown caller";
+      const d = (n.details.details ?? {}) as Record<string, string>;
+      return {
+        push: { title: `☎️ Demo line: ${who}`, body: String(n.details.summary ?? "").slice(0, 160), url: "/admin" },
+        email: {
+          subject: `Demo line call: ${who}`,
+          text: lines(
+            `Someone rang the ANSR demo line (${n.details.minutes ?? "?"} min).`, "",
+            `Caller: ${who}`,
+            ...Object.entries(d).map(([k, v]) => `${k}: ${v}`), "",
+            String(n.details.summary ?? ""), "",
+            "A warm lead: worth a follow-up if they haven't started a trial.",
+          ),
+        },
+      };
+    }
     case "ai_down":
       return {
         push: { title: `🚨 AI failed on a live call: ${biz}`, body: `${n.details.reason ?? "Grok unavailable"}. Caller sent to voicemail.`, url: "/admin" },

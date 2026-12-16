@@ -1,5 +1,6 @@
 // The things the agent can do during a call. Each one checks its inputs, writes to
 // Supabase where needed, and returns a short JSON answer for the agent to speak from.
+import { DEMO_TOOLS, isDemo } from "./demo.ts";
 import type { Config } from "./config.ts";
 import { sign } from "./security.ts";
 import { type CallState, setOutcome } from "./state.ts";
@@ -18,6 +19,7 @@ const detailsParam = {
 };
 
 export function toolDefs(s: CallState): ToolDef[] {
+  if (s.mode === "inbound" && isDemo(s.ctx)) return demoToolDefs();
   const tools: ToolDef[] = [
     {
       type: "function", name: "check_availability",
@@ -132,7 +134,31 @@ export type After = { hangup?: boolean; payment?: { url: string } };
 
 type Deps = { store: Store; config: Config };
 
+/** ANSR's demo line: book a callback from a person, or hang up. Nothing else. */
+function demoToolDefs(): ToolDef[] {
+  return [
+    {
+      type: "function", name: "request_setup_call",
+      description: "Book the free 10-minute setup call: a real person from ANSR rings the caller back.",
+      parameters: obj({
+        name: str("The caller's name."),
+        business: str("Their business name, if they gave it."),
+        trade: str("What kind of business it is (garage, dentist, plumber…)."),
+        callback_number: str("The number to ring, only if different from the one they're calling from."),
+        when: str("When they'd like the call, in plain words (e.g. 'within the hour', 'tomorrow at 10am'). Weekdays 9am to 9pm only."),
+        notes: str("Anything the support person should know, in one short line."),
+      }, ["name", "when"]),
+    },
+    {
+      type: "function", name: "end_call",
+      description: "Hang up. Only after you have asked if there's anything else, they said no, and you said goodbye.",
+      parameters: obj({}),
+    },
+  ];
+}
+
 export async function runTool(s: CallState, name: string, args: Record<string, any>, deps: Deps): Promise<{ output: unknown; after?: After }> {
+  if (s.mode === "inbound" && isDemo(s.ctx) && !DEMO_TOOLS.has(name)) return { output: { error: `${name} isn't available on this line.` } };
   const { store, config } = deps;
   const callerPhone = () => toE164(args.customer_phone || args.callback_number) ?? s.callerNumber;
   const addDetails = (d: unknown) => {
@@ -333,6 +359,24 @@ export async function runTool(s: CallState, name: string, args: Record<string, a
       s.notes.push(`Reminder call: ${status.replace("_", " ")}${note ? ` (${note})` : ""}.`);
       setOutcome(s, status === "rescheduled" ? "booked" : "answered");
       return { output: { ok: true } };
+    }
+
+    case "request_setup_call": {
+      const who = String(args.name ?? "").trim().slice(0, 120);
+      if (!who) return { output: { error: "Ask for their name first." } };
+      const number = toE164(args.callback_number) ?? s.callerNumber;
+      if (!number) return { output: { error: "Their number is hidden: ask for the best number to ring and read it back." } };
+      const when = String(args.when ?? "").trim().slice(0, 120) || "As soon as possible";
+      s.callerName = who;
+      const details: Record<string, string> = { "Ring back on": number, When: when };
+      if (args.business) details.Business = String(args.business).slice(0, 120);
+      if (args.trade) details.Trade = String(args.trade).slice(0, 80);
+      if (args.notes) details.Notes = String(args.notes).slice(0, 300);
+      Object.assign(s.details, details);
+      s.notes.push(`Free setup call requested: ring ${who} on ${number}, ${when}.`);
+      setOutcome(s, "message");
+      await deps.store.queueNotification("setup_call", s.businessId, { name: who, phone: number, when, source: "Demo line", ...details });
+      return { output: { ok: true, say: "Tell them a real person from ANSR will ring them then; it's free and takes about 10 minutes." } };
     }
 
     case "end_call":
