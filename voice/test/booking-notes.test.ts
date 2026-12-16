@@ -26,7 +26,7 @@ test("add_to_booking: a fault mentioned after booking lands on the booking", asy
   const add = await runTool(s, "add_to_booking", { note: "Engine revs on its own at lights.", details: { Mileage: "180k" } }, deps);
   assert.equal((add.output as any).ok, true);
   const b = [...mem.bookings.values()][0];
-  assert.equal(b.details.Notes, "Engine revs on its own at lights.");
+  assert.equal(b.details.notes, "Engine revs on its own at lights.");
   assert.equal(b.details.Reg, "211-B-1369");
   assert.equal(b.details.Mileage, "180k");
 });

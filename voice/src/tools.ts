@@ -216,7 +216,8 @@ export async function runTool(s: CallState, name: string, args: Record<string, a
       if (args.details && typeof args.details === "object") {
         for (const [k, v] of Object.entries(args.details)) if (v != null && String(v).trim()) merged[String(k).slice(0, 40)] = String(v).slice(0, 200);
       }
-      if (note) merged["Notes"] = merged["Notes"] ? `${merged["Notes"]} ${note}`.slice(0, 600) : note;
+      // "notes" is the same field the owner types into on the dashboard calendar, so it shows there.
+      if (note) merged.notes = merged.notes ? `${merged.notes} ${note}`.slice(0, 600) : note;
       await store.updateBooking(b.id, { details: merged });
       addDetails(args.details);
       if (note) s.notes.push(`Added to booking: ${note}`);

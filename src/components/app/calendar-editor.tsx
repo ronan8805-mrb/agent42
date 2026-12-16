@@ -32,6 +32,12 @@ const btnLine = "min-h-[44px] rounded-full border border-[#3F3F46] px-4 text-sm 
 const isBlock = (b: Pick<Booking, "details">) => (b.details as { kind?: string } | null)?.kind === "blocked";
 const minutesOf = (b: Booking) => (b.ends_at ? Math.max(5, Math.round((+new Date(b.ends_at) - +new Date(b.starts_at)) / 60000)) : 60);
 const notesOf = (b: Booking) => String((b.details as { notes?: string } | null)?.notes ?? "");
+/** What the caller told ANSR about the job (reg, make, faults, address…), as "Label: value" lines.
+ *  Leaves out the notes field and the dashboard's own bookkeeping. */
+const jobDetails = (b: Pick<Booking, "details">): string[] =>
+  Object.entries((b.details as Record<string, unknown> | null) ?? {})
+    .filter(([k, v]) => typeof v === "string" && v.trim() && !/^(notes|kind)$/i.test(k) && !/_at$/.test(k))
+    .map(([k, v]) => `${k}: ${String(v)}`);
 
 /** Irish mobile/landline as typed → +353…, or the text as given if it isn't one. */
 function cleanPhone(raw: string) {
@@ -147,6 +153,9 @@ export function CalendarEditor() {
                         {b.customer_phone ? ` · ${prettyPhone(b.customer_phone)}` : ""}
                         {notesOf(b) ? ` · ${notesOf(b)}` : ""}
                       </span>
+                      {!isBlock(b) && jobDetails(b).length ? (
+                        <span className="mt-1 block text-[13px] text-[#8B8B93] [overflow-wrap:anywhere]">{jobDetails(b).join(" · ")}</span>
+                      ) : null}
                     </span>
                     <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
                       {isBlock(b) ? <span className="rounded-full border border-[#3F3F46] px-2.5 py-0.5 text-xs text-[#A1A1AA]">Blocked</span> : null}
@@ -344,6 +353,15 @@ function BookingForm(props: {
               ))}
             </select>
           </label>
+        ) : null}
+
+        {b && !block && jobDetails(b).length ? (
+          <div className="space-y-1 text-sm sm:col-span-2">
+            <span className="text-[#A1A1AA]">From the call</span>
+            <ul className="rounded-xl border border-[#1F1F23] px-3 py-2 text-[#D4D4D8]">
+              {jobDetails(b).map((line) => <li key={line} className="[overflow-wrap:anywhere]">{line}</li>)}
+            </ul>
+          </div>
         ) : null}
 
         <label className="space-y-1 text-sm sm:col-span-2">
