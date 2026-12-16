@@ -52,6 +52,12 @@ const PLACE_NAME: Record<string, string> = {
 // Vets sit with the other animal businesses rather than with human health.
 const GROUP: Record<string, string> = { vet: "Pets" };
 
+// Walkthrough videos for outreach emails: the link is ansrmycall.com/industries/<id>.
+// Files live in public/videos/<id>.mp4, with <id>.jpg as the poster and <id>-email.jpg for emails.
+const VIDEOS: Record<string, { title: string; minutes: number }> = {
+  dental: { title: "How ANSR works for dental practices", minutes: 6 },
+};
+
 export type TradePage = {
   id: string;
   label: string;
@@ -68,6 +74,7 @@ export type TradePage = {
   callers: string;
   /** "your vet business", "your dental clinic" */
   place: string;
+  video?: { src: string; poster: string; email: string; title: string; minutes: number };
 };
 
 export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map((t) => {
@@ -85,6 +92,9 @@ export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map(
     topCalls: (ins?.top ?? []).map((x) => x[0]),
     tip: ins?.tips?.[0]?.[1],
     callers: CALLERS[t.id] ?? "customers",
+    video: VIDEOS[t.id]
+      ? { ...VIDEOS[t.id], src: `/videos/${t.id}.mp4`, poster: `/videos/${t.id}.jpg`, email: `/videos/${t.id}-email.jpg` }
+      : undefined,
     place: PLACE_NAME[t.id] ?? (() => {
       const lower = t.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
       return PLACE.test(t.l) ? `your ${lower}` : `your ${lower} business`;

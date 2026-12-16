@@ -9,9 +9,26 @@ export const Route = createFileRoute("/industries/$slug")({
     if (!t) throw notFound();
     return t;
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData ? [{ title: `ANSR for ${loaderData.label} · AI receptionist` }] : [],
-  }),
+  head: ({ loaderData: t }) => {
+    if (!t) return { meta: [] };
+    const title = t.video ? `${t.video.title} · ANSR` : `ANSR for ${t.label} · AI receptionist`;
+    const description = `ANSR answers every call to ${t.place} 24/7: it knows your prices, books ${t.callers} in and sends urgent calls straight to you. Free 24-hour trial, no card needed.`;
+    const image = `https://ansrmycall.com${t.video ? t.video.email : t.image}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:type", content: t.video ? "video.other" : "website" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:image", content: image },
+        { property: "og:url", content: `https://ansrmycall.com/industries/${t.id}` },
+        ...(t.video ? [{ property: "og:video", content: `https://ansrmycall.com${t.video.src}` }, { property: "og:video:type", content: "video/mp4" }] : []),
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: image },
+      ],
+    };
+  },
 });
 
 const card = "rounded-3xl border border-[#232328] bg-[#121214] p-6 sm:p-7";
@@ -32,12 +49,52 @@ function Industry() {
           {t.group}
         </p>
 
-        <div className="mt-6 grid items-center gap-8 lg:grid-cols-2">
+        {t.video ? (
+          <section id="video" className="mt-6">
+            <p className={eyebrow}>{t.label} · {t.video.minutes} minute walkthrough</p>
+            <h1 className="mt-3 max-w-4xl text-[34px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[52px]">{t.video.title}</h1>
+            <p className="mt-3 max-w-2xl text-base text-[#A1A1AA] sm:text-lg">
+              From sign-up to your first call: setting up your number, your prices, your call rules and your dashboard. Press play.
+            </p>
+            <div className="mt-6 overflow-hidden rounded-3xl border border-[#232328] bg-black shadow-[0_20px_80px_rgba(212,255,63,.08)]">
+              <video
+                src={t.video.src}
+                poster={t.video.poster}
+                controls
+                playsInline
+                preload="metadata"
+                className="aspect-video w-full bg-black"
+              >
+                Your browser can't play this video.
+              </video>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                to="/signup"
+                search={{ trade: t.id }}
+                className="inline-flex min-h-12 items-center rounded-full bg-[#D4FF3F] px-6 text-[15px] font-semibold text-[#0A0A0B] no-underline hover:bg-[#E6FF85]"
+              >
+                Start your free trial
+              </Link>
+              <a
+                href="/#pricing"
+                className="inline-flex min-h-12 items-center rounded-full border border-[#3F3F46] px-6 text-[15px] font-semibold text-[#FAFAF9] no-underline"
+              >
+                See pricing
+              </a>
+              <span className="text-sm text-[#8B8B93]">24 hours or 60 minutes free · No card needed · Keep your number</span>
+            </div>
+          </section>
+        ) : null}
+
+        <div className={`${t.video ? "mt-16" : "mt-6"} grid items-center gap-8 lg:grid-cols-2`}>
           <div>
             <p className={eyebrow}>{t.label}</p>
-            <h1 className="mt-3 text-[38px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[56px]">
-              Every call to {t.place}, answered.
-            </h1>
+            {t.video ? (
+              <h2 className="mt-3 text-[34px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[48px]">Every call to {t.place}, answered.</h2>
+            ) : (
+              <h1 className="mt-3 text-[38px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[56px]">Every call to {t.place}, answered.</h1>
+            )}
             <p className="mt-4 max-w-xl text-base text-[#A1A1AA] sm:text-lg">
               ANSR answers 24/7 in 25 languages. It knows your prices, answers what {t.callers} ask, books them in and
               sends anything urgent straight to your phone and dashboard.
