@@ -81,6 +81,15 @@ export function toolDefs(s: CallState): ToolDef[] {
       }, ["customer_name", "service", "start"]),
     },
     {
+      type: "function", name: "add_to_booking",
+      description: "Add something the caller mentions after booking (a fault, symptom, request or note) onto their booking, so the owner sees it with the appointment. Use this whenever you tell them you'll add or note something on the booking.",
+      parameters: obj({
+        note: str("What to add, in one plain sentence, e.g. 'Engine revs by itself at traffic lights'."),
+        details: detailsParam,
+        booking_id: str("Only if it's a different booking from the one made on this call: its id from find_my_bookings."),
+      }, ["note"]),
+    },
+    {
       type: "function", name: "find_my_bookings",
       description: "Find the caller's upcoming bookings (to change or cancel one).",
       parameters: obj({ customer_phone: str("Their phone number, if not the one they're calling from.") }),
@@ -182,7 +191,7 @@ export async function runTool(s: CallState, name: string, args: Record<string, a
       setOutcome(s, "booked");
       const confirmTo = cleanEmail(args.email);
       if (confirmTo) s.callerEmail = confirmTo;
-      s.booked = { service: String(args.service).slice(0, 200), start: start.toISOString(), pending: status === "pending" };
+      s.booked = { id, service: String(args.service).slice(0, 200), start: start.toISOString(), pending: status === "pending" };
       s.details["Booking"] = `${args.service}, ${spoken(start)}${status === "pending" ? " (to confirm)" : ""}`;
       s.notes.push(`${status === "pending" ? "Booking request" : "Booked"}: ${args.service} for ${name}, ${spoken(start)}.`);
       return {
@@ -191,6 +200,27 @@ export async function runTool(s: CallState, name: string, args: Record<string, a
           say: status === "pending" ? "Tell them the team will confirm the time shortly." : "Confirm the booking back to them.",
         },
       };
+    }
+
+    case "add_to_booking": {
+      const id = typeof args.booking_id === "string" && /^[0-9a-f-]{36}$/i.test(args.booking_id) ? args.booking_id : s.booked?.id;
+      if (!id) return { output: { error: "No booking on this call yet. Book them in first, or take a message." } };
+      const b = await store.booking(id);
+      if (!b || b.business_id !== s.businessId) return { output: { error: "Booking not found." } };
+      const phone = callerPhone();
+      if (id !== s.booked?.id && b.customer_phone && phone && b.customer_phone !== phone) {
+        return { output: { error: "That booking was made with a different number. Take a message instead." } };
+      }
+      const note = String(args.note ?? "").trim().slice(0, 300);
+      const merged: Record<string, string> = { ...((b.details as Record<string, string> | null) ?? {}) };
+      if (args.details && typeof args.details === "object") {
+        for (const [k, v] of Object.entries(args.details)) if (v != null && String(v).trim()) merged[String(k).slice(0, 40)] = String(v).slice(0, 200);
+      }
+      if (note) merged["Notes"] = merged["Notes"] ? `${merged["Notes"]} ${note}`.slice(0, 600) : note;
+      await store.updateBooking(b.id, { details: merged });
+      addDetails(args.details);
+      if (note) s.notes.push(`Added to booking: ${note}`);
+      return { output: { ok: true, say: "Tell them it's on their booking so the team sees it before they come in." } };
     }
 
     case "find_my_bookings": {

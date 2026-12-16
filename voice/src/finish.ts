@@ -46,6 +46,22 @@ export async function summarise(s: CallState, config: Config): Promise<Summary> 
   }
 }
 
+/** The call's own details first, then the summary's, keeping one of each label whatever its
+ *  case or spacing ("Reg" and "reg", "Symptoms" and "symptoms"). */
+export function mergeDetails(first: Record<string, string>, then: Record<string, unknown>): Record<string, string> {
+  const out: Record<string, string> = {};
+  const seen = new Set<string>();
+  for (const src of [first, then]) {
+    for (const [k, v] of Object.entries(src)) {
+      const key = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (v == null || !String(v).trim() || seen.has(key)) continue;
+      seen.add(key);
+      out[k] = String(v);
+    }
+  }
+  return out;
+}
+
 export async function finishCall(s: CallState, deps: { store: Store; config: Config; log: (...a: unknown[]) => void; mail?: Mailer | null; push?: Pusher | null }) {
   if (s.finished) return;
   s.finished = true;
@@ -54,7 +70,7 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   const sum: Summary = s.voicemail
     ? { summary: "ANSR's receptionist was unavailable, so the caller was asked to leave a voicemail. If they did, it appears here." }
     : await summarise(s, config);
-  const details: Record<string, string> = { ...(sum.details ?? {}), ...s.details };
+  const details = mergeDetails(s.details, sum.details ?? {});
   const outcome = s.outcome ?? (s.mode === "reminder" ? (s.reminderDone ? "answered" : "missed") : callerSpoke ? "answered" : "missed");
   const summary = (s.urgent && s.notes[0] ? `${s.notes[0]} ` : "") + sum.summary;
   const callerName = s.callerName ?? sum.caller_name ?? null;
@@ -75,6 +91,7 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   } catch (e) {
     log(s.callId, "saving the call failed", e);
   }
+  if (s.booked?.id) await copyDetailsToBooking(s.booked.id, details, store, (...a) => log(s.callId, ...a));
   // A voicemail is emailed when its recording arrives, not now.
   if (!s.voicemail) {
     await sendCallEmails(s, { summary, outcome, callerName, details }, { ...deps, mail: deps.mail === undefined ? resendMailer(config) : deps.mail });
@@ -82,6 +99,35 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
   }
   if (s.mode === "reminder" && s.reminderId && !s.reminderDone) {
     await settleUnansweredReminder(s.reminderId, s.ctx.business.id, store, callerSpoke ? "failed" : "no_answer", s.callId);
+  }
+}
+
+// Labels that describe the call or the booking itself, not the job: never copied onto the booking.
+const SKIP = new Set(["booking", "booking id", "appointment", "price", "call back on", "callback number", "service"]);
+
+/** Anything the caller mentioned on the call (faults, symptoms, requests) is copied onto the booking
+ *  made on that call, so the owner sees it with the appointment. Labels already on the booking win;
+ *  the same label in a different case ("Reg"/"reg") is kept once. Never throws. */
+export async function copyDetailsToBooking(bookingId: string, details: Record<string, string>, store: Store, log: (...a: unknown[]) => void) {
+  try {
+    const b = await store.booking(bookingId);
+    if (!b) return;
+    const have = { ...((b.details as Record<string, string> | null) ?? {}) };
+    const seen = new Set(Object.keys(have).map((k) => k.toLowerCase().replace(/[^a-z]/g, "")));
+    let added = 0;
+    for (const [k, v] of Object.entries(details)) {
+      const key = k.toLowerCase().replace(/[^a-z]/g, "");
+      if (!v || SKIP.has(k.toLowerCase()) || seen.has(key)) continue;
+      have[k.slice(0, 40)] = String(v).slice(0, 200);
+      seen.add(key);
+      added++;
+    }
+    if (added) {
+      await store.updateBooking(b.id, { details: have });
+      log("booking details added", added);
+    }
+  } catch (e) {
+    log("copying details to the booking failed", (e as Error).message);
   }
 }
 

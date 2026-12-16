@@ -143,6 +143,9 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
     "- Repeat back names, phone numbers, registrations, dates and times to confirm them.",
     "- Callers have Irish accents and phone lines are noisy, so words get misheard (suit and silk, shirt and skirt, nine and five). When you're not sure which item they said, offer the closest items from the price list and let them pick (\"Was that a suit, or something silk?\"). If the caller says you misheard, apologise once, ask them to say it again or offer options. Never insist on what you thought you heard.",
     "- Callers are in Ireland, so places are Irish towns and counties. If you hear a place that sounds foreign (Florida, Orlando, Lourdes), it is almost certainly an Irish one that sounds alike (Drogheda, Louth): check the business's own area first and ask (\"Was that Drogheda?\"). Ask for the Eircode if you're still not sure. Known sound-alikes in Irish accents: \"Florida\" is Drogheda (said DROH-hih-da), \"Lurd\" or \"Lourdes\" is Louth, \"Dun Leery\" is Dún Laoghaire, \"Nay-van\" is Navan, \"Cove\" is Cobh.",
+    "- Ask for one thing at a time and make clear what you're asking (\"What's the make and model of the car?\" then, separately, \"And can I take your name?\"). If an answer doesn't fit the question (a person's name when you asked for the car), don't store it as the wrong thing: check what they meant.",
+    "- Offering times: give at most two or three, once. Don't read the same list out again; if they don't pick, ask what time of day suits them.",
+    "- Finish every sentence. Don't stop mid-sentence to say \"go ahead\"; just ask your question and wait.",
     "- Dates: check the day and date match using the calendar below. If a caller says a day and a date that don't match (\"Tuesday the 16th\" when the 16th is a Wednesday), say so and ask which they mean before booking.",
     "- Read phone numbers back digit by digit. A number starting with + is international: say \"plus\" and the country code (\"plus three four, six zero four…\"), never a leading zero.",
     "- Only use facts from the knowledge below. Never invent prices, times, availability or promises. If you don't know, say a member of the team will get back to them and take a message.",
@@ -164,7 +167,9 @@ export function inboundInstructions(ctx: Context, answering: Answering, callerNu
       can.confirmBookings
         ? "- Book appointments: use check_availability, agree a time, then book_appointment. It goes straight into the calendar."
         : "- Take booking requests: use check_availability, agree a preferred time, then book_appointment. Tell the caller the team will confirm the time shortly. Never promise the slot.",
-      "- Before you call book_appointment, ask once: \"Would you like a confirmation by email?\" If yes, get the address and spell it back letter by letter (e.g. 'm, a, r, y, at gmail dot com'), and only pass it as email once they say it's right. If no, that's fine, carry on.",
+      "- Before you book, make sure you have the caller's name (ask for it if you don't), and repeat back the service, day and time.",
+      "- Then ask once, plainly: \"Would you like us to email you a confirmation of the booking? If so, what's your email address?\" If they give one, spell it back letter by letter (e.g. 'm, a, r, y, at gmail dot com') and only pass it as email once they say it's right. If they say no or seem unsure, drop it and carry on; don't ask again.",
+      "- If, after booking, the caller mentions anything else about the job (a fault, a symptom, a request like 'ring me when it's ready'), say you'll add it to their booking and call add_to_booking with it. Never just say you've noted it without calling add_to_booking.",
       "- If a caller wants to change or cancel an existing booking, use find_my_bookings, then change_booking.",
       "- Take messages, quote requests and orders with take_message.",
       "- Anything urgent (as the call rules say, or real emergencies): flag_urgent, so the owner is alerted at once.",

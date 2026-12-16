@@ -32,7 +32,7 @@ export type CallState = {
   /** The caller's email, if they asked for a booking confirmation (spelled back and confirmed). */
   callerEmail?: string | null;
   /** The last booking made on this call, for the confirmation email. */
-  booked?: { service: string; start: string; pending: boolean } | null;
+  booked?: { id?: string; service: string; start: string; pending: boolean } | null;
   /** Grok failed, so the caller was sent to leave a voicemail. */
   voicemail?: boolean;
   /** A reminder call reached an answering machine. */
