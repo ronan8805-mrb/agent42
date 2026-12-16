@@ -552,3 +552,31 @@ test("staff answer a website enquiry by email from master control", async () => 
     assert.deepEqual(mem.enquiryReplies, [{ id: "11111111-0000-4000-8000-000000000001", body: "Try signing up again now, it's fixed." }]);
   } finally { server.close(); xai.close(); }
 });
+
+test("staff accept a free setup call: the time and message are emailed to the person", async () => {
+  const sent: any[] = [];
+  const xai = fakeXai(() => {});
+  const mem = memoryStore(baseContext({}), {});
+  await mem.store.insertSetupCall({ name: "Mary Byrne", phone: "+353871234567", email: "mary@example.ie", preferred: "Tomorrow, 10am to 11am", source: "website" });
+  const tel = fakePhone();
+  const probe = (await import("node:net")).createServer();
+  await new Promise<void>((r) => probe.listen(0, r));
+  const port = (probe.address() as { port: number }).port;
+  await new Promise<void>((r) => probe.close(() => r()));
+  const config = testConfig(port, xai.url);
+  const { server } = createServer({ config, store: mem.store, phone: tel.phone, log: () => {}, mailer: async (m) => { sent.push(m); } });
+  await new Promise<void>((r) => server.listen(port, r));
+  try {
+    const accept = (token: string, body: object) =>
+      realFetch(`${config.publicUrl}/support/setup-call-reply`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+    assert.equal((await accept("owner-token", { id: "sc-1", body: "Hi", scheduled_for: "2026-12-17T10:00:00Z" })).status, 403);
+    assert.equal((await accept("staff-token", { id: "sc-1", body: "", scheduled_for: "2026-12-17T10:00:00Z" })).status, 400);
+    const r = await accept("staff-token", { id: "sc-1", body: "We'll ring you on 087 123 4567 at 10am tomorrow.", scheduled_for: "2026-12-17T10:00:00Z" });
+    assert.equal(r.status, 200);
+    assert.deepEqual(sent[0].to, ["mary@example.ie"]);
+    assert.equal(sent[0].subject, "Your free ANSR setup call: Thu 17 Dec, 10:00");
+    assert.match(sent[0].text, /^Hi Mary,\n\nWe'll ring you/);
+    assert.equal(mem.setupCalls[0].status, "accepted");
+    assert.equal(mem.setupCalls[0].scheduled_for, "2026-12-17T10:00:00.000Z");
+  } finally { server.close(); xai.close(); }
+});

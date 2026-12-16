@@ -21,6 +21,7 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SetupCallRouteImport } from './routes/setup-call'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TrialRouteImport } from './routes/trial'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -115,6 +116,11 @@ const PricingRoute = PricingRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupCallRoute = SetupCallRouteImport.update({
+  id: '/setup-call',
+  path: '/setup-call',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -307,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/setup-call': typeof SetupCallRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
   '/admin/design': typeof AdminDesignRoute
@@ -353,6 +360,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/setup-call': typeof SetupCallRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
   '/admin/design': typeof AdminDesignRoute
@@ -403,6 +411,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/setup-call': typeof SetupCallRoute
   '/signup': typeof SignupRoute
   '/trial': typeof TrialRoute
   '/admin/design': typeof AdminDesignRoute
@@ -454,6 +463,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/reset-password'
+    | '/setup-call'
     | '/signup'
     | '/trial'
     | '/admin/design'
@@ -500,6 +510,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/reset-password'
+    | '/setup-call'
     | '/signup'
     | '/trial'
     | '/admin/design'
@@ -549,6 +560,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/reset-password'
+    | '/setup-call'
     | '/signup'
     | '/trial'
     | '/admin/design'
@@ -599,6 +611,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SetupCallRoute: typeof SetupCallRoute
   SignupRoute: typeof SignupRoute
   TrialRoute: typeof TrialRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -695,6 +708,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup-call': {
+      id: '/setup-call'
+      path: '/setup-call'
+      fullPath: '/setup-call'
+      preLoaderRoute: typeof SetupCallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -1038,6 +1058,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SetupCallRoute: SetupCallRoute,
   SignupRoute: SignupRoute,
   TrialRoute: TrialRoute,
   BlogSlugRoute: BlogSlugRoute,

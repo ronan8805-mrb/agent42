@@ -14,6 +14,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
   const memberSubs: { endpoint: string; p256dh: string; auth: string }[] = [];
   const queued: { kind: string; business_id: string | null; details: Record<string, unknown> }[] = [];
   let firstCallClaimed = false;
+  const setupCalls: any[] = [];
   const websites = new Map<string, WebsiteRow>();
   const id = () => crypto.randomUUID(); // unique across tests, like real database ids
   const store: Store = {
@@ -57,10 +58,13 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async deletePushSubscription() {},
     async memberPushSubs() { return memberSubs; },
     async queueNotification(kind: string, business_id: string | null, details: Record<string, unknown>) { queued.push({ kind, business_id, details }); },
+    async insertSetupCall(row: any) { setupCalls.push({ id: `sc-${setupCalls.length + 1}`, status: "new", ...row }); },
+    async setupCall(id: string) { return setupCalls.find((x) => x.id === id) ?? null; },
+    async updateSetupCall(id: string, patch: Record<string, unknown>) { Object.assign(setupCalls.find((x) => x.id === id) ?? {}, patch); },
     async claimFirstCall(_businessId: string) { if (firstCallClaimed) return null; firstCallClaimed = true; return { plan: ctx.business.plan ?? "trial", trialEndsAt: null }; },
     async pushKeys() { return null; },
   };
-  return { store, calls, bookings, payments, reminders, billed, websites, memberSubs, queued, enquiryReplies };
+  return { store, calls, bookings, payments, reminders, billed, websites, memberSubs, queued, enquiryReplies, setupCalls };
 }
 
 export function fakePhone() {

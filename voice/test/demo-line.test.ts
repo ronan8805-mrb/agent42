@@ -52,14 +52,15 @@ test("request_setup_call books a ring-back on the caller's own number", async ()
   assert.match(String(((await runTool(s, "request_setup_call", { when: "now" }, deps)).output as any).error), /name/);
   const r = await runTool(s, "request_setup_call", { name: "Mary", trade: "dentist", when: "within the hour" }, deps);
   assert.equal((r.output as any).ok, true);
-  const q = mem.queued.find((x) => x.kind === "setup_call")!;
-  assert.equal(q.details.phone, "+353871234567");
-  assert.equal(q.details.when, "within the hour");
-  assert.equal(q.details.Trade, "dentist");
+  const q = mem.setupCalls[0];
+  assert.equal(q.phone, "+353871234567");
+  assert.equal(q.preferred, "within the hour");
+  assert.equal(q.trade, "dentist");
+  assert.equal(q.source, "demo line");
   const hidden = state(demoCtx(), null);
   assert.match(String(((await runTool(hidden, "request_setup_call", { name: "Joe", when: "now" }, deps)).output as any).error), /hidden/);
   await runTool(hidden, "request_setup_call", { name: "Joe", when: "now", callback_number: "087 765 4321" }, deps);
-  assert.equal(mem.queued.filter((x) => x.kind === "setup_call")[1].details.phone, "+353877654321");
+  assert.equal(mem.setupCalls[1].phone, "+353877654321");
 });
 
 test("a demo call isn't billed, and becomes a lead for staff", async () => {

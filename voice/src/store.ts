@@ -45,6 +45,17 @@ export type WebsiteRow = {
   read_at?: string | null;
 };
 
+export type SetupCallRow = {
+  name: string;
+  phone: string;
+  email?: string | null;
+  business_name?: string | null;
+  trade?: string | null;
+  preferred?: string | null;
+  source: "website" | "dashboard" | "demo line";
+  staff_note?: string | null;
+};
+
 export type BookingRow = {
   id: string;
   customer_name: string;
@@ -108,6 +119,10 @@ export interface Store {
   /** A website enquiry, and saving a staff reply to it (then marked answered). */
   enquiry(id: string): Promise<{ id: string; name: string; email: string; message: string } | null>;
   saveEnquiryReply(id: string, body: string, staffId: string): Promise<void>;
+  /** A free setup call request (the demo line saves them here; staff answer them in master control). */
+  insertSetupCall(row: SetupCallRow): Promise<void>;
+  setupCall(id: string): Promise<(SetupCallRow & { id: string; status: string }) | null>;
+  updateSetupCall(id: string, patch: Record<string, unknown>): Promise<void>;
   /** A call's business and recording link (for minting a short-lived playback link). */
   callRecording(callId: string): Promise<{ business_id: string; recording_url: string | null } | null>;
   website(businessId: string): Promise<WebsiteRow | null>;
@@ -343,6 +358,17 @@ export function supabaseStore(url: string, serviceKey: string): Store {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
       const r = await db.from("contact_messages").select("id, name, email, message").eq("id", id).maybeSingle();
       return ok(r, "enquiry") as { id: string; name: string; email: string; message: string } | null;
+    },
+    async insertSetupCall(row) {
+      ok(await db.from("setup_calls").insert(row), "setup call");
+    },
+    async setupCall(id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+      const r = await db.from("setup_calls").select("id, name, phone, email, business_name, trade, preferred, source, status").eq("id", id).maybeSingle();
+      return ok(r, "setup call") as (SetupCallRow & { id: string; status: string }) | null;
+    },
+    async updateSetupCall(id, patch) {
+      ok(await db.from("setup_calls").update(patch).eq("id", id), "update setup call");
     },
     async saveEnquiryReply(id, body, staffId) {
       ok(await db.from("contact_replies").insert({ message_id: id, body, sent_by: staffId }), "save enquiry reply");

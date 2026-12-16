@@ -375,7 +375,11 @@ export async function runTool(s: CallState, name: string, args: Record<string, a
       Object.assign(s.details, details);
       s.notes.push(`Free setup call requested: ring ${who} on ${number}, ${when}.`);
       setOutcome(s, "message");
-      await deps.store.queueNotification("setup_call", s.businessId, { name: who, phone: number, when, source: "Demo line", ...details });
+      // Staff get it in master control → Setup calls, with a phone alert (sent by the database).
+      await deps.store.insertSetupCall({
+        name: who, phone: number, preferred: when, source: "demo line",
+        business_name: details.Business ?? null, trade: details.Trade ?? null, staff_note: details.Notes ?? null,
+      });
       return { output: { ok: true, say: "Tell them a real person from ANSR will ring them then; it's free and takes about 10 minutes." } };
     }
 

@@ -63,6 +63,10 @@ export function MainView(props: Record<string, unknown>) {
 {" "}
 <p style={{ fontSize: "14px", color: "#8B8B93", margin: "20px 0 0" }}>{"No card needed · Up to 60 minutes of calls · Keep your existing number"}</p>
 {" "}
+<p style={{ fontSize: "15px", color: "#D4D4D8", margin: "14px 0 0" }}>{"New to this? "}
+<a href="/setup-call" style={{ color: "#D4FF3F", fontWeight: "600" }}>{"Book a free 10-minute setup call"}</a>
+{" with a real person first, and we'll start your trial with you."}</p>
+{" "}
 <a href="tel:+353412140146" style={{ display: "flex", alignItems: "center", gap: "14px", margin: "28px 0 0", padding: "14px 18px", maxWidth: "520px", boxSizing: "border-box", border: "1px solid #2F3A12", background: "#151A08", borderRadius: "18px", textDecoration: "none", color: "#FAFAF9" }}>{" "}
 <span style={{ flex: "none", display: "grid", placeItems: "center", width: "44px", height: "44px", borderRadius: "50%", background: "#D4FF3F", color: "#0A0A0B" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></span>
 {" "}
@@ -97,23 +101,27 @@ export function MainView(props: Record<string, unknown>) {
 <audio controls="controls" preload="none" src="/audio/dentist-demo.mp3" aria-label="Sample call: ANSR answering a dental clinic" style={{ width: "100%", height: "44px", colorScheme: "dark", borderRadius: "12px" }} />
 {" "}</div>
 {" "}
-<div style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "20px 0" }}>{" "}
-<div style={{ alignSelf: "flex-start", maxWidth: "82%", background: "#1C1C20", borderRadius: "16px 16px 16px 4px", padding: "12px 16px", fontSize: "15px", lineHeight: "1.5" }}>{"Hi, I've a really bad toothache. Is there any chance someone can see me today?"}</div>
+<details style={{ margin: "14px 0 16px" }}>{" "}
+<summary style={{ cursor: "pointer", fontSize: "13px", fontWeight: "600", color: "#D4FF3F" }}>{"Read the call (4 lines)"}</summary>
 {" "}
-<div style={{ alignSelf: "flex-end", maxWidth: "82%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "16px 16px 4px 16px", padding: "12px 16px", fontSize: "15px", lineHeight: "1.5" }}>{"I'm sorry you're in pain. We have an emergency slot at 4:30 this afternoon. Shall I book it for you?"}</div>
+<div style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "10px 0 0" }}>{" "}
+<div style={{ alignSelf: "flex-start", maxWidth: "85%", background: "#1C1C20", borderRadius: "12px 12px 12px 4px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Hi, I've a really bad toothache. Is there any chance someone can see me today?"}</div>
 {" "}
-<div style={{ alignSelf: "flex-start", maxWidth: "82%", background: "#1C1C20", borderRadius: "16px 16px 16px 4px", padding: "12px 16px", fontSize: "15px", lineHeight: "1.5" }}>{"Yes please, that's perfect."}</div>
+<div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "12px 12px 4px 12px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"I'm sorry you're in pain. We have an emergency slot at 4:30 this afternoon. Shall I book it for you?"}</div>
 {" "}
-<div style={{ alignSelf: "flex-end", maxWidth: "82%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "16px 16px 4px 16px", padding: "12px 16px", fontSize: "15px", lineHeight: "1.5" }}>{"Done. You're booked for 4:30 today, and I've emailed you the confirmation."}</div>
+<div style={{ alignSelf: "flex-start", maxWidth: "85%", background: "#1C1C20", borderRadius: "12px 12px 12px 4px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Yes please, that's perfect."}</div>
+{" "}
+<div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "12px 12px 4px 12px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Done. You're booked for 4:30 today, and I've emailed you the confirmation."}</div>
 {" "}</div>
+{" "}</details>
 {" "}
-<div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "16px", padding: "16px 18px", display: "flex", gap: "14px", alignItems: "flex-start" }}>{" "}
+<div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "14px", padding: "12px 14px", display: "flex", gap: "12px", alignItems: "flex-start" }}>{" "}
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", marginTop: "2px" }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
 <path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
 {" "}
 <div><div style={{ fontSize: "12px", letterSpacing: ".08em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600" }}>{"Call brief sent to you"}</div>
 {" "}
-<div style={{ fontSize: "14px", lineHeight: "1.55", color: "#D4D4D8", marginTop: "6px" }}>{"New patient, severe toothache. Booked emergency slot 16:30 today. Confirmation emailed. Calendar updated."}</div></div>
+<div style={{ fontSize: "13px", lineHeight: "1.45", color: "#D4D4D8", marginTop: "4px" }}>{"New patient, severe toothache. Booked emergency slot 16:30 today. Confirmation emailed. Calendar updated."}</div></div>
 {" "}</div>
 {" "}</div>
 {" "}</div>

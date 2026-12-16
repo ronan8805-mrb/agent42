@@ -1,4 +1,5 @@
 // HTTP + WebSocket server: Twilio's webhooks, the live audio stream, and recording playback.
+import { irishTime } from "./notify.ts";
 import http from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import { finishCall, settleUnansweredReminder } from "./finish.ts";
@@ -231,6 +232,47 @@ export function createServer(deps: Deps) {
         send(200, { ok: true, saved });
       } catch (e) {
         log("enquiry reply", e);
+        if (!res.headersSent) send(500, { error: "Couldn't send. Try again." });
+      }
+      return;
+    }
+    if (u.pathname === "/support/setup-call-reply") {
+      // Staff accept a free setup call from master control: the time and their message are emailed to the person.
+      const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+      if (req.method === "OPTIONS") { res.writeHead(204, cors).end(); return; }
+      const send = (status: number, out: unknown) => res.writeHead(status, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify(out));
+      try {
+        const staff = await store.staffUser(String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, ""));
+        if (!staff) return void send(403, { error: "ANSR staff only" });
+        const body = JSON.parse((await readBody(req)) || "{}") as { id?: string; body?: string; scheduled_for?: string };
+        const text = String(body.body ?? "").trim().slice(0, 5000);
+        const at = new Date(String(body.scheduled_for ?? ""));
+        const row = await store.setupCall(String(body.id ?? ""));
+        if (!row) return void send(404, { error: "Setup call not found." });
+        if (!text) return void send(400, { error: "Write a message first." });
+        if (Number.isNaN(at.getTime())) return void send(400, { error: "Pick the time you'll ring." });
+        const patch = { status: "accepted", reply: text, scheduled_for: at.toISOString(), accepted_at: new Date().toISOString() };
+        if (!row.email) {
+          await store.updateSetupCall(row.id, patch);
+          return void send(200, { ok: true, emailed: false });
+        }
+        const mail = deps.mailer ?? resendMailer(config);
+        if (!mail) return void send(503, { error: "Email isn't set up on the server." });
+        const first = row.name.split(/\s+/)[0] || "there";
+        const esc = (x: string) => x.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+        await mail({
+          to: [row.email],
+          subject: `Your free ANSR setup call: ${irishTime(at.toISOString())}`,
+          text: `Hi ${first},\n\n${text}\n\nANSR support\nansrmycall.com`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#18181b">${esc(`Hi ${first},`)}<br><br>${esc(text).replace(/\n/g, "<br>")}<br><br>ANSR support<br><a href="https://ansrmycall.com">ansrmycall.com</a></div>`,
+          replyTo: config.supportEmail,
+          fromName: "ANSR Support",
+        });
+        // The email has gone: a failure to file it mustn't look like a failed send.
+        const saved = await store.updateSetupCall(row.id, patch).then(() => true, (e) => { log("setup call not saved", e); return false; });
+        send(200, { ok: true, emailed: true, saved });
+      } catch (e) {
+        log("setup call reply", e);
         if (!res.headersSent) send(500, { error: "Couldn't send. Try again." });
       }
       return;

@@ -3,7 +3,6 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { SUPPORT_HOURS, setupCallSlots } from "@/lib/ansr/support-hours";
 
-export const SETUP_CALL_PLAN = "Free setup call";
 const KEY = (id: string) => `ansr.setupCall.${id}`;
 
 /**
@@ -52,12 +51,13 @@ export function SetupCallCard(props: {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return toast.error("Check your email address.");
     if (!slot) return toast.error("Pick a time.");
     setBusy(true);
-    const { error } = await supabase.rpc("submit_contact_message", {
+    const { error } = await supabase.rpc("request_setup_call", {
       p_name: name.trim(),
+      p_phone: num,
       p_email: email.trim(),
-      p_company: company.trim(),
-      p_plan: SETUP_CALL_PLAN,
-      p_message: `Please ring me on ${num}. Best time: ${slot}.${variant === "app" ? " (From my ANSR dashboard.)" : " (From the website.)"}`,
+      p_business: company.trim(),
+      p_preferred: slot,
+      p_source: variant === "app" ? "dashboard" : "website",
     });
     setBusy(false);
     if (error) return toast.error(error.message || "Couldn't book the call. Try again.");
@@ -79,11 +79,13 @@ export function SetupCallCard(props: {
     <div className="rounded-3xl border border-[#2A2A2F] bg-[#121214] p-5 sm:p-6">
       <p className="text-[13px] font-semibold tracking-[0.1em] text-[#D4FF3F] uppercase">Free · 10 minutes · a real person</p>
       <h2 className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#FAFAF9] sm:text-2xl">
-        {variant === "app" ? "Want a hand setting up? We'll ring you." : "Book a free setup call"}
+        {variant === "app" ? "Want a hand setting up? We'll ring you." : "Book a free 10-minute setup call"}
       </h2>
       <p className="mt-1 max-w-2xl text-[15px] text-[#A1A1AA]">
         Someone from ANSR (a human, not the AI) rings you, sets up call forwarding on your phone with you, checks ANSR knows your prices and hours,
-        and rings your number with you so you hear it answer{props.trial ? ", all inside your free trial" : ""}. We ring {SUPPORT_HOURS}, Irish time.
+        and rings your number with you so you hear it answer{props.trial ? ", all inside your free trial" : ""}.
+        {variant === "public" ? " Book it before you start your trial: we'll start the trial with you on the call, so none of your free 24 hours is wasted." : ""} We ring{" "}
+        {SUPPORT_HOURS}, Irish time.
       </p>
 
       {asked ? (

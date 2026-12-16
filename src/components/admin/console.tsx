@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { PhoneAlerts } from "@/components/phone-alerts";
+import { AdminSetupCalls, SetupCallsBell, useSetupCalls } from "@/components/admin/setup-calls";
 import { supabase } from "@/lib/supabase";
 import { setStaffView } from "@/lib/ansr/supabase-account";
 import { TRADES } from "@/lib/ansr/trade-list";
@@ -48,6 +49,7 @@ const fmtNum = (e164: string) => prettyPhone(e164);
 
 const TABS = [
   ["accounts", "Accounts"],
+  ["setup", "Setup calls"],
   ["support", "Support"],
   ["enquiries", "Enquiries"],
   ["numbers", "Numbers"],
@@ -120,6 +122,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
   }, [load]);
 
   usePresence(isStaff === true);
+  const setupCalls = useSetupCalls(isStaff === true);
   useEffect(() => {
     if (!isStaff) return;
     const poll = () => {
@@ -265,7 +268,13 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
   }
 
   return (
-    <Shell tab={tab} setTab={setTab} onLogout={onLogout}>
+    <Shell
+      tab={tab}
+      setTab={setTab}
+      onLogout={onLogout}
+      badges={{ setup: setupCalls.waiting }}
+      bell={<SetupCallsBell unseen={setupCalls.unseen} onOpen={() => setTab("setup")} />}
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl leading-tight font-semibold tracking-[-0.03em] sm:text-[34px]">Master control</h1>
@@ -470,6 +479,9 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       {tab === "training" ? <TrainingData /> : null}
       {tab === "payments" ? <AdminPayments nameOf={nameOf} /> : null}
 
+      {tab === "setup" ? (
+        <AdminSetupCalls rows={setupCalls.rows} reload={setupCalls.reload} businesses={data.businesses} members={data.members} profiles={data.profiles} />
+      ) : null}
       {tab === "support" ? <AdminSupport nameOf={nameOf} ownerOf={ownerOf} /> : null}
       {tab === "enquiries" ? <AdminEnquiries /> : null}
 
@@ -681,7 +693,21 @@ function AccountRow({
   );
 }
 
-function Shell({ children, tab, setTab, onLogout }: { children: ReactNode; tab: Tab; setTab: (t: Tab) => void; onLogout?: () => void }) {
+function Shell({
+  children,
+  tab,
+  setTab,
+  onLogout,
+  badges,
+  bell,
+}: {
+  children: ReactNode;
+  tab: Tab;
+  setTab: (t: Tab) => void;
+  onLogout?: () => void;
+  badges?: Partial<Record<Tab, number>>;
+  bell?: ReactNode;
+}) {
   return (
     <div className="ansr-site min-h-screen bg-[#0A0A0B] text-[#FAFAF9]" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
       <header className="border-b border-[#1F1F23]">
@@ -697,6 +723,7 @@ function Shell({ children, tab, setTab, onLogout }: { children: ReactNode; tab: 
                 <a href="/admin/preview" className="no-underline hover:text-[#FAFAF9]">Dashboard previews</a>
                 <a href="/admin/design" className="no-underline hover:text-[#FAFAF9]">Design view</a>
               </span>
+              {bell}
               {onLogout ? (
                 <button onClick={onLogout} className="hover:text-[#FAFAF9]">Log out</button>
               ) : null}
@@ -715,6 +742,11 @@ function Shell({ children, tab, setTab, onLogout }: { children: ReactNode; tab: 
                 }
               >
                 {label}
+                {badges?.[k] ? (
+                  <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] font-bold ${tab === k ? "bg-[#0A0A0B] text-[#D4FF3F]" : "bg-[#FF5A5A] text-white"}`}>
+                    {badges[k]}
+                  </span>
+                ) : null}
               </button>
             ))}
           </nav>
