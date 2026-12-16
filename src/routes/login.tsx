@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { useState, type CSSProperties, type FormEvent } from "react";
-import { useAppStore } from "@/lib/store";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useAppStore, useSessionUser } from "@/lib/store";
 import { RequireHydrated } from "@/components/require-hydrated";
 import { signInWithSupabase } from "@/lib/ansr/supabase-account";
 
@@ -29,6 +29,21 @@ function Login() {
   const [error, setError] = useState("");
 
   const [busy, setBusy] = useState(false);
+
+  // Already signed in (the phone app always opens here): go straight to the dashboard.
+  const user = useSessionUser();
+  const hydrated = useAppStore((s) => s.hydrated);
+  useEffect(() => {
+    if (user) void navigate({ to: user.role === "admin" ? "/admin" : "/app", replace: true });
+  }, [user, navigate]);
+  // Until the account check finishes, show a holding screen rather than a login form that may not be needed.
+  if (user || !hydrated) {
+    return (
+      <div style={{ background: "#0A0A0B", color: "#A1A1AA", minHeight: "100vh", display: "grid", placeItems: "center", fontFamily: "Inter,system-ui,sans-serif", fontSize: 14 }}>
+        Opening ANSR…
+      </div>
+    );
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

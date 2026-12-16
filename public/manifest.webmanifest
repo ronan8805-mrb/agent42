@@ -3,7 +3,7 @@
   "short_name": "ANSR",
   "description": "ANSR, the AI receptionist that never misses a call.",
   "id": "/",
-  "start_url": "/login",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0A0A0B",
