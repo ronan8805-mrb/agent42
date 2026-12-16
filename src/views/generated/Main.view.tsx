@@ -325,9 +325,9 @@ export function MainView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div className="plan" style={{ background: "#D4FF3F", color: "#0A0A0B", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}><div><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Pro"}</h3>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}><div style={{ minWidth: "0" }}><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Pro"}</h3>
 <p style={{ fontSize: "15px", color: "#3A4410", margin: "0" }}>{"Turn calls into business."}</p></div>
-<span style={{ background: "#0A0A0B", color: "#D4FF3F", borderRadius: "999px", padding: "6px 12px", fontSize: "12px", fontWeight: "600" }}>{"Most popular"}</span></div>
+<span style={{ background: "#0A0A0B", color: "#D4FF3F", borderRadius: "999px", padding: "6px 12px", fontSize: "12px", fontWeight: "600", whiteSpace: "nowrap", flex: "none", textAlign: "center", lineHeight: "1.3" }}>{"Most popular"}</span></div>
 {" "}
 <div className="plan-price" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€149"}
 <span style={{ fontFamily: "Inter,sans-serif", fontSize: "16px", color: "#3A4410", fontWeight: "400" }}>{" / month incl. VAT"}</span></div>
@@ -349,9 +349,9 @@ export function MainView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}
 <div className="plan" style={{ background: "#121214", border: "2px solid #D4FF3F", borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "24px" }}>{" "}
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}><div><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Elite"}</h3>
-<p style={{ fontSize: "15px", color: "#A1A1AA", margin: "0" }}>{"Stop no-shows."}</p></div>
-<span style={{ background: "#D4FF3F", color: "#0A0A0B", borderRadius: "999px", padding: "6px 12px", fontSize: "12px", fontWeight: "600" }}>{"Reminders & payments"}</span></div>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}><div style={{ minWidth: "0" }}><h3 style={{ fontSize: "20px", fontWeight: "600", margin: "0 0 6px" }}>{"Elite"}</h3>
+<p style={{ fontSize: "15px", color: "#A1A1AA", margin: "0", whiteSpace: "nowrap" }}>{"Stop no-shows."}</p></div>
+<span style={{ background: "#D4FF3F", color: "#0A0A0B", borderRadius: "999px", padding: "6px 12px", fontSize: "12px", fontWeight: "600", whiteSpace: "nowrap", flex: "none", textAlign: "center", lineHeight: "1.3" }}>{"Reminders & payments"}</span></div>
 {" "}
 <div className="plan-price" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "56px", fontWeight: "600", letterSpacing: "-.03em" }}>{"€249"}
 <span style={{ fontFamily: "Inter,sans-serif", fontSize: "16px", color: "#8B8B93", fontWeight: "400" }}>{" / month incl. VAT"}</span></div>
