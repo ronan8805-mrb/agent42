@@ -17,11 +17,11 @@ function Industries() {
           call rules that suit your work. Tap your sector to find yours.
         </p>
 
-        <div className="mt-10 grid gap-3 sm:mt-12 lg:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-3 sm:mt-12 lg:grid-cols-2">
           {TRADE_GROUPS.map((g) => (
             <details
               key={g.name}
-              className="group/g rounded-2xl border border-[#232328] bg-[#121214] open:border-[#3F3F46] lg:open:col-span-2"
+              className="group/g min-w-0 rounded-2xl border border-[#232328] bg-[#121214] open:border-[#3F3F46] lg:open:col-span-2"
             >
               <summary className="flex cursor-pointer list-none items-center gap-4 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
                 <img src={g.trades[0].image} alt="" className="size-14 shrink-0 rounded-xl object-cover" loading="lazy" />

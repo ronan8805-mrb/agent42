@@ -25,15 +25,7 @@ const ACT: Record<string, string> = {
   order: "Take the order",
 };
 
-const IMAGE: Record<string, string> = {
-  salon: "salon", barber: "salon", beauty: "salon", massage: "alcove", groomer: "salon", gym: "alcove",
-  garage: "trades", tyres: "trades", cvrt: "warehouse", plumber: "trades", electric: "trades", lock: "trades",
-  taxi: "city-dusk", driving: "city-dusk", steel: "warehouse", carpenter: "trades",
-  dental: "clinic", gp: "clinic", physio: "clinic", vet: "clinic",
-  resto: "restaurant", takeaway: "restaurant", hotel: "hotel",
-  solicitor: "office", accountant: "office", property: "property", clean: "alcove", laundry: "alcove", courier: "warehouse",
-  optician: "clinic", chiro: "clinic", podiatry: "clinic", counsel: "office", aesthetics: "salon", pharmacy: "clinic", homecare: "clinic", nursing: "clinic", hearing: "clinic", therapy: "clinic", clinic: "clinic", tattoo: "salon", lashes: "salon", pest: "trades", boiler: "trades", solar: "trades", repair: "trades", carpet: "alcove", chimney: "trades", security: "trades", landscaper: "trades", painter: "trades", roofer: "trades", builder: "trades", scaffold: "warehouse", architect: "office", cardealer: "city-dusk", valeting: "city-dusk", carhire: "city-dusk", removals: "warehouse", skips: "warehouse", coach: "city-dusk", bikes: "city-dusk", parking: "city-dusk", kennels: "salon", petsitter: "salon", venue: "hotel", golf: "hotel", florist: "alcove", pub: "restaurant", caterer: "restaurant", holiday: "hotel", tours: "city-dusk", photo: "alcove", eventhire: "warehouse", recruit: "office", broker: "office", finance: "office", it: "office", storage: "warehouse", funeral: "office", creche: "alcove", tutor: "alcove", print: "warehouse", propmgmt: "property", agri: "warehouse", farmmach: "warehouse",
-};
+// Each trade has its own photo in public/images/trades/<id>.jpg (made on the RTX 5090 with Z-Image Turbo).
 
 // Who calls each trade, in the words the trade uses (default: customers).
 const CALLERS: Record<string, string> = {
@@ -84,7 +76,7 @@ export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map(
     id: t.id,
     label: t.l,
     group: GROUP[t.id] ?? t.g,
-    image: `/images/${IMAGE[t.id] ?? "handset"}.jpg`,
+    image: `/images/trades/${t.id}.jpg`,
     safety: t.n,
     questions: t.q.map((x) => x[0]),
     prices: t.c.map(([title, items]) => ({ title, items })),
