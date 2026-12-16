@@ -10,7 +10,9 @@
 //   { "action": "attach", "business_id": "…", "number": "041 123 4567" }  attach a number already in the Twilio account
 //   { "action": "buy", "business_id": "…" }                              buy a new local number and attach it
 //   { "action": "process_pending" }                                      give every waiting account a number:
-//                                                                          its own old one, else a spare, else a new one
+//                                                                          its own old one, else one from stock, else a spare, else a new one
+//   { "action": "stock", "count": 25 }                                   buy numbers ahead of time into number_stock
+//   { "action": "stock_status" }                                         how many ready numbers are in stock
 //
 // pg_cron runs process_pending every minute (ansr-assign-numbers) with the x-ansr-cron token
 // from Vault, when admin_settings.auto_assign_numbers is on. Trials are queued too.
@@ -183,12 +185,73 @@ async function assignNumber(businessId: string) {
     .eq("business_id", businessId).eq("active", false).not("twilio_sid", "is", null)
     .order("released_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
   if (own) return await reuse(businessId, own);
+  const stocked = await takeFromStock();
+  if (stocked) {
+    try {
+      return await reuse(businessId, stocked);
+    } catch (e) {
+      // Couldn't attach it: put it back in stock so it isn't lost.
+      await db.from("number_stock").insert({ ...stocked, area_code: areaOf(stocked.e164) });
+      throw e;
+    }
+  }
   const twoDaysAgo = new Date(Date.now() - 2 * 86400_000).toISOString();
   const { data: spare } = await db.from("phone_numbers").select("e164, twilio_sid")
     .eq("active", false).not("twilio_sid", "is", null).lt("released_at", twoDaysAgo)
     .order("released_at", { ascending: true }).limit(1).maybeSingle();
   if (spare) return await reuse(businessId, spare);
   return await buyNew(businessId);
+}
+
+/** Takes the oldest ready number out of stock. Deleting the row is the claim, so two
+ *  sign-ups at the same moment never get the same number. */
+async function takeFromStock(): Promise<{ e164: string; twilio_sid: string } | null> {
+  for (let i = 0; i < 3; i++) {
+    const { data: row } = await db.from("number_stock").select("id, e164, twilio_sid").order("bought_at").limit(1).maybeSingle();
+    if (!row) return null;
+    const { data: gone } = await db.from("number_stock").delete().eq("id", row.id).select("id");
+    if (gone?.length) return { e164: row.e164, twilio_sid: row.twilio_sid };
+  }
+  return null;
+}
+
+/** Buys up to `count` local numbers into stock. Stops early if Twilio runs out in the area. */
+async function buyStock(count: number) {
+  const n = Math.max(1, Math.min(50, Math.floor(count)));
+  const { area, bundle, address } = await numberSettings();
+  const prefix = `+353${area}`;
+  const bought: string[] = [];
+  let note = "";
+  let failures = 0;
+  while (bought.length < n && failures < 5) {
+    const search = await twilio(`/AvailablePhoneNumbers/IE/Local.json?Contains=${encodeURIComponent(prefix)}&VoiceEnabled=true&PageSize=${Math.min(n - bought.length + 5, 50)}`);
+    const avail = ((search.available_phone_numbers ?? []) as { phone_number: string }[]).filter((x) => x.phone_number.startsWith(prefix));
+    if (!avail.length) {
+      note = `Twilio has no more 0${area} numbers available right now`;
+      break;
+    }
+    for (const pick of avail) {
+      if (bought.length >= n) break;
+      try {
+        const p = new URLSearchParams({ PhoneNumber: pick.phone_number });
+        routeCalls(p, "spare (in stock)");
+        if (bundle) p.set("BundleSid", bundle);
+        if (address) p.set("AddressSid", address);
+        const b = await twilio(`/IncomingPhoneNumbers.json`, { method: "POST", body: p });
+        const { error } = await db.from("number_stock").insert({ e164: b.phone_number, twilio_sid: b.sid, area_code: areaOf(b.phone_number) });
+        if (error) throw new Error(`Bought ${b.phone_number} but couldn't save it: ${error.message}`);
+        bought.push(b.phone_number);
+      } catch (e) {
+        note = e instanceof Error ? e.message : String(e);
+        failures++;
+        if (failures >= 5 || /balance|fund|insufficient/i.test(note)) break;
+      }
+    }
+    if (/balance|fund|insufficient/i.test(note)) break;
+  }
+  await db.from("admin_actions").insert({ business_id: null, action: "stock_numbers", details: { requested: n, bought, note: note || null } });
+  const { count: inStock } = await db.from("number_stock").select("id", { count: "exact", head: true });
+  return { requested: n, bought: bought.length, numbers: bought, in_stock: inStock ?? 0, note: note || null };
 }
 
 async function buyNew(businessId: string) {
@@ -220,6 +283,11 @@ Deno.serve(async (req) => {
     if (body.action === "attach") return json(await attachExisting(body.business_id, body.number));
     if (body.action === "buy") return json(await buyNew(body.business_id));
     if (body.action === "set_fallbacks") return json(await setFallbacks());
+    if (body.action === "stock") return json(await buyStock(Number(body.count ?? 0)));
+    if (body.action === "stock_status") {
+      const { count } = await db.from("number_stock").select("id", { count: "exact", head: true });
+      return json({ in_stock: count ?? 0 });
+    }
     if (body.action === "process_pending") {
       const { data: pending, error: claimErr } = await db.rpc("claim_number_requests");
       if (claimErr) throw new Error(claimErr.message);

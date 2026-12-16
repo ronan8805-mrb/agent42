@@ -358,6 +358,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
               </button>
             </div>
           </section>
+          <NumberStock busy={busy} numbersFn={numbersFn} />
           <section className={`${card} p-5`}>
             <h3 className="font-semibold">Waiting for a number</h3>
             <Table
@@ -728,6 +729,59 @@ function Shell({ children, tab, setTab, onLogout }: { children: ReactNode; tab: 
       </header>
       <main className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-7 sm:py-6">{children}</main>
     </div>
+  );
+}
+
+/** Numbers bought ahead of time, so a new free trial gets one the moment it signs up. */
+function NumberStock({ busy, numbersFn }: { busy: boolean; numbersFn: (b: Record<string, unknown>, ok: string) => Promise<any> }) {
+  const [stock, setStock] = useState<{ e164: string; bought_at: string }[] | null>(null);
+  const [count, setCount] = useState(5);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("number_stock").select("e164, bought_at").order("bought_at");
+    setStock((data as { e164: string; bought_at: string }[]) ?? []);
+  }, []);
+  useEffect(() => void load(), [load]);
+  async function buy() {
+    const n = Math.max(1, Math.min(50, Math.floor(count)));
+    const usd = (n * 1.8).toFixed(2);
+    if (!confirm(`Buy ${n} new 041 number${n === 1 ? "" : "s"} for stock?\n\nTwilio charges $1.80 a month each: $${usd} a month in total, with the first month taken from your Twilio balance now.`)) return;
+    const res = await numbersFn({ action: "stock", count: n }, `Bought numbers for stock`);
+    if (res?.note) toast.message(`Bought ${res.bought} of ${res.requested}. ${res.note}`);
+    await load();
+  }
+  return (
+    <section className={`${card} p-5`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-semibold">Ready numbers in stock</h3>
+        <span className="text-2xl font-semibold text-[#D4FF3F]">{stock ? stock.length : "…"}</span>
+      </div>
+      <p className="mt-1 text-sm text-[#A1A1AA]">
+        Bought ahead of time and waiting. A new free trial takes the oldest one instantly, before ANSR buys a new one. Each costs
+        $1.80 a month in Twilio while it waits. Callers to a number in stock hear "this number is not in service".
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <input
+          type="number"
+          min={1}
+          max={50}
+          value={count}
+          onChange={(e) => setCount(Number(e.target.value))}
+          aria-label="How many numbers to buy"
+          className="h-10 w-20 rounded-full border border-[#2A2A2F] bg-[#0A0A0B] px-3 text-sm text-[#FAFAF9]"
+        />
+        <button className={btnLime} disabled={busy} onClick={() => void buy()}>
+          Buy for stock
+        </button>
+        <span className="text-xs text-[#8B8B93]">${(Math.max(1, Math.min(50, Math.floor(count || 1))) * 1.8).toFixed(2)} a month</span>
+      </div>
+      {stock?.length ? (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {stock.map((n) => (
+            <span key={n.e164} className="rounded-full border border-[#2A2A2F] px-2.5 py-1 text-xs text-[#D4D4D8]">{fmtNum(n.e164)}</span>
+          ))}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
