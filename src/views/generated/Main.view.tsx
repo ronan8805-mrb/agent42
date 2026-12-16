@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./Main.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.ind-chip{padding:10px 16px!important;font-size:14px!important}\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n.apps{margin-top:40px!important}\n.apps>div{gap:10px!important;flex-wrap:nowrap!important}\n.app-badge{height:auto!important;width:calc(50vw - 30px)!important;max-width:170px}\n}\n@media (max-width:400px){\n.hdr{gap:8px!important}\n.hdr-actions{gap:9px!important}\n.hdr-logo{height:20px!important}\n.hdr-login{font-size:13px!important}\n.hdr-cta{padding:0 11px!important;font-size:13px!important}\n}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.ind-chip{padding:10px 16px!important;font-size:14px!important}\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n.apps{margin-top:40px!important}\n.apps>div{gap:10px!important;flex-wrap:nowrap!important}\n.app-badge{height:auto!important;width:calc(50vw - 30px)!important;max-width:170px}\n}\n@media (max-width:400px){\n.hdr{gap:8px!important}\n.hdr-actions{gap:9px!important}\n.hdr-logo{height:20px!important}\n.hdr-login{font-size:13px!important}\n.hdr-cta{padding:0 11px!important;font-size:13px!important}\n}\n.foot-grid .foot-brand img{align-self:flex-start}\n@media (max-width:640px){.foot-grid{grid-template-columns:1fr 1fr!important}.foot-brand{grid-column:1/-1}}\n";
 
 export function MainView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -383,24 +383,29 @@ export function MainView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</section>
 {" "}
-<footer style={{ borderTop: "1px solid #1F1F23", padding: "48px 0" }}>{" "}
-<div className="wrap foot" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "32px", fontSize: "14px" }}>{" "}
-<div style={{ display: "flex", flexDirection: "column", gap: "10px" }}><img src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "26px", width: "auto", display: "block" }} />
-<span style={{ color: "#8B8B93" }}>{"The AI receptionist for every call."}</span></div>
+<footer className="foot" style={{ borderTop: "1px solid #1F1F23" }}>{" "}
+<div className="wrap foot-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: "32px", paddingTop: "48px", paddingBottom: "48px" }}>{" "}
+<div className="foot-brand"><img src="/brand/ansr-logo-white.png" alt="ANSR" style={{ height: "26px", width: "auto", display: "block" }} />
+<p style={{ margin: "12px 0 0", maxWidth: "280px", fontSize: "14px", color: "#8B8B93" }}>{"The AI receptionist for every call."}</p></div>
 {" "}
-<div style={{ display: "flex", flexWrap: "wrap", gap: "20px 32px" }}>{" "}
-<a href="#product">{"Product"}</a>
-<a href="#pricing">{"Pricing"}</a>
-<a href="#industries">{"Industries"}</a>
-<a href="/about">{"About"}</a>
-<a href="/blog">{"Journal"}</a>
-<a href="/contact">{"Contact"}</a>
-<a href="/login">{"Log in"}</a>
-<a href="/signup">{"Free trial"}</a>
-<a href="/legal/privacy">{"Privacy"}</a>
-<a href="/legal/terms">{"Terms"}</a>
+<div><p style={{ margin: "0", fontSize: "12px", fontWeight: "600", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F" }}>{"Product"}</p>
+<ul style={{ listStyle: "none", margin: "12px 0 0", padding: "0", display: "grid", gap: "8px", fontSize: "14px" }}><li><a href="#how">{"How it works"}</a></li>
+<li><a href="#pricing">{"Pricing"}</a></li>
+<li><a href="/industries">{"Industries"}</a></li>
+<li><a href="/signup">{"Free trial"}</a></li></ul></div>
+{" "}
+<div><p style={{ margin: "0", fontSize: "12px", fontWeight: "600", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F" }}>{"Company"}</p>
+<ul style={{ listStyle: "none", margin: "12px 0 0", padding: "0", display: "grid", gap: "8px", fontSize: "14px" }}><li><a href="/about">{"About"}</a></li>
+<li><a href="/contact">{"Contact"}</a></li>
+<li><a href="/login">{"Log in"}</a></li></ul></div>
+{" "}
+<div><p style={{ margin: "0", fontSize: "12px", fontWeight: "600", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F" }}>{"Legal"}</p>
+<ul style={{ listStyle: "none", margin: "12px 0 0", padding: "0", display: "grid", gap: "8px", fontSize: "14px" }}><li><a href="/legal/privacy">{"Privacy"}</a></li>
+<li><a href="/legal/terms">{"Terms"}</a></li></ul></div>
 {" "}</div>
-{" "}</div>
+{" "}
+<div style={{ borderTop: "1px solid #1F1F23" }}><div className="wrap" style={{ display: "flex", justifyContent: "space-between", gap: "12px", paddingTop: "20px", paddingBottom: "20px", fontSize: "12px", color: "#6B6B73" }}><span>{"© 2026 ANSR"}</span>
+<span>{"ansrmycall.com"}</span></div></div>
 {" "}</footer>
 {" "}</div>
 {" "}

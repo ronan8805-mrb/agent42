@@ -110,10 +110,11 @@ export function HelpWidget() {
             setDone(false);
           }}
           aria-expanded={open}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D4FF3F] px-4 text-[14px] font-semibold text-[#0A0A0B] shadow-[0_8px_30px_rgba(212,255,63,.25)] hover:bg-[#E6FF85]"
+          aria-label={open ? "Close help" : "Help"}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#D4FF3F] px-3.5 text-[13px] font-semibold text-[#0A0A0B] shadow-[0_6px_20px_rgba(212,255,63,.2)] hover:bg-[#E6FF85]"
         >
-          {open ? <X className="size-4" /> : <MessageCircle className="size-4" />}
-          {open ? "Close" : "Need help?"}
+          {open ? <X className="size-3.5" /> : <MessageCircle className="size-3.5" />}
+          {open ? "Close" : "Help"}
         </button>
       </div>
     </div>

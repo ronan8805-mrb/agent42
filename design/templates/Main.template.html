@@ -48,6 +48,8 @@ a{color:#D4FF3F}a:hover{color:#E6FF85}
 .hdr-login{font-size:13px!important}
 .hdr-cta{padding:0 11px!important;font-size:13px!important}
 }
+.foot-grid .foot-brand img{align-self:flex-start}
+@media (max-width:640px){.foot-grid{grid-template-columns:1fr 1fr!important}.foot-brand{grid-column:1/-1}}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
@@ -263,13 +265,14 @@ a{color:#D4FF3F}a:hover{color:#E6FF85}
 </div>
 </section>
 
-<footer style="border-top:1px solid #1F1F23;padding:48px 0">
-<div class="wrap foot" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px;font-size:14px">
-<div style="display:flex;flex-direction:column;gap:10px"><img src="/_blob/e824f3542d7755e61baace5c82d1f1c9" alt="ANSR" style="height:26px;width:auto;display:block"><span style="color:#8B8B93">The AI receptionist for every call.</span></div>
-<div style="display:flex;flex-wrap:wrap;gap:20px 32px">
-<a href="#product">Product</a><a href="#pricing">Pricing</a><a href="#industries">Industries</a><a href="#">About</a><a href="#">Journal</a><a href="#">Contact</a><a href="Login.dc.html">Log in</a><a href="Signup.dc.html">Free trial</a><a href="#">Privacy</a><a href="#">Terms</a>
+<footer class="foot" style="border-top:1px solid #1F1F23">
+<div class="wrap foot-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;padding-top:48px;padding-bottom:48px">
+<div class="foot-brand"><img src="/_blob/e824f3542d7755e61baace5c82d1f1c9" alt="ANSR" style="height:26px;width:auto;display:block"><p style="margin:12px 0 0;max-width:280px;font-size:14px;color:#8B8B93">The AI receptionist for every call.</p></div>
+<div><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F">Product</p><ul style="list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;font-size:14px"><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="/industries">Industries</a></li><li><a href="Signup.dc.html">Free trial</a></li></ul></div>
+<div><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F">Company</p><ul style="list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;font-size:14px"><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="Login.dc.html">Log in</a></li></ul></div>
+<div><p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#D4FF3F">Legal</p><ul style="list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;font-size:14px"><li><a href="/legal/privacy">Privacy</a></li><li><a href="/legal/terms">Terms</a></li></ul></div>
 </div>
-</div>
+<div style="border-top:1px solid #1F1F23"><div class="wrap" style="display:flex;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:20px;font-size:12px;color:#6B6B73"><span>© 2026 ANSR</span><span>ansrmycall.com</span></div></div>
 </footer>
 </div>
 </x-dc>

@@ -35,6 +35,23 @@ const IMAGE: Record<string, string> = {
   optician: "clinic", chiro: "clinic", podiatry: "clinic", counsel: "office", aesthetics: "salon", pharmacy: "clinic", homecare: "clinic", nursing: "clinic", hearing: "clinic", therapy: "clinic", clinic: "clinic", tattoo: "salon", lashes: "salon", pest: "trades", boiler: "trades", solar: "trades", repair: "trades", carpet: "alcove", chimney: "trades", security: "trades", landscaper: "trades", painter: "trades", roofer: "trades", builder: "trades", scaffold: "warehouse", architect: "office", cardealer: "city-dusk", valeting: "city-dusk", carhire: "city-dusk", removals: "warehouse", skips: "warehouse", coach: "city-dusk", bikes: "city-dusk", parking: "city-dusk", kennels: "salon", petsitter: "salon", venue: "hotel", golf: "hotel", florist: "alcove", pub: "restaurant", caterer: "restaurant", holiday: "hotel", tours: "city-dusk", photo: "alcove", eventhire: "warehouse", recruit: "office", broker: "office", finance: "office", it: "office", storage: "warehouse", funeral: "office", creche: "alcove", tutor: "alcove", print: "warehouse", propmgmt: "property", agri: "warehouse", farmmach: "warehouse",
 };
 
+// Who calls each trade, in the words the trade uses (default: customers).
+const CALLERS: Record<string, string> = {
+  salon: "clients", barber: "clients", beauty: "clients", massage: "clients", gym: "members", tattoo: "clients", lashes: "clients",
+  dental: "patients", gp: "patients", physio: "patients", optician: "patients", chiro: "patients", podiatry: "patients",
+  counsel: "clients", aesthetics: "clients", pharmacy: "customers", homecare: "families", nursing: "families", hearing: "patients",
+  therapy: "parents", clinic: "patients", vet: "pet owners", groomer: "dog owners", kennels: "pet owners", petsitter: "pet owners",
+  resto: "diners", hotel: "guests", holiday: "guests", venue: "couples and event planners", golf: "members and visitors",
+  solicitor: "clients", accountant: "clients", architect: "clients", recruit: "employers and candidates", broker: "clients",
+  finance: "clients", it: "clients", funeral: "families", creche: "parents", tutor: "parents and students", propmgmt: "tenants and landlords",
+  property: "buyers, sellers and tenants", steel: "contractors and clients", agri: "farmers", farmmach: "farmers", driving: "learners",
+  cvrt: "hauliers", coach: "groups", photo: "couples and clients",
+};
+// Labels that already name a place ("Dental clinic") read better without "business".
+const PLACE = /\b(clinic|practice|school|shop|centre|agency|home|club|venue|salon|restaurant|takeaway|pub|pharmacy|dealership|hotel|kennels|parking)\b/i;
+// Vets sit with the other animal businesses rather than with human health.
+const GROUP: Record<string, string> = { vet: "Pets" };
+
 export type TradePage = {
   id: string;
   label: string;
@@ -47,6 +64,10 @@ export type TradePage = {
   details: string[];
   topCalls: string[];
   tip?: string;
+  /** "pet owners", "patients", "customers"... */
+  callers: string;
+  /** "your vet business", "your dental clinic" */
+  place: string;
 };
 
 export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map((t) => {
@@ -54,7 +75,7 @@ export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map(
   return {
     id: t.id,
     label: t.l,
-    group: t.g,
+    group: GROUP[t.id] ?? t.g,
     image: `/images/${IMAGE[t.id] ?? "handset"}.jpg`,
     safety: t.n,
     questions: t.q.map((x) => x[0]),
@@ -63,6 +84,11 @@ export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map(
     details: t.d.map((x) => x[0]),
     topCalls: (ins?.top ?? []).map((x) => x[0]),
     tip: ins?.tips?.[0]?.[1],
+    callers: CALLERS[t.id] ?? "customers",
+    place: (() => {
+      const lower = t.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
+      return PLACE.test(t.l) ? `your ${lower}` : `your ${lower} business`;
+    })(),
   };
 });
 
