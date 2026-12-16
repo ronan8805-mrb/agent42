@@ -63,7 +63,7 @@ export function SignupView(props: Record<string, unknown>) {
 {" "}</label>
 {" "}
 <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "14px", color: "#A1A1AA" }}>{"Create a password "}
-<input type="password" autoComplete="new-password" value={V.fPw} onChange={V.setPw} placeholder="At least 8 characters" style={{ minHeight: "48px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "12px", padding: "0 14px", color: "#FAFAF9", fontSize: "16px" }} />
+<input type="password" autoComplete="new-password" value={V.fPw} onChange={V.setPw} placeholder="8+ characters with letters and a number" style={{ minHeight: "48px", background: "#121214", border: "1px solid #2A2A2F", borderRadius: "12px", padding: "0 14px", color: "#FAFAF9", fontSize: "16px" }} />
 {" "}</label>
 {" "}
 <label style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "14px", color: "#A1A1AA", lineHeight: "1.5" }}><input type="checkbox" checked={V.fAgree} onChange={V.setAgree} style={{ width: "20px", height: "20px", marginTop: "1px", accentColor: "#D4FF3F" }} />

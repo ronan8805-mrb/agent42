@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/field";
 import { supabase } from "@/lib/supabase";
-import { loadSupabaseAccount } from "@/lib/ansr/supabase-account";
+import { loadSupabaseAccount, passwordProblem } from "@/lib/ansr/supabase-account";
 
 export const Route = createFileRoute("/reset-password")({ component: ResetPassword });
 
@@ -82,12 +82,13 @@ function ResetPassword() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (pw.length < 8) return toast.error("Use at least 8 characters.");
+    if (!/[a-z]/i.test(pw) || !/[0-9]/.test(pw)) return toast.error("Use letters and at least one number.");
     if (pw !== pw2) return toast.error("The two passwords don't match.");
     setStage("saving");
     const { data, error } = await supabase.auth.updateUser({ password: pw });
     if (error) {
       setStage("ready");
-      toast.error(/same/i.test(error.message) ? "That's your current password. Pick a new one." : error.message);
+      toast.error(/same/i.test(error.message) ? "That's your current password. Pick a new one." : passwordProblem(error.message));
       return;
     }
     await loadSupabaseAccount();
@@ -121,7 +122,7 @@ function ResetPassword() {
           </div>
         ) : (
           <form onSubmit={save} className="mt-8 space-y-4">
-            <Field id="pw" label="New password" hint="At least 8 characters.">
+            <Field id="pw" label="New password" hint="At least 8 characters, with letters and a number.">
               <Input id="pw" type="password" autoComplete="new-password" required minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} />
             </Field>
             <Field id="pw2" label="Type it again">

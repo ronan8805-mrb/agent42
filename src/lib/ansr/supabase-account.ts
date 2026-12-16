@@ -75,7 +75,14 @@ function friendly(msg: string) {
   if (/invalid login credentials/i.test(msg)) return "That email and password don't match an account.";
   if (/email not confirmed/i.test(msg)) return "Confirm your email first: we sent you a link when you signed up.";
   if (/already registered/i.test(msg)) return "That email already has an account. Log in instead.";
-  if (/password/i.test(msg) && /at least/i.test(msg)) return "Your password needs to be longer.";
+  return passwordProblem(msg);
+}
+
+/** Supabase's password rules (8+ characters, letters and a number, not in a known data breach), in plain words. */
+export function passwordProblem(msg: string) {
+  if (/weak|easy to guess|pwned|leaked/i.test(msg)) return "That password has shown up in a data breach elsewhere, so it isn't safe. Pick a different one.";
+  if (/at least one character of each|should contain/i.test(msg)) return "Your password needs letters and at least one number.";
+  if (/password/i.test(msg) && /at least/i.test(msg)) return "Your password needs at least 8 characters.";
   return msg;
 }
 

@@ -581,6 +581,7 @@ class LiveSignup extends SignupLogic {
         else if (!(s.biz || "").trim()) err = "Enter your business name.";
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = "Enter a valid work email.";
         else if (s.fPw.length < 8) err = "Your password needs at least 8 characters.";
+        else if (!/[a-z]/i.test(s.fPw) || !/[0-9]/.test(s.fPw)) err = "Your password needs letters and at least one number.";
         else if (!s.fAgree) err = "Tick the box to agree to the terms and privacy policy.";
         if (err) return this.setState({ err1: err });
         this.setState({ err1: "", step: 2 });
