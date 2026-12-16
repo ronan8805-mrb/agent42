@@ -251,6 +251,30 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
     case "trial_expired":
       return {
         push: { title: `⌛ Trial ended unpaid: ${biz}`, body: `Used ${n.details.used ?? 0} minutes${who ? ` · ${who}` : ""}. Worth a follow-up call.`, url: "/admin" },
+        ownerPush: { title: "⛔ Your free trial has ended", body: "ANSR is no longer answering your calls. Pick a plan to switch your number back on.", url: "/app/billing" },
+        owner: {
+          subject: "Your ANSR free trial has ended: pick a plan to keep answering calls",
+          text: lines(
+            `Hi${b?.ownerName ? ` ${b.ownerName.split(" ")[0]}` : ""},`,
+            "",
+            "Your free ANSR trial has ended, so ANSR has stopped answering calls to your number.",
+            "",
+            "Pick a plan and everything switches straight back on: your number, your setup, your calls and bookings are all saved.",
+            "",
+            "Starter €99 a month: 100 minutes. Messages, quotes and an email summary of every call.",
+            "Pro €149 a month: 250 minutes. Everything from your trial: bookings, recordings, dashboard and statistics.",
+            "Elite €249 a month: 400 minutes plus 100 reminder minutes. Reminder calls and card payments on calls.",
+            "",
+            "Prices include VAT. No contract, cancel any time.",
+            "",
+            "Pick your plan here:",
+            "https://ansrmycall.com/app/billing",
+            "",
+            "Questions? Just reply to this email.",
+            "",
+            "ANSR",
+          ),
+        },
       };
     case "ai_down":
       return {
@@ -314,7 +338,7 @@ export async function sendNotifications(deps: {
           await mail({ to: config.adminEmails, subject: a.email.subject, text: a.email.text, replyTo: a.email.replyTo, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:14px;white-space:pre-wrap">${a.email.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });
         }
         if (mail && a.owner && brief?.ownerEmail) {
-          await mail({ to: [brief.ownerEmail], subject: a.owner.subject, text: a.owner.text, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:15px;white-space:pre-wrap">${a.owner.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });
+          await mail({ to: [brief.ownerEmail], subject: a.owner.subject, text: a.owner.text, replyTo: config.supportEmail, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:15px;white-space:pre-wrap">${a.owner.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });
         }
       }
       await store.markNotification(n.id, { sent: true });

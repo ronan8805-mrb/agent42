@@ -1,5 +1,7 @@
 // The free trial shows the Pro experience for 24 hours or 60 minutes of calls, whichever
 // comes first. After that the account is locked until the customer picks a paid plan.
+import { UpdatesBell } from "@/components/app/updates-bell";
+import { TrialEndedBar } from "@/components/app/trial-banner";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -68,16 +70,21 @@ export function TrialLocked({ user }: { user: User }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="flex h-16 items-center justify-between px-4 sm:px-6">
-        <Logo to="/" />
+        <div className="flex items-center gap-3">
+          <Logo to="/" />
+          {user.trialBlocked ? null : <UpdatesBell />}
+        </div>
         <button type="button" className="text-sm text-muted hover:text-foreground" onClick={() => logout()}>
           Log out
         </button>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-        <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">
-          {user.trialBlocked ? "You've already had your free trial" : "Your free trial has ended"}
-        </p>
-        <h1 className="mt-3 text-3xl font-medium tracking-tight">Pick a plan to unlock {user.company || "your account"}</h1>
+        {user.trialBlocked ? (
+          <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">You've already had your free trial</p>
+        ) : (
+          <TrialEndedBar compact href="#plans" />
+        )}
+        <h1 className="mt-6 text-3xl font-medium tracking-tight">Pick a plan to unlock {user.company || "your account"}</h1>
         {user.trialBlocked ? (
           <p className="mt-2 max-w-2xl text-sm text-muted">
             Each business gets one free trial, and this email or mobile number has had one already. Pick a plan below and ANSR
@@ -93,7 +100,7 @@ export function TrialLocked({ user }: { user: User }) {
           switches straight back on when you choose. Your plan starts with its full minutes: unused trial minutes don't carry over.
           Prices include VAT. No contract, cancel any time.
         </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div id="plans" className="mt-8 grid scroll-mt-6 gap-4 md:grid-cols-3">
           {CARDS.map(({ key, blurb }) => {
             const p = PLANS[key];
             const mins = p.outIncluded

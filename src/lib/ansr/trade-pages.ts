@@ -49,6 +49,14 @@ const CALLERS: Record<string, string> = {
 };
 // Labels that already name a place ("Dental clinic") read better without "business".
 const PLACE = /\b(clinic|practice|school|shop|centre|agency|home|club|venue|salon|restaurant|takeaway|pub|pharmacy|dealership|hotel|kennels|parking)\b/i;
+// Trades whose own word for the business isn't "<label> business".
+const PLACE_NAME: Record<string, string> = {
+  vet: "your vet practice", solicitor: "your law firm", accountant: "your accountancy practice", architect: "your practice",
+  counsel: "your practice", physio: "your clinic", chiro: "your clinic", podiatry: "your clinic", optician: "your practice",
+  dental: "your dental practice", tutor: "your school", homecare: "your care service", funeral: "your funeral home",
+  creche: "your crèche", broker: "your brokerage", finance: "your advice practice", recruit: "your agency",
+  therapy: "your practice", hearing: "your hearing clinic", it: "your IT business", groomer: "your grooming salon",
+};
 // Vets sit with the other animal businesses rather than with human health.
 const GROUP: Record<string, string> = { vet: "Pets" };
 
@@ -85,7 +93,7 @@ export const TRADE_PAGES: TradePage[] = RAW.filter((t) => t.id !== "other").map(
     topCalls: (ins?.top ?? []).map((x) => x[0]),
     tip: ins?.tips?.[0]?.[1],
     callers: CALLERS[t.id] ?? "customers",
-    place: (() => {
+    place: PLACE_NAME[t.id] ?? (() => {
       const lower = t.l.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
       return PLACE.test(t.l) ? `your ${lower}` : `your ${lower} business`;
     })(),

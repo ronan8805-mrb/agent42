@@ -258,7 +258,7 @@ test("business alerts go to the business's phones; staff-only ones don't", async
   await sendNotifications({ store, config: testConfig(0, "ws://x"), log: () => {}, mail: async (m: any) => { mails.push(m); }, push: async (s: any, p: any) => { pushed.push({ to: s.endpoint.split("/").pop(), title: p.title }); } });
   const owner = pushed.filter((p) => p.to === "owner").map((p) => p.title);
   const staff = pushed.filter((p) => p.to === "staff").map((p) => p.title);
-  assert.deepEqual(owner, ["⚠️ Credit low: €4.80 left", "💶 Payment received: €50.00"]);
+  assert.deepEqual(owner, ["⚠️ Credit low: €4.80 left", "💶 Payment received: €50.00", "⛔ Your free trial has ended"]);
   assert.deepEqual(staff, ["💶 Card payment: Fr workz €50.00", "✉️ New enquiry: Joe, Joe's Garage", "⌛ Trial ended unpaid: Fr workz"]);
   assert.ok(mails.some((m) => m.to[0] === "f@example.com" && /credit is low/.test(m.subject)));
 });

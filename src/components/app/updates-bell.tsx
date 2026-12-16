@@ -9,6 +9,7 @@ import { useAppStore, useSessionUser } from "@/lib/store";
 import { pushState, type PushState } from "@/lib/ansr/push";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { useSupportUnread } from "@/components/support/use-unread";
+import { useTrialOver } from "@/components/app/trial-lock";
 import { Link } from "@tanstack/react-router";
 
 /* ---------------- News: add new items at the top ---------------- */
@@ -171,9 +172,10 @@ export function UpdatesBell() {
 
   const realBiz = st.user?.source === "supabase" && !st.user?.staffView ? st.user?.businessId : null;
   const replies = useSupportUnread(realBiz);
+  const trialOver = useTrialOver(st.user);
   if (!st.user) return null;
   const { pending, unseenNews, done, device, push } = st;
-  const count = pending.length + unseenNews.length + replies + (st.suggestTopup ? 1 : 0);
+  const count = pending.length + unseenNews.length + replies + (st.suggestTopup ? 1 : 0) + (trialOver ? 1 : 0);
 
   function close() {
     setOpen(false);
@@ -222,18 +224,20 @@ export function UpdatesBell() {
       <style>{`
         @keyframes ansrGlow{0%,100%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}50%{box-shadow:0 0 0 7px rgba(212,255,63,0)}}
         .ansr-glow{animation:ansrGlow 1.8s ease-in-out infinite;border-color:#D4FF3F!important;color:#D4FF3F}
-        @media (prefers-reduced-motion:reduce){.ansr-glow{animation:none}}
+        @keyframes ansrGlowRed{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+        .ansr-glow-red{animation:ansrGlowRed 1.4s ease-in-out infinite;border-color:#EF4444!important;color:#EF4444}
+        @media (prefers-reduced-motion:reduce){.ansr-glow,.ansr-glow-red{animation:none}}
       `}</style>
       <button
         type="button"
         onClick={toggleOpen}
-        className={`relative grid size-9 place-items-center rounded-full border border-[#3F3F46] text-[#FAFAF9] ${count ? "ansr-glow" : ""}`}
+        className={`relative grid size-9 place-items-center rounded-full border border-[#3F3F46] text-[#FAFAF9] ${trialOver ? "ansr-glow-red" : count ? "ansr-glow" : ""}`}
         aria-label={count ? `Updates and setup: ${count} new` : "Updates and setup"}
         aria-expanded={open}
       >
         <Bell className="size-4" />
         {count ? (
-          <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[#D4FF3F] px-1 text-[10px] font-bold text-[#0A0A0B]">
+          <span className={`absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold ${trialOver ? "bg-[#EF4444] text-white" : "bg-[#D4FF3F] text-[#0A0A0B]"}`}>
             {count}
           </span>
         ) : null}
@@ -253,6 +257,22 @@ export function UpdatesBell() {
                 <X className="size-4" />
               </button>
             </div>
+
+            {trialOver ? (
+              <Link
+                to="/app/billing"
+                onClick={close}
+                role="alert"
+                className="mt-3 flex items-center gap-3 rounded-xl border-2 border-[#EF4444] bg-[#2A0F0F] px-3.5 py-3 text-[#FAFAF9] no-underline"
+              >
+                <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-[#EF4444] text-[18px] font-extrabold text-white">!</span>
+                <span className="flex-1">
+                  <span className="block text-[14px] font-semibold">Free trial ended: ANSR isn't answering your calls</span>
+                  <span className="block text-[12px] text-[#FCA5A5]">Pick a plan to switch your number back on. Tap here.</span>
+                </span>
+                <span className="rounded-full bg-[#EF4444] px-2 py-0.5 text-[10px] font-bold text-white">URGENT</span>
+              </Link>
+            ) : null}
 
             {replies ? (
               <Link

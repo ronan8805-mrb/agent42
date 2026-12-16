@@ -19,8 +19,6 @@ const eyebrow = "text-[13px] font-semibold tracking-[0.1em] text-[#D4FF3F] upper
 
 function Industry() {
   const t = Route.useLoaderData();
-  // Lower-case the label but keep acronyms like CVRT or GP as they are.
-  const lower = t.label.replace(/\b\w+\b/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
   const others = TRADE_PAGES.filter((x) => x.group === t.group && x.id !== t.id);
 
   return (
@@ -41,8 +39,8 @@ function Industry() {
               Every call to {t.place}, answered.
             </h1>
             <p className="mt-4 max-w-xl text-base text-[#A1A1AA] sm:text-lg">
-              ANSR answers 24/7 in 25 languages, set up for {lower}: it knows your prices, answers what {t.callers} ask,
-              books them in and sends anything urgent straight to your phone and dashboard.
+              ANSR answers 24/7 in 25 languages. It knows your prices, answers what {t.callers} ask, books them in and
+              sends anything urgent straight to your phone and dashboard.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
