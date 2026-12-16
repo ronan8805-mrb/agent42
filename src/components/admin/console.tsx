@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { toast } from "sonner";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { AdminSetupCalls, SetupCallsBell, useSetupCalls } from "@/components/admin/setup-calls";
+import { AdminDemoLine, useDemoLine } from "@/components/admin/demo-line";
 import { supabase } from "@/lib/supabase";
 import { setStaffView } from "@/lib/ansr/supabase-account";
 import { TRADES } from "@/lib/ansr/trade-list";
@@ -50,6 +51,7 @@ const fmtNum = (e164: string) => prettyPhone(e164);
 const TABS = [
   ["accounts", "Accounts"],
   ["setup", "Setup calls"],
+  ["demo", "Ring our AI"],
   ["support", "Support"],
   ["enquiries", "Enquiries"],
   ["numbers", "Numbers"],
@@ -123,6 +125,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
 
   usePresence(isStaff === true);
   const setupCalls = useSetupCalls(isStaff === true);
+  const demoLine = useDemoLine(isStaff === true);
   useEffect(() => {
     if (!isStaff) return;
     const poll = () => {
@@ -272,7 +275,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       tab={tab}
       setTab={setTab}
       onLogout={onLogout}
-      badges={{ setup: setupCalls.waiting }}
+      badges={{ setup: setupCalls.waiting, demo: tab === "demo" ? 0 : demoLine.fresh }}
       bell={<SetupCallsBell unseen={setupCalls.unseen} onOpen={() => setTab("setup")} />}
     >
       <div className="flex items-center justify-between gap-3">
@@ -482,7 +485,17 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       {tab === "setup" ? (
         <AdminSetupCalls rows={setupCalls.rows} reload={setupCalls.reload} businesses={data.businesses} members={data.members} profiles={data.profiles} />
       ) : null}
-      {tab === "support" ? <AdminSupport nameOf={nameOf} ownerOf={ownerOf} /> : null}
+      {tab === "demo" ? (
+        <AdminDemoLine
+          calls={demoLine.calls}
+          markSeen={demoLine.markSeen}
+          setupCalls={setupCalls.rows}
+          businesses={data.businesses}
+          members={data.members}
+          profiles={data.profiles}
+        />
+      ) : null}
+            {tab === "support" ? <AdminSupport nameOf={nameOf} ownerOf={ownerOf} /> : null}
       {tab === "enquiries" ? <AdminEnquiries /> : null}
 
       {tab === "activity" ? (
