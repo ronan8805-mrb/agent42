@@ -545,7 +545,7 @@ function AccountRow({
       </button>
 
       {open ? (
-        <div className="mt-4 grid gap-4 rounded-2xl border border-[#232328] bg-[#0A0A0B] p-4 lg:grid-cols-3">
+        <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 rounded-2xl border border-[#232328] bg-[#0A0A0B] p-4 lg:grid-cols-3">
           <Panel title="Account">
             <Info k="Owner" v={owner?.full_name ?? "—"} />
             <Info k="Email" v={owner?.email ?? "—"} />
@@ -733,7 +733,7 @@ function Shell({ children, tab, setTab, onLogout }: { children: ReactNode; tab: 
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <p className="text-xs font-semibold tracking-[0.08em] text-[#8B8B93] uppercase">{title}</p>
       {children}
     </div>
@@ -741,9 +741,9 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 }
 function Info({ k, v }: { k: string; v: string }) {
   return (
-    <p className="flex justify-between gap-3 text-sm">
-      <span className="text-[#8B8B93]">{k}</span>
-      <span className="truncate text-right">{v}</span>
+    <p className="flex min-w-0 justify-between gap-3 text-sm">
+      <span className="shrink-0 text-[#8B8B93]">{k}</span>
+      <span className="min-w-0 text-right [overflow-wrap:anywhere]">{v}</span>
     </p>
   );
 }
@@ -777,7 +777,25 @@ function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange:
 function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; empty: string }) {
   if (!rows.length) return <p className="py-8 text-center text-sm text-[#8B8B93]">{empty}</p>;
   return (
-    <div className="mt-3 overflow-x-auto">
+    <>
+      {/* Phones: one card per row, label beside each value, so nothing scrolls sideways. */}
+      <ul className="mt-3 flex flex-col gap-2 md:hidden">
+        {rows.map((r, i) =>
+          r.length === 1 && head.length > 1 ? (
+            <li key={i} className="min-w-0 rounded-xl bg-[#0E0E10] px-3 py-3 text-sm [overflow-wrap:anywhere]">{r[0]}</li>
+          ) : (
+            <li key={i} className="min-w-0 rounded-xl border border-[#1F1F23] bg-[#0E0E10] px-3 py-2.5 text-sm">
+              {r.map((c, j) => (
+                <div key={j} className="flex min-w-0 items-start justify-between gap-3 py-1">
+                  <span className="shrink-0 text-xs tracking-[0.06em] text-[#8B8B93] uppercase">{head[j]}</span>
+                  <span className="min-w-0 text-right [overflow-wrap:anywhere]">{c}</span>
+                </div>
+              ))}
+            </li>
+          ),
+        )}
+      </ul>
+    <div className="mt-3 hidden overflow-x-auto md:block">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead>
           <tr className="border-b border-[#232328] text-xs tracking-[0.06em] text-[#8B8B93] uppercase">
@@ -801,6 +819,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; emp
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

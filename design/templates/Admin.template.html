@@ -17,6 +17,14 @@ button:focus-visible,a:focus-visible,select:focus{outline:2px solid #D4FF3F;outl
 .tab{color:#A1A1AA;text-decoration:none}.tab:hover{color:#FAFAF9}
 .crow:hover{background:#151518}
 .chiprow{scrollbar-width:thin;scrollbar-color:#3F3F46 transparent}.chiprow::-webkit-scrollbar{height:6px}.chiprow::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:6px}
+@media (max-width:760px){
+.chiprow{flex-wrap:wrap!important;white-space:normal!important;gap:6px 18px!important;overflow:visible!important}
+[style*="grid-template-columns"]:not([style*="auto-fit"]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+[style*="grid-template-columns"][style*="uppercase"]{display:none!important}
+[style*="grid-template-columns"]:not([style*="auto-fit"])>*{min-width:0;overflow-wrap:anywhere}
+[style*="min-width:7"],[style*="min-width:9"],[style*="min-width:1"],[style*="min-width: 7"],[style*="min-width: 9"],[style*="min-width: 1"]{min-width:0!important}
+label,select{max-width:100%}
+}
 </style>
 </helmet>
 <div style="background:#0A0A0B;color:#FAFAF9;font-family:Inter,system-ui,sans-serif;min-height:100vh">
