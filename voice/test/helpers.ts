@@ -15,6 +15,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
   const queued: { kind: string; business_id: string | null; details: Record<string, unknown> }[] = [];
   let firstCallClaimed = false;
   const setupCalls: any[] = [];
+  const marked: any[] = [];
   const websites = new Map<string, WebsiteRow>();
   const id = () => crypto.randomUUID(); // unique across tests, like real database ids
   const store: Store = {
@@ -52,7 +53,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async recordingCall() { return null; },
     async ownerEmails() { return ["owner@example.com"]; },
     async pendingNotifications() { return []; },
-    async markNotification() {},
+    async markNotification(id: string, r: any) { marked.push({ id, ...r }); },
     async businessBrief() { return null; },
     async staffContacts() { return { subs: [] }; },
     async deletePushSubscription() {},
@@ -64,7 +65,7 @@ export function memoryStore(ctx: Context, opts: { answering?: "full" | "messages
     async claimFirstCall(_businessId: string) { if (firstCallClaimed) return null; firstCallClaimed = true; return { plan: ctx.business.plan ?? "trial", trialEndsAt: null }; },
     async pushKeys() { return null; },
   };
-  return { store, calls, bookings, payments, reminders, billed, websites, memberSubs, queued, enquiryReplies, setupCalls };
+  return { store, calls, bookings, payments, reminders, billed, websites, memberSubs, queued, enquiryReplies, setupCalls, marked };
 }
 
 export function fakePhone() {

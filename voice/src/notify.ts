@@ -436,6 +436,8 @@ export async function sendNotifications(deps: {
     try {
       const brief = n.business_id ? await store.businessBrief(n.business_id) : null;
       const a = alertFor(n, brief);
+      // The staff alert's words also go in master control's bell.
+      const staffWords = a?.push ? { title: a.push.title, body: a.push.body, url: a.push.url } : null;
       if (a) {
         if (push && a.push) await pushToAll(staff.subs, a.push, push, store, log, dead);
         if (push && a.ownerPush && n.business_id) {
@@ -448,7 +450,7 @@ export async function sendNotifications(deps: {
           await mail({ to: [brief.ownerEmail], subject: a.owner.subject, text: a.owner.text, replyTo: config.supportEmail, html: `<pre style="font-family:Inter,Arial,sans-serif;font-size:15px;white-space:pre-wrap">${a.owner.text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)}</pre>` });
         }
       }
-      await store.markNotification(n.id, { sent: true });
+      await store.markNotification(n.id, { sent: true, staff: staffWords });
       sent++;
     } catch (e) {
       log("notification failed", n.kind, (e as Error).message);

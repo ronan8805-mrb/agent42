@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { PhoneAlerts } from "@/components/phone-alerts";
-import { AdminSetupCalls, SetupCallsBell, useSetupCalls } from "@/components/admin/setup-calls";
+import { AdminSetupCalls, useSetupCalls } from "@/components/admin/setup-calls";
+import { AdminBell, tabForKind, useAdminNotes } from "@/components/admin/admin-bell";
 import { AdminDemoLine, useDemoLine } from "@/components/admin/demo-line";
 import { supabase } from "@/lib/supabase";
 import { setStaffView } from "@/lib/ansr/supabase-account";
@@ -126,6 +127,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
   usePresence(isStaff === true);
   const setupCalls = useSetupCalls(isStaff === true);
   const demoLine = useDemoLine(isStaff === true);
+  const adminNotes = useAdminNotes(isStaff === true);
   useEffect(() => {
     if (!isStaff) return;
     const poll = () => {
@@ -276,7 +278,16 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       setTab={setTab}
       onLogout={onLogout}
       badges={{ setup: setupCalls.waiting, demo: tab === "demo" ? 0 : demoLine.fresh }}
-      bell={<SetupCallsBell unseen={setupCalls.unseen} onOpen={() => setTab("setup")} />}
+      bell={
+        <AdminBell
+          {...adminNotes}
+          onPick={(n) => {
+            const t = tabForKind(n.kind) as Tab;
+            setTab(t);
+            if (t === "accounts" && n.business_id) setOpen(n.business_id);
+          }}
+        />
+      }
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">

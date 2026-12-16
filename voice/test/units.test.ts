@@ -178,9 +178,10 @@ test("staff alerts: new trial and number problems push to staff phones and email
     { id: "old", kind: "trial_started", business_id: "b1", details: {}, created_at: new Date(Date.now() - 2 * 86400_000).toISOString(), attempts: 0 },
   ];
   const marked: string[] = [];
+  const words: Record<string, any> = {};
   const store = {
     async pendingNotifications() { return queue; },
-    async markNotification(id: string, r: any) { if (r.sent) marked.push(id); },
+    async markNotification(id: string, r: any) { if (r.sent) { marked.push(id); words[id] = r.staff; } },
     async businessBrief() { return { name: "Mr Bubbles Express", trade: "laundry", plan: "trial", ownerName: "Ronan Buckley", ownerEmail: "ronan@example.com", ownerMobile: "087 123 4567", number: null }; },
     async staffContacts() { return { subs: [{ endpoint: "https://push/1", p256dh: "k", auth: "a" }, { endpoint: "https://push/gone", p256dh: "k", auth: "a" }] }; },
     async deletePushSubscription(e: string) { deleted.push(e); },
@@ -193,6 +194,8 @@ test("staff alerts: new trial and number problems push to staff phones and email
   const n = await sendNotifications({ store, config: testConfig(0, "ws://x"), log: () => {}, mail: async (m: any) => { mails.push(m); }, push });
   assert.equal(n, 3);
   assert.deepEqual(marked.sort(), ["n1", "n2", "n3", "old"]);
+  // The staff alert's words are kept for master control's bell.
+  assert.deepEqual(words.n1, { title: "🆕 New trial: Mr Bubbles Express", body: pushed[0].body, url: "/admin" });
   assert.equal(pushed[0].title, "🆕 New trial: Mr Bubbles Express");
   assert.match(pushed[0].body, /Laundry/);
   assert.match(pushed[1].title, /^⚠️ Number problem/);

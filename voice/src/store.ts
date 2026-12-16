@@ -85,7 +85,8 @@ export interface Store {
   updateCall(id: string, patch: Record<string, unknown>): Promise<void>;
   /** Staff alerts queued by the database. */
   pendingNotifications(limit: number): Promise<import("./notify.ts").Notification[]>;
-  markNotification(id: string, r: { sent: boolean; error?: string }): Promise<void>;
+  /** Marks a notification sent (with the staff alert's words, shown in master control's bell) or failed. */
+  markNotification(id: string, r: { sent: boolean; error?: string; staff?: { title: string; body: string; url: string } | null }): Promise<void>;
   businessBrief(businessId: string): Promise<import("./notify.ts").Brief | null>;
   /** ANSR staff's phones signed up for alerts. */
   staffContacts(): Promise<{ subs: { endpoint: string; p256dh: string; auth: string }[] }>;
@@ -189,7 +190,8 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     },
     async markNotification(id, res) {
       if (res.sent) {
-        await db.from("admin_notifications").update({ sent_at: new Date().toISOString(), error: null }).eq("id", id);
+        const words = res.staff ? { title: res.staff.title.slice(0, 200), body: res.staff.body.slice(0, 500), url: res.staff.url } : {};
+        await db.from("admin_notifications").update({ sent_at: new Date().toISOString(), error: null, ...words }).eq("id", id);
       } else {
         const cur = await db.from("admin_notifications").select("attempts").eq("id", id).maybeSingle();
         await db.from("admin_notifications").update({ attempts: ((cur.data as { attempts?: number } | null)?.attempts ?? 0) + 1, error: res.error?.slice(0, 300) ?? null }).eq("id", id);
