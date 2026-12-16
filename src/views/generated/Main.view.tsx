@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useDC } from "@/lib/dc";
 import { Logic } from "./Main.logic";
 
-const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.ind-chip{padding:10px 16px!important;font-size:14px!important}\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n.apps{margin-top:40px!important}\n.apps>div{gap:10px!important;flex-wrap:nowrap!important}\n.app-badge{height:auto!important;width:calc(50vw - 30px)!important;max-width:170px}\n}\n@media (max-width:420px){.hero-sub{padding:0 16px!important;gap:8px!important;font-size:14px!important}}\n@media (max-width:400px){\n.hdr{gap:8px!important}\n.hdr-actions{gap:9px!important}\n.hdr-logo{height:20px!important}\n.hdr-login{font-size:13px!important}\n.hdr-cta{padding:0 11px!important;font-size:13px!important}\n}\n.foot-grid .foot-brand img{align-self:flex-start}\n@media (max-width:640px){.foot-grid{grid-template-columns:1fr 1fr!important}.foot-brand{grid-column:1/-1}}\n";
+const CSS = "\nbody{margin:0;background:#0A0A0B}\na{color:#D4FF3F}a:hover{color:#E6FF85}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.navlinks a,.foot a{color:#A1A1AA;text-decoration:none}.navlinks a:hover,.foot a:hover{color:#FAFAF9}\n.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}\n.bar{width:4px;border-radius:4px;background:#D4FF3F;animation:eq 1.1s ease-in-out infinite}\n@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}\n.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(212,255,63,.55)}100%{box-shadow:0 0 0 12px rgba(212,255,63,0)}}\n@media (max-width:760px){.navlinks{display:none!important}.h1{font-size:44px!important}.wrap{padding:0 20px}}\n@media (max-width:760px){\n.ind-chip{padding:10px 16px!important;font-size:14px!important}\n.hdr{height:64px!important;gap:12px!important}\n.hdr-logo{height:24px!important}\n.hdr-actions{gap:14px!important}\n.hdr-login{font-size:14px!important}\n.hdr-cta{min-height:38px!important;padding:0 14px!important;font-size:14px!important;gap:6px!important}\n.pricing-head{margin-bottom:28px!important}\n.pricing-head h2{font-size:36px!important}\n.plan{padding:22px!important;gap:14px!important;border-radius:20px!important}\n.plan h3{font-size:18px!important}\n.plan-price{font-size:40px!important}\n.plan-mins{padding:10px 12px!important}\n.plan-mins span:first-child{font-size:15px!important}\n.plan-list{gap:6px!important;font-size:14px!important;line-height:1.4}\n.plan .btn{min-height:44px!important}\n#pricing{padding-bottom:64px!important}\n.apps{margin-top:40px!important}\n.apps>div{gap:10px!important;flex-wrap:nowrap!important}\n.app-badge{height:auto!important;width:calc(50vw - 30px)!important;max-width:170px}\n}\n@media (max-width:760px){.sample-h{font-size:32px!important}}\n@media (max-width:420px){.hero-sub{padding:0 16px!important;gap:8px!important;font-size:14px!important}}\n@media (max-width:400px){\n.hdr{gap:8px!important}\n.hdr-actions{gap:9px!important}\n.hdr-logo{height:20px!important}\n.hdr-login{font-size:13px!important}\n.hdr-cta{padding:0 11px!important;font-size:13px!important}\n}\n.foot-grid .foot-brand img{align-self:flex-start}\n@media (max-width:640px){.foot-grid{grid-template-columns:1fr 1fr!important}.foot-brand{grid-column:1/-1}}\n";
 
 export function MainView(props: Record<string, unknown>) {
   const V: any = useDC((props.Logic as any) || Logic, props);
@@ -56,7 +56,7 @@ export function MainView(props: Record<string, unknown>) {
 <a href="/signup" className="btn" style={{ background: "#D4FF3F", color: "#0A0A0B" }}>{"Start 24-hour free trial "}
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
 {" "}
-<a href="#demo" className="btn hero-sub" style={{ border: "1px solid #3F3F46", color: "#FAFAF9" }}>{" "}
+<a href="#sample" className="btn hero-sub" style={{ border: "1px solid #3F3F46", color: "#FAFAF9" }}>{" "}
 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
 {"Hear a sample call"}</a>
 {" "}
@@ -68,63 +68,16 @@ export function MainView(props: Record<string, unknown>) {
 <p style={{ fontSize: "15px", color: "#D4D4D8", margin: "14px 0 0" }}>{"New to this? "}
 <a href="/setup-call" style={{ color: "#D4FF3F", fontWeight: "600" }}>{"Book a free 10-minute setup call"}</a>
 {" with a real person first, and we'll start your trial with you."}</p>
+{" "}</div>
 {" "}
-<a href="tel:+353412140146" style={{ display: "flex", alignItems: "center", gap: "14px", margin: "28px 0 0", padding: "14px 18px", maxWidth: "520px", boxSizing: "border-box", border: "1px solid #2F3A12", background: "#151A08", borderRadius: "18px", textDecoration: "none", color: "#FAFAF9" }}>{" "}
+<div style={{ flex: "1 1 340px", minWidth: "0", display: "flex", justifyContent: "center" }}>{" "}
+<a href="tel:+353412140146" style={{ display: "flex", alignItems: "center", gap: "14px", margin: "0", padding: "18px 20px", maxWidth: "520px", width: "100%", boxSizing: "border-box", border: "1px solid #2F3A12", background: "#151A08", borderRadius: "18px", textDecoration: "none", color: "#FAFAF9" }}>{" "}
 <span style={{ flex: "none", display: "grid", placeItems: "center", width: "44px", height: "44px", borderRadius: "50%", background: "#D4FF3F", color: "#0A0A0B" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></span>
 {" "}
 <span style={{ minWidth: "0" }}><span style={{ display: "block", fontSize: "13px", color: "#A1A1AA" }}>{"Ring our AI now and hear it for yourself"}</span>
 <span style={{ display: "block", fontSize: "22px", fontWeight: "600", letterSpacing: "-.01em", color: "#D4FF3F" }}>{"041 214 0146"}</span>
 <span style={{ display: "block", fontSize: "13px", color: "#8B8B93" }}>{"Ask it anything about ANSR, or have it answer as your business."}</span></span>
 {" "}</a>
-{" "}</div>
-{" "}
-<div id="demo" style={{ flex: "1 1 440px", minWidth: "0", background: "#121214", border: "1px solid #232328", borderRadius: "24px", padding: "24px", boxSizing: "border-box" }}>{" "}
-<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingBottom: "18px", borderBottom: "1px solid #232328" }}>{" "}
-<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>{" "}
-<span style={{ width: "40px", height: "40px", borderRadius: "12px", background: "#1C1C20", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></span>
-{" "}
-<div><div style={{ fontWeight: "600", fontSize: "15px" }}>{"Inbound call · Dental clinic"}</div>
-<div style={{ fontSize: "13px", color: "#8B8B93" }}>{"Sample call · 0:36"}</div></div>
-{" "}</div>
-{" "}
-<div style={{ display: "flex", alignItems: "center", gap: "3px", height: "28px" }} aria-hidden="true">{" "}
-<span className="bar" style={{ height: "28px" }} />
-<span className="bar" style={{ height: "28px", animationDelay: ".15s" }} />
-<span className="bar" style={{ height: "28px", animationDelay: ".3s" }} />
-<span className="bar" style={{ height: "28px", animationDelay: ".45s" }} />
-<span className="bar" style={{ height: "28px", animationDelay: ".6s" }} />
-<span className="bar" style={{ height: "28px", animationDelay: ".75s" }} />
-{" "}</div>
-{" "}</div>
-{" "}
-<div style={{ padding: "18px 0 0" }}>{" "}
-<p style={{ margin: "0 0 8px", fontSize: "13px", color: "#A1A1AA" }}>{"Press play to hear ANSR answer a dental clinic's call"}</p>
-{" "}
-<audio controls="controls" preload="none" src="/audio/dentist-demo.mp3" aria-label="Sample call: ANSR answering a dental clinic" style={{ width: "100%", height: "44px", colorScheme: "dark", borderRadius: "12px" }} />
-{" "}</div>
-{" "}
-<details style={{ margin: "14px 0 16px" }}>{" "}
-<summary style={{ cursor: "pointer", fontSize: "13px", fontWeight: "600", color: "#D4FF3F" }}>{"Read the call (4 lines)"}</summary>
-{" "}
-<div style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "10px 0 0" }}>{" "}
-<div style={{ alignSelf: "flex-start", maxWidth: "85%", background: "#1C1C20", borderRadius: "12px 12px 12px 4px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Hi, I've a really bad toothache. Is there any chance someone can see me today?"}</div>
-{" "}
-<div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "12px 12px 4px 12px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"I'm sorry you're in pain. We have an emergency slot at 4:30 this afternoon. Shall I book it for you?"}</div>
-{" "}
-<div style={{ alignSelf: "flex-start", maxWidth: "85%", background: "#1C1C20", borderRadius: "12px 12px 12px 4px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Yes please, that's perfect."}</div>
-{" "}
-<div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "12px 12px 4px 12px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Done. You're booked for 4:30 today, and I've emailed you the confirmation."}</div>
-{" "}</div>
-{" "}</details>
-{" "}
-<div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "14px", padding: "12px 14px", display: "flex", gap: "12px", alignItems: "flex-start" }}>{" "}
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", marginTop: "2px" }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-<path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
-{" "}
-<div><div style={{ fontSize: "12px", letterSpacing: ".08em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600" }}>{"Call brief sent to you"}</div>
-{" "}
-<div style={{ fontSize: "13px", lineHeight: "1.45", color: "#D4D4D8", marginTop: "4px" }}>{"New patient, severe toothache. Booked emergency slot 16:30 today. Confirmation emailed. Calendar updated."}</div></div>
-{" "}</div>
 {" "}</div>
 {" "}</div>
 {" "}</section>
@@ -283,6 +236,63 @@ export function MainView(props: Record<string, unknown>) {
 {" "}</div>
 {" "}</section>
 {" "}
+<section id="sample" style={{ padding: "24px 0 112px", scrollMarginTop: "8px" }}>{" "}
+<div className="wrap">{" "}
+<p style={{ fontSize: "13px", letterSpacing: ".1em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600", margin: "0 0 16px", textAlign: "center" }}>{"Sample call"}</p>
+{" "}
+<h2 className="sample-h" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: "44px", lineHeight: "1.05", letterSpacing: "-.03em", fontWeight: "600", margin: "0 auto 32px", maxWidth: "620px", textAlign: "center" }}>{"Hear ANSR take a real booking."}</h2>
+{" "}
+<div id="demo" style={{ scrollMarginTop: "24px", maxWidth: "620px", margin: "0 auto", background: "#121214", border: "1px solid #232328", borderRadius: "24px", padding: "24px", boxSizing: "border-box" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingBottom: "18px", borderBottom: "1px solid #232328" }}>{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>{" "}
+<span style={{ width: "40px", height: "40px", borderRadius: "12px", background: "#1C1C20", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></span>
+{" "}
+<div><div style={{ fontWeight: "600", fontSize: "15px" }}>{"Inbound call · Dental clinic"}</div>
+<div style={{ fontSize: "13px", color: "#8B8B93" }}>{"Sample call · 0:36"}</div></div>
+{" "}</div>
+{" "}
+<div style={{ display: "flex", alignItems: "center", gap: "3px", height: "28px" }} aria-hidden="true">{" "}
+<span className="bar" style={{ height: "28px" }} />
+<span className="bar" style={{ height: "28px", animationDelay: ".15s" }} />
+<span className="bar" style={{ height: "28px", animationDelay: ".3s" }} />
+<span className="bar" style={{ height: "28px", animationDelay: ".45s" }} />
+<span className="bar" style={{ height: "28px", animationDelay: ".6s" }} />
+<span className="bar" style={{ height: "28px", animationDelay: ".75s" }} />
+{" "}</div>
+{" "}</div>
+{" "}
+<div style={{ padding: "18px 0 0" }}>{" "}
+<p style={{ margin: "0 0 8px", fontSize: "13px", color: "#A1A1AA" }}>{"Press play to hear ANSR answer a dental clinic's call"}</p>
+{" "}
+<audio controls="controls" preload="none" src="/audio/dentist-demo.mp3" aria-label="Sample call: ANSR answering a dental clinic" style={{ width: "100%", height: "44px", colorScheme: "dark", borderRadius: "12px" }} />
+{" "}</div>
+{" "}
+<details style={{ margin: "14px 0 16px" }}>{" "}
+<summary style={{ cursor: "pointer", fontSize: "13px", fontWeight: "600", color: "#D4FF3F" }}>{"Read the call (4 lines)"}</summary>
+{" "}
+<div style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "10px 0 0" }}>{" "}
+<div style={{ alignSelf: "flex-start", maxWidth: "85%", background: "#1C1C20", borderRadius: "12px 12px 12px 4px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Hi, I've a really bad toothache. Is there any chance someone can see me today?"}</div>
+{" "}
+<div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "12px 12px 4px 12px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"I'm sorry you're in pain. We have an emergency slot at 4:30 this afternoon. Shall I book it for you?"}</div>
+{" "}
+<div style={{ alignSelf: "flex-start", maxWidth: "85%", background: "#1C1C20", borderRadius: "12px 12px 12px 4px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Yes please, that's perfect."}</div>
+{" "}
+<div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#D4FF3F", color: "#0A0A0B", borderRadius: "12px 12px 4px 12px", padding: "7px 11px", fontSize: "13px", lineHeight: "1.4" }}>{"Done. You're booked for 4:30 today, and I've emailed you the confirmation."}</div>
+{" "}</div>
+{" "}</details>
+{" "}
+<div style={{ background: "#0A0A0B", border: "1px solid #232328", borderRadius: "14px", padding: "12px 14px", display: "flex", gap: "12px", alignItems: "flex-start" }}>{" "}
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", marginTop: "2px" }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+<path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
+{" "}
+<div><div style={{ fontSize: "12px", letterSpacing: ".08em", textTransform: "uppercase", color: "#D4FF3F", fontWeight: "600" }}>{"Call brief sent to you"}</div>
+{" "}
+<div style={{ fontSize: "13px", lineHeight: "1.45", color: "#D4D4D8", marginTop: "4px" }}>{"New patient, severe toothache. Booked emergency slot 16:30 today. Confirmation emailed. Calendar updated."}</div></div>
+{" "}</div>
+{" "}</div>
+{" "}</div>
+{" "}</section>
+{" "}
 <section id="pricing" style={{ padding: "0 0 112px" }}>{" "}
 <div className="wrap">{" "}
 <div className="pricing-head" style={{ textAlign: "center", marginBottom: "56px" }}>{" "}
@@ -385,7 +395,7 @@ export function MainView(props: Record<string, unknown>) {
 <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", justifyContent: "center" }}>{" "}
 <a href="/signup" className="btn" style={{ background: "#D4FF3F", color: "#0A0A0B" }}>{"Start the free night shift"}</a>
 {" "}
-<a href="#demo" className="btn" style={{ border: "1px solid #3F3F46", color: "#FAFAF9" }}>{"Hear a sample call"}</a>
+<a href="#sample" className="btn" style={{ border: "1px solid #3F3F46", color: "#FAFAF9" }}>{"Hear a sample call"}</a>
 {" "}</div>
 {" "}</div>
 {" "}
