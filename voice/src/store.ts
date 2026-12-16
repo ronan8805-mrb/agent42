@@ -81,6 +81,8 @@ export interface Store {
   memberPushSubs(businessId: string): Promise<{ endpoint: string; p256dh: string; auth: string }[]>;
   /** Queues a staff alert (sent by the notify loop). */
   queueNotification(kind: string, businessId: string | null, details: Record<string, unknown>): Promise<void>;
+  /** Marks the business's first answered call; true only the very first time (for the "here's what ANSR did" email). */
+  claimFirstCall(businessId: string): Promise<{ plan: string; trialEndsAt: string | null } | null>;
   /** The phone-alert key pair, made and saved on first use (the private key lives only in Vault). */
   pushKeys(make: () => { publicKey: string; privateKey: string }): Promise<{ publicKey: string; privateKey: string } | null>;
   /** Where to email the business: the account owners' addresses. */
@@ -208,6 +210,12 @@ export function supabaseStore(url: string, serviceKey: string): Store {
     },
     async queueNotification(kind, businessId, details) {
       ok(await db.from("admin_notifications").insert({ kind, business_id: businessId, details }), "queue notification");
+    },
+    async claimFirstCall(businessId) {
+      const r = await db.from("businesses").update({ first_call_at: new Date().toISOString() })
+        .eq("id", businessId).is("first_call_at", null).select("plan, trial_ends_at").maybeSingle();
+      const row = ok(r, "first call") as { plan: string; trial_ends_at: string | null } | null;
+      return row ? { plan: row.plan, trialEndsAt: row.trial_ends_at } : null;
     },
     async deletePushSubscription(endpoint) {
       await db.from("push_subscriptions").delete().eq("endpoint", endpoint);

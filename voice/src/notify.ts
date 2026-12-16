@@ -26,6 +26,23 @@ const pretty = (e164: string | null) => {
   return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : d;
 };
 
+const SETUP_CALL = "https://ansrmycall.com/app/setup#setup-call";
+const PLAN_LINES = [
+  "Starter €99 a month: 100 minutes. Messages, quotes and an email summary of every call.",
+  "Pro €149 a month: 250 minutes. Everything from your trial: bookings, recordings, dashboard and statistics.",
+  "Elite €249 a month: 400 minutes plus 100 reminder minutes. Reminder calls and card payments on calls.",
+  "",
+  "Prices include VAT. No contract, cancel any time.",
+];
+/** "Thu 17 Dec, 11:30" in Irish time. */
+export const irishTime = (iso: unknown) => {
+  const d = new Date(String(iso ?? ""));
+  if (Number.isNaN(d.getTime())) return "";
+  const f = new Intl.DateTimeFormat("en-IE", { timeZone: "Europe/Dublin", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+  const v = (t: string) => f.find((x) => x.type === t)?.value ?? "";
+  return `${v("weekday")} ${v("day")} ${v("month")}, ${v("hour")}:${v("minute")}`;
+};
+
 /** What to say for each event. */
 export function alertFor(n: Notification, b: Brief | null): Alert | null {
   const biz = b?.name ?? "A business";
@@ -83,6 +100,8 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
             `• When you don't answer: **61*${dial}#`, `• When you're busy: **67*${dial}#`, `• All calls: **21*${dial}#`, "",
             "Or in your phone's settings: Call forwarding → enter the number above.", "",
             "Ring it yourself to hear how it answers. Set up your prices and answers at https://ansrmycall.com/app/setup", "",
+            "Want a hand? Book a free 10-minute setup call and we'll set up the forwarding with you and check ANSR knows your business:",
+            SETUP_CALL, "",
             "ANSR",
           ),
         },
@@ -243,11 +262,50 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
           : { title: "⚠️ Minutes used up: top up now", body: "You have no credit left, so ANSR will stop answering. Top up to keep it on.", url: "/app/billing" },
       };
     }
-    case "trial_ending":
+    case "trial_ending": {
+      const ends = irishTime(n.details.ends_at);
+      const left = Number(n.details.minutes_left ?? NaN);
       return {
         push: { title: `⏳ Trial ending: ${biz}`, body: `${n.details.minutes_left ?? "?"} minutes left${who ? ` · ${who}` : ""}`, url: "/admin" },
         ownerPush: { title: "⏳ Your free trial ends soon", body: "Pick a plan to keep ANSR answering your calls.", url: "/app" },
+        owner: {
+          subject: "Your ANSR free trial ends soon",
+          text: lines(
+            hi(b), "",
+            `Your free ANSR trial for ${biz} ends soon${ends ? `: ${ends}` : ""}${Number.isFinite(left) ? `, or when your last ${left} free minutes are used` : ""}.`,
+            "After that, ANSR stops answering your calls until you pick a plan.", "",
+            "Pick one now and nothing changes: same number, same setup, no gap in answering.", "",
+            ...PLAN_LINES, "",
+            "Pick your plan here:", "https://ansrmycall.com/app/billing", "",
+            "Questions? Just reply to this email.", "",
+            "ANSR",
+          ),
+        },
       };
+    }
+    case "first_call": {
+      const trial = n.details.plan === "trial";
+      const booked = irishTime(n.details.booked_for);
+      const ends = irishTime(n.details.trial_ends_at);
+      return {
+        push: { title: `🎉 First call answered: ${biz}`, body: String(n.details.summary ?? "").slice(0, 160), url: "/admin" },
+        owner: {
+          subject: `ANSR just answered its first call for ${biz}`,
+          text: lines(
+            hi(b), "",
+            `ANSR just answered its first call for ${biz}. Here's what happened:`, "",
+            `"${String(n.details.summary ?? "").trim()}"`,
+            booked && `Booked in for ${booked}.`, "",
+            "See the full call, transcript and recording:", "https://ansrmycall.com/app/calls", "",
+            trial && `Your free trial runs until ${ends || "24 hours after you signed up"} or until your 60 free minutes are used. To keep ANSR answering after that, pick a plan:`,
+            trial && "https://ansrmycall.com/app/billing",
+            trial && "",
+            "Want a hand getting the most out of it? Book a free 10-minute setup call:", SETUP_CALL, "",
+            "ANSR",
+          ),
+        },
+      };
+    }
     case "trial_expired":
       return {
         push: { title: `⌛ Trial ended unpaid: ${biz}`, body: `Used ${n.details.used ?? 0} minutes${who ? ` · ${who}` : ""}. Worth a follow-up call.`, url: "/admin" },

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/marketing/shell";
+import { MissedCallsCalculator } from "@/components/marketing/missed-calls-calculator";
 import { TRADE_PAGES } from "@/lib/ansr/trade-pages";
 
 export const Route = createFileRoute("/industries/$slug")({
@@ -119,7 +120,9 @@ function Industry() {
           <img src={t.image} alt="" className="aspect-[4/3] w-full rounded-3xl border border-[#232328] object-cover" />
         </div>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-2">
+        <MissedCallsCalculator group={t.group} callers={t.callers} place={t.place} />
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <section className={card}>
             <p className={eyebrow}>What {t.callers} ask</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">ANSR answers from your own details</h2>

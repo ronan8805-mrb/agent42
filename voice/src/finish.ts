@@ -92,6 +92,19 @@ export async function finishCall(s: CallState, deps: { store: Store; config: Con
     log(s.callId, "saving the call failed", e);
   }
   if (s.booked?.id) await copyDetailsToBooking(s.booked.id, details, store, (...a) => log(s.callId, ...a));
+  // The business's first real call: one "here's what ANSR did" email (a trial's best moment to pick a plan).
+  if (s.mode === "inbound" && callerSpoke && !s.voicemail) {
+    try {
+      const first = await store.claimFirstCall(s.businessId);
+      if (first) {
+        await store.queueNotification("first_call", s.businessId, {
+          summary, outcome, caller: callerName, booked_for: s.booked?.start ?? null, plan: first.plan, trial_ends_at: first.trialEndsAt,
+        });
+      }
+    } catch (e) {
+      log(s.callId, "first call email", (e as Error).message);
+    }
+  }
   // A voicemail is emailed when its recording arrives, not now.
   if (!s.voicemail) {
     await sendCallEmails(s, { summary, outcome, callerName, details }, { ...deps, mail: deps.mail === undefined ? resendMailer(config) : deps.mail });

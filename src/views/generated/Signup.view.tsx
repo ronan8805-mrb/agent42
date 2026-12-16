@@ -280,6 +280,10 @@ export function SignupView(props: Record<string, unknown>) {
 {" "}
 <a href="/app" style={{ display: "inline-flex", alignItems: "center", minHeight: "52px", padding: "0 26px", borderRadius: "999px", border: "1px solid #3F3F46", color: "#FAFAF9", fontWeight: "600", fontSize: "16px", textDecoration: "none" }}>{"Go to my dashboard"}</a>
 {" "}</div>
+{" "}
+<p style={{ margin: "18px 0 0", fontSize: "15px", color: "#A1A1AA" }}>{"Want a hand? "}
+<a href="/app/setup#setup-call" style={{ color: "#D4FF3F", fontWeight: "600" }}>{"Book a free 10-minute setup call"}</a>
+{" and we'll ring you to set up call forwarding with you."}</p>
 {" "}</div>
 {" "}</>) : null}
 {" "}</main>
