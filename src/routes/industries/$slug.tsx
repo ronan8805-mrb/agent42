@@ -2,6 +2,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/marketing/shell";
 import { MissedCallsCalculator } from "@/components/marketing/missed-calls-calculator";
 import { TRADE_PAGES } from "@/lib/ansr/trade-pages";
+import { DEMO_LINE } from "@/lib/ansr/demo-line";
+import { SetupCallCard } from "@/components/app/setup-call";
 
 export const Route = createFileRoute("/industries/$slug")({
   component: Industry,
@@ -116,6 +118,21 @@ function Industry() {
               </a>
             </div>
             <p className="mt-4 text-sm text-[#8B8B93]">24 hours or 60 minutes free · No card needed · Keep your number</p>
+            <a
+              href={DEMO_LINE.tel}
+              className="mt-6 flex max-w-md items-center gap-3.5 rounded-2xl border border-[#2F3A12] bg-[#151A08] px-4 py-3 text-[#FAFAF9] no-underline"
+            >
+              <span className="grid size-11 flex-none place-items-center rounded-full bg-[#D4FF3F] text-[#0A0A0B]" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] text-[#A1A1AA]">Ring our AI now and hear it for yourself</span>
+                <span className="block text-xl font-semibold text-[#D4FF3F]">{DEMO_LINE.display}</span>
+                <span className="block text-[13px] text-[#8B8B93]">Tell it you run {t.place} and it'll answer like your receptionist.</span>
+              </span>
+            </a>
           </div>
           <img src={t.image} alt="" className="aspect-[4/3] w-full rounded-3xl border border-[#232328] object-cover" />
         </div>
@@ -204,6 +221,8 @@ function Industry() {
             {t.safety ? <p className="mt-4 text-sm text-[#8B8B93]">Safety message ANSR gives: “{t.safety}”</p> : null}
           </section>
         </div>
+
+        <SetupCallCard variant="public" />
 
         {others.length ? (
           <section className="mt-12">

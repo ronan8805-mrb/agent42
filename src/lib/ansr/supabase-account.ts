@@ -204,7 +204,8 @@ export async function setStaffView(businessId: string | null) {
 /** Staff only: every business as a client row for the admin pages. */
 async function loadAllBusinessesForAdmin() {
   const [{ data: businesses }, { data: members }, { data: profiles }] = await Promise.all([
-    supabase.from("businesses").select("*").order("created_at", { ascending: false }),
+    // ANSR's own lines (the demo line) aren't customers.
+    supabase.from("businesses").select("*").eq("internal", false).order("created_at", { ascending: false }),
     supabase.from("business_members").select("business_id, user_id, role"),
     supabase.from("profiles").select("id, full_name, email, mobile"),
   ]);

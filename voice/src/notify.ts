@@ -239,6 +239,17 @@ export function alertFor(n: Notification, b: Brief | null): Alert | null {
       };
     case "enquiry": {
       const from = [n.details.name, n.details.company].filter(Boolean).join(", ");
+      if (n.details.plan === "Free setup call") {
+        const title = `📞 Setup call wanted: ${from || "someone"}`;
+        return {
+          push: { title, body: String(n.details.message ?? "").replace(/^Please ring me on /, "Ring ").slice(0, 160), url: "/admin" },
+          email: {
+            subject: title,
+            text: lines(title, "", String(n.details.message ?? ""), `Email: ${n.details.email ?? ""}`, "", "It's the free 10-minute setup call: set up their call forwarding with them, check ANSR knows their business, and ring their number together.", "", "Reply to this email to answer them by email, or see it in master control → Enquiries:", "https://ansrmycall.com/admin"),
+            replyTo: typeof n.details.email === "string" && /^[^@\s]+@[^@\s]+$/.test(n.details.email) ? n.details.email : undefined,
+          },
+        };
+      }
       return {
         push: { title: `✉️ New enquiry: ${from || "website"}`, body: String(n.details.message ?? "").slice(0, 160), url: "/admin" },
         // Reply-to is the person who wrote, so pressing Reply in the inbox answers them directly.

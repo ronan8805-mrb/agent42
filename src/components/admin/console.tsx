@@ -98,7 +98,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       return r.data ?? [];
     };
     const [businesses, profiles, members, numbers, credit, tx, invoices, kbs, requests, overview, actions, settings] = await Promise.all([
-      pick(supabase.from("businesses").select("*").order("created_at", { ascending: false })),
+      pick(supabase.from("businesses").select("*").eq("internal", false).order("created_at", { ascending: false })),
       pick(supabase.from("profiles").select("*")),
       pick(supabase.from("business_members").select("*")),
       pick(supabase.from("phone_numbers").select("*").order("created_at", { ascending: false })),

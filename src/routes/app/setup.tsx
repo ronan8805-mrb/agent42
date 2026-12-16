@@ -15,7 +15,11 @@ function SetupPage() {
   return (
     <>
       <SetupCallCard
+        variant="app"
         businessId={user.businessId}
+        business={user.company}
+        name={user.name}
+        email={user.email}
         mobile={user.mobile}
         trial={user.plan === "trial"}
       />
