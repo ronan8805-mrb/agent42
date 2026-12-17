@@ -26,6 +26,14 @@ export type Speaker = {
   readonly failed: boolean;
 };
 
+/** How words should sound. "ANSR" is said like the word "answer", never spelled out letter by
+ *  letter, and the website reads as "answer my call". Only what's spoken changes; transcripts keep "ANSR". */
+export function sayable(text: string): string {
+  return text
+    .replace(/\bansrmycall\b/gi, "answer my call")
+    .replace(/\bA\.?\s?N\.?\s?S\.?\s?R\b/g, "Answer");
+}
+
 /** Where to cut a growing sentence so Cartesia can start speaking early but still sounds natural. */
 export function cutPoint(buf: string): number {
   // After the last sentence or clause break that's followed by a space.
@@ -70,7 +78,7 @@ export function cartesiaSpeaker(o: SpeakerOpts): Speaker {
     for (const fn of fns) fn();
   };
   const generate = (id: string, transcript: string, more: boolean) => send({
-    model_id: o.model, transcript, voice: { id: o.voice }, language: o.language,
+    model_id: o.model, transcript: sayable(transcript), voice: { id: o.voice }, language: o.language,
     output_format: { container: "raw", encoding: "pcm_mulaw", sample_rate: 8000 },
     context_id: id, continue: more,
   });
