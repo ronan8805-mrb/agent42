@@ -4,7 +4,7 @@ import { TrialStrip } from "@/components/app/trial-banner";
 import { AppHeader } from "@/components/app/app-header";
 import { TrialLocked, useTrialOver } from "@/components/app/trial-lock";
 import { useAppStore, useSessionUser } from "@/lib/store";
-import { setStaffView } from "@/lib/ansr/supabase-account";
+import { setStaffView, staffViewing } from "@/lib/ansr/supabase-account";
 
 export function AppShell() {
   const user = useSessionUser();
@@ -22,7 +22,18 @@ export function AppShell() {
     );
   }
   if (!user) return <Navigate to="/login" />;
-  if (user.role === "admin") return <Navigate to="/admin" />;
+  if (user.role === "admin") {
+    // Staff opening a customer's dashboard: the account check is still swapping them over to the
+    // customer's view. Wait for it rather than bouncing back to admin (which would end the view).
+    if (staffViewing()) {
+      return (
+        <div className="grid min-h-screen place-items-center bg-[#0A0A0B] text-sm text-[#A1A1AA]">
+          Opening their dashboard…
+        </div>
+      );
+    }
+    return <Navigate to="/admin" />;
+  }
 
   // Trial over: everything is locked until a paid plan is picked (staff can still look in).
   if (trialOver && !user.staffView) return <TrialLocked user={user} />;
