@@ -183,9 +183,17 @@ async function makeDrafts(db: SupabaseClient, c: OutreachConfig, brochure: Buffe
   await withImap(c, async (cl, boxes) => {
     for (const q of queued) {
       const { data: claimed } = await db.from("outreach_emails").update({ status: "drafting" })
-        .eq("id", q.id).eq("status", "queued").select("id,to_email,subject,body").maybeSingle();
+        .eq("id", q.id).eq("status", "queued").select("id,to_email,subject,body,drafted_at").maybeSingle();
       if (!claimed) continue;
       try {
+        if (claimed.drafted_at) {
+          // A refreshed email: if it was already sent by hand, leave it; otherwise replace the old draft.
+          if (await inSent(cl, boxes.sent, claimed.to_email, claimed.drafted_at)) {
+            await db.from("outreach_emails").update({ status: "sent_by_hand", sent_by: "hand", sent_at: new Date().toISOString() }).eq("id", q.id);
+            continue;
+          }
+          await deleteDrafts(cl, boxes.drafts, claimed.to_email);
+        }
         const raw = await composeDraft(c, claimed as Row, brochure);
         await cl.append(boxes.drafts, raw, ["\\Draft", "\\Seen"]);
         await db.from("outreach_emails").update({ status: "drafted", drafted_at: new Date().toISOString() }).eq("id", q.id);
@@ -196,6 +204,27 @@ async function makeDrafts(db: SupabaseClient, c: OutreachConfig, brochure: Buffe
     }
   });
   log(`outreach: ${queued.length} drafts added`);
+}
+
+async function inSent(cl: ImapFlow, sent: string, to: string, draftedAt: string | null): Promise<boolean> {
+  const lock = await cl.getMailboxLock(sent);
+  try {
+    const since = draftedAt ? new Date(new Date(draftedAt).getTime() - 86_400_000) : undefined;
+    const found = (await cl.search(since ? { to, since } : { to }, { uid: true })) || [];
+    return found.length > 0;
+  } finally {
+    lock.release();
+  }
+}
+
+async function deleteDrafts(cl: ImapFlow, drafts: string, to: string) {
+  const lock = await cl.getMailboxLock(drafts);
+  try {
+    const uids = (await cl.search({ to }, { uid: true })) || [];
+    if (uids.length) await cl.messageDelete(uids.join(","), { uid: true });
+  } finally {
+    lock.release();
+  }
 }
 
 async function today(db: SupabaseClient, c: OutreachConfig): Promise<Day | null> {
@@ -263,14 +292,7 @@ async function sendOne(c: OutreachConfig, smtp: Transporter, to: string, drafted
     }
     if (!uid || !raw) {
       // Draft gone: sent by hand (it's in Sent) or deleted on purpose.
-      const sentLock = await cl.getMailboxLock(boxes.sent);
-      try {
-        const since = draftedAt ? new Date(new Date(draftedAt).getTime() - 86_400_000) : undefined;
-        const found = (await cl.search(since ? { to, since } : { to }, { uid: true })) || [];
-        return found.length ? "sent_by_hand" : "skipped";
-      } finally {
-        sentLock.release();
-      }
+      return (await inSent(cl, boxes.sent, to, draftedAt)) ? "sent_by_hand" : "skipped";
     }
     const rcpt = recipients(raw);
     await smtp.sendMail({ envelope: { from: c.user, to: rcpt.length ? rcpt : [to] }, raw: readyToSend(raw, c.user) });
