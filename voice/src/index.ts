@@ -2,6 +2,7 @@
 import { loadConfig } from "./config.ts";
 import { startTranslationLoop } from "./i18n.ts";
 import { startNotifyLoop } from "./notify.ts";
+import { startOutreachLoop } from "./outreach.ts";
 import { startRecordingCleanup } from "./recordings-cleanup.ts";
 import { startReminderLoop } from "./reminders.ts";
 import { createServer } from "./server.ts";
@@ -26,6 +27,7 @@ if (process.env.SITE_WEEKLY !== "off") startWeeklySiteLoop(deps);
 if (process.env.RECORDING_CLEANUP !== "off") startRecordingCleanup(deps);
 const notify = process.env.NOTIFY !== "off" ? startNotifyLoop(deps) : null;
 const i18n = process.env.SITE_TRANSLATE !== "off" ? startTranslationLoop(deps) : null;
+const outreach = startOutreachLoop(config, log);
 
 // On a new deploy Railway sends SIGTERM and routes new calls to the new server. Calls already
 // in progress here carry on until they end (up to 15 minutes; see drainingSeconds in railway.json).
@@ -38,6 +40,7 @@ for (const sig of ["SIGTERM", "SIGINT"] as const) {
     reminders?.stop();
     notify?.stop();
     i18n?.stop();
+    outreach?.stop();
     log(`${sig}: finishing ${calls.size()} live call(s) before closing`);
     server.close();
     const started = Date.now();
