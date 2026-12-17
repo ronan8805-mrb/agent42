@@ -4,6 +4,7 @@ import { PhoneAlerts } from "@/components/phone-alerts";
 import { AdminSetupCalls, useSetupCalls } from "@/components/admin/setup-calls";
 import { AdminBell, tabForKind, useAdminNotes } from "@/components/admin/admin-bell";
 import { AdminDemoLine, useDemoLine } from "@/components/admin/demo-line";
+import { AdminTradeVideos } from "@/components/admin/trade-videos";
 import { supabase } from "@/lib/supabase";
 import { setStaffView } from "@/lib/ansr/supabase-account";
 import { TRADES } from "@/lib/ansr/trade-list";
@@ -53,6 +54,7 @@ const TABS = [
   ["accounts", "Accounts"],
   ["setup", "Setup calls"],
   ["demo", "Ring our AI"],
+  ["videos", "Trade videos"],
   ["support", "Support"],
   ["enquiries", "Enquiries"],
   ["numbers", "Numbers"],
@@ -496,6 +498,7 @@ export function AdminConsole({ onLogout }: { onLogout?: () => void }) {
       {tab === "setup" ? (
         <AdminSetupCalls rows={setupCalls.rows} reload={setupCalls.reload} businesses={data.businesses} members={data.members} profiles={data.profiles} />
       ) : null}
+      {tab === "videos" ? <AdminTradeVideos /> : null}
       {tab === "demo" ? (
         <AdminDemoLine
           calls={demoLine.calls}

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/marketing/shell";
+import { TradeVideo } from "@/components/marketing/trade-video";
 import { MissedCallsCalculator } from "@/components/marketing/missed-calls-calculator";
 import { TRADE_PAGES } from "@/lib/ansr/trade-pages";
 import { DEMO_LINE } from "@/lib/ansr/demo-line";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/industries/$slug")({
   },
   head: ({ loaderData: t }) => {
     if (!t) return { meta: [] };
-    const title = t.video ? `${t.video.title} · ANSR` : `ANSR for ${t.label} · AI receptionist`;
+    const title = t.video ? `How ANSR works for ${t.place} · ANSR` : `ANSR for ${t.label} · AI receptionist`;
     const description = `ANSR answers every call to ${t.place} 24/7: it knows your prices, books ${t.callers} in and sends urgent calls straight to you. Free 24-hour trial, no card needed.`;
     const image = `https://ansrmycall.com${t.video ? t.video.email : t.image}`;
     return {
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/industries/$slug")({
         { property: "og:description", content: description },
         { property: "og:image", content: image },
         { property: "og:url", content: `https://ansrmycall.com/industries/${t.id}` },
-        ...(t.video ? [{ property: "og:video", content: `https://ansrmycall.com${t.video.src}` }, { property: "og:video:type", content: "video/mp4" }] : []),
+        ...(t.video ? [{ property: "og:video", content: t.video.src }, { property: "og:video:type", content: "video/mp4" }] : []),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:image", content: image },
       ],
@@ -54,22 +55,13 @@ function Industry() {
 
         {t.video ? (
           <section id="video" className="mt-6">
-            <p className={eyebrow}>{t.label} · {t.video.minutes} minute walkthrough</p>
-            <h1 className="mt-3 max-w-4xl text-[34px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[52px]">{t.video.title}</h1>
+            <p className={eyebrow}>{t.label} · {t.video.minutes} minute video</p>
+            <h1 className="mt-3 max-w-4xl text-[34px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[52px]">How ANSR works for {t.place}</h1>
             <p className="mt-3 max-w-2xl text-base text-[#A1A1AA] sm:text-lg">
-              From sign-up to your first call: setting up your number, your prices, your call rules and your dashboard. Press play.
+              See how ANSR answers your {t.callers}' calls, books them in and sends you the details. Press play.
             </p>
             <div className="mt-6 overflow-hidden rounded-3xl border border-[#232328] bg-black shadow-[0_20px_80px_rgba(212,255,63,.08)]">
-              <video
-                src={t.video.src}
-                poster={t.video.poster}
-                controls
-                playsInline
-                preload="metadata"
-                className="aspect-video w-full bg-black"
-              >
-                Your browser can't play this video.
-              </video>
+              <TradeVideo src={t.video.src} poster={t.video.poster} />
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
