@@ -186,14 +186,14 @@ async function makeDrafts(db: SupabaseClient, c: OutreachConfig, brochure: Buffe
         .eq("id", q.id).eq("status", "queued").select("id,to_email,subject,body,drafted_at").maybeSingle();
       if (!claimed) continue;
       try {
-        if (claimed.drafted_at) {
-          // A refreshed email: if it was already sent by hand, leave it; otherwise replace the old draft.
-          if (await inSent(cl, boxes.sent, claimed.to_email, claimed.drafted_at)) {
-            await db.from("outreach_emails").update({ status: "sent_by_hand", sent_by: "hand", sent_at: new Date().toISOString() }).eq("id", q.id);
-            continue;
-          }
+        // Already emailed from this account (by hand, from a draft or not): never draft it again.
+        if (await inSent(cl, boxes.sent, claimed.to_email, null)) {
           await deleteDrafts(cl, boxes.drafts, claimed.to_email);
+          await db.from("outreach_emails").update({ status: "sent_by_hand", sent_by: "hand", sent_at: new Date().toISOString() }).eq("id", q.id);
+          continue;
         }
+        // A refreshed email replaces its old draft.
+        if (claimed.drafted_at) await deleteDrafts(cl, boxes.drafts, claimed.to_email);
         const raw = await composeDraft(c, claimed as Row, brochure);
         await cl.append(boxes.drafts, raw, ["\\Draft", "\\Seen"]);
         await db.from("outreach_emails").update({ status: "drafted", drafted_at: new Date().toISOString() }).eq("id", q.id);
@@ -293,6 +293,11 @@ async function sendOne(c: OutreachConfig, smtp: Transporter, to: string, drafted
     if (!uid || !raw) {
       // Draft gone: sent by hand (it's in Sent) or deleted on purpose.
       return (await inSent(cl, boxes.sent, to, draftedAt)) ? "sent_by_hand" : "skipped";
+    }
+    // Emailed by hand in the meantime (a separate email, not this draft): don't send a second one.
+    if (await inSent(cl, boxes.sent, to, null)) {
+      await deleteDrafts(cl, boxes.drafts, to);
+      return "sent_by_hand";
     }
     const rcpt = recipients(raw);
     await smtp.sendMail({ envelope: { from: c.user, to: rcpt.length ? rcpt : [to] }, raw: readyToSend(raw, c.user) });
