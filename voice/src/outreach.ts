@@ -178,6 +178,10 @@ export function startOutreachLoop(config: Config, log: (...a: unknown[]) => void
 
 /** Puts queued emails into Gmail Drafts, 40 at a time. Rows are claimed first so two servers can't both draft one. */
 async function makeDrafts(db: SupabaseClient, c: OutreachConfig, brochure: Buffer, log: (...a: unknown[]) => void) {
+  // Rows left half-done by a restart go back in line. Sending ones are safe to retry: the Sent check stops repeats.
+  const stale = new Date(Date.now() - 15 * 60_000).toISOString();
+  await db.from("outreach_emails").update({ status: "queued" }).eq("status", "drafting").lt("updated_at", stale);
+  await db.from("outreach_emails").update({ status: "drafted" }).eq("status", "sending").lt("updated_at", stale);
   const { data: queued } = await db.from("outreach_emails").select("id").eq("status", "queued").order("seq").limit(40);
   if (!queued?.length) return;
   await withImap(c, async (cl, boxes) => {
